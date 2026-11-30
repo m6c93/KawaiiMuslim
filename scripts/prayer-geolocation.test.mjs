@@ -1095,3 +1095,30 @@ test('the full-size view uses the same board and returns it to the home on close
   assert.equal(app.get('prayerHouse').open, false);
   assert.equal(app.get('prayerBoard').parentNode, app.get('prayerDock'));
 });
+
+test('a month without a digitised mosque timetable offers five labelled calculated hours and the original calendar', async () => {
+  const app = setup({ permission: 'prompt', nowISO: '2027-01-03T10:00:00Z' });
+  await settle();
+  const official = {
+    presentation: 'official-calendar', calendar: null,
+    meta: { timezone: 'Europe/Paris', source: { id: 'gmp-calendar', label:'Grande Mosquée de Paris' } },
+    date: { gregorian: { date: '03-01-2027' } }
+  };
+  const respond = async data => {
+    app.prayerRequests().at(-1).resolve({ok:true,status:200,json:async()=>({code:200,data})});
+    await settle();
+  };
+  await respond(official);
+  assert.equal(app.prayerRequests().at(-1).body.method, 'mwl');
+  await respond({timings:{Fajr:'06:50',Dhuhr:'12:50',Asr:'14:50',Maghrib:'17:06',Isha:'18:40'},
+    meta:{timezone:'Europe/Paris',source:{id:'aladhan-mwl',label:'Horaires calculés · Ligue islamique mondiale'}},date:official.date});
+  assert.equal(app.get('prayerSchedule').children.length, 5);
+  assert.match(app.get('prayerHint').textContent, /Calcul MWL/);
+  assert.match(app.get('prayerSource').textContent, /Horaires calculés/);
+  await app.emit(app.get('prayerMethod'), 'click');
+  const count = app.prayerRequests().length;
+  assert.equal(app.prayerRequests().at(-1).body.method, undefined);
+  await respond(official);
+  assert.equal(app.prayerRequests().length, count, 'The family can explicitly stay on the mosque calendar');
+  assert.match(app.get('prayerSource').textContent, /Grande Mosquée/);
+});

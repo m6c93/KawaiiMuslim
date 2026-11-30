@@ -698,7 +698,19 @@
         if (place.kind === "manual") savePrayerPlace(place);
         renderOfficialPrayerCalendar(data, place, date);
         if (closeAfterCity && prayerHouse.open && !prayerEditing) prayerHouse.close();
-        return;
+        if (place.officialOnly || place.calculated) return;
+        // A poster has no machine-readable times. Keep it available while loading
+        // a separately attributed MWL schedule for the compact board.
+        try {
+          var alternative = await fetchPrayerDate(Object.assign({}, place, { calculated: true }), date, controller.signal);
+          if (requestId !== prayerRequestId || timeParts("Europe/Paris").date !== date) return;
+          if (!alternative.meta || alternative.meta.timezone !== "Europe/Paris" ||
+              !alternative.meta.source || alternative.meta.source.id !== "aladhan-mwl" ||
+              !Object.keys(prayerNames).every(function (key) { return cleanPrayerTime(alternative.timings && alternative.timings[key]); })) return;
+          data = alternative;
+          place.calculated = true;
+          if (prayerCalendar) prayerCalendar.hidden = true;
+        } catch { return; }
       }
       if (!["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].every(function (key) { return cleanPrayerTime(data.timings && data.timings[key]); })) throw new Error("invalid_timings");
       place.timeZone = data.meta && data.meta.timezone;
@@ -865,8 +877,6 @@
       prayerAutomatic = false;
       var legacyPlace = { kind: "manual", city: savedCity, label: savedCity };
       loadPrayerTimes(legacyPlace);
-    } else if (mode === "auto") {
-      locatePrayer();
     } else {
       // A labelled Paris timetable is useful immediately; GPS is always available on request.
       var selection = prayerRequestId;
@@ -874,6 +884,7 @@
         if (selection !== prayerRequestId || prayerEditing) return;
         loadPrayerTimes({ kind: "reference", label: "Paris", cityId: "fr:75056", latitude: 48.8566, longitude: 2.3522, timeZone: "Europe/Paris" });
       };
+      if (mode === "auto" && navigator.geolocation && !navigator.permissions) { locatePrayer(); return; }
       if (mode === "off" || !navigator.permissions || !navigator.geolocation) { showReference(); return; }
       var permissionTimeout = setTimeout(showReference, 800);
       navigator.permissions.query({ name: "geolocation" }).then(function (permission) {
@@ -986,7 +997,8 @@
   if (prayerMore) prayerMore.addEventListener("click", function () { openPrayerHouse(prayerMore); });
   if (prayerMethod) prayerMethod.addEventListener("click", function () {
     if (!prayerLocation) return;
-    loadPrayerTimes(Object.assign({}, prayerLocation, { calculated: !prayerLocation.calculated }));
+    var returnToMosque = Boolean(prayerLocation.calculated);
+    loadPrayerTimes(Object.assign({}, prayerLocation, { calculated: !returnToMosque, officialOnly: returnToMosque }));
   });
   if (prayerMimi) prayerMimi.addEventListener("click", listenToPrayer);
   if (prayerHouse) {
