@@ -50,6 +50,8 @@ function element(id, tagName = 'div') {
     removeChild(child) { this.children = this.children.filter(item => item !== child); child.parentNode = null; return child; },
     remove() { if (this.parentNode) this.parentNode.removeChild(this); },
     focus() {},
+    showModal() { this.open = true; },
+    close() { this.open = false; this.dispatchEvent({ type: 'close' }); },
     querySelector(selector) { return this.querySelectorAll(selector)[0] || null; },
     querySelectorAll(selector) {
       const found = [];
@@ -77,7 +79,7 @@ async function settle() {
   for (let i = 0; i < 12; i++) await Promise.resolve();
 }
 
-function setup({ stored = {}, geolocation = true, permission = 'prompt', inactiveFrame = false,
+function setup({ stored = {}, geolocation = true, permission = 'granted', inactiveFrame = false,
   authenticated = false, blockedRewardStorage = false, blockedCompletionWrite = false,
   childId = 'child-test', nowISO = '2026-11-26T12:00:00Z' } = {}) {
   let now = Date.parse(nowISO);
@@ -258,7 +260,18 @@ function setup({ stored = {}, geolocation = true, permission = 'prompt', inactiv
     typeCity, answerSearch, suggestionButtons, submitFreeCity };
 }
 
-test('a new guest requests their position and never loads the former Casablanca default', async () => {
+async function manualCityEditor() {
+  const app = setup({ geolocation: false });
+  await settle();
+  assert.equal(app.prayerRequests()[0].body.cityId, 'fr:75056');
+  await app.answer();
+  assert.equal(app.get('prayerCityLabel').textContent, 'Paris');
+  await app.emit(app.get('prayerCityButton'), 'click');
+  app.requests.length = 0; // The following assertions cover requests issued by the city picker.
+  return app;
+}
+
+test('a new guest who already granted GPS requests their position and never loads the former Casablanca default', async () => {
   const app = setup();
   await settle();
   assert.equal(app.gps.length, 1);
@@ -291,9 +304,8 @@ test('GPS success posts coordinates privately to the same-origin endpoint and re
 });
 
 test('the five verified daily times stay in order and identify the current and next prayer', async () => {
-  const app = setup();
+  const app = setup({ permission: 'prompt' });
   await settle();
-  await app.position();
   assert.equal(app.get('prayerSchedule').hidden, true);
   assert.equal(app.get('prayerSchedule').children.length, 0);
   await app.answer();
@@ -306,8 +318,6 @@ test('the five verified daily times stay in order and identify the current and n
   assert.equal(app.get('prayerDate').textContent, 'Jeudi 26 novembre');
 
   await app.advance(2 * 60 * 60 * 1000);
-  await app.position();
-  await app.answer();
   assert.deepEqual(schedule.children.map(slot => slot.dataset.state), ['other', 'other', 'current', 'next', 'other']);
   assert.deepEqual(schedule.children.map(slot => slot.getAttribute('aria-current')), [null, null, 'time', null, null]);
   await app.city('Rabat, Maroc');
@@ -349,8 +359,8 @@ test('an unresponsive native location request eventually releases the location c
 });
 
 test('a browser without GPS offers manual city selection', async () => {
-  const app = setup({ geolocation: false });
-  await settle();
+  const app = await manualCityEditor();
+  await app.emit(app.get('prayerLocateButton'), 'click');
   assert.equal(app.get('prayerCityForm').hidden, false);
   assert.ok(app.get('prayerStatus').textContent.trim());
   assert.equal(app.get('prayerApproxButton').hidden, false);
@@ -419,7 +429,8 @@ test('resume does not ask again after location permission was refused', async ()
   const reloaded = setup({ stored: Object.fromEntries(app.storage) });
   await settle();
   assert.equal(reloaded.gps.length, 0);
-  assert.equal(reloaded.get('prayerCityForm').hidden, false);
+  assert.equal(reloaded.get('prayerCityForm').hidden, true);
+  assert.equal(reloaded.prayerRequests().at(-1).body.cityId, 'fr:75056');
 });
 
 test('the location button lets a manual-city user switch back to GPS', async () => {
@@ -466,12 +477,17 @@ test('a short trip to another section does not permanently stop prayer refreshes
   await settle();
   await app.position();
   await app.answer();
+  const before = app.get('prayerHint').textContent;
   await app.advance(10000);
   await app.emit(app.document, 'km-app-inactive');
   await app.advance(10000);
   await app.emit(app.document, 'km-app-active');
   await app.advance(60000);
-  assert.ok(app.prayerRequests().length >= 2, 'The minute refresh must resume after returning to the home section');
+  assert.equal(app.prayerRequests().length, 1, 'The verified timetable is reused on the same day');
+  assert.equal(app.get('prayerSchedule').children.length, 5);
+  assert.ok(before);
+  await app.advance(300000);
+  assert.ok(app.gps.length >= 2, 'Returning to the home section must resume location refreshes');
 });
 
 for (const pending of ['GPS', 'timings']) {
@@ -634,8 +650,7 @@ test('a delayed city suggestion cannot replace a city already submitted by the u
 });
 
 test('an unavailable city estimation service keeps the manual fallback usable', async () => {
-  const app = setup({ geolocation: false });
-  await settle();
+  const app = await manualCityEditor();
   const saved = [...app.storage];
   await app.suggest();
   await app.answerCity(undefined, { error: 'city_unavailable' }, false);
@@ -769,8 +784,7 @@ async function selectSaintDenis(app) {
 }
 
 test('city searches wait for three characters and debounce quick typing to the final query', async () => {
-  const app = setup({ geolocation: false });
-  await settle();
+  const app = await manualCityEditor();
   await app.typeCity('Sa');
   await app.advance(500);
   assert.equal(app.searchRequests().length, 0);
@@ -796,8 +810,7 @@ test('city searches wait for three characters and debounce quick typing to the f
 });
 
 test('submitting an ambiguous name asks the user to choose a city without selecting the first result', async () => {
-  const app = setup({ geolocation: false });
-  await settle();
+  const app = await manualCityEditor();
   const saved = [...app.storage];
   await app.typeCity('Saint Denis');
   await app.emit(app.get('prayerCityForm'), 'submit');
@@ -853,8 +866,7 @@ test('an explicit city choice uses coordinates and persists across refreshes and
 });
 
 test('an old city-search response cannot replace results for a newer query', async () => {
-  const app = setup({ geolocation: false });
-  await settle();
+  const app = await manualCityEditor();
   await app.typeCity('Saint Denis');
   await app.advance(350);
   const oldSearch = app.searchRequests()[0];
@@ -887,8 +899,7 @@ for (const action of ['cancel', 'GPS']) {
 }
 
 test('editing a selected city discards its coordinates before a free-text submission', async () => {
-  const app = setup({ geolocation: false });
-  await settle();
+  const app = await manualCityEditor();
   await selectSaintDenis(app);
   await app.answer();
   await app.emit(app.get('prayerCityButton'), 'click');
@@ -908,8 +919,7 @@ test('editing a selected city discards its coordinates before a free-text submis
 });
 
 test('unresolved free text preserves the last confirmed city until valid timings are returned', async () => {
-  const app = setup({ geolocation: false });
-  await settle();
+  const app = await manualCityEditor();
   await selectSaintDenis(app);
   await app.answer();
   const confirmed = Object.fromEntries(app.storage);
@@ -958,8 +968,7 @@ test('an ambiguous legacy city opens department choices without saving an arbitr
 
 for (const available of [true, false]) {
   test(`free-text submission still loads prayer times when city search ${available ? 'has no results' : 'is unavailable'}`, async () => {
-    const app = setup({ geolocation: false });
-    await settle();
+    const app = await manualCityEditor();
     await app.typeCity('Montreuil, France');
     await app.emit(app.get('prayerCityForm'), 'submit');
     await app.answerSearch([], undefined, available);
@@ -971,8 +980,7 @@ for (const available of [true, false]) {
 }
 
 test('the other-countries control switches the explicit search scope and can return to France', async () => {
-  const app = setup({ geolocation: false });
-  await settle();
+  const app = await manualCityEditor();
   await app.typeCity('Rabat');
   await app.advance(350);
   assert.equal(app.searchRequests().at(-1).body.scope, 'fr');
@@ -1027,3 +1035,63 @@ for (const hasCurrentPoster of [true, false]) {
     }
   });
 }
+
+test('a guest without location permission sees a labelled Paris timetable and can choose another city', async () => {
+  const app = setup({ permission: 'prompt' });
+  await settle();
+  assert.equal(app.gps.length, 0);
+  assert.equal(app.prayerRequests()[0].body.cityId, 'fr:75056');
+  await app.answer();
+  assert.equal(app.get('prayerCityLabel').textContent, 'Paris');
+  assert.equal(app.get('prayerSchedule').children.length, 5);
+  assert.equal(app.storage.has('km-prayer-place:v1'), false);
+  await app.emit(app.get('prayerCityButton'), 'click');
+  assert.equal(app.get('prayerHouse').open, true);
+  assert.equal(app.get('prayerCityForm').hidden, false);
+});
+
+test('Mimi follows the next prayer and an announcement is played only on a tap', async () => {
+  const app = setup({ permission: 'prompt', nowISO: '2026-11-26T15:48:00Z' });
+  const calls = [];
+  app.window.KMPrayerVoice = { stop() {}, play: async clips => { calls.push([...clips]); } };
+  await settle();
+  await app.answer();
+  assert.equal(app.get('prayerHint').textContent, 'Maghrib dans 10 min');
+  assert.equal(app.get('prayerMimi').parentNode, app.get('prayerSchedule').children[3]);
+  assert.equal(calls.length, 0);
+  await app.emit(app.get('prayerMimi'), 'click');
+  assert.deepEqual(calls, [['next-Maghrib', 'in-10', 'prepare']]);
+  await app.emit(app.get('prayerMimi'), 'click');
+  assert.equal(app.get('prayerMimi').getAttribute('aria-pressed'), 'false');
+  await app.advance(13 * 60000);
+  assert.equal(app.get('prayerHint').textContent, 'Maghrib a commencé il y a 3 min');
+  assert.equal(app.get('prayerMimi').parentNode, app.get('prayerSchedule').children[4]);
+  assert.equal(app.prayerRequests().length, 1);
+});
+
+test('after Icha tomorrow’s own Fajr is announced while today’s five times stay on screen', async () => {
+  const app = setup({ permission: 'prompt', nowISO: '2026-11-26T22:04:00Z' });
+  await settle();
+  await app.answer();
+  assert.equal(app.prayerRequests().at(-1).body.date, '2026-11-27');
+  assert.equal(app.get('prayerHint').textContent, 'Demain · Fajr');
+  await app.answer(undefined, { date: '27-11-2026', timings: { Fajr: '06:49' } });
+  assert.equal(app.get('prayerHint').textContent, 'Demain · Fajr à 06:49');
+  assert.equal(app.get('prayerSchedule').children[0].querySelector('strong').textContent, '06:47');
+  await app.advance(56 * 60000);
+  assert.equal(app.get('prayerSchedule').hidden, true, 'Yesterday must not be shown during rollover');
+  await app.answer(undefined, { date: '27-11-2026' });
+  assert.equal(app.get('prayerDate').textContent, 'Vendredi 27 novembre');
+});
+
+test('the full-size view uses the same board and returns it to the home on close', async () => {
+  const app = setup({ permission: 'prompt' });
+  await settle();
+  await app.answer();
+  await app.emit(app.get('prayerExpand'), 'click');
+  assert.equal(app.get('prayerHouse').open, true);
+  assert.equal(app.get('prayerBoard').parentNode, app.get('prayerHouseBoard'));
+  await app.emit(app.get('prayerClose'), 'click');
+  assert.equal(app.get('prayerHouse').open, false);
+  assert.equal(app.get('prayerBoard').parentNode, app.get('prayerDock'));
+});

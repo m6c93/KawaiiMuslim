@@ -298,7 +298,7 @@ test('the official image transcription preserves verified values on 10, 17 and 3
 
 test('Paris stays with the official source after a month change and never substitutes calculated times', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => ({ ok: false, status: 503 }));
-  for (const date of ['2026-10-31', '2026-12-01', '2025-11-26', '2027-11-26']) {
+  for (const date of ['2026-10-31', '2027-01-01', '2025-11-26', '2027-11-26']) {
     const response = await invoke({ body: chosenCity('75056', date) });
     assert.equal(response.code, 200);
     assert.equal(response.body.data.meta.source.id, 'gmp-calendar');
@@ -371,4 +371,28 @@ test('an ambiguous older preference requires a commune choice and never guesses 
     assertPrivate(response);
   }
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('December uses the newly published Paris timetable through the final day', async t => {
+  t.mock.method(globalThis, 'fetch', () => assert.fail('Verified dates are available locally'));
+  const expectations = [
+    ['2026-12-01', ['06:44','12:45','14:37','16:59','18:26']],
+    ['2026-12-15', ['06:57','12:51','14:37','16:57','18:24']],
+    ['2026-12-31', ['07:04','12:59','14:46','17:06','18:33']]
+  ];
+  for (const [date, times] of expectations) {
+    const response = await invoke({body: chosenCity('93066', date)});
+    assert.equal(response.body.data.meta.source.validUntil, '2026-12-31');
+    assert.deepEqual(Object.values(response.body.data.timings), times);
+  }
+});
+
+test('calculated hours for an untranscribed Paris month require the explicit method choice', async t => {
+  const date = '2027-01-03';
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(new URL(url).hostname, 'api.aladhan.com');
+    return upstream(payload('03-01-2027'));
+  });
+  const response = await invoke({body: {...chosenCity('75056', date), method:'mwl'}});
+  assert.equal(response.body.data.meta.source.id, 'aladhan-mwl');
 });

@@ -13,7 +13,7 @@ function copyWorkshopFields(from,to){
   if(from?.searchParams.has(key))to.searchParams.set(key,from.searchParams.get(key));
  }
 }
-function source(item,workshopUrl){const u=new URL(item[2],location.href);u.searchParams.set('kmShell','1');if(item[0]==='workshop')copyWorkshopFields(workshopUrl,u);if(item[0]==='today')u.searchParams.set('v','prayer-geolocation-1');if(guest)u.searchParams.set('guest','1');for(const name of ['preview','theme'])if(params.has(name))u.searchParams.set(name,params.get(name));return u}
+function source(item,workshopUrl){const u=new URL(item[2],location.href);u.searchParams.set('kmShell','1');if(item[0]==='workshop')copyWorkshopFields(workshopUrl,u);if(item[0]==='today')u.searchParams.set('v','family-prayer-strip-1');if(guest)u.searchParams.set('guest','1');for(const name of ['preview','theme'])if(params.has(name))u.searchParams.set(name,params.get(name));return u}
 function externalAccount(url){return /\/(?:Connexion|Inscription|Compte|Profils|MFA)\.dc(?:\.html)?$/i.test(url.pathname)}
 function notice(message,error=false){status.querySelector('span').textContent=message;status.hidden=!message;retry.hidden=!error}
 function markNav(){const index=items.findIndex(i=>i[0]===active);document.body.dataset.kmSection=active||wanted||'today';const nav=document.querySelector('.km-app-nav');if(!nav)return;nav.style.setProperty('--km-nav-index',Math.max(0,index));nav.querySelectorAll('a[data-km-nav-index]').forEach(a=>{const key=items[Number(a.dataset.kmNavIndex)][0];if(key===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.classList.toggle('is-pending',key===wanted&&wanted!==active)})}
@@ -87,7 +87,7 @@ navigate(initial,{historyMode:'replace',anchor:params.get('anchor')||'',workshop
       if(/^\/applications\/mimi(?:\/(?:index(?:\.html)?)?)?\/?$/i.test(win.location.pathname))return 'game';
       if(/^\/(?:applications\/salah|prophetes)(?:\/(?:index(?:\.html)?)?)?\/?$/i.test(win.location.pathname))return 'activity';
       // The invocation dialog owns its close control and must fill the visible app.
-      if(doc.querySelector('#duaPractice[open]'))return 'activity';
+      if(doc.querySelector('#duaPractice[open],#prayerHouse[open]'))return 'activity';
       if(/^\/Coloriage\.dc(?:\.html)?$/i.test(win.location.pathname))return 'coloring';
       if(/^\/Atelier\.dc(?:\.html)?$/i.test(win.location.pathname)&&
          doc.querySelector('#artViewer[open],#scanModal:not([hidden])'))return 'coloring';
@@ -136,7 +136,7 @@ navigate(initial,{historyMode:'replace',anchor:params.get('anchor')||'',workshop
     const frame=event.target;
     if(frame.matches?.('iframe.km-app-view')){
       try{
-        const dialogs=frame.contentDocument?.querySelectorAll('#artViewer,#scanModal,#duaPractice');
+        const dialogs=frame.contentDocument?.querySelectorAll('#artViewer,#scanModal,#duaPractice,#prayerHouse');
         if(dialogs?.length){
           const observer=new MutationObserver(sync);
           dialogs.forEach(dialog=>observer.observe(dialog,{attributes:true,attributeFilter:['open','hidden']}));

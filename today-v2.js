@@ -31,6 +31,26 @@
   var prayerCountdown = document.getElementById("prayerCountdown");
   var prayerDone = document.getElementById("prayerDone");
   var prayerReward = document.getElementById("prayerReward");
+  var prayerBoard = document.getElementById("prayerBoard");
+  var prayerDock = document.getElementById("prayerDock");
+  var prayerHouse = document.getElementById("prayerHouse");
+  var prayerHouseBoard = document.getElementById("prayerHouseBoard");
+  var prayerHouseCity = document.getElementById("prayerHouseCity");
+  var prayerExpand = document.getElementById("prayerExpand");
+  var prayerMimi = document.getElementById("prayerMimi");
+  var prayerNoteRow = document.getElementById("prayerNoteRow");
+  var prayerHint = document.getElementById("prayerHint");
+  var prayerMore = document.getElementById("prayerMore");
+  var prayerSpoken = document.getElementById("prayerSpoken");
+  var prayerDay = null;
+  var prayerTomorrow = null;
+  var prayerMethod = document.getElementById("prayerMethod");
+  var prayerMessage = "";
+  var prayerClips = [];
+  var prayerVoiceRequest = 0;
+  var prayerSpeech = null;
+  var prayerOpener = null;
+  var closeAfterCity = false;
   var activeChildId = "";
   var activeProfileKey = "family";
   var currentPrayer = null;
@@ -134,7 +154,9 @@
 
   function savePrayerPlace(place) {
     // Only a deliberately chosen city is remembered. Device GPS is never saved.
-    prayerPreference("km-prayer-place:v1", JSON.stringify(Object.assign({ version: 1 }, place)));
+    var saved = Object.assign({ version: 1 }, place);
+    delete saved.calculated;
+    prayerPreference("km-prayer-place:v1", JSON.stringify(saved));
     prayerPreference(prayerStorageKey(), place.label);
     prayerMode("manual");
   }
@@ -250,6 +272,7 @@
   function setCityEditor(open, focus) {
     if (!prayerCityForm) return;
     prayerCityForm.hidden = !open;
+    if (prayerHouseCity) prayerHouseCity.setAttribute("aria-expanded", String(open));
     prayerCityButton.setAttribute("aria-expanded", String(open));
     if (open) {
       var savedPlace = savedPrayerPlace();
@@ -291,6 +314,15 @@
 
   function resetPrayer(message, label) {
     currentPrayer = null;
+    prayerDay = null;
+    if (prayerTomorrow && prayerTomorrow.controller) prayerTomorrow.controller.abort();
+    prayerTomorrow = null;
+    stopPrayerVoice();
+    prayerMessage = "";
+    prayerMethod.hidden = true;
+    prayerMimi.hidden = true;
+    prayerMore.hidden = true;
+    prayerHint.textContent = message;
     prayerDone.hidden = true;
     prayerReward.textContent = "";
     prayerCountdown.textContent = "";
@@ -317,6 +349,7 @@
       }
     }
     prayerCityLabel.textContent = displayLabel;
+    prayerHouseCity.textContent = displayLabel + " · Modifier";
     prayerCityLabel.title = fullLabel;
     prayerCityButton.title = fullLabel;
     prayerCityButton.setAttribute("aria-label", fullLabel + " — Modifier la ville");
@@ -333,29 +366,124 @@
 
   function renderPrayerSchedule(schedule, active, next) {
     if (!prayerSchedule) return;
-    var icons = { Fajr: "wb_twilight", Dhuhr: "light_mode", Asr: "wb_sunny", Maghrib: "wb_twilight", Isha: "dark_mode" };
-    prayerSchedule.textContent = "";
-    schedule.forEach(function (item) {
-      var slot = document.createElement("li");
-      slot.className = "prayer-slot";
+    if (!prayerSchedule.children.length) {
+      schedule.forEach(function (item) {
+        var slot = document.createElement("li");
+        slot.className = "prayer-slot";
+        var state = document.createElement("span");
+        state.className = "prayer-sr";
+        var name = document.createElement("span");
+        name.className = "prayer-slot-name";
+        name.textContent = item.name;
+        var time = document.createElement("strong");
+        time.className = "prayer-slot-time";
+        slot.append(state, name, time);
+        prayerSchedule.appendChild(slot);
+      });
+    }
+    schedule.forEach(function (item, index) {
+      var slot = prayerSchedule.children[index];
       slot.dataset.state = active && item.key === active.key ? "current" : next && item.key === next.key ? "next" : "other";
       if (slot.dataset.state === "current") slot.setAttribute("aria-current", "time");
-      var icon = document.createElement("span");
-      icon.className = "material-symbols-rounded prayer-slot-icon";
-      icon.setAttribute("aria-hidden", "true");
-      icon.textContent = icons[item.key];
-      var name = document.createElement("span");
-      name.className = "prayer-slot-name";
-      name.textContent = item.name;
-      var time = document.createElement("strong");
-      time.className = "prayer-slot-time";
-      time.textContent = item.label;
-      slot.appendChild(icon);
-      slot.appendChild(name);
-      slot.appendChild(time);
-      prayerSchedule.appendChild(slot);
+      else slot.removeAttribute("aria-current");
+      slot.children[0].textContent = slot.dataset.state === "next" ? "Prochaine prière, " : "";
+      slot.children[2].textContent = item.label;
+      if (slot.dataset.state === "next" && prayerMimi.parentNode !== slot) slot.appendChild(prayerMimi);
     });
+    if (!next && prayerMimi.parentNode !== prayerNoteRow) prayerNoteRow.appendChild(prayerMimi);
+    prayerMimi.hidden = false;
     prayerSchedule.hidden = false;
+  }
+
+  function openPrayerHouse(opener) {
+    if (!prayerHouse.open) {
+      prayerOpener = opener;
+      prayerHouseBoard.appendChild(prayerBoard);
+      prayerHouse.showModal();
+      document.getElementById("prayerClose").focus();
+    }
+  }
+
+  function stopPrayerVoice() {
+    prayerVoiceRequest++;
+    if (window.KMPrayerVoice) window.KMPrayerVoice.stop();
+    var speaking = prayerSpeech;
+    prayerSpeech = null;
+    if (speaking && window.speechSynthesis) window.speechSynthesis.cancel();
+    prayerMimi.setAttribute("aria-pressed", "false");
+    prayerSpoken.hidden = true;
+  }
+
+  function devicePrayerVoice() {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      stopPrayerVoice();
+      prayerSpoken.textContent = prayerMessage;
+      prayerSpoken.hidden = false;
+      return;
+    }
+    var voice = new window.SpeechSynthesisUtterance(prayerMessage);
+    var french = window.speechSynthesis.getVoices().filter(function (v) { return /^fr(?:-|_)/i.test(v.lang); });
+    voice.lang = "fr-FR";
+    voice.voice = french.find(function (v) { return /Aurélie|Amélie|Audrey|Marie|Denise|Julie|Hortense/i.test(v.name); }) || french[0] || null;
+    voice.rate = 0.94;
+    voice.pitch = 1.12;
+    prayerSpeech = voice;
+    prayerMimi.setAttribute("aria-pressed", "true");
+    voice.onend = function () { if (prayerSpeech === voice) stopPrayerVoice(); };
+    voice.onerror = function () {
+      if (prayerSpeech !== voice) return;
+      stopPrayerVoice();
+      prayerSpoken.textContent = prayerMessage;
+      prayerSpoken.hidden = false;
+    };
+    window.speechSynthesis.speak(voice);
+  }
+
+  function listenToPrayer() {
+    if (prayerMimi.getAttribute("aria-pressed") === "true") { stopPrayerVoice(); return; }
+    if (!prayerMessage) return;
+    var request = ++prayerVoiceRequest;
+    prayerSpoken.hidden = true;
+    prayerMimi.setAttribute("aria-pressed", "true");
+    if (!window.KMPrayerVoice) { devicePrayerVoice(); return; }
+    window.KMPrayerVoice.play(prayerClips, stopPrayerVoice).catch(function () {
+      if (request === prayerVoiceRequest) devicePrayerVoice();
+    });
+  }
+
+  function clockClips(label) {
+    var parts = label.split(":").map(Number);
+    return parts[1] === 0 ? ["hour-" + parts[0]] : ["hour-" + parts[0], "minute-" + parts[1]];
+  }
+
+  function updatePrayerHint(clock, active, next) {
+    var elapsed = active ? clock.minutes - active.minutes : Infinity;
+    var recent = elapsed >= 0 && elapsed <= 10;
+    var hint, spoken;
+    if (next) {
+      var minutes = next.minutes - clock.minutes;
+      prayerClips = ["next-" + next.key].concat(minutes <= 10 ? ["in-" + minutes, "prepare"] : clockClips(next.label));
+      hint = minutes <= 60 ? next.name + " dans " + minutes + " min" : "Prochaine prière · " + next.name + " à " + next.label;
+      spoken = minutes <= 60
+        ? "La prochaine prière, c’est " + next.name + ", dans " + minutes + (minutes === 1 ? " minute." : " minutes.")
+        : "La prochaine prière, c’est " + next.name + ", à " + next.label.replace(":", " heures ") + ".";
+      if (minutes <= 10) spoken += " On prépare le tapis ensemble ?";
+    } else {
+      var fajr = prayerTomorrow && prayerTomorrow.time;
+      prayerClips = ["tomorrow"].concat(fajr ? clockClips(fajr) : []);
+      hint = "Demain · Fajr" + (fajr ? " à " + fajr : "");
+      spoken = "La prochaine prière, c’est Fajr, demain" + (fajr ? " à " + fajr.replace(":", " heures ") : "") + ".";
+    }
+    if (recent) {
+      prayerClips.unshift("now-" + active.key);
+      hint = elapsed ? active.name + " a commencé il y a " + elapsed + " min" : "C’est l’heure de " + active.name;
+      spoken = "C’est l’heure de " + active.name + ". " + spoken;
+    }
+    prayerHint.textContent = hint + (prayerLocation && prayerLocation.calculated ? " · Calcul MWL" : "");
+    prayerMore.hidden = true;
+    prayerMessage = spoken;
+    prayerMimi.setAttribute("aria-label", "Écouter Aya · " + hint);
+    prayerMimi.title = "Écouter Aya";
   }
 
   function prayerVisible() {
@@ -443,6 +571,10 @@
       prayerStatus.textContent = "Le calendrier de ce mois n’est pas encore disponible dans l’application. Consulte les horaires actualisés sur le site de la mosquée.";
     }
     if (prayerSource && prayerSource.firstChild) prayerSource.firstChild.textContent = "Consulter les horaires de la Grande Mosquée de Paris ↗";
+    prayerHint.textContent = "Horaires du mois · Grande Mosquée de Paris";
+    prayerMore.hidden = false;
+    prayerMethod.textContent = "Afficher les cinq horaires calculés (MWL)";
+    prayerMethod.hidden = false;
     schedulePrayerRefresh();
   }
 
@@ -459,9 +591,15 @@
     var active = started[started.length - 1] || null;
     currentPrayer = active ? { key: active.key, name: active.name, date: clock.date } : null;
 
+    if (place.calculated && data.meta && data.meta.source && data.meta.source.id === "gmp-calendar") delete place.calculated;
+    prayerMethod.hidden = !place.calculated;
+    if (place.calculated) prayerMethod.textContent = "Revenir au calendrier de la mosquée";
+    prayerDay = { data: data, place: place, date: clock.date };
     setPrayerCityLabel(place);
     showPrayerDate(zone);
     renderPrayerSchedule(schedule, active, next);
+    updatePrayerHint(clock, active, next);
+    if (!next) loadTomorrowFajr(place, clock.date);
     prayerStatus.textContent = "";
     renderPrayerSource(data);
     prayerReward.textContent = "";
@@ -483,11 +621,54 @@
 
   function schedulePrayerRefresh() {
     clearTimeout(prayerRefreshTimer);
-    if (prayerVisible() && !prayerEditing && prayerLocation) prayerRefreshTimer = setTimeout(function () {
+    if (!prayerVisible() || prayerEditing || !prayerLocation) return;
+    prayerRefreshTimer = setTimeout(function () {
       if (!prayerVisible() || prayerEditing) return;
-      if (prayerAutomatic && Date.now() - prayerLastLocated >= 300000) locatePrayer();
-      else loadPrayerTimes(prayerLocation);
-    }, Math.max(1000, 60000 - (Date.now() - prayerLastRequest)));
+      if (prayerAutomatic && Date.now() - prayerLastLocated >= 300000) locatePrayer(true);
+      else if (prayerDay && prayerDay.place === prayerLocation && timeParts(prayerLocation.timeZone).date === prayerDay.date) {
+        renderPrayer(prayerDay.data, prayerLocation);
+      } else loadPrayerTimes(prayerLocation);
+    }, 60000 - Date.now() % 60000);
+  }
+
+  async function fetchPrayerDate(place, date, signal) {
+    var query = { date: date };
+    if (Number.isFinite(place.latitude) && Number.isFinite(place.longitude)) {
+      query.latitude = place.latitude;
+      query.longitude = place.longitude;
+      if (/^fr:[0-9A-Z]{5}$/i.test(place.cityId || "")) query.cityId = place.cityId;
+    } else query.city = place.city;
+    if (place.calculated) query.method = "mwl";
+    var response = await fetch("/api/prayer-times", {
+      method: "POST", credentials: "same-origin", cache: "no-store",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(query), signal: signal
+    });
+    var payload = await response.json();
+    if (!response.ok || !payload || Number(payload.code) !== 200 || !payload.data) throw new Error(payload && payload.error || "timings_unavailable");
+    var data = payload.data;
+    if (!data.date || !data.date.gregorian || data.date.gregorian.date !== date.split("-").reverse().join("-")) throw new Error("date_mismatch");
+    return data;
+  }
+
+  async function loadTomorrowFajr(place, today) {
+    var date = new Date(Date.parse(today + "T12:00:00Z") + 86400000).toISOString().slice(0, 10);
+    if (prayerTomorrow && prayerTomorrow.date === date && prayerTomorrow.place === place &&
+        (prayerTomorrow.controller || prayerTomorrow.time || Date.now() - prayerTomorrow.started < 900000)) return;
+    var controller = new AbortController();
+    var lookup = { date: date, place: place, started: Date.now(), controller: controller, time: "" };
+    prayerTomorrow = lookup;
+    var timeout = setTimeout(function () { controller.abort(); }, 18000);
+    try {
+      var data = await fetchPrayerDate(place, date, controller.signal);
+      if (prayerTomorrow !== lookup || !prayerDay || prayerDay.date !== today || place !== prayerLocation) return;
+      var time = cleanPrayerTime(data.timings && data.timings.Fajr);
+      if (time && data.meta && data.meta.timezone === place.timeZone && timeParts(place.timeZone).date === today) {
+        lookup.time = time.label;
+        renderPrayer(prayerDay.data, place);
+      }
+    } catch { /* The five times for today remain available. */ }
+    finally { clearTimeout(timeout); lookup.controller = null; }
   }
 
   async function loadPrayerTimes(place) {
@@ -495,7 +676,7 @@
     prayerLocation = place;
     prayerPending = true;
     prayerLastRequest = Date.now();
-    resetPrayer("Chargement…", place.label);
+    if (!prayerDay || prayerDay.place !== place || prayerDay.date !== timeParts(place.timeZone).date) resetPrayer("Chargement…", place.label);
     var controller = new AbortController();
     prayerController = controller;
     var timeout = setTimeout(function () { controller.abort(); }, 18000);
@@ -504,23 +685,8 @@
       var data;
       // The selected place can have a different calendar day from the device.
       for (var attempt = 0; attempt < 2; attempt++) {
-        var query = { date: date };
-        if (Number.isFinite(place.latitude) && Number.isFinite(place.longitude)) {
-          query.latitude = place.latitude;
-          query.longitude = place.longitude;
-          if (place.kind === "manual" && /^fr:[0-9A-Z]{5}$/i.test(place.cityId || "")) query.cityId = place.cityId;
-        } else query.city = place.city;
-        // Keep the mobile app on its own domain. Location is never put in a URL.
-        var response = await fetch("/api/prayer-times", {
-          method: "POST", credentials: "same-origin", cache: "no-store",
-          headers: { Accept: "application/json", "Content-Type": "application/json" },
-          body: JSON.stringify(query), signal: controller.signal
-        });
-        var payload = await response.json();
+        data = await fetchPrayerDate(place, date, controller.signal);
         if (requestId !== prayerRequestId) return;
-        if (!response.ok || !payload || Number(payload.code) !== 200 || !payload.data) throw new Error(payload && payload.error || "timings_unavailable");
-        data = payload.data;
-        if (!data.date || !data.date.gregorian || data.date.gregorian.date !== date.split("-").reverse().join("-")) throw new Error("date_mismatch");
         var localDate = timeParts(data.meta && data.meta.timezone).date;
         if (localDate === date) break;
         if (attempt === 1) throw new Error("date_mismatch");
@@ -531,15 +697,18 @@
         place.timeZone = "Europe/Paris";
         if (place.kind === "manual") savePrayerPlace(place);
         renderOfficialPrayerCalendar(data, place, date);
+        if (closeAfterCity && prayerHouse.open && !prayerEditing) prayerHouse.close();
         return;
       }
       if (!["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].every(function (key) { return cleanPrayerTime(data.timings && data.timings[key]); })) throw new Error("invalid_timings");
       place.timeZone = data.meta && data.meta.timezone;
       if (place.kind === "manual") savePrayerPlace(place);
       renderPrayer(data, place);
+      if (closeAfterCity && prayerHouse.open && !prayerEditing) prayerHouse.close();
     } catch (error) {
       if (requestId !== prayerRequestId) return;
       resetPrayer("Horaires indisponibles", place.label);
+      prayerMore.hidden = false;
       prayerStatus.textContent = error.message === "location_not_found"
         ? "Cette ville n’a pas été trouvée. Précise son nom et son pays, puis appuie sur « Afficher »."
         : error.message === "location_ambiguous"
@@ -567,24 +736,31 @@
     }
   }
 
-  function locatePrayer() {
+  function locatePrayer(background) {
+    var previous = background === true && prayerDay && prayerLocation && timeParts(prayerLocation.timeZone).date === prayerDay.date ? prayerLocation : null;
     var requestId = cancelPrayerRequest();
     prayerEditing = false;
     setCityEditor(false);
     prayerStarted = true;
     prayerPending = true;
     prayerAutomatic = false;
-    prayerLocation = null;
+    prayerLocation = previous;
     prayerLastRequest = Date.now();
-    resetPrayer("Recherche de ta position…", "Ma position");
+    if (!previous) resetPrayer("Recherche de ta position…", "Ma position");
     setLocateBusy(true);
-    prayerStatus.textContent = "Autorise la localisation pour afficher les horaires près de toi, ou choisis ta ville.";
+    if (!previous) prayerStatus.textContent = "Autorise la localisation pour afficher les horaires près de toi, ou choisis ta ville.";
 
     function fail(error) {
       if (requestId !== prayerRequestId) return;
       cancelPrayerRequest();
+      if (previous && prayerDay && timeParts(previous.timeZone).date === prayerDay.date) {
+        prayerAutomatic = false;
+        renderPrayer(prayerDay.data, previous);
+        return;
+      }
       prayerMode(prayerPreference(prayerStorageKey()) ? "manual" : "off");
       resetPrayer("Choisis ta ville");
+      prayerMore.hidden = false;
       var code = Number(error && error.code);
       var reason = error && error.reason;
       if (code === 1) {
@@ -616,7 +792,11 @@
         prayerMode("auto");
         setCityEditor(false);
         // City-level precision is sufficient; coordinates stay in memory only.
-        loadPrayerTimes({ kind: "auto", label: "Ma position", latitude: Number(latitude.toFixed(3)), longitude: Number(longitude.toFixed(3)) });
+        var place = { kind: "auto", label: "Ma position", latitude: Number(latitude.toFixed(3)), longitude: Number(longitude.toFixed(3)) };
+        if (previous && previous.latitude === place.latitude && previous.longitude === place.longitude) {
+          cancelPrayerRequest();
+          renderPrayer(prayerDay.data, previous);
+        } else loadPrayerTimes(place);
       }, fail, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
     } catch (error) { fail(error); }
   }
@@ -685,17 +865,31 @@
       prayerAutomatic = false;
       var legacyPlace = { kind: "manual", city: savedCity, label: savedCity };
       loadPrayerTimes(legacyPlace);
-    } else if (mode === "off" || mode === "manual") {
-      resetPrayer("Choisis ta ville");
-      setCityEditor(true, false);
-    } else locatePrayer();
+    } else if (mode === "auto") {
+      locatePrayer();
+    } else {
+      // A labelled Paris timetable is useful immediately; GPS is always available on request.
+      var selection = prayerRequestId;
+      var showReference = function () {
+        if (selection !== prayerRequestId || prayerEditing) return;
+        loadPrayerTimes({ kind: "reference", label: "Paris", cityId: "fr:75056", latitude: 48.8566, longitude: 2.3522, timeZone: "Europe/Paris" });
+      };
+      if (mode === "off" || !navigator.permissions || !navigator.geolocation) { showReference(); return; }
+      var permissionTimeout = setTimeout(showReference, 800);
+      navigator.permissions.query({ name: "geolocation" }).then(function (permission) {
+        clearTimeout(permissionTimeout);
+        if (selection !== prayerRequestId || prayerEditing) return;
+        if (permission.state === "granted" && prayerVisible()) locatePrayer();
+        else showReference();
+      }).catch(function () { clearTimeout(permissionTimeout); showReference(); });
+    }
   }
 
   function resumePrayer() {
     if (!prayerInitialized || !prayerVisible() || prayerPending || prayerEditing) return;
     if (!prayerStarted) { startPrayer(); return; }
     if (Date.now() - prayerLastRequest < 60000) { schedulePrayerRefresh(); return; }
-    if (prayerAutomatic) locatePrayer();
+    if (prayerAutomatic) locatePrayer(true);
     else if (prayerLocation) loadPrayerTimes(prayerLocation);
   }
 
@@ -777,13 +971,47 @@
     }
   }
 
-  if (prayerCityButton) prayerCityButton.addEventListener("click", function () {
+  function editPrayerCity(event) {
     var wasPending = prayerPending;
     cancelPrayerRequest();
     prayerEditing = true;
+    if (!prayerHouse.open) closeAfterCity = true;
     if (wasPending) resetPrayer("Choisis ta ville", prayerLocation && prayerLocation.label);
+    openPrayerHouse(event.currentTarget);
     setCityEditor(true, true);
+  }
+  if (prayerCityButton) prayerCityButton.addEventListener("click", editPrayerCity);
+  if (prayerHouseCity) prayerHouseCity.addEventListener("click", editPrayerCity);
+  if (prayerExpand) prayerExpand.addEventListener("click", function () { openPrayerHouse(prayerExpand); });
+  if (prayerMore) prayerMore.addEventListener("click", function () { openPrayerHouse(prayerMore); });
+  if (prayerMethod) prayerMethod.addEventListener("click", function () {
+    if (!prayerLocation) return;
+    loadPrayerTimes(Object.assign({}, prayerLocation, { calculated: !prayerLocation.calculated }));
   });
+  if (prayerMimi) prayerMimi.addEventListener("click", listenToPrayer);
+  if (prayerHouse) {
+    document.getElementById("prayerClose").addEventListener("click", function () { prayerHouse.close(); });
+    prayerHouse.addEventListener("close", function () {
+      closeAfterCity = false;
+      stopPrayerVoice();
+      prayerDock.appendChild(prayerBoard);
+      if (prayerEditing || !prayerCityForm.hidden) {
+        setCityEditor(false);
+        prayerEditing = false;
+        if (prayerLocation && !prayerPending) {
+          if (!prayerDay) loadPrayerTimes(prayerLocation);
+          else resumePrayer();
+        }
+      }
+      if (prayerOpener && !prayerOpener.hidden) prayerOpener.focus();
+      else prayerExpand.focus();
+    });
+    document.addEventListener("km-app-inactive", function () {
+      stopPrayerVoice();
+      if (prayerHouse.open) prayerHouse.close();
+    });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stopPrayerVoice(); });
+  }
   if (prayerLocateButton) prayerLocateButton.addEventListener("click", locatePrayer);
   if (prayerApproxButton) prayerApproxButton.addEventListener("click", estimatePrayerCity);
   if (prayerRetryButton) prayerRetryButton.addEventListener("click", function () {
@@ -797,6 +1025,7 @@
     cancelPrayerRequest();
     prayerEditing = false;
     setCityEditor(false);
+    if (closeAfterCity && prayerHouse.open) prayerHouse.close();
     if (prayerLocation) loadPrayerTimes(prayerLocation);
     else if (wasPending) resetPrayer("Choisis ta ville");
   });

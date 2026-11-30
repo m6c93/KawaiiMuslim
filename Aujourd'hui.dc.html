@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./km-bottom-nav.css?v=continuous-1">
   <link rel="stylesheet" href="./today-v2.css?v=paris-calendar-memory-6">
   <link rel="stylesheet" href="./today-child-home.css?v=weekly-cover-2">
-  <link rel="stylesheet" href="./prayer-card.css?v=calm-prayers-1">
+  <link rel="stylesheet" href="./prayer-card.css?v=family-strip-1">
   <script src="./km-bottom-nav.js?v=continuous-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -48,6 +48,60 @@
     </header>
 
     <main class="child-home">
+      <section class="prayer-card child-prayer" id="prayerCard" aria-labelledby="prayerHeading">
+        <div class="prayer-strip-header">
+          <h2 id="prayerHeading">Horaires de prière</h2>
+          <button class="prayer-place-button" id="prayerCityButton" type="button" aria-controls="prayerCityForm" aria-expanded="false" aria-haspopup="dialog">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="prayerCityLabel">Choisir ma ville</span>
+          </button>
+          <button class="prayer-expand" id="prayerExpand" type="button" aria-haspopup="dialog" aria-controls="prayerHouse" aria-label="Ouvrir le mode maison" title="Mode maison">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+          </button>
+        </div>
+        <div id="prayerDock">
+          <div id="prayerBoard">
+            <ol class="prayer-schedule" id="prayerSchedule" aria-label="Les cinq horaires de prière" hidden></ol>
+            <div class="prayer-band-note" id="prayerNoteRow">
+              <button class="prayer-mimi" id="prayerMimi" type="button" hidden aria-label="Écouter Aya"><img src="brand/assets/mascot-nour.png" width="32" height="27" alt="Mimi"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m2 6 3 0 3-3v10l-3-3H2zM11 5q3 3 0 6"/></svg></button>
+              <p id="prayerHint">Chargement des horaires…</p>
+              <button class="prayer-text-action" id="prayerMore" type="button" hidden>Voir les détails</button>
+            </div>
+            <p class="prayer-spoken" id="prayerSpoken" role="status" hidden></p>
+          </div>
+        </div>
+        <dialog id="prayerHouse" aria-labelledby="prayerHouseTitle">
+          <div class="prayer-house-body">
+            <header class="prayer-house-header">
+              <div><h2 id="prayerHouseTitle">Mode maison</h2><p id="prayerDate" hidden></p></div>
+              <button class="prayer-close" id="prayerClose" type="button" aria-label="Fermer le mode maison">Fermer <span aria-hidden="true">×</span></button>
+            </header>
+            <button type="button" class="prayer-house-place" id="prayerHouseCity" aria-controls="prayerCityForm" aria-expanded="false">Choisir ma ville</button>
+            <div id="prayerHouseBoard"></div>
+            <div class="prayer-current">
+              <div class="prayer-copy"><p id="prayerEyebrow">HORAIRES DE PRIÈRE</p><h3 id="prayerTitle">Choisis ta ville</h3><p class="prayer-countdown" id="prayerCountdown"></p></div>
+              <div class="prayer-action"><button class="prayer-done" id="prayerDone" type="button" hidden>J’ai prié</button><span class="prayer-reward" id="prayerReward" aria-live="polite"></span></div>
+            </div>
+            <div class="prayer-house-actions">
+              <a class="prayer-guide" href="applications/salah/?from=today" target="_top">Apprendre la prière <span aria-hidden="true">→</span></a>
+              <button class="prayer-locate" id="prayerLocateButton" type="button">Me localiser</button>
+            </div>
+            <p class="prayer-status" id="prayerStatus" role="status"></p>
+            <button class="prayer-locate prayer-estimate" id="prayerApproxButton" type="button" aria-describedby="prayerStatus" hidden>Estimer ma ville</button>
+            <button class="prayer-locate prayer-estimate" id="prayerRetryButton" type="button" aria-describedby="prayerStatus" hidden>Réessayer</button>
+        <form class="prayer-city-form" id="prayerCityForm" hidden>
+          <label for="prayerCityInput">Dans quelle ville es-tu ?</label>
+          <div class="prayer-city-controls"><input id="prayerCityInput" type="text" maxlength="200" placeholder="Ex. saint denis ou 93200" autocomplete="off" autocorrect="off" aria-describedby="prayerCityHelp prayerCitySearchStatus" required><button id="prayerCitySubmit" type="submit">Afficher</button><button class="prayer-cancel" id="prayerCityCancel" type="button">Annuler</button></div>
+          <div class="prayer-city-search-tools"><span id="prayerCityHelp">Villes de France · accents et tirets facultatifs.</span><button id="prayerCityWorld" type="button">Autres pays</button></div>
+          <p class="prayer-city-search-status" id="prayerCitySearchStatus" role="status" aria-live="polite"></p>
+          <div class="prayer-city-suggestions" id="prayerCitySuggestions" role="group" aria-label="Villes proposées" hidden></div>
+          <p class="prayer-city-attribution" id="prayerCityAttribution" hidden>Villes : <a href="https://geo.api.gouv.fr/" target="_blank" rel="noopener noreferrer">DINUM / IGN / Insee</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>
+        </form>
+            <button type="button" class="prayer-locate prayer-estimate" id="prayerMethod" hidden>Afficher les horaires calculés</button>
+            <p class="prayer-source" id="prayerSource" hidden></p>
+            <div class="prayer-calendar" id="prayerCalendar" hidden></div>
+          </div>
+        </dialog>
+      </section>
       <section class="weekly-dua" id="weeklyDua" data-dua-id="leaving" aria-labelledby="duaWeeklyHeading">
         <figure class="dua-illustration">
           <img src="./brand/assets/invocation-leaving-aya-mimi.webp" width="1536" height="1024" alt="Aya sort de la maison avec Mimi à ses côtés, prête à commencer sa journée." fetchpriority="high" decoding="async">
@@ -148,38 +202,11 @@
         </div>
         <div class="today-salat-words"><span class="today-salat-step">UN PETIT APERÇU DU PARCOURS</span><h3>Assis, je prie sur le Prophète ﷺ</h3><p class="today-salat-context">Après le tachahhoud, toujours assis, j’apprends ces paroles.</p><p class="today-salat-arabic" lang="ar" dir="rtl">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.</p><details class="today-salat-help"><summary>Phonétique et traduction <span aria-hidden="true">＋</span></summary><div><h4>Pour m’aider à prononcer</h4><p>Allâhoumma salli ‘alâ Mouhammadin wa ‘alâ âli Mouhammad, kamâ sallayta ‘alâ Ibrâhîma wa ‘alâ âli Ibrâhîm, innaka hamîdoun majîd. Allâhoumma bârik ‘alâ Mouhammadin wa ‘alâ âli Mouhammad, kamâ bârakta ‘alâ Ibrâhîma wa ‘alâ âli Ibrâhîm, innaka hamîdoun majîd.</p><h4>Le sens en français</h4><p>Ô Allah, accorde Ta prière à Muhammad et à la famille de Muhammad, comme Tu as accordé Ta prière à Ibrahim et à la famille d’Ibrahim. Tu es digne de louange et de gloire. Ô Allah, bénis Muhammad et la famille de Muhammad, comme Tu as béni Ibrahim et la famille d’Ibrahim. Tu es digne de louange et de gloire.</p></div></details><p class="today-salat-source">Source : <a href="https://sunnah.com/bukhari:3370" target="_blank" rel="noopener">Sahîh Al-Bukhârî · 3370 ↗</a></p></div>
       </section><section class="weekly-prophet" id="weeklyProphet" aria-labelledby="prophetWeeklyHeading"><h2 id="prophetWeeklyHeading">Le prophète de la semaine</h2><p class="prophet-free">Une découverte gratuite en famille</p><div class="prophet-cover"><img class="prophet-title" data-prophet-title src="./prophetes/assets/title-10.webp" alt="Yusuf — Que la paix soit sur lui" loading="lazy"><img class="prophet-art" data-prophet-art src="./prophetes/assets/art-10.webp" alt="" loading="lazy"></div><p class="prophet-name" data-prophet-name>Yusuf</p><p class="prophet-lesson" data-prophet-lesson>Je pardonne et je fais le bien.</p><a class="prophet-link" data-prophet-link href="./prophetes/?prophet=10&amp;from=today">Découvrir son histoire <span aria-hidden="true">→</span></a><a class="prophet-all" href="./prophetes/?from=today">Voir les 25 prophètes</a><p class="prophet-schedule">Un nouveau prophète chaque lundi.</p></section></div>
-      <section class="prayer-card child-prayer" id="prayerCard" aria-labelledby="prayerHeading">
-        <div class="prayer-header">
-          <div class="prayer-icon" aria-hidden="true"><span class="material-symbols-rounded">mosque</span></div>
-          <div class="prayer-heading"><h2 id="prayerHeading">Mes prières</h2><p id="prayerDate"></p></div>
-        </div>
-        <div class="prayer-location-actions">
-          <button class="prayer-city" id="prayerCityButton" type="button" aria-controls="prayerCityForm" aria-expanded="false"><span class="material-symbols-rounded" aria-hidden="true">location_on</span><span id="prayerCityLabel">Choisir ma ville</span><span class="prayer-edit">Modifier</span></button>
-          <button class="prayer-locate" id="prayerLocateButton" type="button">Me localiser</button>
-        </div>
-        <div class="prayer-current">
-          <div class="prayer-copy"><p id="prayerEyebrow">HORAIRES DE PRIÈRE</p><h3 id="prayerTitle">Choisis ta ville</h3><p class="prayer-countdown" id="prayerCountdown"></p></div>
-          <div class="prayer-action"><button class="prayer-done" id="prayerDone" type="button" hidden>J’ai prié</button><span class="prayer-reward" id="prayerReward" aria-live="polite"></span></div>
-        </div>
-        <ol class="prayer-schedule" id="prayerSchedule" aria-label="Les cinq horaires de prière" hidden></ol>
-        <p class="prayer-status" id="prayerStatus" role="status" aria-live="polite"></p>
-        <p class="prayer-source" id="prayerSource" hidden></p>
-        <div class="prayer-calendar" id="prayerCalendar" hidden></div>
-        <button class="prayer-locate prayer-estimate" id="prayerApproxButton" type="button" aria-describedby="prayerStatus" hidden>Estimer ma ville</button>
-        <button class="prayer-locate prayer-estimate" id="prayerRetryButton" type="button" aria-describedby="prayerStatus" hidden>Réessayer</button>
-        <form class="prayer-city-form" id="prayerCityForm" hidden>
-          <label for="prayerCityInput">Dans quelle ville es-tu ?</label>
-          <div class="prayer-city-controls"><input id="prayerCityInput" type="text" maxlength="200" placeholder="Ex. saint denis ou 93200" autocomplete="off" autocorrect="off" aria-describedby="prayerCityHelp prayerCitySearchStatus" required><button id="prayerCitySubmit" type="submit">Afficher</button><button class="prayer-cancel" id="prayerCityCancel" type="button">Annuler</button></div>
-          <div class="prayer-city-search-tools"><span id="prayerCityHelp">Villes de France · accents et tirets facultatifs.</span><button id="prayerCityWorld" type="button">Autres pays</button></div>
-          <p class="prayer-city-search-status" id="prayerCitySearchStatus" role="status" aria-live="polite"></p>
-          <div class="prayer-city-suggestions" id="prayerCitySuggestions" role="group" aria-label="Villes proposées" hidden></div>
-          <p class="prayer-city-attribution" id="prayerCityAttribution" hidden>Villes : <a href="https://geo.api.gouv.fr/" target="_blank" rel="noopener noreferrer">DINUM / IGN / Insee</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>
-        </form>
-      </section>
     </main>
   </div>
 
-  <script src="./today-v2.js?v=calm-prayers-1"></script>
+  <script src="./prayer-voice.js?v=1"></script>
+  <script src="./today-v2.js?v=family-strip-1"></script>
 <dialog class="dua-dialog" id="duaPractice" aria-labelledby="duaPracticeTitle" aria-describedby="duaPracticeCoach">
   <button type="button" class="close" aria-label="Fermer l’entraînement">×</button>
   <p class="part"></p>

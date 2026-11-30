@@ -1,8 +1,8 @@
 'use strict';
 
 const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-const REQUEST_KEYS = new Set(['date', 'city', 'cityId', 'latitude', 'longitude']);
-const GMP_CALENDAR = require('../data/prayer-gmp-2026-11.json');
+const REQUEST_KEYS = new Set(['date', 'city', 'cityId', 'latitude', 'longitude', 'method']);
+const GMP_CALENDARS = [require('../data/prayer-gmp-2026-11.json'), require('../data/prayer-gmp-2026-12.json')];
 const FRENCH_CITIES = require('../data/prayer-fr-cities.json');
 const officialCalendar = require('../lib/prayer-gmp-calendar.js');
 const CITIES_BY_ID = new Map(FRENCH_CITIES.cities.map(city => ['fr:' + city[0], city]));
@@ -67,6 +67,8 @@ function readRequest(body) {
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)
     || Object.keys(body).some(key => !REQUEST_KEYS.has(key))) return null;
+  if (body.method !== undefined && body.method !== 'mwl') return null;
+  const calculated = body.method === 'mwl';
   if (typeof body.date !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(body.date)) return null;
   const parsed = new Date(body.date + 'T00:00:00Z');
   if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== body.date) return null;
@@ -80,7 +82,7 @@ function readRequest(body) {
     if (hasCityId || hasLatitude || hasLongitude || typeof body.city !== 'string' || body.city.length > 1024) return null;
     const city = body.city.normalize('NFC').trim();
     if (!city || [...city].length > 160 || /[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(city)) return null;
-    return { date, isoDate: body.date, city };
+    return { date, isoDate: body.date, calculated, city };
   }
   if (!hasLatitude || !hasLongitude || typeof body.latitude !== 'number' || typeof body.longitude !== 'number'
     || !Number.isFinite(body.latitude) || !Number.isFinite(body.longitude)
@@ -91,9 +93,9 @@ function readRequest(body) {
     if (!city) return null;
     // A chosen commune is identified by the catalogue, never by untrusted
     // coordinates supplied alongside its ID (which may also be stale).
-    return { date, isoDate: body.date, cityId: body.cityId, department: city[2], latitude: city[4], longitude: city[3] };
+    return { date, isoDate: body.date, calculated, cityId: body.cityId, department: city[2], latitude: city[4], longitude: city[3] };
   }
-  return { date, isoDate: body.date, latitude: body.latitude, longitude: body.longitude };
+  return { date, isoDate: body.date, calculated, latitude: body.latitude, longitude: body.longitude };
 }
 
 function withinThreeKilometres(latitude, longitude, city) {
@@ -113,14 +115,14 @@ function usesParisCalendar(input) {
 }
 
 function publishedTimings(input) {
-  if (input.isoDate < GMP_CALENDAR.source.validFrom || input.isoDate > GMP_CALENDAR.source.validUntil) return null;
-  const row = GMP_CALENDAR.days[input.isoDate];
-  if (!row || !usesParisCalendar(input)) return null;
-  const timings = Object.fromEntries(PRAYERS.map(key => [key, row[GMP_CALENDAR.columns.indexOf(key)]]));
-  const { id, label, url, validUntil } = GMP_CALENDAR.source;
+  const calendar = GMP_CALENDARS.find(item => Object.hasOwn(item.days, input.isoDate));
+  if (!calendar || !usesParisCalendar(input)) return null;
+  const row = calendar.days[input.isoDate];
+  const timings = Object.fromEntries(PRAYERS.map(key => [key, row[calendar.columns.indexOf(key)]]));
+  const { id, label, url, validUntil } = calendar.source;
   return {
     timings,
-    meta: { timezone: GMP_CALENDAR.timezone, source: { id, label, url, validUntil } },
+    meta: { timezone: calendar.timezone, source: { id, label, url, validUntil } },
     date: { gregorian: { date: input.date } }
   };
 }
@@ -176,7 +178,7 @@ module.exports = async function prayerTimes(req, res) {
   }
   const published = publishedTimings(input);
   if (published) return res.status(200).json({ code: 200, data: published });
-  if (usesParisCalendar(input)) {
+  if (usesParisCalendar(input) && !input.calculated) {
     // The official source publishes monthly images, not a public timings API.
     // Show its current poster after the verified transcription ends, rather than
     // silently replacing the requested mosque with an unrelated calculation.
@@ -185,7 +187,7 @@ module.exports = async function prayerTimes(req, res) {
       presentation: 'official-calendar', calendar,
       meta: { timezone: 'Europe/Paris', source: {
         id: 'gmp-calendar', label: 'Grande Mosquée de Paris · calendrier officiel',
-        url: GMP_CALENDAR.source.url, ...(calendar ? { validUntil: calendar.validUntil } : {})
+        url: GMP_CALENDARS[0].source.url, ...(calendar ? { validUntil: calendar.validUntil } : {})
       } },
       date: { gregorian: { date: input.date } }
     } });
