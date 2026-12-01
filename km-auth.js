@@ -753,12 +753,14 @@ window.KMAuth = (() => {
     },
 
     bookFileUrl: value => signedPrivateUrl(value, "content-books"),
-    listContent: async () => {
+    listContent: async ({ signBooks = true } = {}) => {
       const items = requireSuccess(await client().from("content_items")
         .select("*")
         .order("sort_order", { ascending: true })) || [];
       return Promise.all(items.map(async item => {
-        if (!privateStoragePath(item.url, "content-books")) return item;
+        const path = privateStoragePath(item.url, "content-books");
+        if (!path) return item;
+        if (!signBooks) return { ...item, url: "private://content-books/" + path };
         try {
           return { ...item, url: await signedPrivateUrl(item.url, "content-books") };
         } catch {

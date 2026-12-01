@@ -177,7 +177,7 @@ function mountPictureReader(config) {
       return {scale:scale || 1, offsetY};
     },
     maxPosition:() => lastSpread,
-    pagesFor:indices, render, pageSound:rustle,
+    pagesFor:indices, render, pageSound:rustle, queueSteps:true,
     get position() { return position; },
     set position(value) { position = bound(value); },
     coverSource:() => config.pageSource ? config.pageSource(0) : config.cover,

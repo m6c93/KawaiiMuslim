@@ -19,8 +19,8 @@
   <script src="./km-bottom-nav.js?v=continuous-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="./km-config.js"></script>
   <script src="./km-auth.js?v=child-gender-1"></script>
   <link rel="stylesheet" href="./weekly-invocation.css?v=gentle-training-2">
@@ -29,14 +29,14 @@
 </head>
 <body data-km-section="today">
   <div class="today-loading" id="todayLoading" role="status" aria-live="polite">
-    <img src="brand/assets/mascot-nour.png" alt="">
+    <img src="brand/mobile/mascot-nour.webp" alt="">
     <span>Préparation de ton univers…</span>
   </div>
 
   <div class="today-shell">
     <header class="today-header">
       <a class="today-brand" href="Aujourd%27hui.dc.html" aria-label="Accueil Kawaii Muslim World">
-        <img src="brand/assets/mascot-nour.png" alt="">
+        <img src="brand/mobile/mascot-nour.webp" alt="">
         <span><strong>Kawaii Muslim</strong><small>WORLD</small></span>
       </a>
       <div class="today-account">
@@ -62,7 +62,7 @@
           <div id="prayerBoard">
             <ol class="prayer-schedule" id="prayerSchedule" aria-label="Les cinq horaires de prière" hidden></ol>
             <div class="prayer-band-note" id="prayerNoteRow">
-              <button class="prayer-mimi" id="prayerMimi" type="button" hidden aria-label="Écouter Aya"><img src="brand/assets/mascot-nour.png" width="32" height="27" alt="Mimi"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m2 6 3 0 3-3v10l-3-3H2zM11 5q3 3 0 6"/></svg></button>
+              <button class="prayer-mimi" id="prayerMimi" type="button" hidden aria-label="Écouter Aya"><img src="brand/mobile/mascot-nour.webp" width="32" height="27" alt="Mimi"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m2 6 3 0 3-3v10l-3-3H2zM11 5q3 3 0 6"/></svg></button>
               <p id="prayerHint">Chargement des horaires…</p>
               <button class="prayer-text-action" id="prayerMore" type="button" hidden>Voir les détails</button>
             </div>
@@ -187,7 +187,7 @@
           <p>Découvre, apprends et crée à ton rythme.</p>
           <a class="child-primary" href="#worldDestinations">Choisir mon moment <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
         </div>
-        <img class="child-hero-art" src="brand/assets/aya-mimi-welcome.png" data-boy-src="brand/assets/adam-mimi-welcome.webp?v=2" data-boy-alt="Adam et Mimi t’accueillent dans Kawaii Muslim World" alt="Aya et Mimi t’accueillent dans Kawaii Muslim World">
+        <img loading="lazy" decoding="async" class="child-hero-art" src="brand/mobile/aya-mimi-welcome.webp" data-boy-src="brand/assets/adam-mimi-welcome.webp?v=2" data-boy-alt="Adam et Mimi t’accueillent dans Kawaii Muslim World" alt="Aya et Mimi t’accueillent dans Kawaii Muslim World">
       </section>
 
       <section class="child-resume" id="recentSection" aria-labelledby="resumeTitle" hidden>

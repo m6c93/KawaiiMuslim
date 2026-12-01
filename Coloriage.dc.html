@@ -729,9 +729,20 @@
       drawCtx.save(); drawCtx.globalCompositeOperation = "destination-out";
       drawCtx.drawImage(outlineMask, 0, 0); drawCtx.restore();
     };
-    const redraw = () => {
+    // Keep the unmasked composite so fills and contour toggles match a full replay.
+    const committed = document.createElement("canvas");
+    function cacheDrawing() {
+      if (committed.width !== drawCanvas.width || committed.height !== drawCanvas.height) {
+        committed.width = drawCanvas.width; committed.height = drawCanvas.height;
+      }
+      const ctx = committed.getContext("2d");
+      ctx.globalCompositeOperation = "copy";
+      ctx.drawImage(drawCanvas,0,0);
+    }
+    const redraw = (commit = true) => {
       drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
       strokes.forEach(drawStroke);
+      if (commit) cacheDrawing();
       protectContours();
     };
     const pointFromEvent = event => {
@@ -954,7 +965,7 @@
     let drawFrame = 0;
     function paintGesture() {
       drawFrame = 0;
-      if (movingSticker) { redraw(); return; }
+      if (movingSticker) { redraw(false); return; }
       if (!currentStroke) return;
       drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height); drawCtx.drawImage(snapshot,0,0);
       drawStroke(currentStroke); protectContours(currentStroke.safe);
@@ -992,7 +1003,15 @@
       } else if (movingSticker) selectedSticker = movingSticker;
       else return;
       pendingTap=null; currentStroke=null; movingSticker=null; stickerOrigin=null; activePointer=null;
-      redoStack=[]; redraw(); scheduleSave();
+      redoStack=[];
+      if (action && committed.width === drawCanvas.width && committed.height === drawCanvas.height) {
+        drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
+        drawCtx.drawImage(committed,0,0);
+        drawStroke(action); cacheDrawing(); protectContours();
+      } else {
+        redraw();
+      }
+      scheduleSave();
     }
     drawCanvas.addEventListener("pointerup",endStroke);
     drawCanvas.addEventListener("pointercancel",endStroke);

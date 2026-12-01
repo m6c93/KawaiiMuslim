@@ -193,6 +193,7 @@
     }
     let paperRenderer;
     let finishActive = null;
+    let pendingStep = 0;
     // A resize, rotation or backgrounded tab must never leave a half-turned leaf.
     window.addEventListener('resize', () => finishActive?.());
     if (window.ResizeObserver) {
@@ -210,7 +211,11 @@
     async function turn(next) {
       const position = reader.position;
       const target = Math.max(0, Math.min(maxPosition(), next));
-      if (target === position || finishActive) return;
+      if (finishActive) {
+        if (reader.queueSteps) pendingStep = Math.sign(next - position);
+        return;
+      }
+      if (target === position) return;
       if (reducedMotion.matches) { reader.position = target; render(); return; }
       if (reader.setBusy) reader.setBusy(true);
       book.setAttribute('aria-busy', 'true');
@@ -231,8 +236,11 @@
         els.leftPaper.style.opacity = saved.leftOpacity;
         render(); leaf?.remove(); cast?.remove();
         book.removeAttribute('aria-busy'); if (reader.setBusy) reader.setBusy(false); finishActive = null;
+        const step = pendingStep;
+        pendingStep = 0;
+        if (step) turn(target + step);
       };
-      finishActive = done;
+      finishActive = () => { pendingStep = 0; done(); };
       timer = setTimeout(done, 3000);
       try {
         const resolveImage = async source => imageFor(await source);
@@ -264,7 +272,8 @@
           paintSide(forward ? 'right' : 'left', forward ? targetRight : targetLeft);
         }
         pageSound();
-        const duration = opening || closing ? 1050 : 900;
+        const compact = matchMedia("(max-width: 1024px), (pointer: coarse)").matches;
+        const duration = compact ? (opening || closing ? 560 : 420) : (opening || closing ? 1050 : 900);
         let start;
         function draw(timestamp) {
           if (finished) return;
