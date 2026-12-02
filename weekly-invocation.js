@@ -7,7 +7,57 @@
   const activity = window.KMActivityProgress;
   if (!card || !dialog || !progress || !activity) return;
 
-  const duaId = card.dataset.duaId || 'leaving';
+  const cycle = ['morning', 'sleep', 'gratitude', 'yunus', 'trust', 'good', 'anxiety', 'leaving'];
+  const catalog = new Map((window.KMInvocationCards || []).map(item => [item.id, item]));
+  function weeklyId(date = new Date()) {
+    const weeks = (progress.weekAt(date) - Date.UTC(2026, 10, 30)) / 604800000;
+    return cycle[((weeks % cycle.length) + cycle.length) % cycle.length];
+  }
+  let featured = weeklyId();
+  let duaId = catalog.has(featured) ? featured : 'leaving';
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label', 'Choisir un entraînement');
+  card.querySelector('.dua-intro').append(picker);
+  const illustration = card.querySelector('.dua-illustration img');
+  const leavingImage = illustration.src;
+  const leavingAlt = illustration.alt;
+  function showDua() {
+    const item = catalog.get(duaId);
+    if (!item) return;
+    card.dataset.duaId = duaId;
+    card.querySelector('#duaTitle').textContent = item.title;
+    card.querySelector('#duaWeeklyHeading').textContent = duaId === featured ? 'Invocation de la semaine' : 'Mon entraînement en cours';
+    for (const root of [card, dialog]) {
+      for (const field of ['arabic', 'phonetic', 'translation']) {
+        root.querySelector('.dua-' + field).textContent = item[field];
+      }
+    }
+    const src = './audio/safe-place/' + duaId + '.mp3';
+    audio.src = src;
+    audioLink.href = src;
+    card.querySelector('.dua-options a').href = src;
+    const source = card.querySelector('.dua-source a');
+    source.href = item.url;
+    source.textContent = item.source;
+    illustration.src = duaId === 'leaving' ? leavingImage : './brand/assets/mascot-nour.png';
+    illustration.alt = duaId === 'leaving' ? leavingAlt : '';
+  }
+  function updatePicker() {
+    const ids = cycle.filter(id => catalog.has(id) && (id === featured || id === duaId || progress.read(id).count > 0));
+    if (picker.dataset.ids !== ids.join(',' ) || picker.dataset.featured !== featured) {
+      picker.replaceChildren(...ids.map(id => new Option((id === featured ? 'Cette semaine · ' : '') + catalog.get(id).title, id)));
+      picker.dataset.ids = ids.join(',');
+      picker.dataset.featured = featured;
+    }
+    picker.value = duaId;
+    picker.hidden = ids.length < 2;
+  }
+  picker.onchange = () => {
+    stopAudio();
+    duaId = picker.value;
+    showDua();
+    renderHome();
+  };
   const audio = card.querySelector('audio');
   const homeStatus = card.querySelector('.dua-status');
   const train = card.querySelector('[data-train]');
@@ -29,14 +79,13 @@
   const dialogConfidence = dialog.querySelector('[data-dialog-confidence]');
   const confidenceButtons = [...document.querySelectorAll('#weeklyDua [data-confidence-choice], #duaPractice [data-confidence-choice]')];
   const listenButtons = [homeListen, listen];
-  const bedtime = duaId === 'sleep';
   const goals = [
     { title: 'Je découvre les mots.', repeat: 'Répète doucement avec les mots. Tu peux demander de l’aide.' },
     { title: 'Je répète le début.', repeat: 'Répète d’abord le début, puis toute l’invocation avec de l’aide.' },
     { title: 'Je récite toute l’invocation.', repeat: 'Reprends toute l’invocation. Les mots et l’audio sont là pour t’aider.' },
     { title: 'Je comprends ce que je dis.', repeat: 'Relis le sens de l’invocation, puis répète les mots tranquillement.' },
     { title: 'J’essaie sans regarder.', repeat: 'Essaie de cacher les mots. Tu peux les retrouver dès que tu en as besoin.' },
-    { title: 'Je la récite au bon moment.', repeat: bedtime ? 'Imagine que tu vas te coucher. Récite l’invocation doucement.' : 'Imagine que tu vas sortir de la maison. Récite l’invocation doucement.' },
+    { title: 'Je la récite au bon moment.', repeat: 'Pense au moment où tu peux dire cette invocation, puis récite-la doucement.' },
     { title: 'Je reprends à mon rythme.', repeat: 'Récite toute l’invocation, avec ou sans aide. Prends ton temps.' }
   ];
   const dateLabel = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
@@ -67,6 +116,7 @@
   }
 
   function renderHome() {
+    updatePicker();
     snapshot = progress.read(duaId);
     const { count, day, todayDone, complete } = snapshot;
     card.dataset.trainingState = complete ? 'complete' : todayDone ? 'done-today' : 'learning';
@@ -308,6 +358,15 @@
   });
 
   function refresh() {
+    const currentWeek = weeklyId();
+    if (!dialog.open && currentWeek !== featured && catalog.has(currentWeek)) {
+      if (duaId === featured) {
+        stopAudio();
+        duaId = currentWeek;
+      }
+      featured = currentWeek;
+      showDua();
+    }
     if (!isCurrent()) {
       stopAudio();
       if (dialog.open) dialog.close();
@@ -335,6 +394,7 @@
   window.addEventListener('km-profile-selected', refresh);
   window.addEventListener('pagehide', () => { stopAudio(); clearInterval(refreshTimer); });
   window.addEventListener('pageshow', () => { refresh(); startRefresh(); });
+  showDua();
   renderHome();
   resetAudioButtons();
   startRefresh();
