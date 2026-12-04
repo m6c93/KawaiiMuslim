@@ -9,7 +9,19 @@ const fail=(status,message)=>Object.assign(new Error(message),{status});
 async function request(url,headers,body){
  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
  const data=await r.json().catch(()=>({}));
- if(!r.ok)throw fail(r.status===401||r.status===403?403:502,'L’envoi n’a pas abouti. Réessayez depuis cet accès.');
+ if(!r.ok){
+  const status=r.status===401||r.status===403?403:502;
+  if(url==='https://api.brevo.com/v3/smtp/email'){
+   const message=String(data?.message||'');
+   const ip=message.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/)?.[0];
+   if(status===403 && /\bIP\b/i.test(message) && ip && require('node:net').isIPv4(ip)){
+    throw fail(status,'Brevo a refusé l’envoi depuis l’adresse IP '+ip+'. Contactez l’administration.');
+   }
+   throw fail(status,'Brevo a refusé l’envoi (code '+r.status+'). Contactez l’administration.');
+  }
+  const stage=url.includes('/auth/v1/admin/generate_link')?'Préparation du lien':'Vérification de l’invitation';
+  throw fail(status,stage+' impossible (code '+r.status+'). Réessayez depuis cet accès.');
+ }
  return data;
 }
 module.exports=async(req,res)=>{
