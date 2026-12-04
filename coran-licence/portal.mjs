@@ -1,3 +1,4 @@
+import {mountPasswordPanel} from './password.mjs?v=1';
 import {client,portal,page,requireContext,message,esc,copyInvitation} from '../applications/classroom/live-client.mjs';
 import {createCloudClassroom} from '../applications/classroom/cloud-classroom.mjs';
 const status=document.querySelector('#portal-status'),params=new URLSearchParams(location.search),isAdminPage=location.pathname.endsWith('/administration.html');
@@ -9,6 +10,7 @@ async function start(){
  if(isAdminPage){status.textContent='Cet espace est réservé au compte administrateur.';return}
  if(context.admin&&!params.get('organization')){location.replace(page('administration.html'));return}
  const home=document.querySelector('#portal-home');
+ mountPasswordPanel(home);
  const chosenStudent=context.students.find(s=>s.id===params.get('student-id'))||(!params.has('student-id')&&!context.organizations.length&&context.students.length===1?context.students[0]:null);
  const chosenOrg=params.get('organization')||(!chosenStudent&&context.organizations.length===1?context.organizations[0].id:null),membership=context.organizations.find(o=>o.id===chosenOrg);
  if(!chosenStudent&&!chosenOrg&&!context.organizations.length&&!context.students.length){
