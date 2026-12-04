@@ -1,10 +1,13 @@
 import {client,portal,page,message} from '../applications/classroom/live-client.mjs';
 const $=s=>document.querySelector(s),status=$('#invitation-status'),accept=$('#accept-invitation'),form=$('#activation-form');
 const fragment=location.hash.slice(1),parts=new URLSearchParams(fragment);
-const token=parts.get('invitation')||(/^[a-f0-9]{64}$/.test(fragment)?fragment:sessionStorage.getItem('km-coran-invitation'));
+// Auth mail returns a session in the fragment. Let the SDK handle it first.
+const join=new URLSearchParams(location.search);
+const mailJoin=/^[a-f0-9]{64}$/.test(join.get('join')||'') && !parts.has('invitation');
+const token=mailJoin?join.get('join'):parts.get('invitation')||(/^[a-f0-9]{64}$/.test(fragment)?fragment:sessionStorage.getItem('km-coran-invitation'));
 let proof=parts.get('proof'),type=parts.get('type'),busy=false;
-let setup=parts.get('setup')==='1'||sessionStorage.getItem('km-coran-setup')===token;
-if(fragment){history.replaceState(null,'',location.pathname);if(token)sessionStorage.setItem('km-coran-invitation',token)}
+let setup=(mailJoin&&join.get('setup')==='1')||parts.get('setup')==='1'||sessionStorage.getItem('km-coran-setup')===token;
+if(fragment&&!mailJoin){history.replaceState(null,'',location.pathname);if(token)sessionStorage.setItem('km-coran-invitation',token)}
 async function info(){const {data,error}=await client().rpc('quran_invitation_info',{token});if(error)throw error;return data}
 async function finish(){
  const result=await portal('accept_invite',{token});
@@ -35,6 +38,14 @@ accept.onclick=()=>run(async()=>{
 });
 $('#switch-account').onclick=()=>run(async()=>{await client().auth.signOut({scope:'local'});location.href=page('inscription.html?mode=login')});
 async function start(){
+ if(mailJoin){
+  sessionStorage.setItem('km-coran-invitation',token);
+  if(setup)sessionStorage.setItem('km-coran-setup',token);
+  history.replaceState(null,'',location.pathname+location.hash);
+  const {error}=await client().auth.getSession();
+  history.replaceState(null,'',location.pathname);
+  if(error||parts.has('error'))throw Error('Lien expiré ou déjà utilisé. Demandez une nouvelle invitation.');
+ }
  if(!/^[a-f0-9]{64}$/.test(token||''))throw Error('Ouvrez le lien personnel reçu par e-mail.');
  const invitation=await info();
  if(proof&&['invite','magiclink'].includes(type)){
