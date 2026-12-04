@@ -34,7 +34,7 @@ export async function mountLiveAdmin(root,profile={}){
  async function deliver(invitation,email){
   const panel=root.querySelector('#invitation-result');
   panel.innerHTML='<div class="qa-notice" role="status">Envoi de l’invitation…</div>';
-  try{await sendInvitation(invitation.token);panel.innerHTML=`<div class="qa-notice" role="status"><strong>Invitation envoyée</strong><p>Le service e-mail a accepté l’envoi à ${esc(email)}. La personne clique sur « Créer mon compte » et choisit son mot de passe. Pensez à vérifier les indésirables.</p></div>`}
+  try{await sendInvitation(invitation.token);panel.innerHTML=`<div class="qa-notice" role="status"><strong>Invitation envoyée</strong><p>Le service e-mail a accepté l’envoi à ${esc(email)}. La personne ouvre le dernier e-mail « Votre invitation à Kawaii Muslim Coran », puis clique sur « Rejoindre mon espace Coran ». Pensez à vérifier les indésirables avant de renouveler l’invitation.</p></div>`}
   catch(error){panel.innerHTML=`<div class="qa-notice" role="alert"><strong>Accès créé, e-mail non confirmé</strong><p>${esc(message(error))}</p><button class="qa-button" type="button" id="retry-invitation">Réessayer l’envoi</button></div>`;panel.querySelector('button').onclick=()=>run(()=>deliver(invitation,email))}
  }
  async function refresh(){data=await portal('admin_snapshot');render()}
