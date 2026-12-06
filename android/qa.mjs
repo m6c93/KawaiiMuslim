@@ -52,7 +52,7 @@ async function test(label,fn){
 function check(value,message){if(!value)throw Error(message)}
 async function rotate(n){
   // Drive Android's screen configuration directly on headless tablets.
-  if(process.argv[3]==='tablet'){shell('wm','size',n?'1280x800':'800x1280');await sleep(1600);return}
+  if(process.argv[3]==='tablet'){shell('wm','size',n?'960x600':'600x960');await sleep(1600);return}
   shell('settings','put','system','accelerometer_rotation','0');shell('settings','put','system','user_rotation',n);await sleep(1350)}
 const finish=()=>{ws.close();process.exitCode=results.some(r=>!r.ok)?1:0};
 
@@ -86,20 +86,6 @@ await test('Invocation, lecture trilingue et verrou audio',async()=>{
  await sleep(850);screen('invocation');await click('#listenDua');await wait('$("#premiumDialog").open');
  check(await js('!visible($("#premiumDialog .primary"))&&!visible($("#premiumDialog small"))'),'offre visible');
 });
-await test('Tawakkul, pages, rotation et zoom',async()=>{
- await go('/books/tawakkul-decouverte.html?guest=1');
- await wait('all("#coverStage img").some(i=>i.naturalWidth>0)');
- await click('#nextBtn');await wait('$("#coverStage").hidden && all("#spread img").some(i=>i.naturalWidth>0)');
- const first=await js('$("#pageLabel").textContent');
- await sleep(850);await click('#nextBtn');await wait('$("#pageLabel").textContent!=='+q(first));
- const second=await js('$("#pageLabel").textContent');
- const portrait=await js('innerHeight>innerWidth');await rotate(1);
- await wait('(innerHeight>innerWidth)!=='+portrait);
- check(await js('$("#pageLabel").textContent==='+q(second)),'page perdue');screen('livre');
- await click('#zoomBtn');await wait('$("#book").classList.contains("zoomed")',5);await click('#zoomBtn');await sleep(500);
- await click('#prevBtn');await wait('$("#pageLabel").textContent==='+q(first));
-});
-await rotate(0);
 await test('Coloriage tactile, annuler, rétablir, reprise',async()=>{
  await section('workshop');await click('#drawingChoices a');
  await wait('visible($("#drawCanvas")) && !visible($("#loading"))',30);
@@ -191,6 +177,20 @@ await test('Coupure Internet, réessayer et reprise',async()=>{
   await wait(ready('today'),35);
  }finally{shell('cmd','connectivity','airplane-mode','disable');shell('svc','wifi','enable');shell('svc','data','enable')}
 });
+await test('Tawakkul, pages, rotation et zoom',async()=>{
+ await go('/books/tawakkul-decouverte.html?guest=1');
+ await wait('all("#coverStage img").some(i=>i.naturalWidth>0)');
+ await click('#nextBtn');await wait('$("#coverStage").hidden && all("#spread img").some(i=>i.naturalWidth>0)');
+ const first=await js('$("#pageLabel").textContent');
+ await sleep(850);await click('#nextBtn');await wait('$("#pageLabel").textContent!=='+q(first));
+ const second=await js('$("#pageLabel").textContent');
+ const portrait=await js('innerHeight>innerWidth');await rotate(1);
+ await wait('(innerHeight>innerWidth)!=='+portrait);
+ check(await js('$("#pageLabel").textContent==='+q(second)),'page perdue');screen('livre');
+ await click('#zoomBtn');await wait('$("#book").classList.contains("zoomed")',5);await click('#zoomBtn');await sleep(500);
+ await click('#prevBtn');await wait('$("#pageLabel").textContent==='+q(first));
+});
+await rotate(0);
 finish();
 
 }else{

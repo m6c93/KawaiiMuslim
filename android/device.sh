@@ -1,7 +1,7 @@
 set -eu
 adb shell input keyevent 82
 case "${1:-phone}" in
-  tablet) adb shell wm size 800x1280; adb shell wm density 160 ;;
+  tablet) adb shell wm size 600x960; adb shell wm density 120 ;;
   phone) adb shell wm size 810x1800; adb shell wm density 320 ;;
   small) adb shell wm size 720x1440; adb shell wm density 320 ;;
 esac
