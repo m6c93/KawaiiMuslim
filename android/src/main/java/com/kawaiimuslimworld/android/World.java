@@ -158,7 +158,7 @@ public final class World extends androidx.activity.ComponentActivity {
         clearNotice();
         if(web!=null)web.setVisibility(View.INVISIBLE);
         LinearLayout box=new LinearLayout(this);
-        box.setOrientation(1);box.setGravity(Gravity.CENTER);box.setPadding(dp(28),0,dp(28),0);
+        box.setOrientation(LinearLayout.VERTICAL);box.setGravity(Gravity.CENTER);box.setPadding(dp(28),0,dp(28),0);
         ImageView bird=new ImageView(this);bird.setImageResource(R.drawable.mimi);
         box.addView(bird,dp(110),dp(88));
         TextView title=new TextView(this);title.setGravity(Gravity.CENTER);
