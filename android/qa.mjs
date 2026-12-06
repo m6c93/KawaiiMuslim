@@ -283,12 +283,12 @@ await test('Abonnement actif simulé, audio Premium',async()=>{
 await test('Export PNG par le sélecteur Android',async()=>{
  await click('#downloadDua');
  let xml='';
- for(let i=0;i<8;i++){await sleep(1800);try{shell('uiautomator','dump','/sdcard/doc.xml');xml=shell('cat','/sdcard/doc.xml')}catch{continue}if(/documentsui/.test(xml))break}
+ for(let i=0;i<8;i++){await sleep(1800);try{shell('rm','-f','/sdcard/doc.xml');shell('uiautomator','dump','/sdcard/doc.xml');xml=shell('cat','/sdcard/doc.xml')}catch{continue}if(/documentsui/.test(xml))break}
  check(/documentsui/.test(xml),'sélecteur absent');screen('export');
  const b=xml.match(/text="(?:Save|Enregistrer)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/i);
  check(b,'bouton enregistrer absent');shell('input','tap',Math.round((+b[1]+ +b[3])/2),Math.round((+b[2]+ +b[4])/2));
- await sleep(1800);const path=shell('find','/sdcard/Download','-name','Invocation-Kawaii-Muslim.png').split('\n')[0];
- check(path && adb('exec-out','cat',path).subarray(1,4).toString()==='PNG','fichier PNG absent');
+ for(let attempt=0;attempt<20;attempt++){await sleep(1000);const path=shell('find','/storage/emulated/0/Download','-name','Invocation-Kawaii-Muslim.png').split('\n')[0];
+ if(path && adb('exec-out','cat',path).subarray(-8,-4).toString()==='IEND')return;}throw Error('PNG incomplet ou absent');
 });
 await test('Import de dessin sur papier',async()=>{
  await section('workshop',false);await click('#openScan');await wait('visible($("#scanModal"))');

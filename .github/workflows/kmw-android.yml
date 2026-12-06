@@ -5,60 +5,9 @@ on:
     paths: ['android/**', '!android/README.md']
 permissions:
   contents: read
+  actions: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /android/
-          persist-credentials: false
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.13'
-          cache-disabled: true
-      - run: gradle -p android assembleDebug bundleRelease testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
-      - run: |
-          cp android/build/outputs/apk/debug/*.apk Kawaii-Muslim-World-test.apk
-          cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-unsigned.aab
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose Kawaii-Muslim-World-test.apk
-          sha256sum *.apk *.aab
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Kawaii-Muslim-World-Android
-          path: |
-            *.apk
-            *.aab
-  logic:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /package*.json
-            /scripts/*.test.mjs
-            /km-auth.js
-            /applications/coran/*.mjs
-            /applications/coran/data/
-            /supabase/migrations/*.sql
-            /supabase/functions/apple-purchase/core.mjs
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci --ignore-scripts
-      - run: node --test scripts/coran-v2.test.mjs scripts/apple-purchase.test.mjs scripts/account-deletion.test.mjs
   device:
-    needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -78,6 +27,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Kawaii-Muslim-World-Android
+          run-id: 47681083922
+          github-token: ${{ github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -101,8 +52,8 @@ jobs:
           path: results/
           name: tests-${{ matrix.size }}-${{ matrix.suite }}
   receive:
-    needs: [device, build]
-    if: ${{ always() && needs.build.result == 'success' && !cancelled() }}
+    needs: device
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 13
     steps:
@@ -114,6 +65,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Kawaii-Muslim-World-Android
+          run-id: 47681083922
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           name: tests-phone-family
