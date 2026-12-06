@@ -2,19 +2,72 @@ name: KMW Android
 on:
   workflow_dispatch:
   push:
-    paths: ['android/**']
+    paths: ['android/**', '!android/README.md']
 permissions:
   contents: read
-  actions: read
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /android/
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - run: gradle -p android assembleDebug bundleRelease testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
+      - run: |
+          cp android/build/outputs/apk/debug/*.apk Kawaii-Muslim-World-test.apk
+          cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-unsigned.aab
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose Kawaii-Muslim-World-test.apk
+          sha256sum *.apk *.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kawaii-Muslim-World-Android
+          path: |
+            *.apk
+            *.aab
+  logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package*.json
+            /scripts/*.test.mjs
+            /km-auth.js
+            /applications/coran/*.mjs
+            /applications/coran/data/
+            /supabase/migrations/*.sql
+            /supabase/functions/apple-purchase/core.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node --test scripts/coran-v2.test.mjs scripts/apple-purchase.test.mjs scripts/account-deletion.test.mjs
   device:
+    needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: 35, size: tablet, suite: guest, gpu: swangle }
-          - { api: 35, size: tablet, suite: guest, gpu: swiftshader_indirect }
+          - { api: 36, size: phone, suite: guest }
+          - { api: 36, size: phone, suite: family }
+          - { api: 34, size: small, suite: guest }
+          - { api: 35, size: tablet, suite: guest }
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +78,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Kawaii-Muslim-World-Android
-          run-id: 47660403437
-          github-token: ${{ github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -39,13 +90,13 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
-          profile: pixel_5
+          profile: ${{ matrix.suite == 'family' && 'pixel_6' || 'pixel_5' }}
           emulator-boot-timeout: 240
-          emulator-options: -no-window -no-snapshot -gpu ${{ matrix.gpu }} -feature -Vulkan -noaudio -no-boot-anim -camera-back none -memory 2048 -skin 600x960
+          emulator-options: -no-window -no-snapshot -gpu ${{ matrix.size == 'tablet' && 'swangle' || 'swiftshader_indirect' }} -feature -Vulkan -noaudio -no-boot-anim -camera-back none -memory ${{ matrix.size == 'tablet' && '2048 -skin 600x960' || '3072' }}
           disk-size: 2048M
           script: bash android/device.sh ${{ matrix.size }} ${{ matrix.suite }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           path: results/
-          name: tests-${{ matrix.gpu }}-${{ matrix.size }}-${{ matrix.suite }}
+          name: tests-${{ matrix.size }}-${{ matrix.suite }}
