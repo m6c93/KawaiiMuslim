@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {writeFileSync,mkdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 const adb=(...args)=>execFileSync('adb',args.map(String),{maxBuffer:12000000});
 const shell=(...args)=>adb('shell',...args).toString().trim();
@@ -201,6 +201,8 @@ const user={id:parent,email:'parent@example.invalid',user_metadata:{},app_metada
 const epoch=Math.floor(Date.now()/1000);
 const encode=x=>Buffer.from(q(x)).toString('base64url');
 const token=encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:parent,exp:epoch+7200,iat:epoch,role:'authenticated',aal:'aal1'})+'.'+encode('not-a-signature');
+const second=process.argv[2]==='receive';
+let progress=second?JSON.parse(readFileSync('prior/progress.json')):null,signup;
 let status='active',loginOK=false,calls=new Set();
 intercept=({requestId,request})=>{
  const u=new URL(request.url),p=u.pathname;
@@ -213,6 +215,17 @@ intercept=({requestId,request})=>{
  if(u.hostname!=='family.invalid')return send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'}).catch(()=>{});
  if(request.method==='OPTIONS')return respond({});
  calls.add(p);
+ if(p==='/auth/v1/signup'){
+   signup=JSON.parse(request.postData);
+   return respond({...user,identities:[{id:parent}]});
+ }
+ if(p.endsWith('/child_activity_progress'))return respond(progress && u.searchParams.get('child_profile_id')==='eq.'+child?[progress]:[]);
+ if(p.endsWith('/save_child_activity_progress')){
+   const body=JSON.parse(request.postData);
+   const row={progress_key:body.p_key,revision:body.p_revision+1,state:body.p_state,applied:true};
+   if(body.p_child_id===child && body.p_key==='kmw-salah-journal-v1')progress=row;
+   return respond(row);
+ }
  if(p==='/auth/v1/token')return loginOK?respond({access_token:token,token_type:'bearer',expires_in:7200,refresh_token:'fixture',user}):respond({error:'invalid_grant',msg:'Invalid login credentials',code:'invalid_credentials'},400);
  if(p==='/auth/v1/user')return respond(user);
  if(p.startsWith('/auth/v1/'))return respond({});
@@ -226,6 +239,16 @@ intercept=({requestId,request})=>{
 await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
 await send('Fetch.enable',{patterns:['*km-config.js*','https://family.invalid/*','https://*.supabase.co/*'].map(urlPattern=>({urlPattern}))});
 const submit=()=>js('($("#email").value="parent@example.invalid",$("#password").value="OnlyForFixture123!",$("#loginForm").requestSubmit())');
+if(!second)await test('Création gratuite, confirmation et absence de paiement',async()=>{
+ await go('/Connexion.dc.html?creer=1');
+ await wait('window.KM_CONFIG?.supabaseUrl==="https://family.invalid" && visible($("#kmw-parent"))');
+ await js('(()=>{let f=$("#kmw-parent");f.elements.first.value="Test";f.elements.email.value="parent@example.invalid";f.elements.pass.value="Short";f.querySelector("[type=checkbox]").checked=true;f.requestSubmit()})()');
+ check(!signup,'mot de passe court accepté');
+ await js('($("#kmw-parent").elements.pass.value="OnlyForFixture123!",$("#kmw-parent").requestSubmit())');
+ await wait('$("#kmw-parent [role=status]").textContent.includes("confirme")');
+ check(signup.data.full_name==="Test"&&!signup.data.pending_plan_code&&!calls.has("/functions/v1/create-checkout-session"),"inscription ou plan");
+ screen('inscription');
+});
 await test('Erreur de connexion et récupération simulées',async()=>{
  await go('/Connexion.dc.html');await wait('window.KM_CONFIG?.supabaseUrl==="https://family.invalid" && !!window.KMAuth');
  await submit();await wait('$("#message").textContent.length>2 && !$("#submitButton").disabled');
@@ -241,6 +264,18 @@ await test('Connexion, profil enfant fictif, session après rechargement',async(
  await wait(ready('today')+' && !location.search.includes("guest") && /Test/.test(d.body.innerText)',25);
 });
 if(!calls.has('/rest/v1/rpc/get_family_subscription')){console.log([...calls]);throw Error('Session simulée manquante')}
+await test(second?'Deuxième Android, profil et journal Salah récupérés':'Premier Android, sauvegarde du journal Salah',async()=>{
+ await wait('d.defaultView.KMActivityProgress?.scope==="child:'+child+'"');
+ const key='kmw-salah-journal-v1';
+ if(second){
+   await wait('JSON.parse(d.defaultView.KMActivityProgress.storage.getItem("'+key+'")||"{}").fixture===7',30);
+ }else{
+   await js('d.defaultView.KMActivityProgress.storage.setItem("'+key+'",JSON.stringify({fixture:7}))');
+   for(let i=0;i<60&&!progress?.state?.fixture;i++)await sleep(500);
+   check(progress?.state.fixture===7,'progression absente');writeFileSync('results/progress.json',q(progress));
+ }
+});
+if(second){finish()}else{
 const openCard=async()=>{await section('invocations',false);await click('[data-flip]');await click('[data-read]');await wait('$("#invocationReader").open')};
 await test('Abonnement actif simulé, audio Premium',async()=>{
  await openCard();await click('#listenDua');await wait('!$("#audioControls").hidden',22);screen('audio');await click('#stopAudio');
@@ -284,5 +319,7 @@ await test('Déconnexion et retour en découverte',async()=>{
  await wait(ready('today')+' && location.search.includes("guest=1")');
 });
 console.log('Mock routes', [...calls]);finish();
+
+}
 
 }

@@ -15,6 +15,7 @@ import java.util.*;
 public final class World extends androidx.activity.ComponentActivity {
     private FrameLayout root;
     private WebView web;
+    private Play play;
     private ValueCallback<android.net.Uri[]> imageChoice;
     private byte[] pendingCard;
     private View overlay, full;
@@ -57,6 +58,7 @@ public final class World extends androidx.activity.ComponentActivity {
         s.setUserAgentString(s.getUserAgentString()+" KMWAndroid/1.0");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         if(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
+            if(BuildConfig.PLAY_ENABLED)play=new Play(this,web);
             WebViewCompat.addWebMessageListener(web,"KMWCard",
                 new HashSet<>(Arrays.asList(Routes.ORIGIN,"https://kawaiimuslimworld.com")),
                 (v,msg,origin,main,reply)->{
@@ -113,7 +115,7 @@ public final class World extends androidx.activity.ComponentActivity {
                 if(req.isForMainFrame())notice("Cette page ne peut pas s’ouvrir pour le moment.",()->v.loadUrl(Routes.HOME));
             }
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail){
-                endFull(); root.removeView(v); v.destroy(); web=null;
+                if(play!=null){play.close();play=null;} endFull(); root.removeView(v); v.destroy(); web=null;
                 notice("L’application a été interrompue. Tu peux la rouvrir.",World.this::recreate);
                 return true;
             }
@@ -210,6 +212,7 @@ public final class World extends androidx.activity.ComponentActivity {
     }
     @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
     @Override protected void onDestroy(){
+        if(play!=null)play.close();
         endFull();
         if(web!=null){root.removeView(web);web.destroy();web=null;}
         super.onDestroy();

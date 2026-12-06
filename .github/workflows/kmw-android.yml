@@ -100,3 +100,44 @@ jobs:
         with:
           path: results/
           name: tests-${{ matrix.size }}-${{ matrix.suite }}
+  receive:
+    needs: [device, build]
+    if: ${{ always() && needs.build.result == 'success' && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /android/
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Kawaii-Muslim-World-Android
+      - uses: actions/download-artifact@v4
+        with:
+          name: tests-phone-family
+          path: prior
+      - run: test -f prior/progress.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare emulator
+        run: |
+          sudo chown "$(id -un)" /dev/kvm
+          df -h /
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-boot-timeout: 240
+          emulator-options: -no-window -no-snapshot -gpu swangle -noaudio -no-boot-anim -camera-back none
+          disk-size: 2048M
+          script: bash android/device.sh small receive
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: results/
+          name: tests-small-receive
