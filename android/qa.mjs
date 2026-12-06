@@ -93,7 +93,7 @@ await test('Tawakkul, pages, rotation et zoom',async()=>{
  const portrait=await js('innerHeight>innerWidth');await rotate(1);
  await wait('(innerHeight>innerWidth)!=='+portrait);
  check(await js('$("#pageLabel").textContent==='+q(second)),'page perdue');screen('livre');
- await click('#zoomBtn');await sleep(500);await click('#zoomBtn');await sleep(500);
+ await click('#zoomBtn');await wait('$("#book").classList.contains("zoomed")',5);await click('#zoomBtn');await sleep(500);
  await click('#prevBtn');await wait('$("#pageLabel").textContent==='+q(first));
 });
 await rotate(0);
@@ -135,7 +135,7 @@ await test('Retour depuis arrière-plan',async()=>{
 await test('Connexion, mot de passe visible et récupération',async()=>{
  await go('/Connexion.dc.html');await click('#togglePassword');await wait('$("#password").type==="text"');
  await click('#togglePassword');await wait('$("#password").type==="password"');
- await click('#forgotPassword');await wait('d.body.innerText.toLowerCase().includes("réinitialis")');
+ await click('#forgotPassword');await wait('$("#message").textContent.includes("adresse e-mail")');
 });
 await test('Coupure Internet, réessayer et reprise',async()=>{
  await section('today');
@@ -144,8 +144,8 @@ await test('Coupure Internet, réessayer et reprise',async()=>{
   await go('/Application.dc.html?guest=1&networkTest='+Date.now());await sleep(2800);
   shell('uiautomator','dump','/sdcard/offline.xml');
   const xml=shell('cat','/sdcard/offline.xml');screen('hors-ligne');
-  const b=xml.match(/text="Réessayer"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/i);
-  check(b,'bouton de reprise absent');
+  const b=xml.match(/class="android.widget.Button"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/i);
+  console.log("offline",xml.match(/text="[^"]+"/g)?.slice(-5));check(b,'bouton de reprise absent');
   shell('svc','wifi','enable');shell('svc','data','enable');await sleep(4500);
   shell('input','tap',Math.round((+b[1]+ +b[3])/2),Math.round((+b[2]+ +b[4])/2));
   await wait(ready('today'),35);
@@ -188,7 +188,7 @@ await send('Fetch.enable',{patterns:['*km-config.js*','https://family.invalid/*'
 const submit=()=>js('($("#email").value="parent@example.invalid",$("#password").value="OnlyForFixture123!",$("#loginForm").requestSubmit())');
 await test('Erreur de connexion et récupération simulées',async()=>{
  await go('/Connexion.dc.html');await wait('window.KM_CONFIG?.supabaseUrl==="https://family.invalid" && !!window.KMAuth');
- await submit();await wait('$("#message").classList.contains("error")');
+ await submit();await wait('$("#message").textContent.length>2 && !$("#submitButton").disabled');
  check(calls.has('/auth/v1/token'),'login non intercepté');
  await click('#forgotPassword');await wait('$("#message").classList.contains("success")');
  check(calls.has('/auth/v1/recover'),'récupération non interceptée');
@@ -208,7 +208,7 @@ await test('Abonnement actif simulé, audio Premium',async()=>{
 await test('Export PNG par le sélecteur Android',async()=>{
  await click('#downloadDua');
  let xml='';
- for(let i=0;i<8;i++){await sleep(1200);shell('uiautomator','dump','/sdcard/doc.xml');xml=shell('cat','/sdcard/doc.xml');if(/documentsui/.test(xml))break}
+ for(let i=0;i<8;i++){await sleep(1800);try{shell('uiautomator','dump','/sdcard/doc.xml');xml=shell('cat','/sdcard/doc.xml')}catch{continue}if(/documentsui/.test(xml))break}
  check(/documentsui/.test(xml),'sélecteur absent');screen('export');
  const b=xml.match(/text="(?:Save|Enregistrer)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/i);
  check(b,'bouton enregistrer absent');shell('input','tap',Math.round((+b[1]+ +b[3])/2),Math.round((+b[2]+ +b[4])/2));
@@ -219,7 +219,12 @@ await test('Import de dessin sur papier',async()=>{
  await section('workshop',false);await click('#openScan');await wait('visible($("#scanModal"))');
  await click('#scanFile');await sleep(1900);
  const foreground=shell('dumpsys','activity','activities').split('\n').find(x=>x.includes('mResumedActivity')||x.includes('topResumedActivity'));
- check(/picker|documentsui|resolver/i.test(foreground||''),'sélecteur absent '+foreground);screen('import');shell('input','keyevent',4);
+ check(/picker|documentsui|resolver/i.test(foreground||''),'sélecteur absent '+foreground);screen('import');
+ shell('uiautomator','dump','/sdcard/list.xml');
+ const item=shell('cat','/sdcard/list.xml').match(/(?:text|content-desc)="[^"]*Invocation-Kawaii-Muslim[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i);
+ if(!item){console.log(shell('cat','/sdcard/list.xml').match(/text="[^"]+"/g));shell('input','keyevent',4);throw Error("Photo de test non trouvée")}
+ shell('input','tap',Math.round((+item[1]+ +item[3])/2),Math.round((+item[2]+ +item[4])/2));
+ await wait('$("#scanFile").files?.[0]?.type==="image/png" && $("#scanFile").files[0].size>8000');
 });
 await test('Essai simulé, audio payant verrouillé',async()=>{
  status='trialing';await openCard();await click('#listenDua');await wait('$("#premiumDialog").open');

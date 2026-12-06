@@ -9,4 +9,4 @@ app=com.kawaiimuslimworld.android.test
 adb shell am start -W -n "$app/com.kawaiimuslimworld.android.World"
 sleep 6
 adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof "$app")
-node android/qa.mjs "${2:-guest}" || { adb logcat -d -b crash | tail -30; exit 1; }
+node android/qa.mjs "${2:-guest}" || { timeout 8 adb logcat -d -b crash | tail -30; exit 1; }
