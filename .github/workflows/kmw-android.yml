@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 35, size: tablet, suite: guest }
+          - { api: 34, size: small, suite: guest }
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4

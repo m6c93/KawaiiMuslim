@@ -168,7 +168,7 @@ await test('Retour depuis arrière-plan',async()=>{
  shell('am','start','-W','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-f','0x10200000','-n','com.kawaiimuslimworld.android.test/com.kawaiimuslimworld.android.World');await wait(ready('apps')+' && document.visibilityState==="visible"');
 });
 await test('Connexion, mot de passe visible et récupération',async()=>{
- await go('/Connexion.dc.html');await click('#togglePassword');await wait('$("#password").type==="text"');
+ await go('/Connexion.dc.html');await wait('d.readyState==="complete" && !!window.KMAuth && visible($("#togglePassword"))',25);await click('#togglePassword');await wait('$("#password").type==="text"');
  await click('#togglePassword');await wait('$("#password").type==="password"');
  await click('#forgotPassword');await wait('$("#message").textContent.includes("adresse e-mail")');
 });
