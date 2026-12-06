@@ -4,7 +4,7 @@
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <activity android:name=".World" android:exported="true"
+        <activity android:name=".World" android:launchMode="singleTop" android:exported="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

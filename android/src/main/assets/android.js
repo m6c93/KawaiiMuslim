@@ -10,6 +10,11 @@
   }
   const style = document.createElement('style');
   style.textContent = `
+    #editorApp {grid-template-columns:minmax(0,1fr)!important}
+    #editorApp .paint-header,#editorApp .paint-tools {min-width:0}
+    @media(max-width:699px) and (orientation:portrait){
+      #editorApp .paint-workspace,#editorApp .paint-tools{grid-template-columns:minmax(0,1fr)}
+    }
     .km-unlock-price,.km-library-offer,#libraryOffer,#premiumDialog small,#premiumDialog h2+p,
     #prayerLocateButton,#prayerApproxButton,.km-guest-signup,a[href*="Inscription.dc" i],a[href*="presentation.html" i],
     .form-subtitle:has(a[href*="Inscription.dc" i]),
