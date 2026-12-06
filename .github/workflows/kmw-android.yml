@@ -1,0 +1,38 @@
+name: KMW Android
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /android/
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - run: gradle -p android assembleDebug bundleRelease lintDebug testDebugUnitTest
+      - run: |
+          cp android/build/outputs/apk/debug/*.apk Kawaii-Muslim-World-test.apk
+          cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-unsigned.aab
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose Kawaii-Muslim-World-test.apk
+          sha256sum *.apk *.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kawaii-Muslim-World-Android
+          path: |
+            *.apk
+            *.aab
