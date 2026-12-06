@@ -12,9 +12,10 @@ import androidx.webkit.WebViewFeature;
 import java.io.*;
 import java.util.*;
 
-public final class World extends Activity {
+public final class World extends androidx.activity.ComponentActivity {
     private FrameLayout root;
     private WebView web;
+    private byte[] pendingCard;
     private View overlay, full;
     private WebChromeClient.CustomViewCallback fullCallback;
     private final int cream=0xfffffaf2;
@@ -34,8 +35,9 @@ public final class World extends Activity {
             v.setPadding(s.left,s.top,s.right,s.bottom);
             return WindowInsets.CONSUMED;
         });
-        if(Build.VERSION.SDK_INT>=33) getOnBackInvokedDispatcher()
-            .registerOnBackInvokedCallback(0,this::back);
+        getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){
+            @Override public void handleOnBackPressed(){back();}
+        });
         if(!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)){
             notice("Mets à jour Android System WebView ou Chrome pour ouvrir Kawaii Muslim World.",this::recreate);
             return;
@@ -53,6 +55,24 @@ public final class World extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setUserAgentString(s.getUserAgentString()+" KMWAndroid/1.0");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
+        if(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
+            WebViewCompat.addWebMessageListener(web,"KMWCard",
+                new HashSet<>(Arrays.asList(Routes.ORIGIN,"https://kawaiimuslimworld.com")),
+                (v,msg,origin,main,reply)->{
+                    if(!Routes.trusted(origin.toString()) || pendingCard!=null ||
+                       msg.getType()!=androidx.webkit.WebMessageCompat.TYPE_STRING) return;
+                    String data=msg.getData();
+                    if(data==null || data.length()>8000000 || !data.startsWith("iVBORw0KGgo"))return;
+                    try {
+                        pendingCard=android.util.Base64.decode(data,android.util.Base64.DEFAULT);
+                        android.content.Intent save=new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT);
+                        save.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+                        save.setType("image/png");
+                        save.putExtra(android.content.Intent.EXTRA_TITLE,"Invocation-Kawaii-Muslim.png");
+                        startActivityForResult(save,41);
+                    }catch(RuntimeException e){pendingCard=null;cardStatus(false);}
+                });
+        }
         try(Scanner script=new Scanner(getAssets().open("android.js"),"UTF-8")){
             WebViewCompat.addDocumentStartJavaScript(web,script.useDelimiter("\\A").next(),
                 new HashSet<>(Arrays.asList(Routes.ORIGIN,"https://kawaiimuslimworld.com")));
@@ -106,6 +126,25 @@ public final class World extends Activity {
         });
         if(state==null || web.restoreState(state)==null) web.loadUrl(Routes.HOME);
     }
+    private void cardStatus(boolean ok){
+        runOnUiThread(()->Toast.makeText(this,ok?"Carte enregistrée":"Réessaie d’enregistrer la carte.",Toast.LENGTH_SHORT).show());
+    }
+    @Override protected void onActivityResult(int req,int code,android.content.Intent result){
+        super.onActivityResult(req,code,result);
+        if(req!=41)return;
+        byte[] bytes=pendingCard;
+        pendingCard=null;
+        if(code!=RESULT_OK)return;
+        if(bytes==null || result==null || result.getData()==null ||
+           !"content".equals(result.getData().getScheme())){cardStatus(false);return;}
+        new Thread(()->{
+            try(OutputStream out=getContentResolver().openOutputStream(result.getData(),"wt")){
+                if(out==null)throw new IOException();
+                out.write(bytes);
+            }catch(Exception e){cardStatus(false);return;}
+            cardStatus(true);
+        }).start();
+    }
     private void endFull(){
         if(full==null)return;
         root.removeView(full);full=null;fullCallback.onCustomViewHidden();
@@ -136,8 +175,7 @@ public final class World extends Activity {
         else if(web!=null && web.canGoBack()){clearNotice();web.goBack();}
         else finish();
     }
-    @Override public void onBackPressed(){back();}
-    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);if(web!=null && overlay==null)web.saveState(out);}
+    @Override public void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);if(web!=null && overlay==null)web.saveState(out);}
     @Override protected void onPause(){
         if(web!=null){web.onPause();CookieManager.getInstance().flush();}
         super.onPause();

@@ -24,7 +24,7 @@ jobs:
         with:
           gradle-version: '8.13'
           cache-disabled: true
-      - run: gradle -p android assembleDebug bundleRelease lintDebug testDebugUnitTest
+      - run: gradle -p android assembleDebug bundleRelease testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
       - run: |
           cp android/build/outputs/apk/debug/*.apk Kawaii-Muslim-World-test.apk
           cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-unsigned.aab

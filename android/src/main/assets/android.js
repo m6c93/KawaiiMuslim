@@ -10,11 +10,32 @@
   }
   const style = document.createElement('style');
   style.textContent = `
+    .km-library-offer,#libraryOffer,#premiumDialog small,#premiumDialog h2+p,
     #prayerLocateButton,#prayerApproxButton,.km-guest-signup,a[href*="Inscription.dc" i],a[href*="presentation.html" i],
     .form-subtitle:has(a[href*="Inscription.dc" i]),
     .subscription-card > :not(h2):not(.kmw-access) {display:none!important}
     .kmw-access a{display:block;margin-top:14px;font-weight:bold;color:#593174}
   `;
+  const show = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function(){
+    if (this.id !== 'libraryOffer') return show.call(this);
+    this.dispatchEvent(new Event('cancel',{cancelable:true}));
+    if (confirm("Ce livre est réservé aux familles abonnées. Ouvrir la connexion parent ?"))
+      top.location.href = '/Connexion.dc.html';
+  };
+  document.addEventListener('click',async event=>{
+    const a=event.target.closest?.('a[download]');
+    if (!a || !a.href.startsWith('blob:'+location.origin+'/') ||
+        !/^invocation-.*\.png$/.test(a.download)) return;
+    event.preventDefault();
+    try {
+      const blob=await (await fetch(a.href)).blob();
+      if(blob.type!=='image/png'||blob.size>6000000)throw Error();
+      const reader=new FileReader();
+      reader.onload=()=>window.KMWCard.postMessage(reader.result.split(',')[1]);
+      reader.readAsDataURL(blob);
+    } catch {alert("La carte n’a pas pu être enregistrée.");}
+  },true);
   const attach = () => {
     if (!document.documentElement) return false;
     document.documentElement.append(style);
