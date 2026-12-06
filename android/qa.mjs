@@ -80,7 +80,7 @@ await test('Ville Saint-Denis, cinq horaires et mémorisation',async()=>{
 await test('Invocation, lecture trilingue et verrou audio',async()=>{
  await section('invocations');await click('[data-flip]');await click('[data-read]');
  await wait('$("#invocationReader").open && ["Arabic","Phonetic","Translation"].every(k=>$("#reader"+k).textContent.length>4)');
- screen('invocation');await click('#listenDua');await wait('$("#premiumDialog").open');
+ await sleep(850);screen('invocation');await click('#listenDua');await wait('$("#premiumDialog").open');
  check(await js('!visible($("#premiumDialog .primary"))&&!visible($("#premiumDialog small"))'),'offre visible');
 });
 await test('Tawakkul, pages, rotation et zoom',async()=>{
@@ -100,6 +100,7 @@ await rotate(0);
 await test('Coloriage tactile, annuler, rétablir, reprise',async()=>{
  await section('workshop');await click('#drawingChoices a');
  await wait('visible($("#drawCanvas")) && !visible($("#loading"))',30);
+ check(await js('["#finishButton","#undoButton","#paintMore"].every(s=>!visible($(s))||$(s).getBoundingClientRect().right<=d.documentElement.clientWidth+1)'),'bouton de dessin coupé');
  const hash='$("#drawCanvas").toDataURL().length';
  const base=await js(hash);
  const point=await js('(()=>{let b=$("#drawCanvas").getBoundingClientRect(),a=f?.getBoundingClientRect();return {x:b.left+b.width*.45+(a?.left||0),y:b.top+b.height*.45+(a?.top||0)}})()');
@@ -120,17 +121,48 @@ await test('Coran, récitation réelle et arbre après dix écoutes',async()=>{
  await wait('JSON.parse(localStorage.getItem("km-coran-discovery-v1")).treeEarned.includes("112:1")');
  await go('/applications/coran/?guest=1#garden');await sleep(1600);screen('jardin');
 });
+await test('Découverte limitée, accès famille sans offre de paiement',async()=>{
+ await go('/applications/coran/?guest=1#read/2/1');
+ await wait('!!window.KMDiscovery && !!$("[data-action=discovery-unlock]") && !all("[data-verse-id]").length');
+ await click('[data-action=discovery-unlock]');await wait('$("#km-discovery-unlock").open');
+ check(await js('!visible($(".km-unlock-price")) && $(".km-unlock-primary").href.includes("Connexion.dc")'),'prix ou lien incorrect');
+});
 for(const [label,path,selector] of [
  ['Salah','applications/salah/','#app button'],['Prophètes','prophetes/','#story-grid > *'],
  ['Mimi Fly','applications/mimi/','button'],['Chansons Aya','applications/aya-chansons/','#screen button'],
  ['Lettres','books/colorie-ecris-apprends.html','#chooseButton'],['Lis arabe','applications/lis-arabe/','#app button']
-])await test('Ouverture '+label,async()=>{
+])await test('Activité '+label,async()=>{
  await go('/'+path+'?guest=1');await wait('d.location.pathname.includes('+q(path)+') && all('+q(selector)+').some(visible) && d.body.innerText.length>28');
+ 
+ if(label==='Salah'){
+   await click('#start');await wait('visible($("#next"))');
+   const first=await js('$("#app").innerText');await click('#next');await wait('$("#app").innerText!=='+q(first));
+ }
+ if(label==='Prophètes'){
+   await wait('all(".story-tile").length===25');await click('.story-tile');await wait('visible($("#story")) && $("#name").textContent.includes("Adam")');
+ }
+ if(label==='Chansons Aya'){
+   await click('[data-song=colors]');await wait('$("video")?.currentTime>0 && $("video").videoWidth>0',30);
+ }
+ if(label==='Lettres'){
+   await click('#chooseButton');await wait('visible($("#letterGrid"))');await click('#letterGrid button');await wait('visible($("#lessonView"))');
+ }
+ if(label==='Lis arabe'){
+   const before=await js('$("#app").innerText');await click('[data-resume]');await wait('$("#app").innerText!=='+q(before)+' && !visible($("[data-resume]"))');
+ }
+ if(label==='Mimi Fly'){
+   await wait('visible($(".game-frame"))');await sleep(1200);
+   const b=await js('$(".game-frame").getBoundingClientRect().toJSON()');
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await wait('!!$(".game-frame") && !$(".game-frame").classList.contains("status-ready")');
+ }
+
  screen(path.split('/').filter(Boolean).pop().replace('.html',''));
 });
 await test('Retour depuis arrière-plan',async()=>{
  await section('apps');shell('input','keyevent',3);await sleep(950);
- shell('monkey','-p','com.kawaiimuslimworld.android.test','1');await wait(ready('apps'));
+ shell('am','start','-W','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-f','0x10200000','-n','com.kawaiimuslimworld.android.test/com.kawaiimuslimworld.android.World');await wait(ready('apps')+' && document.visibilityState==="visible"');
 });
 await test('Connexion, mot de passe visible et récupération',async()=>{
  await go('/Connexion.dc.html');await click('#togglePassword');await wait('$("#password").type==="text"');
@@ -225,6 +257,10 @@ await test('Import de dessin sur papier',async()=>{
  if(!item){console.log(shell('cat','/sdcard/list.xml').match(/text="[^"]+"/g));shell('input','keyevent',4);throw Error("Photo de test non trouvée")}
  shell('input','tap',Math.round((+item[1]+ +item[3])/2),Math.round((+item[2]+ +item[4])/2));
  await wait('$("#scanFile").files?.[0]?.type==="image/png" && $("#scanFile").files[0].size>8000');
+});
+await test('Sourate hors découverte avec abonnement simulé',async()=>{
+ await go('/applications/coran/#read/2/1');
+ await wait('all("[data-verse-id]").some(el=>el.dataset.verseId==="2:1") && visible($("[data-verse-id]"))',32);
 });
 await test('Essai simulé, audio payant verrouillé',async()=>{
  status='trialing';await openCard();await click('#listenDua');await wait('$("#premiumDialog").open');

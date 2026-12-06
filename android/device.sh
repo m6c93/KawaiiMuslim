@@ -6,7 +6,7 @@ case "${1:-phone}" in
 esac
 adb install Kawaii-Muslim-World-test.apk
 app=com.kawaiimuslimworld.android.test
-adb shell am start -W -n "$app/com.kawaiimuslimworld.android.World"
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n "$app/com.kawaiimuslimworld.android.World"
 sleep 6
 adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof "$app")
 node android/qa.mjs "${2:-guest}" || { timeout 8 adb logcat -d -b crash | tail -30; exit 1; }
