@@ -36,3 +36,36 @@ jobs:
           path: |
             *.apk
             *.aab
+  device:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /android/
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Kawaii-Muslim-World-Android
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test guest navigation on Android 16
+        run: |
+          sudo chown "$(id -un)" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          image="system-images;android-36;google_apis;x86_64"
+          sdkmanager "$image" > /tmp/sdk.log
+          echo no | avdmanager create avd -n kmw -k "$image" -d pixel_6
+          emulator -avd kmw -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot >/tmp/emulator.log 2>&1 &
+          timeout 150 adb wait-for-device
+          until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
+          adb shell input keyevent 82
+          adb install Kawaii-Muslim-World-test.apk
+          app=com.kawaiimuslimworld.android.test
+          adb shell am start -W -n "$app/com.kawaiimuslimworld.android.World"
+          sleep 5
+          adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof "$app")
+          node android/smoke.mjs || { adb logcat -d -b crash | tail -30; exit 1; }

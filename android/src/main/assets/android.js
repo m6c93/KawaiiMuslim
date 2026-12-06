@@ -10,7 +10,7 @@
   }
   const style = document.createElement('style');
   style.textContent = `
-    .km-guest-signup,a[href*="Inscription.dc" i],a[href*="presentation.html" i],
+    #prayerLocateButton,#prayerApproxButton,.km-guest-signup,a[href*="Inscription.dc" i],a[href*="presentation.html" i],
     .form-subtitle:has(a[href*="Inscription.dc" i]),
     .subscription-card > :not(h2):not(.kmw-access) {display:none!important}
     .kmw-access a{display:block;margin-top:14px;font-weight:bold;color:#593174}
