@@ -1,7 +1,8 @@
 set -eu
 adb shell input keyevent 82
 case "${1:-phone}" in
-  tablet) adb shell wm size 1600x2400; adb shell wm density 280 ;;
+  tablet) adb shell wm size 1280x800; adb shell wm density 160 ;;
+  phone) adb shell wm size 810x1800; adb shell wm density 320 ;;
   small) adb shell wm size 720x1440; adb shell wm density 320 ;;
 esac
 # Wait for DNS registration after the cold boot and the display change.

@@ -172,16 +172,21 @@ await test('Connexion, mot de passe visible et récupération',async()=>{
 await test('Coupure Internet, réessayer et reprise',async()=>{
  await section('today');
  try{
-  shell('svc','wifi','disable');shell('svc','data','disable');await sleep(1900);
+  shell('cmd','connectivity','airplane-mode','enable');shell('svc','wifi','disable');shell('svc','data','disable');await sleep(2800);
   await go('/Application.dc.html?guest=1&networkTest='+Date.now());await sleep(2800);
-  shell('uiautomator','dump','/sdcard/offline.xml');
-  const xml=shell('cat','/sdcard/offline.xml');screen('hors-ligne');
+  let xml='';
+  for(let i=0;i<14;i++){
+    try{shell('uiautomator','dump','/sdcard/offline.xml');xml=shell('cat','/sdcard/offline.xml')}catch{}
+    if(xml.includes('android.widget.Button') && /Internet/i.test(xml))break;
+    await sleep(1300);
+  }
+  screen('hors-ligne');
   const b=xml.match(/class="android.widget.Button"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/i);
-  console.log("offline",xml.match(/text="[^"]+"/g)?.slice(-5));check(b,'bouton de reprise absent');
-  shell('svc','wifi','enable');shell('svc','data','enable');await sleep(4500);
+  console.log("offline",xml.match(/text="[^"]+"/g)?.slice(-5));check(b && /Internet/i.test(xml),'bouton de reprise absent');
+  shell('cmd','connectivity','airplane-mode','disable');shell('svc','wifi','enable');shell('svc','data','enable');await sleep(7000);
   shell('input','tap',Math.round((+b[1]+ +b[3])/2),Math.round((+b[2]+ +b[4])/2));
   await wait(ready('today'),35);
- }finally{shell('svc','wifi','enable');shell('svc','data','enable')}
+ }finally{shell('cmd','connectivity','airplane-mode','disable');shell('svc','wifi','enable');shell('svc','data','enable')}
 });
 finish();
 
