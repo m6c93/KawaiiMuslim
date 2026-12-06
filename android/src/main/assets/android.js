@@ -10,7 +10,7 @@
   }
   const style = document.createElement('style');
   style.textContent = `
-    .km-library-offer,#libraryOffer,#premiumDialog small,#premiumDialog h2+p,
+    .km-unlock-price,.km-library-offer,#libraryOffer,#premiumDialog small,#premiumDialog h2+p,
     #prayerLocateButton,#prayerApproxButton,.km-guest-signup,a[href*="Inscription.dc" i],a[href*="presentation.html" i],
     .form-subtitle:has(a[href*="Inscription.dc" i]),
     .subscription-card > :not(h2):not(.kmw-access) {display:none!important}
@@ -18,6 +18,10 @@
   `;
   const show = HTMLDialogElement.prototype.showModal;
   HTMLDialogElement.prototype.showModal = function(){
+    if (this.id === 'km-discovery-unlock') {
+      const link=this.querySelector('.km-unlock-primary');
+      if(link){link.textContent='Se connecter en famille';link.href='/Connexion.dc.html';link.target='_top'}
+    }
     if (this.id !== 'libraryOffer') return show.call(this);
     this.dispatchEvent(new Event('cancel',{cancelable:true}));
     if (confirm("Ce livre est réservé aux familles abonnées. Ouvrir la connexion parent ?"))
@@ -46,6 +50,9 @@
     watcher.observe(document,{childList:true});
   }
   addEventListener('DOMContentLoaded', () => {
+    const scan=document.querySelector('#scanZone strong');
+    if(scan)scan.textContent='Choisir une photo de mon dessin';
+    document.querySelector('#scanFile')?.removeAttribute('capture');
     const card = document.querySelector('.subscription-card');
     if (card) {
       const info=document.createElement('div');

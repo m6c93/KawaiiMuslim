@@ -15,6 +15,7 @@ import java.util.*;
 public final class World extends androidx.activity.ComponentActivity {
     private FrameLayout root;
     private WebView web;
+    private ValueCallback<android.net.Uri[]> imageChoice;
     private byte[] pendingCard;
     private View overlay, full;
     private WebChromeClient.CustomViewCallback fullCallback;
@@ -118,6 +119,18 @@ public final class World extends androidx.activity.ComponentActivity {
             }
         });
         web.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onShowFileChooser(WebView v,ValueCallback<android.net.Uri[]> callback,FileChooserParams params){
+                if(imageChoice!=null || v.getUrl()==null || !Routes.trusted(v.getUrl())
+                    || !Arrays.asList(params.getAcceptTypes()).contains("image/*")) return false;
+                android.content.Intent pick=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);
+                pick.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+                pick.setType("image/*");
+                pick.putExtra(android.content.Intent.EXTRA_MIME_TYPES,new String[]{"image/jpeg","image/png","image/webp"});
+                imageChoice=callback;
+                try{startActivityForResult(pick,42);}
+                catch(android.content.ActivityNotFoundException e){imageChoice=null;callback.onReceiveValue(null);}
+                return true;
+            }
             @Override public void onShowCustomView(View view,CustomViewCallback cb){
                 if(full!=null){cb.onCustomViewHidden();return;}
                 full=view;fullCallback=cb;root.addView(view,-1,-1);
@@ -131,6 +144,21 @@ public final class World extends androidx.activity.ComponentActivity {
     }
     @Override protected void onActivityResult(int req,int code,android.content.Intent result){
         super.onActivityResult(req,code,result);
+        if(req==42){
+            ValueCallback<android.net.Uri[]> cb=imageChoice;
+            imageChoice=null;
+            if(cb==null)return;
+            android.net.Uri uri=result==null?null:result.getData();
+            boolean ok=false;
+            if(code==RESULT_OK && uri!=null && "content".equals(uri.getScheme())
+               && (result.getFlags() & android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)!=0){
+                try{
+                    ok=Arrays.asList("image/jpeg","image/png","image/webp").contains(getContentResolver().getType(uri));
+                }catch(RuntimeException ignored){ok=false;}
+            }
+            cb.onReceiveValue(ok?new android.net.Uri[]{uri}:null);
+            return;
+        }
         if(req!=41)return;
         byte[] bytes=pendingCard;
         pendingCard=null;
