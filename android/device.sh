@@ -11,6 +11,7 @@ for i in $(seq 1 18); do
   if [ "$i" = 9 ]; then adb shell svc wifi disable; sleep 2; adb shell svc wifi enable; fi
   sleep 2
 done
+sha256sum Kawaii-Muslim-World-test.apk
 adb install Kawaii-Muslim-World-test.apk
 app=com.kawaiimuslimworld.android.test
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n "$app/com.kawaiimuslimworld.android.World"
