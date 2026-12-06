@@ -13,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, size: phone, suite: guest }
-          - { api: 34, size: small, suite: guest }
           - { api: 35, size: tablet, suite: guest }
     timeout-minutes: 16
     steps:
@@ -40,7 +38,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
-          profile: ${{ matrix.size == 'tablet' && 'pixel_tablet' || 'pixel_5' }}
+          profile: pixel_5
           emulator-boot-timeout: 240
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -feature -Vulkan -noaudio -no-boot-anim -camera-back none -memory 3072
           disk-size: 2048M

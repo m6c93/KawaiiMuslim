@@ -50,7 +50,10 @@ async function test(label,fn){
   writeFileSync('results/checks.json',JSON.stringify(results,null,2));
 }
 function check(value,message){if(!value)throw Error(message)}
-async function rotate(n){shell('settings','put','system','accelerometer_rotation','0');shell('settings','put','system','user_rotation',n);await sleep(1350)}
+async function rotate(n){
+  // Drive Android's screen configuration directly on headless tablets.
+  if(process.argv[3]==='tablet'){shell('wm','size',n?'1280x800':'800x1280');await sleep(1600);return}
+  shell('settings','put','system','accelerometer_rotation','0');shell('settings','put','system','user_rotation',n);await sleep(1350)}
 const finish=()=>{ws.close();process.exitCode=results.some(r=>!r.ok)?1:0};
 
 if(process.argv[2]==="guest"){
