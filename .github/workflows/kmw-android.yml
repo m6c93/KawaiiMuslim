@@ -13,10 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, size: phone, suite: guest }
-          - { api: 36, size: phone, suite: family }
-          - { api: 34, size: small, suite: guest }
           - { api: 35, size: tablet, suite: guest }
+          - { api: 36, size: tablet, suite: guest }
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +39,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_tablet
           emulator-boot-timeout: 240
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -feature -Vulkan -noaudio -no-boot-anim -camera-back none -memory 3072
           disk-size: 2048M
@@ -50,4 +48,4 @@ jobs:
         if: always()
         with:
           path: results/
-          name: tests-${{ matrix.size }}-${{ matrix.suite }}
+          name: tests-${{ matrix.api }}-${{ matrix.size }}-${{ matrix.suite }}

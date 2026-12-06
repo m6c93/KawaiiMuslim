@@ -37,7 +37,7 @@ async function wait(code,seconds=17){
   throw Error(code.slice(0,155)+(err?' '+err.message:''));
 }
 const click=async s=>{await wait('$('+q(s)+')!=null');await js('$('+q(s)+').click()')};
-const go=async path=>{await js('location.assign('+q(path)+')');await sleep(700)};
+const go=async path=>{await js('location.assign('+q(new URL(path,"https://www.kawaiimuslimworld.com").href)+')');await sleep(700)};
 const ready=k=>'document.body.dataset.kmSection==='+q(k)+' && !!f && d.body.innerText.length>30';
 const section=async (k,guest=true)=>{await go('/Application.dc.html?section='+k+(guest?'&guest=1':''));await wait(ready(k),30)};
 const results=[];
