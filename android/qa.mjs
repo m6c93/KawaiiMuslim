@@ -155,4 +155,85 @@ finish();
 
 }else{
 
+// Synthetic Supabase host, intercepted only in this disposable debug WebView.
+const parent='11111111-1111-4111-8111-111111111111',child='22222222-2222-4222-8222-222222222222';
+const user={id:parent,email:'parent@example.invalid',user_metadata:{},app_metadata:{},role:'authenticated',aud:'authenticated'};
+const epoch=Math.floor(Date.now()/1000);
+const encode=x=>Buffer.from(q(x)).toString('base64url');
+const token=encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:parent,exp:epoch+7200,iat:epoch,role:'authenticated',aal:'aal1'})+'.'+encode('not-a-signature');
+let status='active',loginOK=false,calls=new Set();
+intercept=({requestId,request})=>{
+ const u=new URL(request.url),p=u.pathname;
+ const respond=(data,code=200,kind='application/json')=>send('Fetch.fulfillRequest',{requestId,responseCode:code,responseHeaders:[
+  {name:'Content-Type',value:kind},{name:'Access-Control-Allow-Origin',value:'*'},
+  {name:'Access-Control-Allow-Headers',value:'authorization,apikey,content-type,accept,accept-profile,content-profile,x-client-info,x-supabase-api-version,prefer,range,range-unit'},
+  {name:'Access-Control-Allow-Methods',value:'POST,GET,OPTIONS,PATCH,DELETE,PUT'}
+ ],body:Buffer.from(kind==='application/json'?q(data):data).toString('base64')}).catch(()=>{});
+ if(p==='/km-config.js')return respond('window.KM_CONFIG={supabaseUrl:"https://family.invalid",supabaseAnonKey:"fixture"}',200,'application/javascript');
+ if(u.hostname!=='family.invalid')return send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'}).catch(()=>{});
+ if(request.method==='OPTIONS')return respond({});
+ calls.add(p);
+ if(p==='/auth/v1/token')return loginOK?respond({access_token:token,token_type:'bearer',expires_in:7200,refresh_token:'fixture',user}):respond({error:'invalid_grant',msg:'Invalid login credentials',code:'invalid_credentials'},400);
+ if(p==='/auth/v1/user')return respond(user);
+ if(p.startsWith('/auth/v1/'))return respond({});
+ const profile={id:parent,role:'parent',is_active:true,display_name:'Parent test',name:'Parent test'};
+ const kid={id:child,parent_id:parent,name:'Test',age:7,gender:'girl',avatar:'🌷',is_active:true};
+ const sub={provider:'stripe',status,child_limit:1,plan_code:'family_1_child',current_period_end:new Date(Date.now()+86400000).toISOString()};
+ const single=Object.values(request.headers).some(v=>String(v).includes('vnd.pgrst.object'));
+ const row=p.endsWith('/profiles')?profile:p.endsWith('/child_profiles')?kid:p.endsWith('/get_family_subscription')?sub:null;
+ return respond(row?(single?row:[row]):(single?null:[]));
+};
+await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
+await send('Fetch.enable',{patterns:['*km-config.js*','https://family.invalid/*','https://*.supabase.co/*'].map(urlPattern=>({urlPattern}))});
+const submit=()=>js('($("#email").value="parent@example.invalid",$("#password").value="OnlyForFixture123!",$("#loginForm").requestSubmit())');
+await test('Erreur de connexion et récupération simulées',async()=>{
+ await go('/Connexion.dc.html');await wait('window.KM_CONFIG?.supabaseUrl==="https://family.invalid" && !!window.KMAuth');
+ await submit();await wait('$("#message").classList.contains("error")');
+ check(calls.has('/auth/v1/token'),'login non intercepté');
+ await click('#forgotPassword');await wait('$("#message").classList.contains("success")');
+ check(calls.has('/auth/v1/recover'),'récupération non interceptée');
+});
+await test('Connexion, profil enfant fictif, session après rechargement',async()=>{
+ check(await js('window.KM_CONFIG?.supabaseUrl==="https://family.invalid"'),'fixture absente');
+ loginOK=true;await submit();await wait('visible($("[data-type=child]"))',30);
+ screen('profils');await click('[data-type=child]');await wait('!!f && !location.search.includes("guest")',28);
+ await go('/Application.dc.html?section=today&kmw_launch=1');
+ await wait(ready('today')+' && !location.search.includes("guest") && /Test/.test(d.body.innerText)',25);
+});
+if(!calls.has('/rest/v1/rpc/get_family_subscription')){console.log([...calls]);throw Error('Session simulée manquante')}
+const openCard=async()=>{await section('invocations',false);await click('[data-flip]');await click('[data-read]');await wait('$("#invocationReader").open')};
+await test('Abonnement actif simulé, audio Premium',async()=>{
+ await openCard();await click('#listenDua');await wait('!$("#audioControls").hidden',22);screen('audio');await click('#stopAudio');
+});
+await test('Export PNG par le sélecteur Android',async()=>{
+ await click('#downloadDua');
+ let xml='';
+ for(let i=0;i<8;i++){await sleep(1200);shell('uiautomator','dump','/sdcard/doc.xml');xml=shell('cat','/sdcard/doc.xml');if(/documentsui/.test(xml))break}
+ check(/documentsui/.test(xml),'sélecteur absent');screen('export');
+ const b=xml.match(/text="(?:Save|Enregistrer)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/i);
+ check(b,'bouton enregistrer absent');shell('input','tap',Math.round((+b[1]+ +b[3])/2),Math.round((+b[2]+ +b[4])/2));
+ await sleep(1800);const path=shell('find','/sdcard/Download','-name','Invocation-Kawaii-Muslim.png').split('\n')[0];
+ check(path && adb('exec-out','cat',path).subarray(1,4).toString()==='PNG','fichier PNG absent');
+});
+await test('Import de dessin sur papier',async()=>{
+ await section('workshop',false);await click('#openScan');await wait('visible($("#scanModal"))');
+ await click('#scanFile');await sleep(1900);
+ const foreground=shell('dumpsys','activity','activities').split('\n').find(x=>x.includes('mResumedActivity')||x.includes('topResumedActivity'));
+ check(/picker|documentsui|resolver/i.test(foreground||''),'sélecteur absent '+foreground);screen('import');shell('input','keyevent',4);
+});
+await test('Essai simulé, audio payant verrouillé',async()=>{
+ status='trialing';await openCard();await click('#listenDua');await wait('$("#premiumDialog").open');
+});
+await test('Abonnement arrêté, accès refusé et offres masquées',async()=>{
+ status='canceled';await go('/applications/coran/#read/2/1');
+ await wait('location.pathname.includes("Compte.dc") && visible($(".kmw-access"))');
+ check(await js('!visible($("#planOptions"))&&!visible($("#subscriptionAction"))'),'paiement visible');screen('abonnement');
+});
+await test('Déconnexion et retour en découverte',async()=>{
+ status='active';await go('/Profils.dc.html');await wait('visible($("[data-type=child]"))');await click('#logout');
+ await wait('location.pathname.includes("Connexion.dc")');await go('/Application.dc.html?section=today&kmw_launch=1');
+ await wait(ready('today')+' && location.search.includes("guest=1")');
+});
+console.log('Mock routes', [...calls]);finish();
+
 }
