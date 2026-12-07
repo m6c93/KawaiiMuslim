@@ -1,7 +1,8 @@
-const CACHE = "mimi-fly-responsive-v3";
+const CACHE = "mimi-fly-letters-v5";
 const CORE = [
   "/applications/mimi/",
   "/applications/mimi/manifest.webmanifest",
+  "/applications/mimi/letter-flight-v1.css?v=collection-1",
   "/applications/mimi/game-navigation.css?v=edge-4",
   "/km-activity-return.js?v=family-nav-2",
   "/applications/mimi/assets/mimi-flight-cycle-8f.webp",
@@ -28,6 +29,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(caches.match(event.request).then((cached) => cached ?? fetch(event.request).then((response) => {
-    const copy = response.clone(); caches.open(CACHE).then((cache) => cache.put(event.request, copy)); return response;
+    if (response.status === 200) {
+      const copy = response.clone(); caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+    }
+    return response;
   })));
 });
