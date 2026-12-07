@@ -45,7 +45,7 @@ const MimiBedtime = (() => {
     const greeting = new Date().getHours() < 12 ? 'Salam ! Je m’étire… On commence la journée ensemble ?' : 'Salam ! Je déplie mes ailes… On fait quoi ensemble ?';
     if (section === 'home') {
       openSection('home');
-      if (typeof MimiRoomPrayer === 'undefined' || !MimiRoomPrayer.visible()) say(greeting, 'happy');
+      if (typeof MimiRoomPrayer === 'undefined' || !MimiRoomPrayer.visible() && !MimiCare.state().wantsQuran) say(greeting, 'happy');
       chime([587,740]);
       get('bird').focus({preventScroll:true});
     } else {

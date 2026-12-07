@@ -4,6 +4,7 @@
   const HOUR = 60 * 60 * 1000;
   const REVIEW_INTERVAL = 24 * HOUR;
   const MEAL_KEY = 'care.appetite.v1';
+  const FIRST_VISIT_KEY = 'care.first-visit.v1';
   const REVIEW_KEY = 'care.recitation.v1';
   const foods = Object.freeze({
     fraise: {name: 'Fraise', article: 'la fraise', reduction: 36},
@@ -34,6 +35,7 @@
       if (!meal || !Number.isFinite(meal.at) || !Number.isFinite(meal.hunger) ||
           meal.hunger < 0 || meal.hunger > 100 || !Number.isSafeInteger(meal.turn) || meal.turn < 0) {
         meal = {hunger: 62, at: time, turn: 0};
+        if (read(FIRST_VISIT_KEY) === null) write(FIRST_VISIT_KEY, time);
         write(MEAL_KEY, meal);
       }
       const elapsed = Math.max(0, time - meal.at);
@@ -45,13 +47,17 @@
       const hunger = Math.floor(precise);
       const last = read(REVIEW_KEY);
       const lastReviewedAt = last && Number.isFinite(last.at) && Number.isInteger(last.chapter) && last.chapter >= 1 && last.chapter <= 114 ? last.at : null;
-      const elapsed = lastReviewedAt === null ? REVIEW_INTERVAL : Math.max(0, time - lastReviewedAt);
+      // Existing readers keep their recorded time. The welcome gauge never records a reading.
+      const baseline = lastReviewedAt ?? read(FIRST_VISIT_KEY);
+      const elapsed = Number.isFinite(baseline) ? Math.max(0, time - baseline) : REVIEW_INTERVAL;
+      const review = Math.max(0, Math.round(100 * (1 - elapsed / REVIEW_INTERVAL)));
+      const wantsQuran = review <= 35;
       return {
         hunger, fullness: 100 - hunger, wantsFood: hunger >= 28, mealTurn: meal.turn,
         hungerLabel: hunger < 28 ? 'Rassasiée' : hunger < 55 ? 'Un petit creux' : hunger < 82 ? 'J’ai faim' : 'Un bon appétit',
-        review: Math.max(0, Math.round(100 * (1 - elapsed / REVIEW_INTERVAL))),
+        review, wantsQuran,
         reviewDue: elapsed >= REVIEW_INTERVAL,
-        reviewLabel: elapsed >= REVIEW_INTERVAL ? 'Envie de réviser' : 'Révision faite',
+        reviewLabel: wantsQuran ? 'Envie de lire' : review === 100 ? 'Jauge pleine' : 'Lecture libre',
         lastReviewedAt, lastSurah: lastReviewedAt === null ? null : last.chapter
       };
     }

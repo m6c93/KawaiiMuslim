@@ -6,11 +6,12 @@ const MimiRoom = (() => {
   let completed = false;
   let previousHint = '';
 
+  const readInvitation = 'Tu veux bien lire un peu de Coran avec moi ?';
   function hint(state) {
+    if (state.wantsQuran) return readInvitation;
     const garden = MimiGarden.summary();
     if (garden.ready && (garden.stage === 1 || garden.stage === 2)) return MimiGarden.greeting(garden);
     if (state.wantsFood) return 'Mon ventre gargouille… Tu me prépares quelque chose ?';
-    if (state.reviewDue) return 'J’aimerais réviser une sourate avec toi. Tu ouvres mon livre ?';
     return 'Tu fais des bulles ? J’aimerais les attraper avec toi !';
   }
   function enter() {
@@ -19,10 +20,10 @@ const MimiRoom = (() => {
     previousHint = hint(MimiCare.state());
     say(previousHint,'welcome',false);
   }
-  function applyMeter(button,percent,status) {
+  function applyMeter(button,percent,status,showPercent=false) {
     if (!button) return;
     button.querySelector('.need-fill').style.width = Math.max(0,Math.min(100,percent))+'%';
-    button.querySelector('.need-state').textContent = status;
+    button.querySelector('.need-state').textContent = showPercent ? status+' · '+percent+' %' : status;
     const caption = button.querySelector('.need-label').textContent;
     const action = button.querySelector('.need-action').textContent;
     button.setAttribute('aria-label',caption+', '+status+', jauge à '+Math.round(percent)+' %. '+action+' avec Mimi');
@@ -32,7 +33,7 @@ const MimiRoom = (() => {
     const state=MimiCare.state();
     const food=get('mimi-food-need'), book=get('mimi-review-need');
     applyMeter(food,state.hunger,state.hungerLabel);
-    applyMeter(book,100-state.review,state.reviewLabel);
+    applyMeter(book,state.review,state.reviewLabel,true);
     const garden = MimiGarden.summary();
     const pot = document.querySelector('.room-pot');
     const stage = [garden.stage, garden.color, garden.flowers].join('-');
@@ -40,12 +41,12 @@ const MimiRoom = (() => {
       pot.replaceChildren(MimiGarden.pot());
       pot.dataset.stage = stage;
     }
-    const needs = {snack:state.wantsFood, review:state.reviewDue, garden:garden.ready && [1,2].includes(garden.stage)};
+    const needs = {snack:state.wantsFood, review:state.wantsQuran, garden:garden.ready && [1,2].includes(garden.stage)};
     document.querySelectorAll('.mimi-room-object').forEach(button=>{
       button.classList.toggle('is-needed',needs[button.dataset.destination]);
     });
     const text=hint(state);
-    if(speak && !MimiBedtime.asleep() && !MimiRoomPrayer.visible() && !round && !completed && text!==previousHint) say(text,'welcome',false);
+    if(speak && !MimiBedtime.asleep() && !MimiRoomPrayer.visible() && !round && (!completed || state.wantsQuran) && text!==previousHint) say(text,'welcome',false);
     previousHint=text;
   }
   function needCard({id,title,action,iconName,destination}) {
@@ -77,7 +78,7 @@ const MimiRoom = (() => {
     const cards=make('div',{class:'mimi-needs'});
     cards.append(
       needCard({id:'mimi-food-need',title:'Faim',action:'Nourrir',iconName:'snack',destination:'snack'}),
-      needCard({id:'mimi-review-need',title:'Sourate',action:'Réviser',iconName:'review',destination:'review'})
+      needCard({id:'mimi-review-need',title:'Coran',action:'Lire',iconName:'review',destination:'review'})
     );
     const playButton=make('button',{type:'button',id:'mimi-play',class:'mimi-play'});
     playButton.append(icon('bubbles'),document.createTextNode(completed?'Rejouer aux bulles':'Jouer aux bulles'));
@@ -141,6 +142,7 @@ const MimiRoom = (() => {
   }
   function leave() { if(round)stopPlay();completed=false; }
   function bind() {
+    get('mimi-read-together').onclick=()=>openSection('review');
     document.querySelectorAll('.mimi-room-object').forEach(b=>b.onclick=()=>openSection(b.dataset.destination));
     document.addEventListener('mimi-garden-change',()=>refreshNeeds({speak:true}));
     document.addEventListener('mimi-care-change',()=>refreshNeeds({speak:true}));
@@ -148,5 +150,5 @@ const MimiRoom = (() => {
     window.addEventListener('pageshow',()=>refreshNeeds({speak:true}));
     setInterval(()=>{if(!document.hidden)refreshNeeds({speak:true})},60000);
   }
-  return {enter,render,leave,bind,updateObjects};
+  return {enter,render,leave,bind,updateObjects,readInvitation};
 })();

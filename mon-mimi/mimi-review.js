@@ -124,6 +124,10 @@
     try {
       const result=await session.callbacks.onComplete?.({chapterId:session.chapter.id,verses:session.chapter.count});
       if (result?.status==='unavailable') throw Error('save unavailable');
+      if (result?.status==='reviewed' && active===session) {
+        session.saved=true;
+        render(session);
+      }
     } catch {
       session.committed=false; session.saveError=true;
       if (active===session) render(session);
@@ -135,7 +139,7 @@
     session.turn=false;
     if (session.at+1===session.chapter.count) {
       session.view='finished';
-      session.callbacks.onMood?.('On a révisé toute la sourate ensemble !','happy');
+      session.callbacks.onMood?.('Merci d’avoir lu cette sourate avec moi !','happy');
       saveReview(session);
     } else {
       session.at++; render(session,true);
@@ -175,7 +179,7 @@
     if (!group) { group=element('section',null,'mimi-review'); group.dataset.mimiReview=''; panel.append(group); }
     group.replaceChildren();
     if (session.view==='choose') {
-      group.append(element('p','Quelle sourate veux-tu réciter avec Mimi ?','rv-intro'));
+      group.append(element('p','Choisis une sourate à lire avec Mimi.','rv-intro'));
       for (const [id,chapter] of chapters) {
         const pick=button('', 'pick',()=>begin(session,id));
         pick.dataset.reviewChapter=String(id);pick.classList.add('rv-chapter');
@@ -217,9 +221,10 @@
       updateVerseControls(session);
       if(focusHeading) heading.focus({preventScroll:true});
     } else if(session.view==='finished') {
-      const heading=element('h3','Révision terminée !','rv-title');
+      const heading=element('h3','Lecture terminée !','rv-title');
       heading.dataset.reviewComplete='';
       group.append(heading,element('p','Tu as récité les '+session.chapter.count+' versets de '+chapters.get(session.chapterId).name+' avec Mimi.','rv-intro'));
+      if(session.saved) group.append(element('p','Ta lecture a rempli la jauge de Coran de Mimi à 100 %.','rv-intro'));
       if(session.saveError) group.append(element('p','La révision n’a pas pu être enregistrée sur cet appareil.'),
         button('Réessayer d’enregistrer','save',()=>saveReview(session)));
     }

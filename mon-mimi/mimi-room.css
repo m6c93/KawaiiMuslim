@@ -58,3 +58,5 @@
 #mimi-room-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55vw}
 .mimi-decorate{min-height:32px}
 @media(min-width:771px){.mimi-decorate{min-height:38px}}
+#mimi-read-together{margin-top:7px;min-height:44px;width:auto;gap:12px;padding:7px 12px;font-size:14px}
+#mimi-read-together[hidden]{display:none}

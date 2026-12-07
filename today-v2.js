@@ -1083,7 +1083,7 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        script.src = "/mon-mimi/" + name + ".js";
+        script.src = "/mon-mimi/" + name + ".js" + (name === "mimi-care" ? "?v=coran1" : "");
         script.async = false; // Preserve dependency order while fetching in parallel.
         script.onload = resolve;
         script.onerror = function () { script.remove(); reject(new Error("mimi_unavailable")); };
@@ -1130,20 +1130,24 @@
         if (!profile.isCurrent()) { message.textContent = welcome; return; }
         if (sleeping()) return;
         if (!localStorage.getItem(mealKey)) { message.textContent = welcome; return; }
+        var needs = window.MimiCare.state();
+        if (needs.wantsQuran) {
+          message.textContent = "Ma jauge de Coran a baissé. Tu viens lire une sourate avec moi ?";
+          return;
+        }
         var garden = window.MimiGarden && window.MimiGarden.summary();
         if (garden && garden.ready && (garden.stage === 1 || garden.stage === 2)) {
           message.textContent = garden.stage === 1 ? "Notre pousse a grandi. On va l’arroser ensemble ?" : "Notre fleur est prête à éclore. Viens voir ses pétales !";
           return;
         }
-        var needs = window.MimiCare.state();
         if (needs.wantsFood) message.textContent = "J’ai un petit creux. Tu me choisis un fruit ?";
-        else if (needs.reviewDue) message.textContent = "On ouvre mon livre pour réviser une sourate ensemble ?";
         else message.textContent = "On fait des bulles dans ma chambre ?";
       } catch {
         message.textContent = welcome;
       }
     }
     refresh();
+    window.setInterval(function () { if (!document.hidden) refresh(); }, 60000);
     window.addEventListener("pageshow", refresh);
     document.addEventListener("km-app-active", refresh);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
