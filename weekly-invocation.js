@@ -29,14 +29,13 @@
   const dialogConfidence = dialog.querySelector('[data-dialog-confidence]');
   const confidenceButtons = [...document.querySelectorAll('#weeklyDua [data-confidence-choice], #duaPractice [data-confidence-choice]')];
   const listenButtons = [homeListen, listen];
-  const bedtime = duaId === 'sleep';
   const goals = [
     { title: 'Je découvre les mots.', repeat: 'Répète doucement avec les mots. Tu peux demander de l’aide.' },
     { title: 'Je répète le début.', repeat: 'Répète d’abord le début, puis toute l’invocation avec de l’aide.' },
     { title: 'Je récite toute l’invocation.', repeat: 'Reprends toute l’invocation. Les mots et l’audio sont là pour t’aider.' },
     { title: 'Je comprends ce que je dis.', repeat: 'Relis le sens de l’invocation, puis répète les mots tranquillement.' },
     { title: 'J’essaie sans regarder.', repeat: 'Essaie de cacher les mots. Tu peux les retrouver dès que tu en as besoin.' },
-    { title: 'Je la récite au bon moment.', repeat: bedtime ? 'Imagine que tu vas te coucher. Récite l’invocation doucement.' : 'Imagine que tu vas sortir de la maison. Récite l’invocation doucement.' },
+    { title: 'Je la récite au bon moment.', repeat: card.dataset.practiceCue || 'Imagine le moment où tu récites cette invocation. Répète-la doucement.' },
     { title: 'Je reprends à mon rythme.', repeat: 'Récite toute l’invocation, avec ou sans aide. Prends ton temps.' }
   ];
   const dateLabel = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
