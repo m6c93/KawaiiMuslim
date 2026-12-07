@@ -40,3 +40,14 @@ test('only durable activity routes can become a resume link',()=>{
   page.remember('/books/tawakkul.html?token=unused','Tawakkul');assert.equal(page.recent().href,'/books/tawakkul.html');
   page.remember('/Aujourd%27hui.dc.html#weeklyDua');assert.equal(page.recent().title,'Invocation de la semaine');
 });
+
+test('a saved alphabet link resumes the standalone activity under its current name', () => {
+  const page = openPage(store(), {type:'child', id:'amal'});
+  page.storage.setItem('recent', JSON.stringify({
+    href:'/books/colorie-ecris-apprends.html?from=library',
+    title:'Colorie, écris et apprends l’arabe',
+    time:123
+  }));
+  assert.equal(page.recent().title, 'J’apprends les lettres arabes');
+  assert.equal(page.recent().href, '/books/colorie-ecris-apprends.html');
+});

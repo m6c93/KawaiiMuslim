@@ -44,7 +44,10 @@
     const query = new URLSearchParams();
     let name, dest;
     if (app && Object.hasOwn(appNames, app[1])) { name = appNames[app[1]]; dest = '/applications/' + app[1] + '/'; if (app[1] === 'aya-chansons' && ['colors','alphabet','corps','ecole','jours'].includes(u.searchParams.get('lecon'))) query.set('lecon',u.searchParams.get('lecon')); }
-    else if (book) { name = title || book[1].replaceAll('-',' '); dest = '/books/' + book[1] + '.html'; }
+    else if (book) {
+      name = book[1] === 'colorie-ecris-apprends' ? 'J’apprends les lettres arabes' : title || book[1].replaceAll('-',' ');
+      dest = '/books/' + book[1] + '.html';
+    }
     else if (/^\/LivreColoriage\.dc(?:\.html)?$/i.test(u.pathname) && /^[\w-]+$/.test(u.searchParams.get('book') || '')) { name = u.searchParams.get('title') || title || 'Mon livre de coloriage'; dest='/LivreColoriage.dc.html'; query.set('book',u.searchParams.get('book')); query.set('title',name); }
     else if (/^\/prophetes\/(?:index\.html)?$/.test(u.pathname)) { name='Les prophètes'; dest='/prophetes/'; const n=u.searchParams.get('prophet'); if (/^(?:[0-9]|1[0-9]|2[0-4])$/.test(n||'')) query.set('prophet',n); }
     else if (/^\/Safe(?:%20| )Place\.dc(?:\.html)?$/i.test(u.pathname) && /^#dua-[a-z-]+$/.test(u.hash)) { name=title || 'Mon invocation'; dest='/Safe%20Place.dc.html'; }

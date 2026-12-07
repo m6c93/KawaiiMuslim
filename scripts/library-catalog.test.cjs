@@ -52,24 +52,34 @@ test('catalogue invité, recherche accentuée, surbrillance et effacement', () =
   app.openLibrary('guest', {profile:'enfant', profileName:'Découverte', guestMode:true});
   let view = app.renderVals();
   assert.equal(view.sub, 'Quel livre veux-tu lire ?');
-  assert.equal(view.books.length, 11);
-  assert.equal(view.books.filter(b => b.canRead).length, 5);
-  const arabic = view.books.find(b => b.title.includes('apprends'));
-  assert.match(arabic.url, /colorie-ecris-apprends.html\?guest=1&from=library$/);
-  assert.equal(arabic.locked, false);
-  assert.equal(arabic.cardId, 'livre-colorie-ecris-et-apprends-l-arabe');
-  assert.match(arabic.sub, /3 lettres/);
-  view.searchBooks({target:{value:'  ECRIS  '}});
+  assert.equal(view.books.length, 10);
+  assert.equal(view.books.filter(b => b.canRead).length, 4);
+  assert(!view.books.some(b => b.cardId === 'livre-colorie-ecris-et-apprends-l-arabe'));
+  view.searchBooks({target:{value:'  LUMIERE  '}});
   view = app.renderVals();
   assert.equal(view.books.length, 1);
   assert.equal(view.searchStatus, '1 livre trouvé');
-  assert.equal(view.books[0].titleParts.find(p=>p.style).text, 'écris');
-  view.searchBooks({target:{value:'not-a-book'}});
+  assert.equal(view.books[0].titleParts.find(p=>p.style).text, 'Lumière');
+  view.searchBooks({target:{value:'apprends'}});
   assert.equal(app.renderVals().searchStatus, 'Aucun livre trouvé');
   app.renderVals().resetSearch();
-  assert.equal(app.renderVals().books.length, 11);
+  assert.equal(app.renderVals().books.length, 10);
   assert.equal(app.renderVals().searchStatus, '');
   assert.equal(search.focused, true);
+});
+
+test('les anciennes entrées du cahier d’arabe sont absentes du catalogue géré', () => {
+  const {Component} = setup();
+  const app = new Component();
+  const book = {content_type:'livre', status:'published', audience:'enfant'};
+  app.openLibrary('child:test', {profile:'enfant', subscribed:true, catalog:[
+    {...book, title:"Colorie, écris et apprends l'arabe", url:'private://content-books/archive.pdf'},
+    {...book, title:'Ancienne édition', url:'/books/colorie-ecris-apprends.html?from=library'},
+    {...book, title:'Mon imagier arabe', url:'books/imagier.html'}
+  ]});
+  assert.deepEqual(Array.from(app.renderVals().books, item => item.title), [
+    'Mes invocations avec Aya et Ali', 'Mon imagier arabe'
+  ]);
 });
 
 test('titres et descriptions sont conservés et recherchables, y compris apostrophes et accents décomposés', () => {
@@ -100,12 +110,12 @@ test('les droits du catalogue abonné et l’offre découverte sont distincts', 
   app.openLibrary('child:test', {profile:'enfant',profileName:'Nour',guestMode:false,subscribed:true});
   let view = app.renderVals();
   assert.equal(view.sub, 'Quel livre lit-on ce soir, Nour ?');
-  assert.equal(view.books.filter(b=>b.canRead).length,11);
+  assert.equal(view.books.filter(b=>b.canRead).length,10);
   assert(!view.books.some(b=>b.url.includes('guest=1')));
   app.setState({subscribed:false});
   view=app.renderVals();
   assert.equal(view.books.filter(b=>b.canRead).length,1);
-  assert(view.books.find(b=>b.title.includes('apprends')).locked);
+  assert(view.books.find(b=>b.title === 'Tawakkul').locked);
 });
 
 test('présentation et Découverte annoncent les limites réellement publiées', () => {
