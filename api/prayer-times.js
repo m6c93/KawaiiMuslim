@@ -1,7 +1,8 @@
 'use strict';
 
 const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-const REQUEST_KEYS = new Set(['date', 'city', 'cityId', 'latitude', 'longitude', 'method']);
+const PRAYERS_WITH_SUNRISE = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+const REQUEST_KEYS = new Set(['date', 'city', 'cityId', 'latitude', 'longitude', 'method', 'includeSunrise']);
 const GMP_CALENDARS = [require('../data/prayer-gmp-2026-11.json'), require('../data/prayer-gmp-2026-12.json')];
 const FRENCH_CITIES = require('../data/prayer-fr-cities.json');
 const officialCalendar = require('../lib/prayer-gmp-calendar.js');
@@ -68,6 +69,8 @@ function readRequest(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)
     || Object.keys(body).some(key => !REQUEST_KEYS.has(key))) return null;
   if (body.method !== undefined && body.method !== 'mwl') return null;
+  if (body.includeSunrise !== undefined && typeof body.includeSunrise !== 'boolean') return null;
+  const includeSunrise = body.includeSunrise === true;
   const calculated = body.method === 'mwl';
   if (typeof body.date !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(body.date)) return null;
   const parsed = new Date(body.date + 'T00:00:00Z');
@@ -82,7 +85,7 @@ function readRequest(body) {
     if (hasCityId || hasLatitude || hasLongitude || typeof body.city !== 'string' || body.city.length > 1024) return null;
     const city = body.city.normalize('NFC').trim();
     if (!city || [...city].length > 160 || /[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(city)) return null;
-    return { date, isoDate: body.date, calculated, city };
+    return { date, isoDate: body.date, calculated, includeSunrise, city };
   }
   if (!hasLatitude || !hasLongitude || typeof body.latitude !== 'number' || typeof body.longitude !== 'number'
     || !Number.isFinite(body.latitude) || !Number.isFinite(body.longitude)
@@ -93,9 +96,9 @@ function readRequest(body) {
     if (!city) return null;
     // A chosen commune is identified by the catalogue, never by untrusted
     // coordinates supplied alongside its ID (which may also be stale).
-    return { date, isoDate: body.date, calculated, cityId: body.cityId, department: city[2], latitude: city[4], longitude: city[3] };
+    return { date, isoDate: body.date, calculated, includeSunrise, cityId: body.cityId, department: city[2], latitude: city[4], longitude: city[3] };
   }
-  return { date, isoDate: body.date, calculated, latitude: body.latitude, longitude: body.longitude };
+  return { date, isoDate: body.date, calculated, includeSunrise, latitude: body.latitude, longitude: body.longitude };
 }
 
 function withinThreeKilometres(latitude, longitude, city) {
@@ -118,7 +121,7 @@ function publishedTimings(input) {
   const calendar = GMP_CALENDARS.find(item => Object.hasOwn(item.days, input.isoDate));
   if (!calendar || !usesParisCalendar(input)) return null;
   const row = calendar.days[input.isoDate];
-  const timings = Object.fromEntries(PRAYERS.map(key => [key, row[calendar.columns.indexOf(key)]]));
+  const timings = Object.fromEntries((input.includeSunrise ? PRAYERS_WITH_SUNRISE : PRAYERS).map(key => [key, row[calendar.columns.indexOf(key)]]));
   const { id, label, url, validUntil } = calendar.source;
   return {
     timings,
@@ -127,14 +130,14 @@ function publishedTimings(input) {
   };
 }
 
-function validatedData(payload, date) {
+function validatedData(payload, date, includeSunrise) {
   const data = payload && Number(payload.code) === 200 && payload.data;
   if (!data || data.date?.gregorian?.date !== date) return null;
   const timezone = data.meta?.timezone;
   if (typeof timezone !== 'string' || !timezone || timezone.length > 80) return null;
   try { new Intl.DateTimeFormat('en', { timeZone: timezone }).format(); } catch { return null; }
   const timings = {};
-  for (const key of PRAYERS) {
+  for (const key of (includeSunrise ? PRAYERS_WITH_SUNRISE : PRAYERS)) {
     const value = data.timings?.[key];
     if (typeof value !== 'string') return null;
     const match = value.match(/^(\d{1,2}):(\d{2})(?:\s+\([A-Za-z0-9+:\- ]{1,16}\))?$/);
@@ -157,6 +160,11 @@ module.exports = async function prayerTimes(req, res) {
   res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   const fail = (code, error) => res.status(code).json({ code, error });
+  if (req.method === 'GET' && req.query?.clock === '1') {
+    const nonce = req.query.nonce;
+    if (typeof nonce !== 'string' || !/^[a-f0-9]{32}$/.test(nonce)) return fail(400, 'invalid_nonce');
+    return res.status(200).json({ nonce, now: Date.now() });
+  }
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return fail(405, 'method_not_allowed');
@@ -213,7 +221,7 @@ module.exports = async function prayerTimes(req, res) {
     const payload = await response.json();
     if (manual && addressNotFound(payload)) return fail(422, 'location_not_found');
     if (!response.ok) return fail(502, 'timings_unavailable');
-    const data = validatedData(payload, input.date);
+    const data = validatedData(payload, input.date, input.includeSunrise);
     if (!data) return fail(502, 'timings_unavailable');
     return res.status(200).json({ code: 200, data });
   } catch {

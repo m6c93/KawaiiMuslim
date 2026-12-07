@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><base href="/mon-mimi/"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcf5ee"><title>Mon Mimi · Kawaii Muslim World</title>
+<style>
+@font-face{font-family:Nunito;src:url(/fonts/nunito.ttf) format('truetype');font-style:normal;font-weight:200 1000;font-display:swap}
+:root{color-scheme:light;--ink:#46354b;--quiet:#755e6c;--paper:#fffaf4;--line:#e6d3cd;--rose:#ad365e;--shadow:#dbc1c4;--sea:#377565}
+*{box-sizing:border-box}body{margin:0;background:#fcf6f0;color:var(--ink);font:650 16px/1.45 Nunito,"Trebuchet MS",sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,select:focus-visible{outline:3px solid #337991;outline-offset:3px}button:disabled{cursor:default}#app{max-width:1076px;margin:auto;padding:0 36px 36px}.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;letter-spacing:-.6px}.brand .pixel{width:26px;height:26px}.sound{border:1px solid var(--line);border-radius:100px;background:#fffaf7;display:flex;align-items:center;gap:7px;padding:8px 13px;font-size:13px;font-weight:850;box-shadow:0 2px 0 #f0dfda}.sound .pixel{width:17px;height:17px}.title{margin:27px 0 18px;font-size:clamp(39px,5vw,58px);letter-spacing:-.065em;font-weight:1000;line-height:1.04}.layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(320px,1fr);gap:22px;align-items:start}.left,.right{min-width:0}.scene-card{overflow:hidden;border:2px solid #805865;border-radius:22px;background:#f9e3da;box-shadow:0 5px 0 #e7c7bf}.scene-head{height:46px;display:flex;align-items:center;gap:9px;padding:0 17px;border-bottom:2px solid #956c74;background:repeating-linear-gradient(90deg,transparent 0 11px,#f6d2d3 11px 22px),#fbe5da;font-weight:950;letter-spacing:-.3px}.plaque{display:flex;align-items:center;gap:7px;background:#fff5e8;border:1px solid #ac8090;border-radius:10px;padding:2px 10px 3px;font-size:14px}.plaque .pixel{width:17px;height:17px}.scene-head .dots{margin-left:auto;display:flex;gap:5px}.dots i{display:block;width:6px;height:6px;background:#ac7885;border-radius:2px}.view{width:100%;aspect-ratio:320/206;position:relative;overflow:hidden;background:#f7d8c8;isolation:isolate}.room{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.bird{position:absolute;bottom:15%;left:30%;width:40%;height:63%;background:none;border:0;padding:0;display:grid;place-items:end center;transform-origin:50% 94%;border-radius:45%}.bird canvas{width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #987e7b20);transition:opacity .15s}.bird:focus-visible{outline-offset:0}.bird.bounce{animation:bounce .62s cubic-bezier(.3,.4,.32,1)}@keyframes bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-13%) rotate(-5deg)}65%{transform:translateY(-3%) rotate(3deg)}}.effect{position:absolute;left:63%;top:32%;visibility:hidden;font-size:20px;pointer-events:none;color:#b33a6b}.effect.on{visibility:visible;animation:float 1.2s ease-out both}@keyframes float{from{transform:translateY(7px);opacity:0}20%{opacity:1}to{transform:translateY(-12px);opacity:0}}.bubble-wrap{padding:10px;background:#fbe2d9;border-top:2px solid #b88e90}.speech{position:relative;display:grid;grid-template-columns:52px 1fr;align-items:center;gap:13px;padding:11px 13px;background:#fffcf4;border:1.5px solid #c09a9c;border-radius:13px;min-height:77px}.avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#fde4e4;border:1px solid #dfb1b8;overflow:hidden}.avatar .pixel{width:30px;height:30px}.speaker{color:var(--rose);font-size:12px;font-weight:950;letter-spacing:.045em}.say{margin:1px 0 0;font-weight:800;line-height:1.28;font-size:16px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.tab{border:1.5px solid var(--line);border-radius:13px;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--paper);font-weight:850;font-size:12px;line-height:1.25;box-shadow:0 3px 0 #ecded6}.tab .pixel{width:22px;height:22px}.tab[aria-pressed=true]{border-color:#b97183;color:#953c5a;background:#ffe8e5;box-shadow:0 3px 0 #d9a8b2}.tab:active,.choice:active,.swatch:active,.sound:active{transform:translateY(1px)}.pixel{display:inline-block;image-rendering:pixelated;flex:none}.right{background:#fffcf7;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 0 #efdfd6}.panel{padding:21px 22px 23px}.panel-heading{display:flex;align-items:center;gap:11px;margin:0 0 19px;font-size:clamp(23px,2.4vw,30px);letter-spacing:-.055em;font-weight:1000;line-height:1.15}.panel-heading .pixel{width:30px;height:30px}.panel h3,.panel legend{font-size:15px;letter-spacing:-.25px;font-weight:900;margin:0 0 9px;padding:0}.panel fieldset{margin:0;padding:0;border:0}.panel fieldset+fieldset{margin-top:19px;border-top:1px dashed #e0cfc8;padding-top:16px}.panel fieldset+fieldset legend{float:left;width:100%;margin-bottom:8px}.swatch-row{display:flex;gap:7px;clear:both}.swatch{flex:1;min-width:0;min-height:37px;padding:6px 5px;display:flex;gap:6px;align-items:center;justify-content:center;line-height:1.1;background:#fffaf5;border:1px solid #e1d0ca;border-radius:9px;font-size:13px;font-weight:800}.swatch[aria-pressed=true]{background:#f8eae9;border-color:#a87282;box-shadow:inset 0 0 0 1px #a87282}.chip{width:17px;height:17px;flex:none;border-radius:6px;background:var(--sw);box-shadow:inset -2px -2px 0 #0001,inset 2px 2px 0 #fff6;border:1px solid #5b3e5026}.check{margin-left:auto;color:var(--sea);font-size:12px}.description{color:var(--quiet);margin:-7px 0 16px;font-size:14px;line-height:1.45}.choices{display:grid;gap:9px}.choice{width:100%;border:1px solid #d6bdc2;border-radius:11px;background:#fff9f4;text-align:left;min-height:43px;padding:9px 13px;font-weight:850;display:flex;align-items:center;justify-content:space-between;gap:10px}.choice.primary{background:#914767;color:#fff9f6;border-color:#80415b;box-shadow:0 2px 0 #6d384d}.choice.primary:after{content:'›';font-size:20px;line-height:1}.choice:disabled{opacity:.55}.field{display:block;font-weight:900;font-size:14px;margin-bottom:12px}.field select{display:block;width:100%;margin-top:5px;border:1px solid var(--line);background:#fffaf2;border-radius:9px;padding:10px 12px}.note{font-size:12px;color:var(--quiet);margin:11px 0 0}.shelf{display:none}.right:after{content:'';display:block;height:8px;background:repeating-linear-gradient(90deg,#f3d9d4 0 9px,#f9e9df 9px 18px);border-top:1px solid #eddbd1}
+@media(min-width:1050px){#app{padding-top:10px}.top{height:75px}.title{margin:31px 0 22px}.scene-head{height:47px}.layout{gap:26px}.panel{padding:25px}.tabs{gap:9px}.tab{flex-direction:row;justify-content:center;min-height:48px;gap:7px}}
+@media(max-width:770px){#app{padding:0 16px 27px;max-width:580px}.top{height:56px}.title{font-size:38px;margin:17px 0 13px}.layout{display:flex;flex-direction:column;gap:0}.left,.right{width:100%}.scene-head{height:33px;padding:0 10px}.plaque{padding:0 8px;font-size:12px}.scene-card{border-radius:16px}.view{aspect-ratio:320/187}.bubble-wrap{padding:6px}.speech{grid-template-columns:35px 1fr;gap:8px;min-height:60px;padding:6px 9px}.avatar{width:33px;height:33px;border-radius:9px}.avatar .pixel{width:23px;height:23px}.say{font-size:14px}.speaker{font-size:10px}.panel{padding:16px}.panel-heading{font-size:23px;margin-bottom:12px}.panel-heading .pixel{width:25px;height:25px}.right{border-radius:15px}.panel fieldset+fieldset{margin-top:13px;padding-top:12px}.brand{font-size:15px}.sound{font-size:12px;padding:6px 9px}.tabs{margin:9px 0 12px;gap:5px}.tab{padding:7px 2px;font-size:11px;gap:1px}}
+@media(max-width:360px){#app{padding:0 10px 18px}.swatch{font-size:11px;gap:4px}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition:none!important}}
+.dress-spaces{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #e6d3cf;background:#f6e8e4;border-radius:13px;margin:2px 0 15px}
+.dress-spaces button{min-height:38px;border:1px solid transparent;border-radius:9px;background:transparent;color:#745664;font-weight:850;font-size:15px}
+.dress-spaces button[aria-pressed=true]{color:#844258;border-color:#debcc3;background:#fffaf6;box-shadow:0 2px 0 #e7cbd0}
+.dress-category{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:850;margin:0 0 13px}
+.dress-category select{min-width:0;max-width:70%;border:1px solid #dbc6c1;border-radius:9px;background:#fffaf4;font-size:14px;font-weight:800;padding:7px 8px;cursor:pointer}
+.dress-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.dress-item{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;column-gap:7px;min-height:62px;padding:7px 8px;border:1.5px solid #e0cdc9;border-radius:11px;background:#fff9f3;text-align:left;line-height:1.2}
+.dress-item .item-icon{width:26px;height:26px;grid-row:span 2;image-rendering:pixelated}
+.dress-item .item-name{font-weight:900;font-size:14px;overflow-wrap:anywhere}
+.dress-item .item-status{font-size:12px;color:#765a61;display:inline-flex;align-items:center;gap:3px;margin-top:3px}
+.dress-item[aria-pressed=true]{border-color:#a86a7a;background:#f9eae8;box-shadow:inset 0 0 0 1px #b27b89}
+.dress-item[aria-disabled=true]{cursor:default;border-color:#d6d2cf;background:#f1eeeb;color:#665f60}
+.dress-item[aria-disabled=true] .item-icon{filter:grayscale(1);opacity:.69}
+.dress-item[aria-disabled=true] .item-status{color:#696262}
+.dress-item .lock-glyph{display:inline-block;width:11px;height:11px;image-rendering:pixelated}
+.dress-progress{margin:17px 0 0;padding-top:12px;border-top:1px dashed #dccac5;color:#745661}
+.dress-progress .gift-label{display:block;color:var(--ink);font-weight:850;font-size:14px;line-height:1.3}
+.dress-progress .gift-count{display:block;font-size:12px;line-height:1.4;margin-top:3px}
+@media(min-width:1050px){.dress-item{min-height:66px;padding:8px 10px}.dress-item .item-icon{width:31px;height:31px}}
+@media(max-width:360px){.dress-item{padding:5px;column-gap:4px}.dress-item .item-icon{width:22px;height:22px}.dress-item .item-name{font-size:13px}}
+
+.brand{text-decoration:none;color:var(--ink);min-height:44px}.brand:hover,.brand:focus-visible{color:var(--rose)}.brand:focus-visible{outline:3px solid #337991;outline-offset:3px}.return-glyph{font:800 26px/1 Nunito,sans-serif}.top{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}</style>
+<link rel="stylesheet" href="mimi-prayer.css"></head>
+<body><main id="app">
+<header class="top"><a class="brand" id="kmHome" href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
+<h1 class="title">Mon Mimi</h1>
+<div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="scene-head"><span class="plaque"><canvas class="pixel" data-icon="home" width="16" height="16" aria-hidden="true"></canvas>Sa chambre</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="view"><canvas class="room" id="room" width="320" height="206" aria-hidden="true"></canvas><button type="button" class="bird" id="bird" aria-label="Caresser Mimi"><canvas id="sprite" width="320" height="320"></canvas></button><span class="effect" aria-hidden="true">♥</span></div>
+<div class="bubble-wrap"><div class="speech"><span class="avatar"><canvas class="pixel" data-icon="heart" width="16" height="16" aria-hidden="true"></canvas></span><div><span class="speaker">Mimi</span><p class="say" id="say" aria-live="polite"></p></div></div></div></section>
+<nav class="tabs" aria-label="Activités de Mimi" id="activities"></nav></div>
+<section class="right" aria-label="Activité choisie"><div class="panel" id="panel"></div></section></div></main>
+<script src="/km-activity-progress.js"></script>
+<script src="mimi-progress.js"></script>
+<script src="mimi-state.js"></script>
+<script src="mimi-clock.js"></script>
+<script src="mimi-time.js"></script>
+<script>
+'use strict';
+const appContext=new URLSearchParams(location.search);
+const launchedFromApps=appContext.get('from')==='apps';
+const homeLink=document.getElementById('kmHome');
+const returnUrl=new URL('/Application.dc.html',location.origin);
+returnUrl.searchParams.set('section',launchedFromApps?'apps':'today');
+for(const key of ['guest','preview','theme']){
+  const value=appContext.get(key);
+  if(value && /^[a-z0-9_-]{1,32}$/i.test(value))returnUrl.searchParams.set(key,value);
+}
+if(launchedFromApps){
+  homeLink.lastChild.textContent='Retour aux applications';
+  homeLink.setAttribute('aria-label','Retour aux applications de Kawaii Muslim World');
+}
+homeLink.href=returnUrl.href;
+const assets={
+  "welcome": {
+    "img": "/mon-mimi/welcome.webp",
+    "mask": "/mon-mimi/welcome-mask.png"
+  },
+  "happy": {
+    "img": "/mon-mimi/happy.webp",
+    "mask": "/mon-mimi/happy-mask.png"
+  },
+  "gentle": {
+    "img": "/mon-mimi/gentle.webp",
+    "mask": "/mon-mimi/gentle-mask.png"
+  },
+  "snack": {
+    "img": "/mon-mimi/snack.webp",
+    "mask": "/mon-mimi/snack-mask.png"
+  },
+  "prayer": {
+    "img": "/mon-mimi/prayer.webp",
+    "mask": "/mon-mimi/prayer-mask.png"
+  },
+  "sleepy": {
+    "img": "/mon-mimi/sleepy.webp",
+    "mask": "/mon-mimi/sleepy-mask.png"
+  }
+};
+const icons={
+bow:['................','................','.oooo.....oooo..','oppppo...oppppo.','opwwppo.opwwppo.','opppppooopppppo.','.opddpdddppdpo..','..oopppppppoo...','...oppoooppo....','..oppo...oppo...','.ooopo...opooo..','....o.....o.....'],
+heart:['................','................','..ooo...ooo.....','.opppo.opppo....','opwwppopppppo...','opwpppppppppo...','oppppppppppdo...','.oppppppppdo....','..oppppppdo.....','...oppppdo......','....oppo........','.....oo.........'],
+snack:['.........g......','.....gg.gg......','......ggg.gg....','...ooooggggo....','..opppggggppo...','.opppwppwppppo..','.opwppppppwppo..','.opppwppwpppo...','..oppppppppo....','...opwppwpo.....','....oppppo......','.....oppo.......','......oo........'],
+pray:['................','....o..o..o.....','...ooooooooo....','...ogggggggo....','...ogwoowwgo....','...ogwggowgo....','...ogggggggo....','...ogggggggo....','...ogggggggo....','...ogwwwwwgo....','...ooooooooo....','....o..o..o.....'],
+sleep:['................','.......ooo......','.....oyyo.......','....oyyo........','...oyyyo.....y..','...oyyyo....yyy.','...oyyyyo....y..','...oyyyyyo......','....oyyyyooooo..','.....oyyyyyyo...','......oooooo....'],
+home:['................','.......oo.......','......oppo......','.....oppppo.....','....oppppppo....','...oppppppppo...','..ooooooopoooo..','....owwwwwo.....','....owgwwwo.....','....owggwwo.....','....ooooooo.....'],
+sound:['................','.......oo.......','......owoo......','.....owwo..o....','..oooowwo...o...','..owwwwwo.o.o...','..owwwwwo.o.o...','..oooowwo...o...','.....owwo..o....','......owo.......','.......oo.......'],
+dress:['................','......ooo.......','.....ogwgo......','....ogggggo.....','...ogggggggo....','..ogggwwggggo...','.ogggwwwgggggo..','.ogggwwggggggo..','..ogggggggggo...','...oogggggoo....','.....oggoo......','......oo........']
+};
+const pixelColors={o:'#674453',p:'#f3a5b7',d:'#d57a98',w:'#fff4d7',g:'#71ba9d',y:'#f5cf7c'};
+function paintIcons(scope=document){scope.querySelectorAll('canvas[data-icon]').forEach(c=>{const ctx=c.getContext('2d');ctx.clearRect(0,0,16,16);const a=icons[c.dataset.icon];a.forEach((s,y)=>[...s].forEach((ch,x)=>{if(pixelColors[ch]){ctx.fillStyle=pixelColors[ch];ctx.fillRect(x,y+1,1,1)}}))})}
+const dressingGroups = {
+  scarf: {space:'mimi', label:'Foulard', shape:'scarf', items:[
+    ['menthe','Menthe','#74caa9',0], ['rose','Rose','#ed95b1',1],
+    ['lilas','Lilas','#bd9add',10], ['abricot','Abricot','#f3ac7f',19]]},
+  accessory: {space:'mimi', label:'Broche', shape:'pin', items:[
+    ['aucun','Sans broche','#dcc9be',0], ['etoile','Étoile','#edc25e',2],
+    ['noeud','Nœud de satin','#e593ab',11], ['perle','Perle','#bccbdf',20]]},
+  plumage: {space:'mimi', label:'Plumage', shape:'feather', items:[
+    ['original','Arc-en-ciel','#a7d2dc',0], ['sorbet','Sorbet','#eda4af',7],
+    ['aurore','Aurore','#9dbbca',16]]},
+  cushion: {space:'room', label:'Tapis', shape:'rug', items:[
+    ['fraise','Fraise','#eaa3ac',0], ['pistache','Pistache','#acccaa',3],
+    ['myrtille','Myrtille','#ae9ac9',12], ['sakura','Sakura','#edb9ca',21]]},
+  wall: {space:'room', label:'Papier peint', shape:'wall', items:[
+    ['peche','Pêche','#f8dbcb',0], ['sauge','Sauge','#b9cebb',6],
+    ['vichy','Vichy','#e8b6c0',15], ['constellations','Constellations','#b2adc9',24]]},
+  curtain: {space:'room', label:'Rideaux', shape:'curtain', items:[
+    ['rose','Rose poudré','#edb2bd',0], ['menthe','Menthe','#a4ccbc',4],
+    ['lilas','Lilas','#c5b1d6',13], ['nuit','Bleu nuit','#969bc6',23]]},
+  frame: {space:'room', label:'Cadre', shape:'frame', items:[
+    ['coeur','Petit cœur','#e9a1a7',0], ['lune','Lune dorée','#ebc473',5],
+    ['cerises','Cerises','#ce7586',14], ['bouquet','Bouquet','#a6c8a9',22]]},
+  floor: {space:'room', label:'Parquet', shape:'floor', items:[
+    ['miel','Miel','#e7ba95',0], ['bouleau','Bouleau','#e1d3b3',9],
+    ['noyer','Noyer','#b98576',18]]},
+  sky: {space:'room', label:'Ciel', shape:'sky', items:[
+    ['matin','Matin','#a6d9e1',0], ['soir','Soir','#f6b59d',8],
+    ['nuit','Nuit','#8985b5',17]]},
+  pillow: {space:'room', label:'Coussin', shape:'pillow', items:[
+    ['pivoine','Pivoine','#ecadc0',0], ['pistache','Pistache','#aed0ad',25],
+    ['lavande','Lavande','#bea7d6',26]]}
+};
+const collection = Object.entries(dressingGroups).flatMap(([key, group]) =>
+  group.items.map(([id,label,color,level]) => ({key,id,label,color,level,title:group.label + ' · ' + label})));
+const gifts = collection.filter(item => item.level>0).sort((a,b)=>a.level-b.level);
+function newlyUnlockedAt(count){return gifts.filter(item=>item.level===count).map(item=>item.title)}
+const dressingDefaults=Object.fromEntries(Object.entries(dressingGroups).map(([key,g])=>[key,g.items[0][0]]));
+const defaults={...dressingDefaults,sound:false};
+const prefs={...defaults};
+const dressingStorage='kmw.monmimi.dressing.v1';
+let dressingSpace='mimi';
+const lastDressingGroup={mimi:'scarf',room:'cushion'};
+function dressingCount(){
+  try {const value=getOnTimePrayerCount();return Number.isSafeInteger(value)&&value>=0?value:0} catch {return 0}
+}
+function restoreDressing(){
+  let stored={};
+  try {stored=JSON.parse(mimiStorage.getItem(dressingStorage)||'null')||{}} catch {}
+  const count=dressingCount();
+  for(const [key,group] of Object.entries(dressingGroups)){
+    const selected=group.items.find(([id,,,level])=>id===stored[key] && level<=count);
+    prefs[key]=selected?selected[0]:dressingDefaults[key];
+  }
+  prefs.sound=stored.sound===true;
+}
+function save(){try{mimiStorage.setItem(dressingStorage,JSON.stringify(prefs))}catch{}}
+
+const get=id=>document.getElementById(id);
+let section='dress',phase='start',pose='welcome',repaintId=0,audio;
+
+const sections=[['dress','Dressing'],['snack','Goûter'],['pray','Prière'],['sleep','Dodo']];
+function make(tag,attributes={},txt){const el=document.createElement(tag);Object.entries(attributes).forEach(([k,v])=>el.setAttribute(k,v));if(txt!==undefined)el.textContent=txt;return el}
+function icon(name){return make('canvas',{class:'pixel','data-icon':name,width:16,height:16,'aria-hidden':true})}
+function chime(notes=[659,831]){if(!prefs.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});notes.forEach((freq,i)=>{const t=audio.currentTime+i*.1,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.07,t+.014);gain.gain.exponentialRampToValueAtTime(.0001,t+.22);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.23)})}catch{}}
+function soundUI(){get('sound').setAttribute('aria-pressed',String(prefs.sound));get('sound').querySelector('span').textContent=prefs.sound?'Son activé':'Son coupé'}
+get('sound').onclick=()=>{prefs.sound=!prefs.sound;save();soundUI();chime()};
+function bounce(){const el=get('bird');el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce')}
+function say(msg,sprite,play=true){get('say').textContent=msg;pose=sprite||'welcome';drawSprite();if(play)bounce();drawRoom()}
+function sparkle(){const el=document.querySelector('.effect');el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+get('bird').onclick=()=>{sparkle();chime([880,988]);bounce();if(section==='dress'){say('Encore une petite caresse ?','happy');} };
+const loaded=new Map();
+async function load(url){if(!loaded.has(url))loaded.set(url,new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url}));return loaded.get(url)}
+const featherMasks = {"welcome":"data:image/png;base64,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","happy":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQAAAADcA+lXAAALoElEQVR42u1cz4/cVh3/vOdhx41WOxaqygptMqanHJBYcYpKmnHLGdEjByRW/AV7QUKCZr1tDj0BRy6I9MaREyekeOHCAamriGOkOGlEI8HBGwXqTTz+cvCPebaf7fdjm4XirxQpO7v+zPf3r/dmgIkmmmiiiSaaaKKJJproi6dtu8ddbBk8xcUfXtgBuEZ8CwAHYKGNCrj9YxQbADj1/xixw8SKA2YpwmwLgRXACwQP7Dxx9XzmWekguPIKrd8H4NoA+AA+twGIAX4WWgA4AGATTXPKrRMKiy7bjJkV1JxyHlhykNuIwC/ElS8XwDXLaTXAzDNzZC6WNbuc6NvqIACiSzdjgPAyOQgtAQIAvh9YirBzj3QZmTV+Wvzm2I6D6ImlCKfWjhTZ+4FvCBADgEffTa8ZOtQsIKJ0m8/Yq3blurRGRJRuf33GjCGIKN3bsxXhdTszbiFwIjOAZdUmnxtGteeBiPKrMY5tAGgVG3bMQeIxIiLS56DUQbJjlxNP8AQA7pjnxD3brMyNEzMHgHn55Do0BDgPGQg4NymOvNljxoYAghFDIwBvk9iMAFzg/RBIYTE3Br5hm8LbY2dokVBcW4DU2JXLJxOLWMCNyotMzYgHJSuBIQez+4YjS7Mu5J4lwEV0qq+HlgDXD80AaqCXu4YJxbRL6ohwagrgAQBZWCGStq4aAL5Ny+4uiYgoAhLMXCslmm4wag4yWw4+sOIgAa7ZcpBcejgbJhT3IhOKGUCtu7/bcpBpR5PYIxWqcEwEOSEiohQA5lFoIEJolAo6OuCFFridGdehyXL3HSIiKldpf7V1pG8aANClu7J1XgyIiMhIkMJx3X8GdccdxAYixFG9ydFt9ro60KyuMwBYPFraWYF5vYshAxFsdOCbO9LzTZfomHNQVLUXBgAl6+GWoSWcmBwiouR2o19T52DtH78f2kXjAQBg23gFtIiSIyIiCs1EgGdxulOIcLPKC4Du2XEB4PyiNfyZxoJv1GMAS8qLnBZzYGnEQan6Xa1YTroi6OUCT5IPGLC2USKvIvvVVCbWBWAaLjkDBc1WmYjIiXT9wGJeWCVeF0Bjdg8fXZdw4CvHAhP7040OXsaqOlg60Z7b5UD99J1R8OO6Bi1qDihR5SDeYdRewmhlg/jNLYQST1QOp6D8xwHgLRM3jnY3jiQ0R+8qArzBTg9knrh+pAjwWuVzLYDnyudEO+W1mbYS11qxXAME2kr0mwvlWPNx1wkPZgJApG/Fd99zrVKam0eHAoCjPXMfLhp3lxxnE0tKwcQilxUbi8L3c64XSyxZuM2cWF88UKvtO1/FIbcZeQh4ui3PymoG3fmOc+CJAHTo62Rl9je+qSkFB7/Tk8ATbmtws+XLHoubAFVWZKHKDb95OGtd/hD7/KcKSgjatdE912tNygOVSEixq9qXFUTYdzAnokz0A62MEBS7eCyqgJpHdXnMFThg0S2siCiryzsLBDu+VODg2y2Pcxn9sgrocD6aTZc4cKjioABY0icVQDQGsAUg3gBUStxXHv1eAPO45Qeas2awDrrddk3pfNSRsYujjggVnc0U0knJ8ZNEwkF4e5SD2ywpTnijWFYXRptV9kE17J/E8sJyMN7j0yZ/tQGCe+NDwk1xNOxw8CeMOtJj8amuCNmIDr7WTN28U/ffHqltb879ImKLM2LeSmNXlcqKBwCZUI6cjSc++t5whv5GdBNF/koF7j8kErvdIboJvwIQztvfUQcA84F7RESpJ7beAqXD6cSJSoljUdvKAHPwSmVR3NMjDcajG9ZJl4kAvmqF99h96R8KGeXe4LHnDYbSCHnjTqkAQNkwB0CRj/KixkvK+2DrmNT3lfLiD8sVyDO9gRmbIb3VpWmtHxoLI0EHg2hOVLldDJYIAocSJqWhGNQdPiExaLY5qksrJ3h4HdKAHuw6b9Q2Pwl9YfTdFgUfajY2qedWv9H7D45956CKgfQRPRAiJ20X8J55F2H1nlnT7TISs0M4sDip3rPTCYlajHqTQbqJm88oa+wP8tZOTkbn+KjWcf7r5u+uYb7hoM8M3qLhtA0OnnQKqMz9GTrbPl5LcA4jqk//0/aeTxbJ8YCCdgUdhAO5gK2bOpABZIPJ5CEREX2/AyCkxT6A8BaqhCjhwD8alaAQn4iIPiciSl15MA0Pkc5mwk17orEvFA7mcTMGkp/KAfq2IHfXAHC4eeHj5u+PRoorR9aKueMeEXrGtpzNZJVXAnB3wASDlX+kLAS3UNVVubnHAAoWjoQCxPQAWNzqhVImz2k9AP6W+C5ERMXFYt4xfw9A3H39mc4eaVY47o2OubminTLcadfduA2QoFExJHMGdgZXJIvBRtUHgJ1GGxG1ODizSqqjFAHAP7ovcUnvI10d+eXYO0xHvYWxSH+fiQV0KRGhP5/vAwBrRPqZhg7I+QsAJx8eJRah01vbWbsDICpdQ9GMb3fmgDP2e0nK7q0KQSsXECW8xw+GPoMxtqhgTk86OCgWRouGI9/q8YO83wtAx8Jg5au7Mq+qSTgaCx/JK4Jk2ZtqB1Prrz3IPmrhOnIdrNrVj/LWdfE6sTJpXusee7De8XSVS6q9LxuQe4RfSWKheqkBQFIRfHlyDgYUzhWy0WZ1YACwGuuZWmeu6Wmbe6KyCZ6nvROEoC7vpWRiKp68MY8U0rr0XU6HRjHe8fs+IzyFgggAsb62L7OsTG3eVMcLlvNdmR/Wrqx+54M1WTi/kstF+Ln88f2Obd+CmlZrN543RUj6cmKPsh+3J+pEZeu0EeCU/eRKZ47WoH0s100JSMMPnBBu5w/J0XCkQLIQeMa0PJFZN1lRX7VTIYcaZbW1qDE8c7UGeKzzdREOhR0RYqbFQeBpjrdtDpJVi4FE7y5q1wax5rnOqmvDSE/pjQav2UIYmpHZAly1AmCJc9+OA1dYVXHLUFAEiNpbPVsr5NZm/N8H4JfOga0Vzi9SB0Y5Sf9z3a3mItJm5rVWaPgXaEY18hoSZPoXmNoAlmZ8bglw5s20Aa6EKq3gAF2rPWlOlLDYTgSP++Odbe+sfc5apV2Ng7P+UFIUQVxhbRn4AYkVgptEdv9qRtUKEfArK4C43MHiiJ6qDCgdKz6tFHHCYADwor0JMKnohOXImfQwLXMwGYCiEheVNzimDITlhLBnasZbwBudbKRD3wKWKYy/fgdggO+afQ1VE+DiO5SJJppoov8DUt50fvFDF4sl+1AVquqwh0W0Z8KBu2EAT0w4KFuXVcwoG7q6yodFcD72uem3jM4TAKsYDmXM5N7a7iqrmiMKTTaaqa2D7K+IwnLkTE04eC8Qm8LIzBOrx2Zk0F8eE9GfR2/nDHDAIZxMBdbRyCwBtvu1yJXe8g/0Q23eHLGvdnJnrStCY5A4SvLQMB+U8eDTXTsr5PpW8Bo//cvSjEG++VI45RGnsQpnqaUnktc3KqgWlrl2NC5b18AjG4BoICB7RfDbiUX3W1eEI4HzoSGZD4zr3fWDoRXmRgBJJ7417bDoHGtpZubGDbRVBDyMtERwGp4TrH77qa+ng/XPminoYE9XiWIKmYewzAf4cgD0VOhegD/asjZrn/HpXmDIRhK9ig6o4Xx39JWYj8TnaDhmwke9KNTeAIkAn5r4QeMWeAg4oe7QI3Bwkugn1UYq5b6BJ0WiEncNAPxVVqe19Y+O++9B95Mw6TzGsasLEMebCsMD/drYvD8UkD5AQ28mX/g6K29MfjL8STE+NHmuFWaffoDqkkRmCkBwVDo7PppG1zAm7h8RUWSqRKz+XRRY31SEE1cllQ0XltMLqUxnQN8ByxiArRnF9sxsqe6AiKJwvrmRqb1MIqKT2Bn61KUCcmTuigiPiE48ECXbSuOhJDMD0XMwsy89KtvNYxs59hwixixOp2Y4yhhm5uN/VuXTr1hYYntY0VwBYPAzk+MAP8Ca8SF3HyM3/i/vlSeaaKKJJppoookmmmiiLy39BwD8pnAurJ2xAAAAAElFTkSuQmCC","gentle":"data:image/png;base64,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","snack":"data:image/png;base64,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","prayer":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQAAAADcA+lXAAAFCUlEQVR42u2Zv27cRhDGvyUZ3QG+6GgECFQYPhYpXCqdC8d3QIDUeYNcmVLpg4iKU6TUI+gV8gY07CKlHyAF40pwRRlCwhN496XYXR5Pf/dPlWR+FSWQo52dnW9mVoAgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCP9HFv9+F4rI78fbxyTo+yzSALo4B1Q7jTSAURnpQuQmPsVh7CFgbBQGnyVhuxgXhEoxiYwio1xIcICoTXwEoIxLxTmT2DBGnoPFIJABBr5XwBp5+KLLlNzmU4gL65KBf9t+d9yFbmIbFwWFUdVron30YUZugAxgO2V4GDsonK+SEAPbclQ3RwEGVGXeT4Bf95swF9QmIm3mrOYEgBGZMmAFC6CGDt46C0+mDDhANw7wIGULxWoCzFh/F+BCphMwA4AmpMGYdwCO6xyYMWW/Ao9UbAHMuxyY82uGRKHfuAX/CMjGGQGgBgD8VQQYKGwqHSFMkOYVAMzax40iSdaeK+j1IxmHKpJtj/eehOmpXvInfESN8iyPNO/zlTGQ+Lmg1mVcbdy7vKNEOAfRRo2p9qCbeEahuNZedVmYFCq7gjb3WkHy8+D1DQCcB0pahlJ/UnuJ2suZfZryjXah77OcVvD6h+FPH7zPQYqlfcwBfP7t8Bi4GMgum200NzDtUdfLvIOWnZmcXgEAzgDMf8vdV5BPbuS0qgaF5uFT+NVb26AxKJn6SbsbzNz7HsfgyopwWpEXRg827iu4vydwMJCs7I5lr7fS5GEgO7UujPeAceW/iXv24fBZkCCno22Tw83zufcmrh/fd3PioQdLVQIq5PrFNJX1lOTfrb8L5TsAOdI8v61hd3GhBLBENq13B3/XZFInAGAVofrSPHx0NkCUfWsSFoV9AOmN0tj86GpgbF55vvvr+q2rgXYZObnWDYAMaRVqoCgAjPFCH2u7HC7cwwgA+YLXxp7EeWob6ZKmuWCjj3Lr7EK+BtBfHPUV5tx5di4Obk9k5/5g8QSDK49+6K9bZxd2ZOzd9SA8aECpEkBqv/vGePMxPXIVxFd6XjIqMmVDkmycR9+MADC5fg126ixnk8zM7XYFJ/oUvHRdgdYxe/62Re7K+SB9sXMMDvUHrUebtyOirbF06pGN1e7lg5VZ96mjHkSRJc284B5G219pTgJL2+TuIdTNgE1m7u2IhLsBUxR+vwLWvwS4MDIGxu34Zm1zMXDQR/Qw7irsIg9pcGoc21MAkN10d2x0McC+tVS3GHhYE60a6VTsvPdg1m0T4SlwroV95W7gDdZm79pJUG1UvZY3n9X9mWpfOBtYq6zRGTxMq+a9TyRnJDknZiRNTKrCdQUpgCWAdX2h6kGFcN6DXkbN7ut2YL04czXAPobN/uAcqIVvLpxfFIdbbbn0uJwvRs1AErSaM/e5GR01OpFGJFlPh4222wp0c6CqsVW3K7wfiP2DBurV+BSgqW5nC4CqQOXuQYJOkVBGEo4H/ZUrPynS1paUZOf5r65iChK6uWtGJFli6dXqAkpdKyhnXqLa3uzzvC7iEmxghLXTW1FWXrK+Gcr65s758d4wAP0lqN5ETz4dXKLOSf8rWcXtV+n2OtYrnVfKJNYa146RiwEmf5r4j55h4X8ZeaMzmcQaiCKP6Q8GSh9lgLEGov9NKwiCIAiCIAiCIAiCIAiCIAiCIAiCIAj/Jf4BObgcc9ALYTwAAAAASUVORK5CYII=","sleepy":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQAAAADcA+lXAAAFFklEQVR42u2avW7bVhTH/5ekLRZwIw5pYwRGxHbq6NFDETHt4sfwI2Tw0CGA6Hbp1j5Cxj4GWwSFx4wdmcQFPNKFUNAGxdOBpMRLfd1zb4u2wPktliXrr3PPN2kBgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiD8Kyj9V4+v8IFyNxM+R+hiwSwPULoI/Jx8qrmBK6ASvHFyoodjNw8+xxGAYvVEwLYAoHeRvQAAXOX2PlAporGLCzzgVYgLJ4EqPKjsj3AC+MXTfi4zBf4A8P2FQyLFABIXJybw6Yqq0FoghU++JsCuxiPUDsXkAxE9cnBBAEzKsdsR4jJya6qJyrUS5AkcA3gLwKfUTuAGwC8A7lRm58QYisZEDsWEwzoC5r185gp0Afxyy6Tbd4KCCgDvYssjnOOL5sGk8qwEHp+cN1kUWZZjFSgiIspPA8/m/aoKQEREH/KRb5MIPgXFjIjoVxwgthAY0YgaFBWxhRNDPDQPFl85rTjA/MwuCBNqgkAFUWFjQYx2qj6xKqZxnoCah79ZhZCIKKcO7hGmldti47ef21hwx7fgY6V27TxmMxUAwgSAPprMBN4CKgXwGNB3NE4YszV7zAXOAODawQfnAHCvPfUjR0DpDVk/h4nAs3aO3avVTPRyhsBn7fsD2zzsptAroGtJxGnrfrpM6GUoibmWtO+ivCuKyrMRmBGlrUDJOcLlasdbUj5lCFxvmMPF3PwEX3eeU0RUTNvGEPEucpquRETluBFII/MjdNXfrEURP41OlkEkonLSWIBn5hYEG1YZwvuM21AOB8e6MBZoP6rqX3HPGQ1FtYW/6LuvYAhQf81djdmsMhVYXh3oF4tnv3M3S18LI5XK1IJTPR1ibldWP+lNtOtOo9TUgnxjZRpboA71xpilXIEw2XUXar9A/dGGdsRyYql99GJmuR9gWb7J1pa7xQdN75q+mLZPvGFacNhM4WSWDvqT8RFSrah9thM/aX58u6xNbh7Mh39FCU/A4YaPlnj+csXtBkOlmHmwf+7sbkfb82a3wP32l54YCWy/vqxujQQu9s78PQLR/ooxi8L6UTJehkyWeVA1eVDCaLg2L442NHPD+w6tQLFcL1cW+DC3YNO9u5CMBNoBGvQUbiIAWKwai0EUFmmx/uQ3nDD6w0G1CHBrffXejrrXtgIv0IXWTqBz/oGtQM2uhUEZzT0A8Ks/U1OBUP+T4mhoyT6BU+AgXYuBZ34EfQwskpe9xfuf78prJXvHvHJUjbdWxbx6nJlGQQ362TE3Dx4N9w12Iqn+PC89ZlfOcYoLteoGI2YUCEj2XmUF+7JoXG+qpcTw/hUNyGfNzxqOmVh7rqlsVo3j6639PjSzYOstvFv8fdW4K4zR5bZXXpeWFuTNTazFleER4o2T7tJ8rXg/0/Oo9olosC7vsiCunRdNxxV6Uk70IxQ+EVGu1dIuC4pgWwZnZgIlBptFwfTBA/TbTYu4icDU2FeVr7mgatp6HhtHQYv4DebaNxeMOlLa+/wUUBV+IOJ05UTPOgrBu2rTvP4S8Cjj3cwclb0ltwBiJMEkZwj4AwF2LSwC12L67j4GQNHmUWkSR4yJqB7ZHgF547H7FL3b8RyOYhBRjfFaIzLldCVgM52B9hsfdwqWjODr/2bm9sSHDMAcDsSYuX4BCsBRhv8zAQRBEARBEARBEARBEARBEARB+E/xF0M9TwnB/qSlAAAAAElFTkSuQmCC"};
+const pillowMask = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQAAAADcA+lXAAAC8UlEQVR42u3YMW4TQRQG4H/GjuPCio2ERCrHR4COIiLLCbiCbxDKdJgTwBE4AxWiYegQBeIICzSUG8lFjKwdCu/GO7sG9r0Xuv9rYlnZ329m3o5nDRARERERERERERERERERERERERERERERERERERERERERERERERERERH1dWoNiMF2vYul4ipfvxgCcIWlfhzHGFf6+l+EsxhjoR9CwBLAVD+EeyHGGGOurqA4BgDMDYu4o+2FMS53ATfqEqZVCeqVPK4C1M10VgVE5SpgUb/IVQEZsvqtubKC/YIGYwDONVOY1Y0kbaa6glmzlCeKgJ/N3cjl8oCvo+a7b2yTCDztX4Lb/Zlsk7toM5ZWsEZyyUg+hPj6QF2CIQARugS//1bQ8fWGlHoZtNtJ5UcQVtBe94l0CMur1gYpDQhukbxdZrZWhnfCgEG7PUa/ZItwst+UK7msgu7nzW1zIO7Eh3++SXStDOCLdQiPUIgCOv+9cbIK1p3bayULGNpWAdhaA7ouZUmD2FZYK5hYAwYrRcB1ppzEc5SK00lSwcluK0sOHaKA2eGG7hvwuX3W663qYOnxslOBBz7Vd2GmCdgA76t3jsL+IUbVSF62CrVnBTo3g6iCt8IPbAfMFB2QBGyRC4/57XZwAFRz4G4f2trnrJ6nRb+/l5xlDrAB4tIyCePGg1/tRjIHAOBaP0BEL2xlr/mCbl5UWibxoJUwYHRtrOC010f+bQjtWVsKAxavgqkCF2DjSlzIW9H32PN7nxBKHKUVbGUVlKWmF5tDWBsDfHdP6jPwRsCDd6293bssCCo4cKT59/XNgEPPKLmtD/BYFfDR3RqrOjFYdqSV6W6a756g9Z1YYGzrxA1mEHdjI2CoemRIGun+wjSLbtB7E7jLb6bERfwQt1f6CjIozknNgDzHc0D4w/IwuXfd1FSBN/bBbhW2BSx3o3gK2qbiX8aTCs5K+VNTEvBtaJvEu+CitQJzwHcQERERERERERER0X/zG+AEQzKuSw8VAAAAAElFTkSuQmCC";
+const knotCenters = {
+  welcome: [237, 303], happy: [196, 264], gentle: [180, 303],
+  snack: [233, 341], prayer: [255, 318], sleepy: [218, 346]
+};
+
+const fabricRamps = {
+  rose: [[52,31,67],[116,53,92],[196,87,135],[242,149,175],[255,227,218]],
+  lilas: [[45,36,82],[85,65,123],[148,105,182],[202,166,224],[249,226,250]],
+  abricot: [[76,38,64],[146,72,81],[209,114,106],[247,175,132],[255,231,191]],
+  pistache: [[51,54,60],[84,112,94],[129,167,119],[180,206,149],[233,244,197]],
+  lavande: [[59,44,80],[107,84,133],[148,119,178],[199,176,222],[240,225,249]]
+};
+const featherRamps = {
+  sorbet: [
+    [[81,62,81],[156,112,84],[214,165,102],[251,204,139],[255,242,196]],
+    [[87,55,80],[151,80,100],[211,117,129],[245,167,159],[255,218,191]],
+    [[83,45,79],[141,65,114],[200,106,144],[238,151,179],[255,204,212]]
+  ],
+  aurore: [
+    [[42,56,86],[72,101,147],[111,159,187],[165,204,221],[213,239,245]],
+    [[64,52,98],[99,85,155],[143,131,197],[186,178,229],[222,221,248]],
+    [[39,68,88],[66,110,132],[111,174,174],[161,216,197],[219,243,216]]
+  ]
+};
+const broochDesigns = {
+  etoile: {rows:['....o....','...oyo...','...oyo...','oooyyyooo','.oywyyyo.','..oyyyo..','..oyyyo..','.oyo.oyo.','.oo...oo.'], colors:{o:'#97613f',y:'#ffca5f',w:'#ffedaf'}},
+  noeud: {rows:['ooo.....ooo','oppy...yppo','opwyoyoywpo','opppypyyppo','.opddpddpo.','..oooyooo..','...oo.oo...'], colors:{o:'#8b4e71',p:'#f6a1bf',d:'#d57d9c',w:'#ffe2de',y:'#dc859e'}},
+  perle: {rows:['...ooo...','.ooyyyoo.','.oywwpyo.','oywwwppyo','oywwpppyo','oywppdpyo','.oyppdyo.','.ooyyyoo.','...ooo...'], colors:{o:'#92758d',y:'#efc88a',p:'#f5e5ed',w:'#fffdf4',d:'#d8c6df'}}
+};
+
+function drawBrooch(ctx, poseName, id) {
+  const shape = broochDesigns[id], anchor = knotCenters[poseName];
+  if (!shape || !anchor) return;
+  const scale = 4;
+  const x = anchor[0] - Math.round(shape.rows[0].length * scale / 2);
+  const y = anchor[1] - Math.round(shape.rows.length * scale / 2);
+  shape.rows.forEach((row, dy) => [...row].forEach((pixel, dx) => {
+    if (pixel === '.') return;
+    ctx.fillStyle = shape.colors[pixel];
+    ctx.fillRect(x + dx * scale, y + dy * scale, scale, scale);
+  }));
+}
+
+const decodedBirdMasks = new Map();
+function readBirdMask(url) {
+  if (!url) return null;
+  if (!decodedBirdMasks.has(url)) {
+    const pending = load(url).then(img => {
+      const surface = document.createElement('canvas');
+      surface.width = img.naturalWidth;
+      surface.height = img.naturalHeight;
+      const ctx = surface.getContext('2d', {willReadFrequently:true});
+      ctx.drawImage(img, 0, 0);
+      const rgba = ctx.getImageData(0, 0, surface.width, surface.height).data;
+      const mask = new Uint8Array(surface.width * surface.height);
+      for (let i=0; i<mask.length; i++) mask[i] = rgba[i*4];
+      return mask;
+    });
+    decodedBirdMasks.set(url, pending);
+  }
+  return decodedBirdMasks.get(url);
+}
+
+function featherBand(red, green, blue) {
+  // Cyan edging, lilac shadows and pink tips each get their own colour ramp.
+  if (red > blue && red > green) return 2;
+  if (blue > green && red > green * 0.88) return 1;
+  return 0;
+}
+
+function applyBirdTint(rgba, offset, ramp, strength) {
+  const lum = (.2126*rgba[offset] + .7152*rgba[offset+1] + .0722*rgba[offset+2])/255;
+  const scaled = Math.min(3.999, lum * 4.12), low = Math.floor(scaled), f = scaled-low;
+  for (let k=0; k<3; k++) {
+    const tinted = ramp[low][k]*(1-f) + ramp[low+1][k]*f;
+    rgba[offset+k] += (tinted-rgba[offset+k]) * strength;
+  }
+}
+
+async function drawSprite() {
+  const ticket = ++repaintId;
+  const poseName = assets[pose] ? pose : 'welcome', data = assets[poseName];
+  const scarf = fabricRamps[prefs.scarf], feathers = featherRamps[prefs.plumage];
+  const pillow = poseName === 'sleepy' ? fabricRamps[prefs.pillow] : null;
+  const [pic, scarfMask, featherMask, cushionMask] = await Promise.all([
+    load(data.img),
+    readBirdMask(scarf ? data.mask : null),
+    readBirdMask(feathers ? featherMasks[poseName] : null),
+    readBirdMask(pillow ? pillowMask : null)
+  ]);
+  if (ticket !== repaintId) return;
+  const c = get('sprite'), ctx = c.getContext('2d', {willReadFrequently:true});
+  c.width = pic.naturalWidth;
+  c.height = pic.naturalHeight;
+  ctx.drawImage(pic, 0, 0);
+  if (scarfMask || featherMask || cushionMask) {
+    const pixels = ctx.getImageData(0, 0, c.width, c.height), p = pixels.data;
+    for (let px = 0, i = 0; i < p.length; px++, i += 4) {
+      if (!p[i+3]) continue;
+      if (scarfMask && scarfMask[px]) applyBirdTint(p, i, scarf, scarfMask[px]/255);
+      else if (featherMask && featherMask[px]) applyBirdTint(p, i, feathers[featherBand(p[i], p[i+1], p[i+2])], featherMask[px]/255);
+      else if (cushionMask && cushionMask[px]) applyBirdTint(p, i, pillow, cushionMask[px]/255);
+    }
+    ctx.putImageData(pixels, 0, 0);
+  }
+  drawBrooch(ctx, poseName, prefs.accessory);
+}
+
+function drawRoom(){
+const ctx=get('room').getContext('2d');ctx.imageSmoothingEnabled=false;
+const sky=section==='sleep'&&phase==='asleep'?'nuit':prefs.sky;
+const themes={matin:['#f9dfcf','#f3d0c0','#a8d7dc','#d2eef0','#b3cfa9','#c9debd','#ffeec1'],soir:['#f5d6cd','#edc4bf','#e3a9aa','#f9cac0','#b8a6ac','#c6bdab','#ffe4a0'],nuit:['#e2cedf','#d4c0d3','#686b93','#8c8bb4','#8d99a0','#a5abb2','#f5e1a4']};
+const [dayWall,dayMark,top,cloud,hill,hill2,light]=themes[sky],
+edge='#aa7d83',wood='#cf9a88',woodLight='#f7d8b8',woodShade='#ba8c84';
+const papers={
+  sauge: ['#deead6','#bfd3b6'],
+  vichy: ['#fff0e4','#efd4d3'],
+  constellations: ['#dfddea','#c5bfd8']
+};
+const [wall,wallmark]=papers[prefs.wall]||[dayWall,dayMark];
+const floors={
+  miel:['#efc7a6','#cc9f8c','#f9d5b6','#d7ad95','#f7d5b6','#deb498','#f6d4b7'],
+  bouleau:['#f5e1bd','#d8bc92','#fff1d2','#dfc89f','#fcebd0','#e6ceac','#fff0d5'],
+  noyer:['#bb8d7f','#986f67','#d4a897','#a77c6d','#cf9f8d','#ae8073','#c79a86']
+};
+const [board,seam,seamLight,joint,jointLight,grain,grainLight]=floors[prefs.floor]||floors.miel;
+const drapes={
+  rose:['#bd8998','#f6bdc2','#ffe0d8','#f2b6bf','#ffdbd2','#d7a1b1','#ecc0c6','#f3d4d0','#be8c9e'],
+  menthe:['#86a99c','#c7e4d3','#e5f4dd','#b5dac8','#e0efde','#a7c7b5','#d0e7cc','#e2efd6','#91ad9f'],
+  lilas:['#9e8ba8','#d8c6e4','#f2e4ef','#cfbbdc','#eed8eb','#b6a1c4','#d4c2dd','#e8d6e7','#a18eaf'],
+  nuit:['#666585','#9798bb','#c1c6dc','#858aab','#c7c7de','#7b7da0','#a2a3c4','#bab9d4','#646383']
+};
+const [drapeEdge,leftDrape,leftLight,rightDrape,rightLight,closed,fold,foldLight,hem]=drapes[prefs.curtain]||drapes.rose;
+const r=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
+const poly=(points,col)=>{ctx.fillStyle=col;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()};
+const e=(x,y,rx,ry,col)=>{for(let yy=-ry;yy<=ry;yy++){const xx=Math.floor(rx*Math.sqrt(Math.max(0,1-yy*yy/(ry*ry))));r(x-xx,y+yy,xx*2+1,1,col)}};
+const sparkle=(x,y,col)=>{r(x,y,1,5,col);r(x-2,y+2,5,1,col)};
+r(0,0,320,206,wall);
+if(prefs.wall==='vichy'){
+  // Overlaps reproduce the woven checks of the picnic-cloth wallpaper.
+  for(let y=0;y<136;y+=16)r(0,y,320,8,wallmark);
+  for(let x=0;x<320;x+=16){r(x,0,8,136,'#f5dfda');for(let y=0;y<136;y+=16)r(x,y,8,8,'#e9cacc')}
+}else if(prefs.wall==='constellations'){
+  for(let y=6;y<133;y+=29){for(let x=3+(y%2?17:0);x<319;x+=37){
+    sparkle(x,y,'#b7aecb');r(x+8,y+5,1,1,'#faf1dc');r(x+13,y+1,2,2,'#c7bfda');
+  }}
+}else if(prefs.wall==='sauge'){
+  for(let y=5;y<132;y+=25){for(let x=6+(y%2?8:0);x<318;x+=26){
+    r(x+2,y,1,5,wallmark);r(x,y+1,2,2,'#c6d9bb');r(x+3,y-1,2,2,'#c6d9bb');
+  }}
+}else{
+for(let x=3;x<320;x+=12){r(x,0,1,137,wallmark)}
+for(let x=3;x<320;x+=24){for(let y=8+(x%48?0:8);y<132;y+=25){r(x+1,y,1,1,'#ffefe01f');r(x+2,y+1,1,1,woodLight)}}
+}
+// Dado rail and floorboards.
+r(0,133,320,3,woodShade);r(0,135,320,4,woodLight);r(0,139,320,2,wood);r(0,141,320,65,board);
+for(const [y,xs] of [[151,[55,180,287]],[166,[23,120,255]],[186,[72,203]]]){r(0,y,320,1,seam);r(0,y+1,320,1,seamLight);for(const x of xs){r(x,y+2,1,y===186?17:13,joint);r(x+1,y+2,1,y===186?17:13,jointLight)}}
+[[18,156,10],[85,144,6],[217,157,7],[288,177,11],[39,193,9],[249,199,9],[61,172,6],[155,195,9]].forEach(([x,y,l])=>{r(x,y,l,1,grain);r(x+2,y+1,l-4,1,grainLight)});
+// The arched window is assembled in steps at the same pixel scale as the room.
+function arch(x,y,w,h,col){const cuts=[12,8,6,4,3,2,1,1,0];cuts.forEach((cut,i)=>r(x+cut,y+i,w-2*cut,1,col));r(x,y+cuts.length,w,h-cuts.length,col)}
+arch(22,18,80,87,'#d4aaa1');arch(20,15,80,87,edge);arch(22,17,76,83,woodLight);arch(25,20,70,78,'#b88f85');arch(27,22,66,74,top);
+r(27,56,66,40,cloud);poly([[27,76],[38,72],[48,75],[62,69],[74,71],[89,65],[93,66],[93,96],[27,96]],hill2);poly([[27,84],[39,79],[52,82],[63,78],[73,81],[85,74],[93,75],[93,96],[27,96]],hill);
+if(sky==='nuit'){e(77,38,7,7,light);e(80,35,6,6,top);[[38,38],[69,29],[85,48]].forEach(([x,y])=>sparkle(x,y,'#f7e7be'))}else{e(sky==='matin'?76:76,sky==='matin'?38:60,6,6,light);[[34,48,13],[71,51,13],[48,34,8]].forEach(([x,y,l])=>{r(x,y,l,2,'#fff6df');r(x+3,y-2,l-6,2,'#fff6df')})}
+r(58,18,3,80,woodLight);r(61,18,1,80,woodShade);r(25,58,70,3,woodLight);r(25,61,70,1,woodShade);
+r(16,12,89,2,edge);r(18,11,85,1,woodLight);e(15,13,2,2,woodShade);e(106,13,2,2,woodShade);
+poly([[20,14],[34,14],[33,27],[31,39],[28,50],[25,57],[25,62],[29,82],[29,92],[18,92],[18,14]],drapeEdge);
+poly([[20,14],[32,14],[31,29],[29,40],[25,53],[22,56],[24,70],[26,81],[26,90],[20,90]],leftDrape);r(21,15,3,29,leftLight);r(22,56,7,3,'#e7bd77');
+poly([[87,14],[101,14],[102,92],[91,92],[92,79],[96,58],[92,47],[88,30]],drapeEdge);
+poly([[89,14],[100,14],[100,90],[94,90],[94,83],[98,58],[94,45]],rightDrape);r(96,15,2,26,rightLight);r(94,57,7,3,'#e7bd77');
+if(section==='sleep'&&phase==='asleep'){r(20,14,39,81,closed);r(62,14,39,81,closed);for(const x of [22,30,39,48,64,73,82,91]){r(x,15,3,79,fold);r(x+3,15,1,78,foldLight)}r(20,91,39,3,hem);r(62,91,39,3,hem)}
+r(15,96,92,3,edge);r(15,95,92,2,woodLight);r(19,99,83,3,wood);r(22,102,77,1,wallmark);
+// Framed picture, books and a trailing plant on the little wall shelf.
+r(230,23,28,30,'#d4a9a0');r(228,21,28,30,edge);r(229,22,26,28,woodLight);r(231,24,22,24,'#f6cfc2');r(232,25,20,22,'#fff0d9');
+if(prefs.frame==='lune'){
+  r(232,25,20,22,'#85849e');e(241,35,6,6,'#ffe4a8');e(244,33,5,5,'#85849e');
+  sparkle(247,38,'#f8eabd');r(235,28,2,2,'#efcbd0');
+}else if(prefs.frame==='cerises'){
+  r(245,29,2,3,'#789979');r(242,31,3,2,'#789979');r(241,33,2,3,'#789979');r(238,35,3,2,'#789979');
+  r(246,30,1,7,'#789979');r(247,28,3,2,'#a4bc83');
+  e(238,38,3,3,'#bc7481');e(246,39,3,3,'#ca7880');r(237,37,2,1,'#ffe1cf');r(245,38,2,1,'#ffe1cf');
+}else if(prefs.frame==='bouquet'){
+  r(241,34,2,7,'#769f84');r(244,33,1,8,'#81a68a');r(237,34,2,5,'#8eb393');r(238,38,4,2,'#8eb393');
+  [[237,32,'#d58d9f'],[242,29,'#c298c8'],[247,32,'#e6bc7e']].forEach(([x,y,c])=>{
+    r(x-1,y-2,2,5,c);r(x-2,y-1,5,2,c);r(x,y,1,1,'#fff0ac');
+  });
+  r(239,40,7,3,'#9cc6bd');r(240,43,5,1,'#83a69e');
+}else{
+r(237,31,3,2,'#d78b94');r(244,31,3,2,'#d78b94');r(235,33,14,2,'#df9297');r(236,35,12,2,'#e69a9d');r(238,37,8,2,'#e69a9d');r(240,39,4,2,'#e69a9d');
+}
+r(260,59,38,2,'#d5a39a');r(221,61,74,3,edge);r(220,59,76,3,woodLight);r(223,62,70,2,wood);r(228,64,2,5,woodShade);r(287,64,2,5,woodShade);
+for(const [x,y,w,h,c] of [[233,49,4,10,'#c38f9e'],[239,46,5,13,'#89bcae'],[245,48,4,11,'#e1b178'],[250,50,5,9,'#a1a1b5']]){r(x,y,w,h,c);r(x+1,y+2,w-2,1,'#f8e6d3')}
+r(275,47,13,3,edge);r(276,50,11,8,'#c38883');r(278,50,8,8,'#eba791');r(277,58,8,1,woodShade);r(281,36,1,11,'#6d9d84');r(278,39,4,3,'#83ad8b');r(282,35,5,3,'#6fa586');r(277,33,4,3,'#83ad8b');r(286,38,3,2,'#8eb286');r(282,41,6,2,'#6fa586');r(288,42,1,7,'#75a385');r(289,47,2,4,'#86ab86');
+// A reading stool with two books.
+r(261,127,40,3,edge);r(259,124,44,3,woodLight);r(262,130,38,6,wood);r(264,136,4,16,woodShade);r(293,136,4,16,woodShade);r(266,137,2,14,woodLight);r(294,137,2,14,woodLight);
+r(269,119,23,5,'#8faaa3');r(270,120,21,2,'#f6e8d4');r(272,115,22,4,'#cb8e9b');r(274,116,19,1,'#fae4ce');
+const mats={fraise:['#c98e97','#e9a6ac','#f6c7bd','#fff0d8'],pistache:['#88a08d','#a9c5a5','#c6dcc1','#fff1d2'],myrtille:['#9884aa','#b69bc6','#d2b6db','#fff0d8'],sakura:['#bd899d','#f2c5c6','#fce1d7','#fff2da']};
+const [m0,m1,m2,m3]=mats[prefs.cushion]||mats.fraise;e(160,172,91,16,'#d4ab98');e(159,170,93,15,m0);e(159,168,91,15,m1);e(159,167,84,12,m2);e(159,167,79,10,m1);
+for(let x=90;x<231;x+=10){const dy=Math.round(9*Math.sqrt(Math.max(0,1-(x-159)**2/79**2)));r(x,167+dy,3,1,m3);r(x,167-dy,3,1,m3)}
+if(prefs.cushion==='sakura'){
+  [[103,166],[125,172],[153,164],[178,172],[206,164]].forEach(([x,y])=>{
+    r(x,y-2,2,2,'#fff1df');r(x-3,y-1,3,2,'#fff1df');r(x+2,y-1,3,2,'#fff1df');
+    r(x-2,y+1,2,2,'#fff1df');r(x+1,y+1,2,2,'#fff1df');r(x,y,1,1,'#ce9e81');
+  });
+}
+
+}
+function drawTabs(){const node=get('activities');node.replaceChildren();sections.forEach(([k,label])=>{const b=make('button',{class:'tab',type:'button','aria-pressed':String(section===k)});b.append(icon(k),make('span',{},label));b.onclick=()=>openSection(k);node.append(b)});paintIcons(node)}
+function openSection(key){resetPrayerView();section=key;phase='start';switch(key){case 'dress':say('Salam ! On choisit ma tenue ou ma chambre ?',dressingPose(lastDressingGroup[dressingSpace]),false);break;case 'snack':say('Une fraise ! Qu’est-ce qu’on dit avant de manger ?','snack');break;case 'pray':say(meeting.place?'On regarde le créneau de ta prière ?':'Dans quelle ville es-tu ?','welcome',false);break;case 'sleep':say('On tire le rideau et on se met au calme ?','gentle');break}drawTabs();drawPanel();if(key==='pray' && meeting.place) refreshPrayerTimetable(true)}
+function choose(label,handler,primary=false){const b=make('button',{type:'button',class:'choice'+(primary?' primary':'')},label);b.onclick=handler;return b}
+function tint(hex,mix,amount){
+  const rgb=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+  const b=rgb(mix);
+  return 'rgb('+rgb(hex).map((v,i)=>Math.round(v+(b[i]-v)*amount)).join(',')+')';
+}
+function littleIcon(group,id,color){
+  const canvas=make('canvas',{class:group==='lock'?'lock-glyph':'item-icon',width:18,height:18,'aria-hidden':true});
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  const edge=tint(color,'#503a51',.7), light=tint(color,'#fff2dc',.6),dark=tint(color,'#75516a',.26);
+  const r=(x,y,w,h,fill)=>{ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)};
+  const pattern=(rows,palette,x=0,y=0)=>rows.forEach((s,j)=>[...s].forEach((ch,i)=>{if(ch!=='.')r(x+i,y+j,1,1,palette[ch])}));
+  const p={e:edge,c:color,l:light,d:dark,o:'#594754',w:'#fff4d8',p:'#d88fa5',g:'#82ac87',y:'#edc770'};
+  const heart=['.ee.ee.','epppppe','epppppe','.epppe.','..epe..','...e...'];
+  const star=['...y...','...y...','yyyyyyy','.yyyyy.','..yyy..','.yy.yy.'];
+  switch(group){
+    case 'lock':
+      pattern(['...oooo...','..owwwo...','..ow.wo...','..ow.wo...','.ooooooo..','.owwwwwo..','.owwowwo..','.owwowwo..','.ooooooo..'],p,4,4);
+      break;
+    case 'scarf':
+      pattern(['......eeee....','....eecccce...','...eccllccce..','..ecclllcccce.','..eclllllccce.','.eclllllllcce.','ecllllllllcce.','eclllllllcce..','.eclllllcce...','..ecccccee....','...ecccce.....','....eecce.....','.....eee......'],p,2,2);
+      break;
+    case 'pin':
+      if(id==='aucun') {r(3,10,12,1,dark);r(3,8,2,2,dark);r(13,8,2,2,dark);r(6,7,5,1,light)}
+      if(id==='etoile')pattern(star,p,5,5);
+      if(id==='noeud')pattern(['ee...ee','eppeppe','epppppe','eepdpee','.p...p.'],p,5,5);
+      if(id==='perle')pattern(['..ee..','.ewwe.','elwlce','eclcce','.ecce.','..ee..'],p,6,6);
+      break;
+    case 'feather':
+      pattern(['.........eee','.......eelee','......ellcce','....eellcce.','...elllccee.','..elllccee..','.elllccee...','elllccee....','ecclcee.....','.cccee......','..ee........','.e..........'],p,3,3);
+      if(id==='original'){r(7,8,4,1,'#e4a5c9');r(6,10,3,1,'#af9fcf')}
+      break;
+    case 'rug':
+      pattern(['....eeeeee....','..eeccccccce..','.ecllllllllce.','eclcccccccclce','eclcccccccclce','.ecllllllllce.','..eeccccccce..','....eeeeee....'],p,2,5);
+      if(id==='sakura')pattern(['.p.','pwp','.p.'],p,8,6);
+      break;
+    case 'wall':
+      r(3,2,12,14,edge);r(4,3,10,12,color);
+      if(id==='vichy'){[5,9,13].forEach(x=>r(x,3,1,12,light));[5,9,13].forEach(y=>r(4,y,10,1,light))}
+      else if(id==='constellations'){[[5,5],[8,9],[12,7],[10,12]].forEach(([x,y])=>r(x,y,1,1,'#fff2cc'))}
+      else{[6,10].forEach(x=>r(x,3,1,12,light))}
+      break;
+    case 'curtain':
+      r(1,2,16,2,'#ac8986');pattern(['ccccc....ccccc','cclcc....cclcc','cclcc....cclcc','cclc......clcc','cclc......clcc','ccc........ccc','yy..........yy','cc..........cc','clc........clc','clc........clc','clcc......cclc','eeee......eeee'],p,2,4);
+      break;
+    case 'frame':
+      r(1,1,16,16,'#a67f78');r(2,2,14,14,'#e0b899');r(3,3,12,12,'#fcf0d7');
+      if(id==='coeur')pattern(heart,p,6,6);
+      if(id==='lune')pattern(['..yyyy.','.yyy...','yyy....','yyy....','.yyy...','..yyyy.'],p,6,6);
+      if(id==='cerises')pattern(['....gg..','...g.g..','..g...g.','.ppp.ppp','pppppppp','.ppp.ppp'],p,4,5);
+      if(id==='bouquet')pattern(['.p..w.p','pypwywp','.p..w.p','..g.g..','...gg..','....g..'],p,5,5);
+      break;
+    case 'floor':
+      r(1,3,16,12,edge);r(2,4,14,10,color);[7,10].forEach(y=>r(2,y,14,1,dark));r(7,4,1,3,dark);r(11,8,1,2,dark);r(5,11,1,3,dark);r(9,5,4,1,light);r(5,8,3,1,light);
+      break;
+    case 'sky':
+      r(1,2,16,14,'#b19188');r(2,3,14,12,color);r(2,13,14,2,'#a8bfa1');r(7,12,9,1,'#aac5a7');
+      if(id==='nuit'){pattern(['.yyy','yy..','yy..','.yyy'],p,9,5);r(5,7,1,1,'#fff3d4')}
+      else{r(10,id==='soir'?9:5,3,3,'#ffdea2');r(4,8,5,1,'#fff4e0');r(5,7,2,1,'#fff4e0')}break;
+    case 'pillow':
+      pattern(['...eeeeee....','..ecccccce...','.eclllllcce..','eclllllllcce.','eclllllllcce.','.eclllllcce..','..eccccccdce.','...eeeeeeee..'],p,2,5);
+  }
+  return canvas;
+}
+function dressingPose(key){return key==='pillow'?'sleepy':key==='plumage'?'happy':'welcome'}
+function dressPanel(panel){
+  const count=dressingCount(),groupKey=lastDressingGroup[dressingSpace],group=dressingGroups[groupKey];
+  const spaces=make('div',{class:'dress-spaces',role:'group','aria-label':'Personnaliser'});
+  for(const [space,name] of [['mimi','Mimi'],['room','Sa chambre']]){
+    const button=make('button',{type:'button','aria-pressed':String(dressingSpace===space)},name);
+    button.onclick=()=>{dressingSpace=space;const key=lastDressingGroup[space];say(space==='mimi'?'On choisit ma tenue ?':'Comment décore-t-on ma chambre ?',dressingPose(key),false);drawPanel();get('panel').querySelector('.dress-spaces [aria-pressed="true"]').focus({preventScroll:true})};
+    spaces.append(button);
+  }
+  const category=make('label',{class:'dress-category'},'À personnaliser');
+  const select=make('select',{'aria-label':'Élément à personnaliser'});
+  for(const [key,entry] of Object.entries(dressingGroups)){
+    if(entry.space!==dressingSpace)continue;
+    const opt=make('option',{value:key},entry.label);opt.selected=groupKey===key;select.append(opt);
+  }
+  select.onchange=()=>{
+    const key=select.value;
+    lastDressingGroup[dressingSpace]=key;
+    const nextPose=dressingPose(key);
+    if(nextPose==='sleepy')say('Tu as vu mon petit coussin ?',nextPose,false);
+    else if(nextPose==='happy')say('Regarde les couleurs de mes ailes !',nextPose,false);
+    else say(dressingSpace==='mimi'?'On essaie ma tenue ?':'Qu’est-ce qu’on choisit pour ma chambre ?',nextPose,false);
+    drawPanel();get('panel').querySelector('.dress-category select').focus({preventScroll:true});
+  };
+  category.append(select);
+  const cards=make('div',{class:'dress-cards',role:'group','aria-label':group.label});
+  for(const [id,label,color,level] of group.items){
+    const equipped=prefs[groupKey]===id,locked=level>count;
+    const remaining=Math.max(0,level-count);
+    const state=locked?('Encore '+remaining+(remaining===1?' prière':' prières')):equipped?'En place':'Disponible';
+    const button=make('button',{class:'dress-item',type:'button','data-setting':groupKey,'data-value':id,'aria-pressed':String(equipped),'aria-label':label+' · '+state});
+    if(locked){button.disabled=true;button.setAttribute('aria-disabled','true');button.title='Disponible après '+level+(level===1?' prière validée à l’heure.':' prières validées à l’heure.')}
+    const status=make('span',{class:'item-status'});
+    if(locked)status.append(littleIcon('lock','lock','#837c7f'));
+    status.append(document.createTextNode(state));
+    button.append(littleIcon(group.shape,id,color),make('span',{class:'item-name'},label),status);
+    button.onclick=()=>{
+      if(dressingCount()<level)return;
+      prefs[groupKey]=id;save();
+      say(dressingMessage(groupKey,id,label),dressingPose(groupKey),false);chime([660,784]);
+      drawPanel();
+      get('panel').querySelector('.dress-item[aria-pressed="true"]').focus({preventScroll:true});
+    };
+    cards.append(button);
+  }
+  const foot=make('div',{class:'dress-progress'});
+  const next=gifts.find(item=>item.level>count);
+  foot.append(make('span',{class:'gift-label'},next?'Prochain cadeau · '+next.title:'Ta collection est complète !'));
+  const unlocked=gifts.filter(item=>item.level<=count).length;
+  foot.append(make('span',{class:'gift-count'},unlocked+' / '+gifts.length+' cadeaux débloqués · Une prière validée à l’heure, un cadeau.'));
+  panel.append(spaces,category,cards,foot);
+}
+function dressingMessage(key,id,name){
+  const lines={
+    scarf:'Mon foulard '+name.toLowerCase()+' ! Tu aimes ?',
+    accessory:id==='aucun'?'Aujourd’hui, je garde mon petit foulard tout simple.':'Oh, cette petite broche me va bien !',
+    plumage:'Regarde ! Mes ailes portent les couleurs '+name.toLowerCase()+'.',
+    cushion:'Viens voir mon tapis '+name.toLowerCase()+' !',
+    wall:'Ce papier peint change toute ma chambre !',
+    curtain:'J’aime bien mes rideaux '+name.toLowerCase()+' !',
+    frame:'J’accroche cette petite image près de mes livres.',
+    sky:id==='nuit'?'Viens regarder la lune avec moi !':id==='soir'?'Le ciel devient tout rose à ma fenêtre.':'Il fait beau à ma fenêtre !',
+    floor:'Mon tapis va bien sur ce parquet !',
+    pillow:'Mon coussin '+name.toLowerCase()+' est si doux…'
+  };
+  return lines[key];
+}
+
+function drawPanel(){const p=get('panel');p.replaceChildren();const h=make('h2',{class:'panel-heading'}),title={dress:'Le dressing',snack:'Le goûter',pray:'La prière',sleep:'Au dodo'};h.append(icon(section),document.createTextNode(title[section]));p.append(h);
+if(section==='dress'){dressPanel(p)
+}else{const box=make('div',{class:'choices'});if(section==='snack')snackPanel(box);if(section==='pray')prayerPanel(p,box);if(section==='sleep')sleepPanel(box);p.append(box)}paintIcons(p)}
+function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(notes);drawPanel()}
+function snackPanel(box){
+if(phase==='start')box.append(choose('J’ai dit Bismillah !',()=>step('feed','Bismillah ! Tu me donnes la fraise ?','happy',[740,880]),true),choose('On le dit ensemble',()=>step('together','Bismillah… بِسْمِ اللَّهِ','gentle')));
+if(phase==='together')box.append(choose('Bismillah !',()=>step('feed','On peut goûter ! Tu me donnes la fraise ?','snack',[660,784]),true));
+if(phase==='feed')box.append(choose('Donner la fraise à Mimi',()=>{step('done','Miam ! Al-hamdoulillah. Merci pour le goûter !','happy',[659,784,988]);sparkle()},true));
+if(phase==='done')box.append(choose('Revenir dans sa chambre',()=>openSection('dress'),true),choose('Un autre goûter',()=>openSection('snack')))}
+function sleepPanel(box){
+if(phase==='start')box.append(choose('Fermer le rideau',()=>step('asleep','Bonne nuit… À demain, incha Allah.','sleepy',[523,392]),true));
+if(phase==='asleep')box.append(choose('Réveiller doucement Mimi',()=>{step('awake','Salam ! J’ai bien dormi.','happy',[587,740]);sparkle()},true));
+if(phase==='awake')box.append(choose('Aller dans le dressing',()=>openSection('dress'),true))}
+</script>
+<script src="mimi-prayer-ui.js"></script>
+<script>restoreDressing();soundUI();paintIcons();openSection('dress');
+</script></body></html>

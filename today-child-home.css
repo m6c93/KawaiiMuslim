@@ -61,6 +61,33 @@ body::before { display: none; }
   gap: 30px;
 }
 
+
+.mon-mimi-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 18px 8px 12px;
+  border: 1px solid var(--child-line);
+  border-radius: 20px;
+  background: #fffaf5;
+  color: var(--child-ink);
+  text-decoration: none;
+}
+.mon-mimi-entry img {
+  width: 60px;
+  height: 60px;
+  background: #fae9e9;
+  border-radius: 14px;
+  object-fit: contain;
+}
+.mon-mimi-entry strong,
+.mon-mimi-entry small { display: block; }
+.mon-mimi-entry strong { font: 800 24px/1.05 "Baloo 2", system-ui, sans-serif; }
+.mon-mimi-entry small { margin-top: 3px; color: var(--child-muted); font: 700 14px/1.25 Nunito, system-ui, sans-serif; }
+.mon-mimi-entry:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+@media (hover: hover) { .mon-mimi-entry:hover { border-color: #b78a9c; } }
+
 .child-hero {
   --hero-mx: 74%;
   --hero-my: 22%;

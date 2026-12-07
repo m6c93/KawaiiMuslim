@@ -1078,13 +1078,69 @@
     }
     usePrayerPlace({ kind: "manual", city: city, label: city });
   });
+  var mimiRewardScripts = new Map();
+  function loadMimiRewardScript(name) {
+    if (!mimiRewardScripts.has(name)) {
+      var pending = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = "/mon-mimi/" + name + ".js";
+        script.async = false; // Preserve dependency order while fetching in parallel.
+        script.onload = resolve;
+        script.onerror = function () { script.remove(); reject(new Error("mimi_unavailable")); };
+        document.head.appendChild(script);
+      });
+      mimiRewardScripts.set(name, pending.catch(function (error) { mimiRewardScripts.delete(name); throw error; }));
+    }
+    return mimiRewardScripts.get(name);
+  }
+
+  async function creditNewMimiPrayer(note, place, profileKey) {
+    if (!place || !window.KMActivityProgress || !prayerDay || prayerDay.place !== place) return;
+    var profile = window.KMActivityProgress;
+    var scope = profileKey === "guest" ? "guest" : "child:" + profileKey;
+    var clicked = performance.now();
+    function sameContext() {
+      return profile.scope === scope && profile.isCurrent() && activeProfileKey === profileKey &&
+        prayerLocation === place && currentPrayer && currentPrayer.date === note.date && currentPrayer.key === note.key;
+    }
+    if (!sameContext()) return;
+    var timeZone = prayerDay.data.meta && prayerDay.data.meta.timezone;
+    var shown = cleanPrayerTime(prayerDay.data.timings[note.key]);
+    if (!shown || !timeZone) return;
+    await Promise.all([
+      loadMimiRewardScript("mimi-progress").then(function () { return loadMimiRewardScript("mimi-state"); }),
+      loadMimiRewardScript("mimi-clock"), loadMimiRewardScript("mimi-time")
+    ]);
+    if (!sameContext()) return;
+    var serverNow = await MimiClock.refresh();
+    var city = Object.assign({}, place, {
+      id: place.cityId || (place.kind + ":" + place.label), timezone: timeZone
+    });
+    var atClick = serverNow - (performance.now() - clicked);
+    var schedule = await MimiTime.load(city, serverNow);
+    function activeAt(ms) { return MimiTime.current(schedule, ms).active; }
+    var expected = activeAt(atClick);
+    if (!expected || expected.date !== note.date || expected.key !== note.key || expected.startLabel !== shown.label) return;
+    var result = await window.KMMimiProfileStore.progress.credit({
+      expected: expected, getNow: MimiClock.refresh, resolveActive: activeAt, isCurrent: sameContext
+    });
+    if (result.status === "earned" && result.count <= 26 && sameContext()) {
+      prayerReward.textContent = "Prière notée · Un cadeau t’attend dans Mon Mimi !";
+    }
+  }
+
   if (prayerDone) prayerDone.addEventListener("click", function () {
     if (!currentPrayer || !activeChildId || prayerDone.disabled) return;
     prayerDone.disabled = true;
     try {
       // A simple device-local note, separate for each profile, date and prayer.
-      localStorage.setItem(prayerCompletionKey(currentPrayer), "1");
+      var noteKey = prayerCompletionKey(currentPrayer);
+      var newNote = localStorage.getItem(noteKey) !== "1";
+      localStorage.setItem(noteKey, "1");
       markPrayerDone();
+      if (newNote) creditNewMimiPrayer(currentPrayer, prayerLocation, activeProfileKey).catch(function () {
+        // The ordinary prayer note is already saved even if the reward cannot be verified.
+      });
     } catch (error) {
       prayerReward.textContent = "La prière n’a pas pu être enregistrée sur cet appareil.";
     } finally {
