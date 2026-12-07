@@ -1,0 +1,26 @@
+.lf-frame { color: #493548; font-family: system-ui, sans-serif }
+.lf-frame canvas:focus { outline: none }
+.lf-card, .lf-cue, .lf-count, .lf-dots, .lf-hint { background: #fffaf1; border: 2px solid #625064 }
+.lf-card { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(81%,310px); padding: 18px 22px 10px; text-align: center; border-radius: 22px; box-shadow: 0 4px 0 #594b6252; cursor: default }
+.lf-sample { margin: 0 auto 8px; width: 58px; height: 58px; display: grid; place-items: center; background: #f5e3e7; border-radius: 50%; }
+.lf-glyph { font: 600 38px/1 'Noto Naskh Arabic','Geeza Pro',Tahoma,Arial,sans-serif; }
+.lf-card h2 { font-size: clamp(18px,4vw,25px); line-height: 1.15; margin: 0 0 7px; letter-spacing: -.035em }
+.lf-card p { margin: 0 0 14px; line-height: 1.4; font-size: 14px }
+.lf-card button, .lf-cue { cursor: pointer; font-family: inherit }
+.lf-card button:focus-visible, .lf-cue:focus-visible { outline: 3px solid #267761; outline-offset: 3px }
+.lf-action { display: block; width: 100%; margin-top: 5px; background: #a4d5be; border: 2px solid #514554; border-radius: 12px; min-height: 44px; font-size: 15px; font-weight: 750; color: #352c3c; }
+.lf-secondary { background: #fff0bf }
+.lf-sound { border: 0; background: transparent; color: #63566b; min-height: 44px; padding: 0 12px; font-size: 13px }
+.lf-hud { position: absolute; left: 50%; top: max(14px,calc(env(safe-area-inset-top,0px) + 10px)); transform: translateX(-50%); display: grid; justify-items: center; gap: 5px; pointer-events: none; }
+.lf-cue { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 3px 12px; min-height: 44px; border-radius: 16px; color: #493548; font-size: 14px; font-weight: 750; white-space: nowrap }
+.lf-cue .lf-glyph { font-size: 29px }
+.lf-dots, .lf-count { border-width: 1px; border-radius: 12px; padding: 4px 8px; display: flex; gap: 4px; align-items: center; font: 700 13px/1.1 system-ui,sans-serif }
+.lf-dots i { display: block; box-sizing: border-box; width: 8px; height: 8px; border: 1px solid #927e80; border-radius: 50%; }
+.lf-dots .filled { background: #e6b353; border-color: #9c7435 }
+.lf-hint { color: #493548; padding: 3px 9px; border-width: 1px; border-radius: 9px; font-size: 13px; white-space: nowrap }
+@media (max-height: 540px) and (orientation: landscape) {
+  .lf-card { padding: 10px 16px 3px }
+  .lf-sample { width: 39px; height: 39px; margin-bottom: 4px }
+  .lf-sample .lf-glyph { font-size: 27px }
+  .lf-card p { margin-bottom: 5px }
+}
