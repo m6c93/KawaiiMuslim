@@ -66,27 +66,44 @@ body::before { display: none; }
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  padding: 8px 18px 8px 12px;
-  border: 1px solid var(--child-line);
-  border-radius: 20px;
-  background: #fffaf5;
+  gap: 16px;
+  padding: 12px 20px 12px 14px;
+  border: 1px solid #d6c6b8;
+  border-radius: 22px;
+  background: linear-gradient(110deg, #f1e2dd, #fffbf3 45%, #f0f3e5);
   color: var(--child-ink);
   text-decoration: none;
 }
 .mon-mimi-entry img {
-  width: 60px;
-  height: 60px;
-  background: #fae9e9;
-  border-radius: 14px;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
   object-fit: contain;
 }
-.mon-mimi-entry strong,
-.mon-mimi-entry small { display: block; }
-.mon-mimi-entry strong { font: 800 24px/1.05 "Baloo 2", system-ui, sans-serif; }
-.mon-mimi-entry small { margin-top: 3px; color: var(--child-muted); font: 700 14px/1.25 Nunito, system-ui, sans-serif; }
-.mon-mimi-entry:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-@media (hover: hover) { .mon-mimi-entry:hover { border-color: #b78a9c; } }
+.mon-mimi-copy strong,
+.mon-mimi-copy small { display: block; }
+.mon-mimi-copy strong { font: 800 29px/1.05 "Baloo 2", system-ui, sans-serif; }
+.mon-mimi-copy small { margin-top: 4px; color: #67535e; font: 700 15px/1.35 Nunito, system-ui, sans-serif; }
+.mon-mimi-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  color: white;
+  background: #476759;
+  font: 800 14px/1.2 Nunito, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.mon-mimi-entry:focus-visible { outline: 3px solid #476759; outline-offset: 3px; }
+@media (hover: hover) { .mon-mimi-entry:hover { border-color: #839c87; } }
+@media (max-width: 520px) {
+  .mon-mimi-entry { grid-template-columns: 62px minmax(0, 1fr); gap: 7px 12px; padding: 12px; }
+  .mon-mimi-entry img { grid-row: span 2; width: 62px; height: 62px; }
+  .mon-mimi-copy strong { font-size: 24px; }
+  .mon-mimi-copy small { margin-top: 2px; font-size: 14px; }
+  .mon-mimi-visit { justify-self: start; padding: 4px 10px; font-size: 13px; }
+}
 
 .child-hero {
   --hero-mx: 74%;
@@ -538,3 +555,5 @@ html[data-km-gender="boy"] button:focus-visible { outline-color: #287c7a; }
   .world-destinations .child-section-title h2 { font-size: 23px; }
   .prophet-shortcut { font-size: 12px; }
 }
+.mon-mimi-visit{max-width:100%}
+#mimiVisitLabel{white-space:normal;overflow-wrap:anywhere}

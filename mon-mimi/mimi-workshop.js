@@ -1,0 +1,93 @@
+/* Select real room furnishings to edit them beside the scene. */
+const MimiWorkshop = (() => {
+  const propKeys = {garden:'pot', snack:'tableware', review:'bookCover'};
+  const zones = [
+    ['windowFrame',19,14,24,23], ['garland',50,10,26,17],
+    ['frame',75,15,12,17], ['shelf',83,31,25,11],
+    ['stool',88,69,18,14], ['cushion',51,84,38,12],
+    ['floor',79,93,30,11]
+  ];
+  const bookColors = {lilas:[.76,.39], framboise:[.94,.52]};
+  const bookPictures = new Map();
+
+  function recolorBook(style) {
+    if (!bookPictures.has(style)) {
+      const job = new Promise((resolve,reject) => {
+        const image = new Image();
+        image.onerror = reject;
+        image.onload = () => {
+          try {
+            const canvas = make('canvas',{width:image.naturalWidth,height:image.naturalHeight});
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(image,0,0);
+            const pixels = ctx.getImageData(0,0,canvas.width,canvas.height);
+            const [hue,saturation] = bookColors[style];
+            for (let i=0;i<pixels.data.length;i+=4) {
+              const [r,g,b] = [pixels.data[i],pixels.data[i+1],pixels.data[i+2]];
+              if (g-r<6 || g-b<2 || !pixels.data[i+3]) continue;
+              const light = (Math.max(r,g,b)+Math.min(r,g,b))/510;
+              const amplitude = saturation*Math.min(light,1-light);
+              for (let channel=0;channel<3;channel++) {
+                const k = (channel*8 + hue*12)%12;
+                pixels.data[i+channel]=255*(light-amplitude*Math.max(-1,Math.min(k-3,9-k,1)));
+              }
+            }
+            ctx.putImageData(pixels,0,0);
+            resolve(canvas.toDataURL('image/png'));
+          } catch(error) {reject(error);}
+        };
+        image.src='room-book.webp';
+      }).catch(() => {bookPictures.delete(style); return 'room-book.webp';});
+      bookPictures.set(style,job);
+    }
+    return bookPictures.get(style);
+  }
+  function paintBook() {
+    const style=prefs.bookCover;
+    const image=document.querySelector('.room-book img');
+    if(image.dataset.cover===style) return;
+    image.dataset.cover=style;
+    if(!bookColors[style]) {image.src='room-book.webp';return;}
+    recolorBook(style).then(src=>{if(image.dataset.cover===style)image.src=src;});
+  }
+  function select(key){
+    if (!dressingGroups[key]) return;
+    dressingSpace=dressingGroups[key].space;
+    lastDressingGroup[dressingSpace]=key;
+    if (section!=='dress') openSection('dress');
+    else {say('On choisit ensemble ?',dressingPose(key),false);drawPanel();}
+    const field=document.querySelector('.dress-category select');
+    field?.focus({preventScroll:true});
+    const bounds=field?.getBoundingClientRect();
+    if(bounds && (bounds.bottom>innerHeight || bounds.top<0)) field.scrollIntoView({block:'center'});
+  }
+  function update(){
+    const editing=section==='dress' && dressingSpace==='room';
+    const view=document.querySelector('.view');
+    view.classList.toggle('editing-room',editing);
+    get('mimi-decorate').hidden=section!=='home' || view.classList.contains('is-playing');
+    view.querySelectorAll('.dress-zone').forEach(button=>button.hidden=!editing);
+    view.querySelectorAll('.mimi-room-object').forEach(button=>{
+      if(section==='dress') button.hidden=!editing;
+      const key=propKeys[button.dataset.destination];
+      button.setAttribute('aria-label', editing?'Personnaliser · '+dressingGroups[key].label:button.dataset.actionLabel);
+    });
+    if(editing) document.querySelector('.room-pot').replaceChildren(MimiGarden.pot());
+    paintBook();
+  }
+  function bind(){
+    const view=document.querySelector('.view');
+    get('mimi-decorate').onclick=()=>select(lastDressingGroup.room);
+    for(const [key,x,y,w,h] of zones){
+      const b=make('button',{type:'button',class:'dress-zone','aria-label':'Personnaliser · '+dressingGroups[key].label});
+      b.hidden=true;
+      Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
+      b.onclick=()=>select(key);view.append(b);
+    }
+    view.querySelectorAll('.mimi-room-object').forEach(b=>{
+      b.dataset.actionLabel=b.getAttribute('aria-label');
+      b.onclick=()=>section==='dress'?select(propKeys[b.dataset.destination]):openSection(b.dataset.destination);
+    });
+  }
+  return {bind,update};
+})();

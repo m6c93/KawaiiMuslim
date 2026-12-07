@@ -1,0 +1,39 @@
+.mimi-album-entry {
+  display:flex;align-items:center;gap:8px;width:100%;min-height:44px;
+  padding:8px 2px;background:transparent;color:#674959;border:0;text-align:left;
+}
+.mimi-album-entry > .pixel {width:23px;height:23px}
+.mimi-album-entry strong {font-size:15px}
+.mimi-album-entry .mimi-album-count {margin-inline-start:auto;font-size:13px;font-weight:800}
+.mimi-album-entry:hover strong,.mimi-album-entry:focus-visible strong {text-decoration:underline}
+.mimi-album-spread {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  margin:2px 0 16px;
+}
+.mimi-album-page {
+  display:flex;min-width:0;flex-direction:column;align-items:flex-start;
+  background:#fcf7f0;border:1px dashed #d8c4bd;border-radius:4px 11px 9px 5px;
+  padding:8px 8px 10px;color:#62545b;
+}
+.mimi-album-page.is-saved {
+  background:#fffaf1;border:1px solid #d5b9aa;box-shadow:0 2px 0 #edded5;color:var(--ink);
+}
+.mimi-album-photo {
+  position:relative;width:100%;height:44px;display:grid;place-items:center;
+  color:#805b70;background:#f3e5e2;border-radius:3px;margin:0 0 8px;
+}
+.page-review .mimi-album-photo {background:#dcece3}
+.page-bubbles .mimi-album-photo {background:#e8e2f1}
+.page-flower .mimi-album-photo {background:#f1e7c9}
+.mimi-album-photo img {width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.mimi-album-photo .pixel {width:22px;height:22px}
+.is-saved .mimi-album-photo {height:69px}
+.is-saved .mimi-album-photo .pixel {
+  position:absolute;bottom:2px;right:2px;width:19px;height:19px;
+  background:#fff9ed;border:1px solid #e4d4c8;padding:1px;border-radius:4px;
+}
+.panel .mimi-album-page h3 {margin:0 0 4px;line-height:1.15;font-size:15px}
+.mimi-album-page p {margin:0;font-size:13px;line-height:1.35}
+.mimi-album-page time,.mimi-album-page small {
+  padding-top:7px;margin-top:auto;font-size:11px;color:#735d66;
+}

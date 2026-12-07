@@ -1,0 +1,122 @@
+/* Each page is its own profile-scoped record. Two different moments can be saved independently. */
+const MimiAlbum = (() => {
+  const prefix = 'album.moment.v1.';
+  const pages = {
+    meal: {
+      title: 'Notre goûter', picture: 'snack.webp', stamp: 'snack',
+      caption: 'Tu m’as tendu un fruit et je l’ai picoré tout près de toi.',
+      invitation: 'Donne un fruit à Mimi quand elle a faim.'
+    },
+    review: {
+      title: 'À deux voix', picture: 'room-book.webp', stamp: 'review',
+      caption: 'On est allés jusqu’au dernier verset ensemble.',
+      invitation: 'Termine une sourate avec Mimi.'
+    },
+    bubbles: {
+      title: 'La dernière bulle', picture: 'happy.webp', stamp: 'bubbles',
+      caption: 'Pop, pop, pop… et pop ! Tu as trouvé les quatre bulles !',
+      invitation: 'Éclate les quatre bulles dans la chambre.'
+    },
+    flower: {
+      title: 'Notre première fleur', picture: 'welcome.webp', stamp: 'heart',
+      caption: 'Je me souviens de la petite graine. Regarde ce qu’elle est devenue !',
+      invitation: 'Fais fleurir une graine avec Mimi dans le jardin.'
+    }
+  };
+  const names = Object.keys(pages);
+  const local = new Map();
+  let bound = false;
+
+  function active() { return !mimiProfile || mimiProfile.isCurrent(); }
+  function record(kind) {
+    if (!active()) return null;
+    let value;
+    try {
+      value = JSON.parse(mimiStorage.getItem(prefix + kind));
+    } catch { /* The same visit can still use its album when storage is disabled. */ }
+    if (value?.saved === true && (value.at === null || Number.isFinite(value.at))) return value;
+    return local.get(kind) || null;
+  }
+  function count() { return names.filter(kind => record(kind)).length; }
+  function countLabel() {
+    const n = count();
+    return n === 0 ? 'Ouvrir' : n + (n === 1 ? ' souvenir' : ' souvenirs');
+  }
+  function refresh() {
+    const counter = document.querySelector('.mimi-album-count');
+    if (counter) counter.textContent = countLabel();
+    const spread = document.querySelector('.mimi-album-spread');
+    if (spread) paintPages(spread);
+  }
+  function keep(kind, {at = Date.now()} = {}) {
+    if (!Object.hasOwn(pages,kind) || !active()) return;
+    function save() {
+      if (!active() || record(kind)) return;
+      const item = {saved:true, at:Number.isFinite(at) && at > 0 && at <= 8640000000000000 ? at : null};
+      try { mimiStorage.setItem(prefix + kind,JSON.stringify(item)); }
+      catch { local.set(kind,item); }
+      refresh();
+    }
+    const lock = navigator.locks;
+    if (lock?.request) return lock.request(prefix + mimiProfile?.scope + '.' + kind,save).catch(save);
+    save();
+  }
+  function recover() {
+    if (!active()) return;
+    // Older versions kept the most recent review and meal, but not the date of the first.
+    const state = MimiCare.state();
+    if (state.mealTurn > 0 && !record('meal')) keep('meal',{at:null});
+    if (state.lastReviewedAt && !record('review')) keep('review',{at:null});
+    const garden = MimiGarden.summary();
+    if (garden.flowers && !record('flower')) keep('flower',{at:garden.firstBloomAt});
+  }
+  function bind() {
+    if (bound) return;
+    bound = true;
+    document.addEventListener('mimi-care-change',event => {
+      const kind = event.detail?.kind;
+      if (kind === 'meal' || kind === 'review') keep(kind);
+      if (kind === 'sync') refresh();
+    });
+    document.addEventListener('mimi-garden-bloom',() => keep('flower',{at:MimiGarden.summary().firstBloomAt}));
+    window.addEventListener('storage',event => {
+      if (!event.key || mimiLogicalKey(event.key)?.startsWith(prefix)) refresh();
+    });
+    recover();
+  }
+  function card() {
+    const button = make('button',{type:'button',class:'mimi-album-entry'});
+    button.append(icon('review'),make('strong',{},'Nos souvenirs'),
+      make('span',{class:'mimi-album-count'},countLabel()),make('span',{'aria-hidden':'true'},'›'));
+    button.onclick = () => openSection('album');
+    return button;
+  }
+  function paintPages(spread) {
+    spread.replaceChildren();
+    for (const kind of names) {
+      const page = pages[kind], saved = record(kind);
+      const note = make('article',{class:'mimi-album-page page-'+kind+(saved?' is-saved':'')});
+      const photo = make('div',{class:'mimi-album-photo','aria-hidden':'true'});
+      if (saved) {
+        const image = make('img',{src:page.picture,alt:'',decoding:'async',width:120,height:78});
+        photo.append(image);
+      }
+      photo.append(icon(page.stamp));
+      note.append(photo,make('h3',{},page.title));
+      note.append(make('p',{},saved ? page.caption : page.invitation));
+      if (saved) {
+        const date = saved.at ? new Date(saved.at) : null;
+        const label = date ? date.toLocaleDateString('fr-FR',{day:'numeric', month:'long',year:'numeric'}) : 'Souvenir retrouvé';
+        note.append(date ? make('time',{datetime:date.toISOString()},label) : make('small',{},label));
+      }
+      spread.append(note);
+    }
+    paintIcons(spread);
+  }
+  function mount(panel) {
+    const spread = make('div',{class:'mimi-album-spread'});
+    paintPages(spread);
+    panel.append(spread,choose('Revenir dans la chambre',() => openSection('home')));
+  }
+  return {bind,card,mount,keep};
+})();

@@ -44,3 +44,17 @@
 }
 @media(max-width:360px){.need-state{font-size:14px}.need-art{width:35px;height:35px}.mimi-need-card{grid-template-columns:35px minmax(0,1fr) auto;gap:8px}.need-action{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.mimi-pop-ring{display:none}.mimi-room-object img,.need-fill{transition:none}}
+#mimi-call-controls:not(:empty){display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+#mimi-call-controls .choice{width:auto;min-height:44px;font-size:13px;padding:7px 10px}
+.mimi-room-object.room-pot{left:16%;bottom:16%;width:14%;height:28%}
+.room-pot .garden-pixel{height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 0 #80566340)}
+.room-pot:focus-visible canvas,.room-pot:hover canvas{transform:translateY(-2px)}
+.mimi-decorate{margin-left:auto;border:1px solid #aa7c89;border-radius:10px;background:#fff8ee;padding:3px 11px;font-size:13px;font-weight:900;color:#734353}
+.mimi-decorate[hidden],.dress-zone[hidden]{display:none}
+.dress-zone{position:absolute;z-index:1;transform:translate(-50%,-50%);border:0;border-radius:6px;background:transparent}
+.dress-zone:hover,.dress-zone:focus-visible{outline:2px dashed #9b5876;outline-offset:-2px;background:#fff8f333}
+.editing-room .mimi-room-object:after{display:none}
+#mimi-room-name,.speaker{overflow-wrap:anywhere;min-width:0}
+#mimi-room-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55vw}
+.mimi-decorate{min-height:32px}
+@media(min-width:771px){.mimi-decorate{min-height:38px}}

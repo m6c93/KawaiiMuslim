@@ -1094,6 +1094,64 @@
     return mimiRewardScripts.get(name);
   }
 
+  function initMimiInvitation() {
+    var message = document.getElementById("mimiTodayMessage");
+    var profile = window.KMActivityProgress;
+    if (!message || !profile || !profile.scope) return;
+    var welcome = message.textContent;
+    var prefix = "kmw.monmimi.profile:" + profile.scope + ":";
+    var mealKey = prefix + "care.appetite.v1";
+    var reviewKey = prefix + "care.recitation.v1";
+    var sleepKey = prefix + "care.sleep.v1";
+    var nameKey = prefix + "names.bird.v1";
+    var visitLabel = document.getElementById("mimiVisitLabel");
+    var gardenPrefix = prefix + "garden.pot.v1.";
+    function sleeping() {
+      if (localStorage.getItem(sleepKey) !== "1") return false;
+      message.textContent = "Je dors encore… Tu viens me réveiller ?";
+      return true;
+    }
+    async function refresh() {
+      try {
+        if (visitLabel) {
+          var petName = profile.isCurrent() && localStorage.getItem(nameKey);
+          visitLabel.textContent = "Voir " + (petName || "Mimi");
+        }
+        // A first visit to Today should not start Mimi’s hunger clock.
+        if (!profile.isCurrent()) { message.textContent = welcome; return; }
+        if (sleeping()) return;
+        if (!localStorage.getItem(mealKey)) { message.textContent = welcome; return; }
+        await loadMimiRewardScript("mimi-progress");
+        await loadMimiRewardScript("mimi-state");
+        await Promise.all([
+          loadMimiRewardScript("mimi-care"),
+          loadMimiRewardScript("mimi-garden").catch(function () {})
+        ]);
+        if (!profile.isCurrent()) { message.textContent = welcome; return; }
+        if (sleeping()) return;
+        if (!localStorage.getItem(mealKey)) { message.textContent = welcome; return; }
+        var garden = window.MimiGarden && window.MimiGarden.summary();
+        if (garden && garden.ready && (garden.stage === 1 || garden.stage === 2)) {
+          message.textContent = garden.stage === 1 ? "Notre pousse a grandi. On va l’arroser ensemble ?" : "Notre fleur est prête à éclore. Viens voir ses pétales !";
+          return;
+        }
+        var needs = window.MimiCare.state();
+        if (needs.wantsFood) message.textContent = "J’ai un petit creux. Tu me choisis un fruit ?";
+        else if (needs.reviewDue) message.textContent = "On ouvre mon livre pour réviser une sourate ensemble ?";
+        else message.textContent = "On fait des bulles dans ma chambre ?";
+      } catch {
+        message.textContent = welcome;
+      }
+    }
+    refresh();
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("km-app-active", refresh);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+    window.addEventListener("storage", function (event) {
+      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === sleepKey || event.key === nameKey || event.key.startsWith(gardenPrefix)) refresh();
+    });
+  }
+
   async function creditNewMimiPrayer(note, place, profileKey) {
     if (!place || !window.KMActivityProgress || !prayerDay || prayerDay.place !== place) return;
     var profile = window.KMActivityProgress;
@@ -1249,6 +1307,7 @@
 
   }
 
+  initMimiInvitation();
   setDate();
   enableLocalPreviewLinks();
   loadProfile();

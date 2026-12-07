@@ -32,17 +32,19 @@
 @media(min-width:1050px){.dress-item{min-height:66px;padding:8px 10px}.dress-item .item-icon{width:31px;height:31px}}
 @media(max-width:360px){.dress-item{padding:5px;column-gap:4px}.dress-item .item-icon{width:22px;height:22px}.dress-item .item-name{font-size:13px}}
 
-.brand{text-decoration:none;color:var(--ink);min-height:44px}.brand:hover,.brand:focus-visible{color:var(--rose)}.brand:focus-visible{outline:3px solid #337991;outline-offset:3px}.return-glyph{font:800 26px/1 Nunito,sans-serif}.top{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}</style>
+.brand{text-decoration:none;color:var(--ink);min-height:44px}.brand:hover,.brand:focus-visible{color:var(--rose)}.brand:focus-visible{outline:3px solid #337991;outline-offset:3px}.return-glyph{font:800 26px/1 Nunito,sans-serif}.top{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}.mimi-wake{margin-bottom:10px}
+</style>
 <link rel="stylesheet" href="mimi-prayer.css">
-<link rel="stylesheet" href="mimi-room.css"><link rel="stylesheet" href="mimi-food.css"><link rel="stylesheet" href="mimi-review.css"></head>
+<link rel="stylesheet" href="mimi-room.css?v=room2"><link rel="stylesheet" href="mimi-food.css"><link rel="stylesheet" href="mimi-review.css"><link rel="stylesheet" href="mimi-garden.css"><link rel="stylesheet" href="mimi-album.css"><link rel="stylesheet" href="mimi-props.css"><link rel="stylesheet" href="mimi-names.css"></head>
 <body><main id="app">
 <header class="top"><a class="brand" id="kmHome" href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
 <h1 class="title">Mon Mimi</h1>
-<div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="scene-head"><span class="plaque"><canvas class="pixel" data-icon="home" width="16" height="16" aria-hidden="true"></canvas>Sa chambre</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="scene-head"><span class="plaque"><canvas class="pixel" data-icon="home" width="16" height="16" aria-hidden="true"></canvas><span id="mimi-room-name">Sa chambre</span></span><button type="button" class="mimi-decorate" id="mimi-decorate">Décorer</button></div>
 <div class="view"><canvas class="room" id="room" width="320" height="206" aria-hidden="true"></canvas><button type="button" class="bird" id="bird" aria-label="Caresser Mimi"><canvas id="sprite" width="320" height="320"></canvas></button><span class="effect" aria-hidden="true">♥</span>
 <button type="button" class="mimi-room-object room-snack" data-destination="snack" aria-label="Préparer le goûter de Mimi" hidden><img src="room-snack.webp" alt="" width="200" height="135"></button>
+<button type="button" class="mimi-room-object room-pot" data-destination="garden" aria-label="Visiter le jardin de Mimi" hidden></button>
 <button type="button" class="mimi-room-object room-book" data-destination="review" aria-label="Ouvrir le livre de sourates" hidden><img src="room-book.webp" alt="" width="179" height="180"></button></div>
-<div class="bubble-wrap"><div class="speech"><span class="avatar"><canvas class="pixel" data-icon="heart" width="16" height="16" aria-hidden="true"></canvas></span><div><span class="speaker">Mimi</span><p class="say" id="say" aria-live="polite"></p></div></div></div></section>
+<div class="bubble-wrap"><div class="speech"><span class="avatar"><canvas class="pixel" data-icon="heart" width="16" height="16" aria-hidden="true"></canvas></span><div><span class="speaker">Mimi</span><p class="say" id="say" aria-live="polite"></p><div id="mimi-call-controls"></div></div></div></div></section>
 <nav class="tabs" aria-label="Activités de Mimi" id="activities"></nav></div>
 <section class="right" aria-label="Activité choisie"><div class="panel" id="panel"></div></section></div></main>
 <script src="/km-activity-progress.js"></script>
@@ -93,6 +95,7 @@ const assets={
   }
 };
 const icons={
+garden:['................','.......yy.......','......yppy......','.....ypwwpy.....','......yppy......','.......yy.......','.......gg..gg...','....gg.gg.gg....','.....gggggg.....','.......gg.......','....dddddddd....','.....oppppo.....','.....oppppo.....','......oooo......'],
 review:['................','................','..ooooo.ooooo...','.owwwwwooooooo..','.owwwwwoggggoo..','.opp.pwogwwgoo..','.owwwwwoogogoo..','.opp.pwogwwgoo..','.owwwwwoogogoo..','.oooooooggggoo..','..ooooooogoooo..','.......ooo......'],
 bubbles:['................','................','.....ooo........','....ogwgo.......','....owpgo..oo...','....ogggoodwgo..','.....ooo..oppgo.','...........ooo..','...oo...........','..owgo..........','..opgo..........','...oo...........'],
 bow:['................','................','.oooo.....oooo..','oppppo...oppppo.','opwwppo.opwwppo.','opppppooopppppo.','.opddpdddppdpo..','..oopppppppoo...','...oppoooppo....','..oppo...oppo...','.ooopo...opooo..','....o.....o.....'],
@@ -116,6 +119,24 @@ const dressingGroups = {
   plumage: {space:'mimi', label:'Plumage', shape:'feather', items:[
     ['original','Arc-en-ciel','#a7d2dc',0], ['sorbet','Sorbet','#eda4af',7],
     ['aurore','Aurore','#9dbbca',16]]},
+  bookCover: {space:'room', label:'Couverture du livre de Mimi', shape:'bookCover', items:[
+    ['emeraude','Émeraude','#5d9978',0], ['lilas','Lilas','#a389b9',51], ['framboise','Framboise','#bf7091',52]]},
+  garland: {space:'room', label:'Guirlande', shape:'garland', items:[
+    ['aucune','Sans guirlande','#d7c7b8',0], ['fanions','Fanions pastel','#d98aa3',27], ['lucioles','Lunes et lucioles','#e9b968',35]]},
+  windowFrame: {space:'room', label:'Fenêtre', shape:'windowFrame', items:[
+    ['naturelle','Bois clair','#d3ac95',0], ['jardin','Fenêtre du jardin','#83ad91',29], ['vitrail','Vitrail lilas','#a595bf',37]]},
+  shelf: {space:'room', label:'Étagère', shape:'shelf', items:[
+    ['bois','Bois naturel','#cf9a88',0], ['nuage','Petit nuage','#a1b7cd',31], ['tiroirs','Tiroirs cerise','#c18391',39]]},
+  stool: {space:'room', label:'Tabouret', shape:'stool', items:[
+    ['bois','Bois naturel','#cf9a88',0], ['nenuphar','Nénuphar','#8eb7a2',33], ['ruban','Ruban de satin','#d18fa4',41]]},
+  ribbons: {space:'mimi', label:'Rubans', shape:'ribbons', items:[
+    ['aucun','Sans rubans','#d7c6bb',0], ['velours','Velours rose','#df85a1',28], ['ciel','Satin ciel','#84bdcf',36]]},
+  satchel: {space:'mimi', label:'Sacoche', shape:'satchel', items:[
+    ['aucun','Sans sacoche','#d7c6bb',0], ['postiere','Factrice','#c88959',30], ['fraise','Fraise','#e78293',38]]},
+  crest: {space:'mimi', label:'Houppe', shape:'crest', items:[
+    ['nature','Naturelle','#94cfce',0], ['peche','Pêche','#ec9c89',32], ['violette','Violette','#bc9fe0',40]]},
+  caress: {space:'mimi', label:'Caresse', shape:'caress', items:[
+    ['coeur','Petit cœur','#dc8aa1',0], ['petales','Pétales','#eda9ba',34], ['etoiles','Étoiles filantes','#eac06e',42]]},
   cushion: {space:'room', label:'Tapis', shape:'rug', items:[
     ['fraise','Fraise','#eaa3ac',0], ['pistache','Pistache','#acccaa',3],
     ['myrtille','Myrtille','#ae9ac9',12], ['sakura','Sakura','#edb9ca',21]]},
@@ -136,7 +157,15 @@ const dressingGroups = {
     ['nuit','Nuit','#8985b5',17]]},
   pillow: {space:'room', label:'Coussin', shape:'pillow', items:[
     ['pivoine','Pivoine','#ecadc0',0], ['pistache','Pistache','#aed0ad',25],
-    ['lavande','Lavande','#bea7d6',26]]}
+    ['lavande','Lavande','#bea7d6',26]]},
+  pot: {space:'room', label:'Pot du jardin', shape:'pot', items:[
+    ['terre','Terre cuite','#df9b81',0], ['sauge','Céramique sauge','#9dc5a9',43], ['azur','Émail azur','#9dbed7',47]]},
+  tableware: {space:'room', label:'Vaisselle du goûter', shape:'saucer', items:[
+    ['creme','Crème','#f0ddba',0], ['cerise','Service cerise','#dc9aa4',44], ['faience','Faïence bleue','#98b8d2',48]]},
+  bubble: {space:'room', label:'Bulles du jeu', shape:'bubble', items:[
+    ['nacre','Nacre','#a6d9db',0], ['abricot','Abricot','#f1cc98',45], ['lavande','Lavande','#c6b6df',49]]},
+  paper: {space:'room', label:'Pages de l’album', shape:'paper', items:[
+    ['ivoire','Ivoire','#e2cdbd',0], ['herbier','Herbier','#a5c4a4',46], ['constellations','Constellations','#b9accc',50]]}
 };
 const collection = Object.entries(dressingGroups).flatMap(([key, group]) =>
   group.items.map(([id,label,color,level]) => ({key,id,label,color,level,title:group.label + ' · ' + label})));
@@ -160,22 +189,36 @@ function restoreDressing(){
     prefs[key]=selected?selected[0]:dressingDefaults[key];
   }
   prefs.sound=stored.sound===true;
+  MimiProps.apply(prefs);
 }
-function save(){try{mimiStorage.setItem(dressingStorage,JSON.stringify(prefs))}catch{}}
+function save(key){
+  try{
+    const previous=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}');
+    mimiStorage.setItem(dressingStorage,JSON.stringify({...previous,[key]:prefs[key]}));
+  }catch{}
+}
 
 const get=id=>document.getElementById(id);
 let section='home',phase='start',pose='welcome',repaintId=0,audio;
 
-const sections=[['home','Chambre'],['dress','Dressing'],['pray','Prière'],['sleep','Dodo']];
+const sections=[['home','Chambre'],['dress','Personnaliser'],['pray','Prière'],['sleep','Dodo']];
 function make(tag,attributes={},txt){const el=document.createElement(tag);Object.entries(attributes).forEach(([k,v])=>el.setAttribute(k,v));if(txt!==undefined)el.textContent=txt;return el}
 function icon(name){return make('canvas',{class:'pixel','data-icon':name,width:16,height:16,'aria-hidden':true})}
 function chime(notes=[659,831]){if(!prefs.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});notes.forEach((freq,i)=>{const t=audio.currentTime+i*.1,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.07,t+.014);gain.gain.exponentialRampToValueAtTime(.0001,t+.22);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.23)})}catch{}}
 function soundUI(){get('sound').setAttribute('aria-pressed',String(prefs.sound));get('sound').querySelector('span').textContent=prefs.sound?'Son activé':'Son coupé'}
-get('sound').onclick=()=>{prefs.sound=!prefs.sound;save();soundUI();chime()};
+get('sound').onclick=()=>{prefs.sound=!prefs.sound;save('sound');soundUI();chime()};
 function bounce(){const el=get('bird');el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce')}
 function say(msg,sprite,play=true){get('say').textContent=msg;pose=sprite||'welcome';drawSprite();if(play)bounce();drawRoom()}
-function sparkle(){const el=document.querySelector('.effect');el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
-get('bird').onclick=()=>{sparkle();chime([880,988]);bounce();if(section==='dress' || section==='home'){say('Encore une petite caresse ?','happy');} };
+function sparkle(caress=false){const el=document.querySelector('.effect');
+  if(caress && prefs.caress!=='coeur'){
+    const c=make('canvas',{width:22,height:20,'aria-hidden':'true'});
+    c.style.cssText='width:32px;height:29px;image-rendering:pixelated';
+    const ctx=c.getContext('2d'),design=mimiStylePixels[prefs.caress];
+    drawStylePixels(ctx,design,6,0,1);drawStylePixels(ctx,design,0,11,1);drawStylePixels(ctx,design,14,9,1);
+    el.replaceChildren(c);
+  }else el.textContent='♥';
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+get('bird').onclick=()=>{if((section==='sleep'||section==='home') && MimiBedtime.asleep()){MimiBedtime.wake();return;}sparkle(true);chime([880,988]);bounce();if(section==='dress' || section==='home' && !MimiRoomPrayer.visible()){say('Encore une petite caresse ?','happy');} };
 const loaded=new Map();
 async function load(url){if(!loaded.has(url))loaded.set(url,new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url}));return loaded.get(url)}
 const featherMasks = {"welcome":"data:image/png;base64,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","happy":"data:image/png;base64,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","gentle":"data:image/png;base64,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","snack":"data:image/png;base64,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","prayer":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQAAAADcA+lXAAAFCUlEQVR42u2Zv27cRhDGvyUZ3QG+6GgECFQYPhYpXCqdC8d3QIDUeYNcmVLpg4iKU6TUI+gV8gY07CKlHyAF40pwRRlCwhN496XYXR5Pf/dPlWR+FSWQo52dnW9mVoAgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCP9HFv9+F4rI78fbxyTo+yzSALo4B1Q7jTSAURnpQuQmPsVh7CFgbBQGnyVhuxgXhEoxiYwio1xIcICoTXwEoIxLxTmT2DBGnoPFIJABBr5XwBp5+KLLlNzmU4gL65KBf9t+d9yFbmIbFwWFUdVron30YUZugAxgO2V4GDsonK+SEAPbclQ3RwEGVGXeT4Bf95swF9QmIm3mrOYEgBGZMmAFC6CGDt46C0+mDDhANw7wIGULxWoCzFh/F+BCphMwA4AmpMGYdwCO6xyYMWW/Ao9UbAHMuxyY82uGRKHfuAX/CMjGGQGgBgD8VQQYKGwqHSFMkOYVAMzax40iSdaeK+j1IxmHKpJtj/eehOmpXvInfESN8iyPNO/zlTGQ+Lmg1mVcbdy7vKNEOAfRRo2p9qCbeEahuNZedVmYFCq7gjb3WkHy8+D1DQCcB0pahlJ/UnuJ2suZfZryjXah77OcVvD6h+FPH7zPQYqlfcwBfP7t8Bi4GMgum200NzDtUdfLvIOWnZmcXgEAzgDMf8vdV5BPbuS0qgaF5uFT+NVb26AxKJn6SbsbzNz7HsfgyopwWpEXRg827iu4vydwMJCs7I5lr7fS5GEgO7UujPeAceW/iXv24fBZkCCno22Tw83zufcmrh/fd3PioQdLVQIq5PrFNJX1lOTfrb8L5TsAOdI8v61hd3GhBLBENq13B3/XZFInAGAVofrSPHx0NkCUfWsSFoV9AOmN0tj86GpgbF55vvvr+q2rgXYZObnWDYAMaRVqoCgAjPFCH2u7HC7cwwgA+YLXxp7EeWob6ZKmuWCjj3Lr7EK+BtBfHPUV5tx5di4Obk9k5/5g8QSDK49+6K9bZxd2ZOzd9SA8aECpEkBqv/vGePMxPXIVxFd6XjIqMmVDkmycR9+MADC5fg126ixnk8zM7XYFJ/oUvHRdgdYxe/62Re7K+SB9sXMMDvUHrUebtyOirbF06pGN1e7lg5VZ96mjHkSRJc284B5G219pTgJL2+TuIdTNgE1m7u2IhLsBUxR+vwLWvwS4MDIGxu34Zm1zMXDQR/Qw7irsIg9pcGoc21MAkN10d2x0McC+tVS3GHhYE60a6VTsvPdg1m0T4SlwroV95W7gDdZm79pJUG1UvZY3n9X9mWpfOBtYq6zRGTxMq+a9TyRnJDknZiRNTKrCdQUpgCWAdX2h6kGFcN6DXkbN7ut2YL04czXAPobN/uAcqIVvLpxfFIdbbbn0uJwvRs1AErSaM/e5GR01OpFGJFlPh4222wp0c6CqsVW3K7wfiP2DBurV+BSgqW5nC4CqQOXuQYJOkVBGEo4H/ZUrPynS1paUZOf5r65iChK6uWtGJFli6dXqAkpdKyhnXqLa3uzzvC7iEmxghLXTW1FWXrK+Gcr65s758d4wAP0lqN5ETz4dXKLOSf8rWcXtV+n2OtYrnVfKJNYa146RiwEmf5r4j55h4X8ZeaMzmcQaiCKP6Q8GSh9lgLEGov9NKwiCIAiCIAiCIAiCIAiCIAiCIAiCIAj/Jf4BObgcc9ALYTwAAAAASUVORK5CYII=","sleepy":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQAAAADcA+lXAAAFFklEQVR42u2avW7bVhTH/5ekLRZwIw5pYwRGxHbq6NFDETHt4sfwI2Tw0CGA6Hbp1j5Cxj4GWwSFx4wdmcQFPNKFUNAGxdOBpMRLfd1zb4u2wPktliXrr3PPN2kBgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiD8Kyj9V4+v8IFyNxM+R+hiwSwPULoI/Jx8qrmBK6ASvHFyoodjNw8+xxGAYvVEwLYAoHeRvQAAXOX2PlAporGLCzzgVYgLJ4EqPKjsj3AC+MXTfi4zBf4A8P2FQyLFABIXJybw6Yqq0FoghU++JsCuxiPUDsXkAxE9cnBBAEzKsdsR4jJya6qJyrUS5AkcA3gLwKfUTuAGwC8A7lRm58QYisZEDsWEwzoC5r185gp0Afxyy6Tbd4KCCgDvYssjnOOL5sGk8qwEHp+cN1kUWZZjFSgiIspPA8/m/aoKQEREH/KRb5MIPgXFjIjoVxwgthAY0YgaFBWxhRNDPDQPFl85rTjA/MwuCBNqgkAFUWFjQYx2qj6xKqZxnoCah79ZhZCIKKcO7hGmldti47ef21hwx7fgY6V27TxmMxUAwgSAPprMBN4CKgXwGNB3NE4YszV7zAXOAODawQfnAHCvPfUjR0DpDVk/h4nAs3aO3avVTPRyhsBn7fsD2zzsptAroGtJxGnrfrpM6GUoibmWtO+ivCuKyrMRmBGlrUDJOcLlasdbUj5lCFxvmMPF3PwEX3eeU0RUTNvGEPEucpquRETluBFII/MjdNXfrEURP41OlkEkonLSWIBn5hYEG1YZwvuM21AOB8e6MBZoP6rqX3HPGQ1FtYW/6LuvYAhQf81djdmsMhVYXh3oF4tnv3M3S18LI5XK1IJTPR1ibldWP+lNtOtOo9TUgnxjZRpboA71xpilXIEw2XUXar9A/dGGdsRyYql99GJmuR9gWb7J1pa7xQdN75q+mLZPvGFacNhM4WSWDvqT8RFSrah9thM/aX58u6xNbh7Mh39FCU/A4YaPlnj+csXtBkOlmHmwf+7sbkfb82a3wP32l54YCWy/vqxujQQu9s78PQLR/ooxi8L6UTJehkyWeVA1eVDCaLg2L442NHPD+w6tQLFcL1cW+DC3YNO9u5CMBNoBGvQUbiIAWKwai0EUFmmx/uQ3nDD6w0G1CHBrffXejrrXtgIv0IXWTqBz/oGtQM2uhUEZzT0A8Ks/U1OBUP+T4mhoyT6BU+AgXYuBZ34EfQwskpe9xfuf78prJXvHvHJUjbdWxbx6nJlGQQ362TE3Dx4N9w12Iqn+PC89ZlfOcYoLteoGI2YUCEj2XmUF+7JoXG+qpcTw/hUNyGfNzxqOmVh7rqlsVo3j6639PjSzYOstvFv8fdW4K4zR5bZXXpeWFuTNTazFleER4o2T7tJ8rXg/0/Oo9olosC7vsiCunRdNxxV6Uk70IxQ+EVGu1dIuC4pgWwZnZgIlBptFwfTBA/TbTYu4icDU2FeVr7mgatp6HhtHQYv4DebaNxeMOlLa+/wUUBV+IOJ05UTPOgrBu2rTvP4S8Cjj3cwclb0ltwBiJMEkZwj4AwF2LSwC12L67j4GQNHmUWkSR4yJqB7ZHgF547H7FL3b8RyOYhBRjfFaIzLldCVgM52B9hsfdwqWjODr/2bm9sSHDMAcDsSYuX4BCsBRhv8zAQRBEARBEARBEARBEARBEARB+E/xF0M9TwnB/qSlAAAAAElFTkSuQmCC"};
@@ -221,6 +264,76 @@ function drawBrooch(ctx, poseName, id) {
     ctx.fillStyle = shape.colors[pixel];
     ctx.fillRect(x + dx * scale, y + dy * scale, scale, scale);
   }));
+}
+
+// Distinct pixel accessories with anchors measured on all six original 512 px poses.
+const mimiStylePixels={
+  velours:[['.eee..eee..','eplpeeplpe.','epppeepdpe.','.epdeeppe..','..edeede...','..epe.ede..','.eple..epe.','eplde..edpe','eeeee..e.ee'],{e:'#874f70',p:'#e793af',l:'#ffd4d9',d:'#be718e'}],
+  ciel:[['.eee..eee.','elcleelcce','eccceecde.','.ecdeece..','..eece....','...ece....','...ecee...','...ecce...','...ee.e...'],{e:'#547d9a',c:'#8bc5da',l:'#ddf6f2',d:'#71a9c6'}],
+  postiere:[['..ooooooo..','.oddddaddo.','odddddadddo','owwwwwwwwwo','ollllllcllo','ollllllyllo','odcccccccco','.odddddddo.','..ooooooo..'],{o:'#84524f',d:'#b87557',a:'#d59a68',w:'#f7cd99',l:'#e9ae78',c:'#cc8e62',y:'#ffdf9a'}],
+  fraise:[['......g....','..gg.ggg...','...gggggg..','..opgggppo.','.olpppppppo','olppwppwppo','opwppwpppwo','.opppppppo.','..opwwppo..','...oppdo...','....ooo....'],{o:'#965668',p:'#dc8192',l:'#f6a4ae',w:'#ffddbf',d:'#c46782',g:'#679975'}],
+  coeur:[['.ee.ee.','epppppe','eplpppe','.epppe.','..epe..','...e...'],{e:'#a85476',p:'#e694ad',l:'#ffd3da'}],
+  petales:[['..ddd..','.dlppd.','dlpppd.','.dppd..','..dd...'],{d:'#bb718e',l:'#ffe1dd',p:'#eea9bf'}],
+  etoiles:[['...d...','..dld..','.ddldd.','ddlllyy','.ddydd.','..dyd..','...d...'],{d:'#af824f',y:'#edbf6d',l:'#fff1ad'}]
+};
+function drawStylePixels(ctx,design,x,y,scale){
+  if(!design)return;
+  const [rows,palette]=design;
+  rows.forEach((row,j)=>[...row].forEach((ch,i)=>{
+    if(!palette[ch])return;
+    ctx.fillStyle=palette[ch];ctx.fillRect(x+i*scale,y+j*scale,scale,scale);
+  }));
+}
+function drawMimiRibbons(ctx,poseName,id){
+  const design=mimiStylePixels[id],k=knotCenters[poseName];
+  if(id==='aucun'||!design||!k)return;
+  const scale=poseName==='sleepy'?2:3;
+  drawStylePixels(ctx,design,k[0]-5*scale,k[1]+2,scale);
+}
+// The pouch rests next to Mimi's cushion or mat when she curls up or prays.
+const mimiBagPos={
+  welcome:[210,330,283,386],happy:[164,286,225,323],gentle:[198,319,263,386],
+  snack:[206,351,285,369],prayer:[425,360],sleepy:[422,373]
+};
+function drawMimiBag(ctx,poseName,id){
+  const design=mimiStylePixels[id],p=mimiBagPos[poseName];
+  if(id==='aucun'||!design||!p)return;
+  const [x,y]=p.length===2?p:p.slice(2);
+  if(p.length===4){
+    const steps=Math.ceil(Math.max(Math.abs(x-p[0]),Math.abs(y-p[1]))/4);
+    for(let i=0;i<=steps;i++){
+      const left=Math.round(p[0]+(x-p[0])*i/steps),top=Math.round(p[1]+(y-p[1])*i/steps);
+      ctx.fillStyle='#986f6e';ctx.fillRect(left,top,5,5);
+      ctx.fillStyle='#ebc8a9';ctx.fillRect(left,top,2,3);
+    }
+  }else{
+    ctx.strokeStyle='#a5756e';ctx.lineWidth=4;ctx.strokeRect(x-9,y-9,18,18);
+  }
+  drawStylePixels(ctx,design,x-16,y,3);
+}
+// Lower edges follow the seam between the white crest and the green scarf in each pose.
+const mimiCrestAreas={
+  welcome:[316,37,423,124,96],happy:[301,12,414,112,77],
+  gentle:[276,40,389,132,100],snack:[260,43,376,138,107],
+  prayer:[262,24,386,122,87],sleepy:[207,61,326,156,132]
+};
+const mimiCrestColors={
+  peche:[[58,34,73],[137,76,108],[225,131,129],[255,201,156],[255,242,212]],
+  violette:[[57,40,78],[104,75,136],[171,138,207],[222,193,239],[255,240,251]]
+};
+function drawMimiCrest(ctx,poseName,id){
+  const ramp=mimiCrestColors[id],area=mimiCrestAreas[poseName];
+  if(!ramp||!area)return;
+  const [x,y,right,bottom,join]=area,w=right-x,h=bottom-y;
+  const img=ctx.getImageData(x,y,w,h),rgba=img.data;
+  for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++){
+    // The scarf seam slopes gently down towards the flower on the right.
+    const k=4*(dy*w+dx);
+    if(!rgba[k+3]||y+dy>join+dx*.38)continue;
+    if(Math.max(rgba[k],rgba[k+1],rgba[k+2])<92)continue;
+    applyBirdTint(rgba,k,ramp,.88);
+  }
+  ctx.putImageData(img,x,y);
 }
 
 const decodedBirdMasks = new Map();
@@ -285,12 +398,15 @@ async function drawSprite() {
     }
     ctx.putImageData(pixels, 0, 0);
   }
+  drawMimiCrest(ctx,poseName,prefs.crest);
+  drawMimiBag(ctx,poseName,prefs.satchel);
+  drawMimiRibbons(ctx,poseName,prefs.ribbons);
   drawBrooch(ctx, poseName, prefs.accessory);
 }
 
 function drawRoom(){
 const ctx=get('room').getContext('2d');ctx.imageSmoothingEnabled=false;
-const sky=section==='sleep'&&phase==='asleep'?'nuit':prefs.sky;
+const sky=(section==='home'||section==='sleep')&&MimiBedtime.asleep()?'nuit':prefs.sky;
 const themes={matin:['#f9dfcf','#f3d0c0','#a8d7dc','#d2eef0','#b3cfa9','#c9debd','#ffeec1'],soir:['#f5d6cd','#edc4bf','#e3a9aa','#f9cac0','#b8a6ac','#c6bdab','#ffe4a0'],nuit:['#e2cedf','#d4c0d3','#686b93','#8c8bb4','#8d99a0','#a5abb2','#f5e1a4']};
 const [dayWall,dayMark,top,cloud,hill,hill2,light]=themes[sky],
 edge='#aa7d83',wood='#cf9a88',woodLight='#f7d8b8',woodShade='#ba8c84';
@@ -334,23 +450,58 @@ if(prefs.wall==='vichy'){
 for(let x=3;x<320;x+=12){r(x,0,1,137,wallmark)}
 for(let x=3;x<320;x+=24){for(let y=8+(x%48?0:8);y<132;y+=25){r(x+1,y,1,1,'#ffefe01f');r(x+2,y+1,1,1,woodLight)}}
 }
+// Paper flags or lanterns hang on a stepped thread.
+if(prefs.garland==='fanions' || prefs.garland==='lucioles'){
+  const nightLights=prefs.garland==='lucioles', thread=nightLights?'#a4816b':'#aa8391';
+  const hangingY=x=>7+Math.round(13*(1-((x-164)/53)**2));
+  for(let x=111;x<=217;x++)r(x,hangingY(x),1,1,thread);
+  for(const x of [111,217]){r(x-1,5,3,3,'#b68c75');r(x,5,1,1,'#ffecbe')}
+  [123,143,164,185,205].forEach((x,i)=>{
+    const y=hangingY(x)+1;
+    if(nightLights){
+      r(x,y,1,3,thread);
+      if(i%2===0){r(x-3,y+4,2,5,'#c39652');r(x-2,y+3,2,6,'#ffe3a2');r(x-1,y+8,4,2,'#e7b866');r(x+3,y+6,1,2,'#e7b866')}
+      else{sparkle(x,y+5,'#c49462');sparkle(x,y+4,'#fff0b3');r(x-1,y+5,3,3,'#ffdda0')}
+    }else{
+      const paper=['#de9bad','#9ec7b3','#e5bd80','#b3a5cc','#e2a597'][i];
+      r(x-4,y,9,3,paper);r(x-3,y+3,7,2,paper);r(x-2,y+5,5,2,paper);r(x-1,y+7,3,1,paper);r(x,y+8,1,1,thread);r(x-3,y,6,1,'#fce2cc');
+    }
+  });
+}
 // Dado rail and floorboards.
 r(0,133,320,3,woodShade);r(0,135,320,4,woodLight);r(0,139,320,2,wood);r(0,141,320,65,board);
 for(const [y,xs] of [[151,[55,180,287]],[166,[23,120,255]],[186,[72,203]]]){r(0,y,320,1,seam);r(0,y+1,320,1,seamLight);for(const x of xs){r(x,y+2,1,y===186?17:13,joint);r(x+1,y+2,1,y===186?17:13,jointLight)}}
 [[18,156,10],[85,144,6],[217,157,7],[288,177,11],[39,193,9],[249,199,9],[61,172,6],[155,195,9]].forEach(([x,y,l])=>{r(x,y,l,1,grain);r(x+2,y+1,l-4,1,grainLight)});
 // The arched window is assembled in steps at the same pixel scale as the room.
 function arch(x,y,w,h,col){const cuts=[12,8,6,4,3,2,1,1,0];cuts.forEach((cut,i)=>r(x+cut,y+i,w-2*cut,1,col));r(x,y+cuts.length,w,h-cuts.length,col)}
-arch(22,18,80,87,'#d4aaa1');arch(20,15,80,87,edge);arch(22,17,76,83,woodLight);arch(25,20,70,78,'#b88f85');arch(27,22,66,74,top);
+const windowFinishes={
+  jardin:['#738f78','#c5dbc1','#a5c4a0','#80987e'],
+  vitrail:['#8c7c9f','#e3cfe8','#b9a2c8','#9883ac']
+};
+const [wEdge,wLight,wWood,wShade]=windowFinishes[prefs.windowFrame]||[edge,woodLight,wood,woodShade];
+arch(22,18,80,87,'#d4aaa1');arch(20,15,80,87,wEdge);arch(22,17,76,83,wLight);arch(25,20,70,78,windowFinishes[prefs.windowFrame]?wShade:'#b88f85');arch(27,22,66,74,top);
 r(27,56,66,40,cloud);poly([[27,76],[38,72],[48,75],[62,69],[74,71],[89,65],[93,66],[93,96],[27,96]],hill2);poly([[27,84],[39,79],[52,82],[63,78],[73,81],[85,74],[93,75],[93,96],[27,96]],hill);
 if(sky==='nuit'){e(77,38,7,7,light);e(80,35,6,6,top);[[38,38],[69,29],[85,48]].forEach(([x,y])=>sparkle(x,y,'#f7e7be'))}else{e(sky==='matin'?76:76,sky==='matin'?38:60,6,6,light);[[34,48,13],[71,51,13],[48,34,8]].forEach(([x,y,l])=>{r(x,y,l,2,'#fff6df');r(x+3,y-2,l-6,2,'#fff6df')})}
-r(58,18,3,80,woodLight);r(61,18,1,80,woodShade);r(25,58,70,3,woodLight);r(25,61,70,1,woodShade);
+if(prefs.windowFrame==='vitrail'){
+  for(const x of [43,76]){
+    for(let i=0;i<9;i++){r(x-i,24+i,1,2,wShade);r(x+i,24+i,1,2,wShade);r(x-i,42-i,1,2,wShade);r(x+i,42-i,1,2,wShade)}
+    r(x-1,31,3,6,'#edd3e5');r(x-2,33,5,2,'#e4bfd9');
+  }
+}
+r(58,18,3,80,wLight);r(61,18,1,80,wShade);r(25,58,70,3,wLight);r(25,61,70,1,wShade);
 r(16,12,89,2,edge);r(18,11,85,1,woodLight);e(15,13,2,2,woodShade);e(106,13,2,2,woodShade);
 poly([[20,14],[34,14],[33,27],[31,39],[28,50],[25,57],[25,62],[29,82],[29,92],[18,92],[18,14]],drapeEdge);
 poly([[20,14],[32,14],[31,29],[29,40],[25,53],[22,56],[24,70],[26,81],[26,90],[20,90]],leftDrape);r(21,15,3,29,leftLight);r(22,56,7,3,'#e7bd77');
 poly([[87,14],[101,14],[102,92],[91,92],[92,79],[96,58],[92,47],[88,30]],drapeEdge);
 poly([[89,14],[100,14],[100,90],[94,90],[94,83],[98,58],[94,45]],rightDrape);r(96,15,2,26,rightLight);r(94,57,7,3,'#e7bd77');
-if(section==='sleep'&&phase==='asleep'){r(20,14,39,81,closed);r(62,14,39,81,closed);for(const x of [22,30,39,48,64,73,82,91]){r(x,15,3,79,fold);r(x+3,15,1,78,foldLight)}r(20,91,39,3,hem);r(62,91,39,3,hem)}
-r(15,96,92,3,edge);r(15,95,92,2,woodLight);r(19,99,83,3,wood);r(22,102,77,1,wallmark);
+if((section==='home'||section==='sleep')&&MimiBedtime.asleep()){r(20,14,39,81,closed);r(62,14,39,81,closed);for(const x of [22,30,39,48,64,73,82,91]){r(x,15,3,79,fold);r(x+3,15,1,78,foldLight)}r(20,91,39,3,hem);r(62,91,39,3,hem)}
+r(15,96,92,3,wEdge);r(15,95,92,2,wLight);r(19,99,83,3,wWood);r(22,102,77,1,wallmark);
+if(prefs.windowFrame==='jardin'){
+  for(const x of [29,83]){
+    r(x,100,2,8,'#789b7e');r(x+2,104,4,2,'#83ad87');r(x-3,106,4,2,'#9bb997');
+    r(x-1,108,3,5,'#d392a2');r(x-3,109,7,2,'#e2a2ad');r(x,109,2,2,'#ffda82');
+  }
+}
 // Framed picture, books and a trailing plant on the little wall shelf.
 r(230,23,28,30,'#d4a9a0');r(228,21,28,30,edge);r(229,22,26,28,woodLight);r(231,24,22,24,'#f6cfc2');r(232,25,20,22,'#fff0d9');
 if(prefs.frame==='lune'){
@@ -370,10 +521,28 @@ if(prefs.frame==='lune'){
 r(237,31,3,2,'#d78b94');r(244,31,3,2,'#d78b94');r(235,33,14,2,'#df9297');r(236,35,12,2,'#e69a9d');r(238,37,8,2,'#e69a9d');r(240,39,4,2,'#e69a9d');
 }
 r(260,59,38,2,'#d5a39a');r(221,61,74,3,edge);r(220,59,76,3,woodLight);r(223,62,70,2,wood);r(228,64,2,5,woodShade);r(287,64,2,5,woodShade);
+if(prefs.shelf==='nuage'){
+  r(220,59,76,4,'#849dac');r(222,58,72,3,'#eff0df');
+  for(let x=225;x<292;x+=11){e(x,63,7,4,'#95adbf');e(x,62,7,3,'#dce8e7')}
+}else if(prefs.shelf==='tiroirs'){
+  r(220,58,76,5,'#b47384');r(222,58,72,2,'#edc3bd');r(223,62,70,10,'#ae7583');
+  for(const x of [225,248,271]){r(x,63,20,7,'#db9ca5');r(x+1,63,18,1,'#f6cbbd');r(x+9,65,3,2,'#946779');r(x+9,65,2,1,'#ffe7b0')}
+}
 for(const [x,y,w,h,c] of [[233,49,4,10,'#c38f9e'],[239,46,5,13,'#89bcae'],[245,48,4,11,'#e1b178'],[250,50,5,9,'#a1a1b5']]){r(x,y,w,h,c);r(x+1,y+2,w-2,1,'#f8e6d3')}
 r(275,47,13,3,edge);r(276,50,11,8,'#c38883');r(278,50,8,8,'#eba791');r(277,58,8,1,woodShade);r(281,36,1,11,'#6d9d84');r(278,39,4,3,'#83ad8b');r(282,35,5,3,'#6fa586');r(277,33,4,3,'#83ad8b');r(286,38,3,2,'#8eb286');r(282,41,6,2,'#6fa586');r(288,42,1,7,'#75a385');r(289,47,2,4,'#86ab86');
 // A reading stool with two books.
 r(261,127,40,3,edge);r(259,124,44,3,woodLight);r(262,130,38,6,wood);r(264,136,4,16,woodShade);r(293,136,4,16,woodShade);r(266,137,2,14,woodLight);r(294,137,2,14,woodLight);
+if(prefs.stool==='nenuphar'){
+  r(261,125,40,9,'#7fa096');r(262,123,38,5,'#aad0b5');
+  for(let x=263;x<=299;x+=6){r(x,129,4,3,'#84aa92');r(x+1,132,2,2,'#84aa92')}
+  for(const x of [264,293]){r(x,135,4,17,'#7e9789');r(x+1,136,2,13,'#b5cbb0')}
+  r(277,125,6,4,'#e7bec8');r(278,124,3,6,'#efaebc');r(279,126,2,2,'#f8db93');
+}else if(prefs.stool==='ruban'){
+  r(259,124,44,4,'#e7b1ba');r(261,128,40,7,'#be8298');
+  for(const x of [264,293]){r(x,135,4,17,'#a78094');r(x+1,136,2,14,'#dcafbb')}
+  r(264,129,34,2,'#f5d5c7');r(275,128,4,6,'#a36681');r(285,128,4,6,'#a36681');
+  r(275,128,4,4,'#f5c2cf');r(285,128,4,4,'#f5c2cf');r(279,130,6,3,'#e3a8b8');r(281,130,2,3,'#fff0ca');
+}
 if(section!=='home'){r(269,119,23,5,'#8faaa3');r(270,120,21,2,'#f6e8d4');r(272,115,22,4,'#cb8e9b');r(274,116,19,1,'#fae4ce');}
 const mats={fraise:['#c98e97','#e9a6ac','#f6c7bd','#fff0d8'],pistache:['#88a08d','#a9c5a5','#c6dcc1','#fff1d2'],myrtille:['#9884aa','#b69bc6','#d2b6db','#fff0d8'],sakura:['#bd899d','#f2c5c6','#fce1d7','#fff2da']};
 const [m0,m1,m2,m3]=mats[prefs.cushion]||mats.fraise;e(160,172,91,16,'#d4ab98');e(159,170,93,15,m0);e(159,168,91,15,m1);e(159,167,84,12,m2);e(159,167,79,10,m1);
@@ -400,19 +569,31 @@ function drawTabs(){
   nav.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(section===button.dataset.section)));
 }
 function openSection(key){
+  if(section==='home') MimiRoomPrayer.clear();
   if(section==='review') MimiReview.leave();
   if(section==='snack') MimiFood.leave();
   if(section==='home') MimiRoom.leave();
   resetPrayerView();section=key;phase='start';
+  MimiBedtime.select(key);MimiBedtime.syncBird();
   switch(key){
     case 'home': MimiRoom.enter();break;
+    case 'garden':say(MimiGarden.greeting(),'welcome',false);break;
+    case 'album':say('On feuillette notre album ensemble ?','happy',false);break;
     case 'dress':say('Salam ! On choisit ma tenue ou ma chambre ?',dressingPose(lastDressingGroup[dressingSpace]),false);break;
     case 'snack':MimiFood.open();break;
     case 'review':say('Quelle sourate veux-tu réviser avec moi ?','gentle',false);break;
     case 'pray':say(meeting.place?'On regarde le créneau de ta prière ?':'Dans quelle ville es-tu ?','welcome',false);break;
-    case 'sleep':say('On tire le rideau et on se met au calme ?','gentle');break;
+    case 'sleep':MimiBedtime.prepare();break;
   }
   MimiRoom.updateObjects();drawTabs();drawPanel();
+  if(key==='garden' || key==='album'){
+    const title=get('panel').querySelector('.panel-heading');
+    title.tabIndex=-1;
+    title.focus({preventScroll:true});
+    const bounds=title.getBoundingClientRect();
+    if(bounds.top<0 || bounds.bottom>innerHeight) title.scrollIntoView({block:'start'});
+  }
+  if(key==='home') MimiRoomPrayer.check();
   if(key==='pray' && meeting.place) refreshPrayerTimetable(true);
 }
 
@@ -433,6 +614,37 @@ function littleIcon(group,id,color){
   const heart=['.ee.ee.','epppppe','epppppe','.epppe.','..epe..','...e...'];
   const star=['...y...','...y...','yyyyyyy','.yyyyy.','..yyy..','.yy.yy.'];
   switch(group){
+    case 'bookCover':
+      pattern(['...eeeeeeee...','..ewllllllee..','.eccccccllce..','.ecllllllcce..','.ecclcclccce..','.eccllllccce..','.eccccccccce..','.eeeeeeeeeee..','..ewwwwwwwwe..','...eeeeeeeeee.'],p,2,4);
+      break;
+
+    case 'pot': {
+      const shades=MimiProps.potPalette(id);
+      pattern(['oooooooooooo','oqqssrrrrruo','oooooooooooo','.ohrrrrrruo.','.ohrrrrrruo.','..ohrrrruo..','..ohrrruuo..','...oooooo...'],shades,3,7);
+      r(8,4,2,3,'#689275');r(6,3,2,2,'#83ad86');r(10,2,2,2,'#a4c999');
+      break;
+    }
+    case 'saucer':
+      pattern(['....eeeeee....','..eecllllcce..','.ecllllllllle.','ecllllllllccee','.ecccccccccce.','..eeddddddde..','....eeeeee....'],p,2,7);
+      if(id==='cerise'){r(6,8,2,2,'#ad5469');r(9,8,2,2,'#bb5f6d');r(8,7,2,1,'#697c66')}
+      if(id==='faience'){r(5,9,2,1,'#5c82a0');r(10,8,2,1,'#5c82a0')}
+      break;
+    case 'bubble':
+      MimiProps.paintBubble(canvas,id);break;
+    case 'paper':
+      pattern(['.eeeee.eeeee.','ecllllellllce','ecllllellllce','ecllllellllce','ecllllellllce','ecllllellllce','ecllllellllce','.eeeeeeeeeee.'],p,2,5);
+      if(id==='herbier'){r(6,9,1,2,'#6d8d68');r(5,8,1,2,'#84a278');r(7,7,1,2,'#84a278')}
+      if(id==='constellations'){r(5,8,3,1,'#887796');r(6,7,1,3,'#887796');r(11,10,1,1,'#867197')}
+      break;
+    case 'ribbons': case 'satchel': case 'caress': case 'crest': {
+      if(id==='aucun')pattern(['...eeeeee...','..el....le..','..el....le..','...eeeeee...'],p,3,7);
+      else if(group==='crest')pattern(['........eee','......eelle','....eellcce','...elclcce.','..elcccee..','.eclccee...','eclccee....','ecee.......','ee.........'],p,3,4);
+      else {
+        const design=mimiStylePixels[id];
+        drawStylePixels(ctx,design,(18-design[0][0].length)>>1,(18-design[0].length)>>1,1);
+      }
+      break;
+    }
     case 'lock':
       pattern(['...oooo...','..owwwo...','..ow.wo...','..ow.wo...','.ooooooo..','.owwwwwo..','.owwowwo..','.owwowwo..','.ooooooo..'],p,4,4);
       break;
@@ -449,6 +661,24 @@ function littleIcon(group,id,color){
       pattern(['.........eee','.......eelee','......ellcce','....eellcce.','...elllccee.','..elllccee..','.elllccee...','elllccee....','ecclcee.....','.cccee......','..ee........','.e..........'],p,3,3);
       if(id==='original'){r(7,8,4,1,'#e4a5c9');r(6,10,3,1,'#af9fcf')}
       break;
+    case 'garland':
+      for(let x=1;x<17;x++)r(x,3+Math.round(3*(1-((x-8)/8)**2)),1,1,edge);
+      if(id==='fanions'){[[3,5,'#d88fa5'],[8,7,'#94b9a2'],[13,6,'#e8bd7c']].forEach(([x,y,c])=>{r(x-1,y,4,2,c);r(x,y+2,2,2,c)})}
+      if(id==='lucioles'){r(3,5,1,3,dark);r(2,7,2,4,color);r(3,10,3,1,color);pattern(['.y.','yyy','.y.'],p,7,8);r(13,5,1,3,dark);r(12,7,2,4,color);r(13,10,3,1,color)}break;
+    case 'windowFrame':
+      pattern(['...eeeeee...','..elllllle..','.elccccccle.','elcccllcccle','elcccllcccle','elcccllcccle','elllllllllle','elcccllcccle','elcccllcccle','elcccllcccle','eeeeeeeeeeee'],{...p,c:'#bddee1'},3,2);
+      r(2,13,14,2,color);
+      if(id==='jardin'){r(4,15,2,2,'#8fb48c');r(6,15,2,1,'#e998ab')}
+      if(id==='vitrail'){r(5,6,2,2,'#d6b3d5');r(11,6,2,2,'#d6b3d5')}break;
+    case 'shelf':
+      r(2,9,14,2,edge);r(3,9,12,1,light);r(4,5,2,4,'#d89ca6');r(7,4,2,5,'#90b6a4');r(11,6,3,3,'#c3a2c7');
+      if(id==='tiroirs'){r(3,11,12,3,color);r(5,12,2,1,light);r(11,12,2,1,light)}
+      else if(id==='nuage'){[3,7,11].forEach(x=>{r(x,11,4,2,color);r(x+1,13,2,1,light)})}
+      else{r(4,11,1,3,dark);r(13,11,1,3,dark)}break;
+    case 'stool':
+      r(2,6,14,2,edge);r(3,6,12,1,light);r(3,8,12,3,color);r(4,11,2,5,dark);r(12,11,2,5,dark);
+      if(id==='nenuphar')pattern(['.p.','pyp','.p.'],p,7,6);
+      if(id==='ruban'){r(5,8,3,3,'#f5c2cf');r(10,8,3,3,'#f5c2cf');r(8,9,2,1,'#ffe4b2')}break;
     case 'rug':
       pattern(['....eeeeee....','..eeccccccce..','.ecllllllllce.','eclcccccccclce','eclcccccccclce','.ecllllllllce.','..eeccccccce..','....eeeeee....'],p,2,5);
       if(id==='sakura')pattern(['.p.','pwp','.p.'],p,8,6);
@@ -519,7 +749,8 @@ function dressPanel(panel){
     button.append(littleIcon(group.shape,id,color),make('span',{class:'item-name'},label),status);
     button.onclick=()=>{
       if(dressingCount()<level)return;
-      prefs[groupKey]=id;save();
+      prefs[groupKey]=id;save(groupKey);
+      if(groupKey==='caress')sparkle(true);
       say(dressingMessage(groupKey,id,label),dressingPose(groupKey),false);chime([660,784]);
       drawPanel();
       get('panel').querySelector('.dress-item[aria-pressed="true"]').focus({preventScroll:true});
@@ -531,13 +762,27 @@ function dressPanel(panel){
   foot.append(make('span',{class:'gift-label'},next?'Prochain cadeau · '+next.title:'Ta collection est complète !'));
   const unlocked=gifts.filter(item=>item.level<=count).length;
   foot.append(make('span',{class:'gift-count'},unlocked+' / '+gifts.length+' cadeaux débloqués · Une prière validée à l’heure, un cadeau.'));
-  panel.append(spaces,category,cards,foot);
+  panel.append(spaces,MimiNames.editor(dressingSpace),category,cards,foot);
 }
 function dressingMessage(key,id,name){
   const lines={
+    bookCover:'Mon livre a une couverture '+name.toLocaleLowerCase('fr')+' !',
+
+    pot:'Voici le nouveau pot de notre jardin !',
+    tableware:'J’ai mis la table pour le goûter !',
+    bubble:'Tu as vu la couleur de nos bulles ?',
+    paper:'On ouvre notre album pour voir ses jolies pages ?',
+    ribbons:id==='aucun'?'Je garde mon nœud tout simple.':'Mes petits rubans flottent quand je bouge !',
+    satchel:id==='aucun'?'Je pose ma sacoche.':id==='postiere'?'Je pars distribuer le courrier !':'Ma petite sacoche fraise !',
+    crest:id==='nature'?'Je retrouve les couleurs de mes plumes.':'Ma petite houppe change de couleur !',
+    caress:'Caresse-moi pour voir !',
     scarf:'Mon foulard '+name.toLowerCase()+' ! Tu aimes ?',
     accessory:id==='aucun'?'Aujourd’hui, je garde mon petit foulard tout simple.':'Oh, cette petite broche me va bien !',
     plumage:'Regarde ! Mes ailes portent les couleurs '+name.toLowerCase()+'.',
+    garland:id==='aucune'?'Mon mur retrouve ses couleurs.':id==='fanions'?'Les petits fanions se suivent au-dessus de mon tapis.':'Regarde ces petites lunes dans ma chambre !',
+    windowFrame:id==='jardin'?'Des fleurs sous ma fenêtre !':id==='vitrail'?'Mon vitrail a de petits losanges roses.':'Je retrouve ma fenêtre en bois clair.',
+    shelf:id==='nuage'?'Mes livres sont perchés sur un nuage !':id==='tiroirs'?'Trois petits tiroirs sous mes livres !':'Mes livres ont retrouvé leur étagère en bois.',
+    stool:id==='nenuphar'?'On dirait un nénuphar sous mon livre !':id==='ruban'?'Mon tabouret a mis son nœud rose !':'Je pose mon livre sur le tabouret en bois.',
     cushion:'Viens voir mon tapis '+name.toLowerCase()+' !',
     wall:'Ce papier peint change toute ma chambre !',
     curtain:'J’aime bien mes rideaux '+name.toLowerCase()+' !',
@@ -550,11 +795,14 @@ function dressingMessage(key,id,name){
 }
 
 function drawPanel(){
+  MimiProps.apply(prefs);
   const panel=get('panel');panel.replaceChildren();
-  const titles={home:'Avec Mimi',dress:'Le dressing',snack:'À table',review:'Réviser une sourate',pray:'La prière',sleep:'Au dodo'};
+  const titles={home:'Avec Mimi',garden:'Le jardin de Mimi',album:'Nos souvenirs',dress:'Personnaliser',snack:'À table',review:'Réviser une sourate',pray:'La prière',sleep:'Au dodo'};
   const heading=make('h2',{class:'panel-heading'});
-  heading.append(icon(section),document.createTextNode(titles[section]));panel.append(heading);
+  heading.append(icon(({garden:'garden',album:'review'})[section] || section),document.createTextNode(titles[section]));panel.append(heading);
   if(section==='home') MimiRoom.render(panel);
+  if(section==='garden') MimiGarden.mount(panel);
+  if(section==='album') MimiAlbum.mount(panel);
   if(section==='dress') dressPanel(panel);
   if(section==='review') MimiReview.mount(panel,{
     onComplete:({chapterId})=>MimiCare.completeReview(chapterId),
@@ -566,22 +814,23 @@ function drawPanel(){
     panel.append(controls);
     if(section==='snack') MimiFood.render(controls);
     if(section==='pray') prayerPanel(panel,controls);
-    if(section==='sleep') sleepPanel(controls);
+    if(section==='sleep') MimiBedtime.sleepPanel(controls);
     // Keep headings, city details or instructions before the action group.
     panel.append(controls);
   }
-  paintIcons(panel);
+  paintIcons(panel);MimiWorkshop.update();
 }
 
 function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(notes);drawPanel()}
 
-function sleepPanel(box){
-if(phase==='start')box.append(choose('Fermer le rideau',()=>step('asleep','Bonne nuit… À demain, incha Allah.','sleepy',[523,392]),true));
-if(phase==='asleep')box.append(choose('Réveiller doucement Mimi',()=>{step('awake','Salam ! J’ai bien dormi.','happy',[587,740]);sparkle()},true));
-if(phase==='awake')box.append(choose('Revenir dans sa chambre',()=>openSection('home'),true))}
 </script>
-<script src="mimi-prayer-ui.js"></script>
+<script src="mimi-bedtime.js"></script><script src="mimi-prayer-ui.js"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js"></script><script src="mimi-food.js"></script>
-<script src="mimi-review.js"></script><script src="mimi-room.js"></script>
-<script>restoreDressing();MimiRoom.bind();soundUI();paintIcons();openSection('home');
+<script src="mimi-props.js"></script><script src="mimi-review.js"></script><script src="mimi-garden.js"></script><script src="mimi-album.js"></script><script src="mimi-names.js"></script><script src="mimi-workshop.js"></script><script src="mimi-room-prayer.js"></script><script src="mimi-room.js?v=room2"></script>
+<script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();openSection('home');
+window.addEventListener('storage',event=>{
+  if(mimiLogicalKey(event.key)!==dressingStorage)return;
+  restoreDressing();soundUI();drawSprite();drawRoom();
+  if(section==='dress')drawPanel();else MimiWorkshop.update();
+});
 </script></body></html>

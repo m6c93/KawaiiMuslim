@@ -1,0 +1,135 @@
+/* Painted on the plate and paper surfaces only. */
+:root {
+  --mimi-dish-glaze: #fff6db;
+  --mimi-dish-ring: #d6ad88;
+  --mimi-dish-edge: #8d6969;
+  --mimi-dish-mark: #c19671;
+  --mimi-napkin: #f0ddba;
+  --mimi-napkin-thread: #d2b88e;
+}
+:root[data-mimi-tableware="cerise"] {
+  --mimi-dish-glaze: #fff5eb;
+  --mimi-dish-ring: #eaa5af;
+  --mimi-dish-edge: #935766;
+  --mimi-dish-mark: #b94b60;
+  --mimi-napkin: #f4c3c6;
+  --mimi-napkin-thread: #ce8c98;
+}
+:root[data-mimi-tableware="faience"] {
+  --mimi-dish-glaze: #f6f7ed;
+  --mimi-dish-ring: #8eb6c5;
+  --mimi-dish-edge: #526e90;
+  --mimi-dish-mark: #527994;
+  --mimi-napkin: #badace;
+  --mimi-napkin-thread: #91b9b1;
+}
+.mimi-feeding-plate,
+.mimi-room-object.room-snack { isolation: isolate; }
+.mimi-feeding-plate::after,
+.mimi-room-object.room-snack::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -3%;
+  right: -2%;
+  bottom: 1%;
+  height: 25%;
+  border: 1px solid var(--mimi-napkin-thread);
+  background-color: var(--mimi-napkin);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 5px, var(--mimi-napkin-thread) 5px 6px),
+    repeating-linear-gradient(0deg, transparent 0 5px, var(--mimi-napkin-thread) 5px 6px);
+  transform: skewX(-17deg) rotate(4deg);
+  pointer-events: none;
+}
+.mimi-feeding-plate::before,
+.mimi-food-choice::before {
+  background-color: var(--mimi-dish-glaze);
+  background-image: radial-gradient(ellipse at center, transparent 58%, var(--mimi-dish-ring) 60% 66%, transparent 68%);
+  border-color: var(--mimi-dish-edge);
+  box-shadow: 0 2px 0 var(--mimi-dish-ring);
+  pointer-events: none;
+}
+:root[data-mimi-tableware="cerise"] .mimi-feeding-plate::before {
+  background-image:
+    radial-gradient(ellipse at 30% 73%, var(--mimi-dish-mark) 0 1.5px, transparent 2px),
+    radial-gradient(ellipse at 37% 76%, var(--mimi-dish-mark) 0 1.5px, transparent 2px),
+    radial-gradient(ellipse at center, transparent 54%, var(--mimi-dish-ring) 56% 64%, transparent 66%);
+}
+:root[data-mimi-tableware="faience"] .mimi-feeding-plate::before {
+  background-image:
+    radial-gradient(ellipse at center, var(--mimi-dish-glaze) 52%, var(--mimi-dish-ring) 54% 60%, var(--mimi-dish-glaze) 62% 70%, transparent 72%),
+    repeating-conic-gradient(var(--mimi-dish-mark) 0 8deg, var(--mimi-dish-glaze) 8deg 25deg);
+  background-size: 100% 100%, 100% 100%;
+}
+.mimi-food-choice { position: relative; }
+.mimi-food-choice::before {
+  content: "";
+  width: 44px;
+  height: 10px;
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 4px);
+  transform: translateX(-50%);
+  border: 1px solid var(--mimi-dish-edge);
+  border-radius: 50%;
+}
+.mimi-food-choice > * { position: relative; }
+
+:root[data-mimi-album-paper="herbier"] .mimi-album-spread {
+  --mimi-sheet: #f2f2e7;
+  --mimi-saved-sheet: #fffdf0;
+  --mimi-binding: #71977c;
+  --mimi-edge: #aac3a4;
+  --mimi-strip: #dce5ca;
+}
+:root[data-mimi-album-paper="constellations"] .mimi-album-spread {
+  --mimi-sheet: #f1eef7;
+  --mimi-saved-sheet: #fbf8ff;
+  --mimi-binding: #7e77a2;
+  --mimi-edge: #b8add2;
+  --mimi-strip: #dfd9ec;
+}
+:root:is([data-mimi-album-paper="herbier"], [data-mimi-album-paper="constellations"]) .mimi-album-page {
+  padding-inline-start: 13px;
+  background-color: var(--mimi-sheet);
+  border-color: var(--mimi-edge);
+  box-shadow: inset 4px 0 var(--mimi-strip);
+}
+:root:is([data-mimi-album-paper="herbier"], [data-mimi-album-paper="constellations"]) .mimi-album-page.is-saved {
+  background-color: var(--mimi-saved-sheet);
+  border-color: var(--mimi-binding);
+  box-shadow: inset 4px 0 var(--mimi-strip), 0 2px 0 var(--mimi-edge);
+}
+/* A pressed sprig or a little night sky sits in one corner of each photo. */
+:root[data-mimi-album-paper="herbier"] .mimi-album-photo::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 14px;
+  height: 13px;
+  opacity: .9;
+  background:
+    linear-gradient(125deg, transparent 42%, #5b7d63 44% 51%, transparent 53%) 0 0 / 13px 13px,
+    radial-gradient(ellipse at 36% 36%, #799c76 0 21%, transparent 24%) 0 1px / 11px 9px,
+    radial-gradient(ellipse at 65% 51%, #97aa75 0 21%, transparent 24%) 3px 4px / 13px 9px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+:root[data-mimi-album-paper="constellations"] .mimi-album-photo::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 2px;
+  height: 2px;
+  background: #817196;
+  box-shadow: 4px 4px #817196, 9px 3px #8e7ca2, 11px 0 #84739b, 4px 3px #b29bbf, 4px 5px #b29bbf;
+  pointer-events: none;
+}
+.mimi-room-object.room-snack::before {
+  right: -3%;
+  bottom: -1%;
+  height: 24%;
+}

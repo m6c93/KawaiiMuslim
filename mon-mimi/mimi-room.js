@@ -7,11 +7,14 @@ const MimiRoom = (() => {
   let previousHint = '';
 
   function hint(state) {
+    const garden = MimiGarden.summary();
+    if (garden.ready && (garden.stage === 1 || garden.stage === 2)) return MimiGarden.greeting(garden);
     if (state.wantsFood) return 'Mon ventre gargouille… Tu me prépares quelque chose ?';
     if (state.reviewDue) return 'J’aimerais réviser une sourate avec toi. Tu ouvres mon livre ?';
     return 'Tu fais des bulles ? J’aimerais les attraper avec toi !';
   }
   function enter() {
+    if(MimiBedtime.asleep()){previousHint='';completed=false;say(MimiBedtime.restingMessage(),'sleepy',false);return;}
     completed = false;
     previousHint = hint(MimiCare.state());
     say(previousHint,'welcome',false);
@@ -30,11 +33,19 @@ const MimiRoom = (() => {
     const food=get('mimi-food-need'), book=get('mimi-review-need');
     applyMeter(food,state.hunger,state.hungerLabel);
     applyMeter(book,100-state.review,state.reviewLabel);
+    const garden = MimiGarden.summary();
+    const pot = document.querySelector('.room-pot');
+    const stage = [garden.stage, garden.color, garden.flowers].join('-');
+    if (pot.dataset.stage !== stage) {
+      pot.replaceChildren(MimiGarden.pot());
+      pot.dataset.stage = stage;
+    }
+    const needs = {snack:state.wantsFood, review:state.reviewDue, garden:garden.ready && [1,2].includes(garden.stage)};
     document.querySelectorAll('.mimi-room-object').forEach(button=>{
-      button.classList.toggle('is-needed',button.dataset.destination==='snack'?state.wantsFood:state.reviewDue);
+      button.classList.toggle('is-needed',needs[button.dataset.destination]);
     });
     const text=hint(state);
-    if(speak && !round && !completed && text!==previousHint) say(text,'welcome',false);
+    if(speak && !MimiBedtime.asleep() && !MimiRoomPrayer.visible() && !round && !completed && text!==previousHint) say(text,'welcome',false);
     previousHint=text;
   }
   function needCard({id,title,action,iconName,destination}) {
@@ -62,6 +73,7 @@ const MimiRoom = (() => {
       panel.append(game);
       return;
     }
+    if(MimiBedtime.asleep()) panel.append(MimiBedtime.wakeButton());
     const cards=make('div',{class:'mimi-needs'});
     cards.append(
       needCard({id:'mimi-food-need',title:'Faim',action:'Nourrir',iconName:'snack',destination:'snack'}),
@@ -70,25 +82,9 @@ const MimiRoom = (() => {
     const playButton=make('button',{type:'button',id:'mimi-play',class:'mimi-play'});
     playButton.append(icon('bubbles'),document.createTextNode(completed?'Rejouer aux bulles':'Jouer aux bulles'));
     playButton.onclick=startPlay;
-    panel.append(cards,playButton);
+    panel.append(cards, MimiGarden.card(), playButton, MimiAlbum.card());
     // drawPanel's document fragment has already been attached.
     refreshNeeds();
-  }
-  function paintBubble(canvas) {
-    const ctx=canvas.getContext('2d'), n=24;
-    ctx.clearRect(0,0,n,n);
-    for(let y=1;y<n-1;y++){
-      for(let x=1;x<n-1;x++){
-        const dx=x-11.5,dy=y-11.5, radius=dx*dx+dy*dy;
-        if(radius>109)continue;
-        let color;
-        if(radius>88)color=dy>3?'#9c84ac':'#69aeb6';
-        else if(radius>63)color=dy>4?'#efbad8':dy<0?'#d9f9ee':'#a6d9db';
-        else color='rgba(219,248,247,.76)';
-        ctx.fillStyle=color;ctx.fillRect(x,y,1,1);
-      }
-    }
-    ctx.fillStyle='#fffcf4';ctx.fillRect(6,7,2,4);ctx.fillRect(8,5,4,2);ctx.fillRect(17,13,2,2);
   }
   function showBubble() {
     const [x,y]=spots[(round.start + round.step * round.direction + spots.length*3)%spots.length];
@@ -99,6 +95,8 @@ const MimiRoom = (() => {
   }
   function startPlay() {
     if(section!=='home' || round)return;
+    MimiBedtime.select('play');MimiBedtime.syncBird();
+    MimiRoomPrayer.clear();
     const first=Math.floor(Math.random()*spots.length);
     round={start:first,step:0,direction:Math.random()<.5?1:-1};
     completed=false;
@@ -106,7 +104,7 @@ const MimiRoom = (() => {
     const artwork=make('canvas',{width:24,height:24,'aria-hidden':'true'});
     b.append(artwork);b.onclick=pop;
     const hud=make('span',{class:'mimi-bubble-score',id:'mimi-bubble-score','aria-label':'Bulles éclatées'});
-    const room=document.querySelector('.view');room.append(hud,b);paintBubble(artwork);
+    const room=document.querySelector('.view');room.append(hud,b);MimiProps.paintBubble(artwork);
     room.classList.add('is-playing');updateObjects();
     say('Je vois une bulle ! Touche-la !','happy');chime([523,659]);
     showBubble();drawPanel();b.focus({preventScroll:true});
@@ -122,7 +120,7 @@ const MimiRoom = (() => {
     round.step++;
     chime([659+round.step*50,831+round.step*48]);
     if(round.step===bubblesPerGame){
-      stopPlay();completed=true;
+      stopPlay();completed=true;MimiAlbum.keep('bubbles');
       say('Pop ! Quatre bulles ! On en refait ?','happy');sparkle();drawPanel();
       get('mimi-play')?.focus({preventScroll:true});
     }else{
@@ -144,6 +142,7 @@ const MimiRoom = (() => {
   function leave() { if(round)stopPlay();completed=false; }
   function bind() {
     document.querySelectorAll('.mimi-room-object').forEach(b=>b.onclick=()=>openSection(b.dataset.destination));
+    document.addEventListener('mimi-garden-change',()=>refreshNeeds({speak:true}));
     document.addEventListener('mimi-care-change',()=>refreshNeeds({speak:true}));
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNeeds({speak:true})});
     window.addEventListener('pageshow',()=>refreshNeeds({speak:true}));
