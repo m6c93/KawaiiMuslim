@@ -16,14 +16,28 @@ function createLetterGame(React, createViewport, letters, pulse) {
     const key = 'mimi-letter-flight-v1:' + (profile?.id || profile?.child_id || 'default');
     const saved = read(key) || {};
     const old = read('mimi-fly-alphabet');
-    return {key, index: validLetter(saved.index) ? saved.index : validLetter(old?.index) ? old.index : 1,
-      stage: [0,1,2].includes(saved.stage) ? saved.stage : 0,
-      learned: [...new Set(Array.isArray(saved.learned) ? saved.learned.filter(validLetter) : [])],
+    const index = validLetter(saved.index) ? saved.index : validLetter(old?.index) ? old.index : 1;
+    const stage = [0,1,2].includes(saved.stage) ? saved.stage : 0;
+    const learned = [...new Set(Array.isArray(saved.learned) ? saved.learned.filter(validLetter) : [])];
+    let collection = [];
+    if (Array.isArray(saved.collection)) {
+      collection = saved.collection.filter((item, at, all) =>
+        validLetter(item?.index) && Number.isSafeInteger(item.count) && item.count > 0 &&
+        all.findIndex(other => other?.index === item.index) === at);
+    } else {
+      // Earlier versions stored completed discoveries and captures in the current lesson.
+      collection = learned.slice().reverse().map(index => ({index, count:3}));
+      if (stage) {
+        const previous = collection.find(item => item.index === index);
+        collection = [{index, count:(previous?.count || 0) + stage}, ...collection.filter(item => item !== previous)];
+      }
+    }
+    return {key, index, stage, learned, collection,
       best: Number.isInteger(saved.best) && saved.best > 0 ? saved.best : 0};
   }
   function persist(progress) {
-    const {index, stage, learned, best} = progress;
-    write(progress.key, {index, stage, learned, best});
+    const {index, stage, learned, best, collection} = progress;
+    write(progress.key, {index, stage, learned, best, collection});
   }
   function alternate(index, close) {
     const family = families.find(group => group.includes(index)) || [index];
@@ -52,8 +66,10 @@ function createLetterGame(React, createViewport, letters, pulse) {
   }
   return function LetterGame({chooseNormal}) {
     const canvas = React.useRef(null), engine = React.useRef(null), progress = React.useRef(null);
+    const tray = React.useRef(null), flyingLetter = React.useRef(null);
     if (!progress.current) progress.current = savedFlight();
     const [screen, setScreen] = React.useState('ready');
+    const [albumOpen, setAlbumOpen] = React.useState(false);
     const [hud, setHud] = React.useState({});
     const [muted, setMuted] = React.useState(() => read('mimi-flight-muted') === true);
     const soundOff = React.useRef(muted);
@@ -76,7 +92,7 @@ function createLetterGame(React, createViewport, letters, pulse) {
       }
       function updateHud() {
         setHud({target:game.target, stage:game.stage, score:game.score, speed:game.speed,
-          seconds:Math.ceil(game.left), hint:game.hint, completed:game.completed});
+          seconds:Math.ceil(game.left), hint:game.hint, completed:game.completed, delivery:game.delivery});
       }
       function start(speed) {
         const saved = progress.current;
@@ -84,11 +100,11 @@ function createLetterGame(React, createViewport, letters, pulse) {
         if (!validLetter(target)) return;
         game = {speed, target, stage:speed ? 0 : saved.stage, score:0, left:30, hint:false,
           y:middle, aim:middle, phase:'', elapsed:0, completed:false};
-        makeRound(game); say(target); updateHud(); setScreen('running');
+        setAlbumOpen(false); makeRound(game); say(target); updateHud(); setScreen('running');
         surface.focus({preventScroll:true}); last = performance.now();
       }
       function finish() {
-        game.phase = 'over'; pointer = null; speaker.pause();
+        game.phase = 'over'; game.delivery = null; pointer = null; speaker.pause();
         if (game.speed) {progress.current.best = Math.max(progress.current.best, game.score); persist(progress.current);}
         updateHud(); setScreen('over');
       }
@@ -96,16 +112,36 @@ function createLetterGame(React, createViewport, letters, pulse) {
         game.captureX = gateX();
         game.captureY = selected.y; game.phase = 'capture'; game.elapsed = 0; game.score++;
         game.hint = false; pulse();
+        const saved = progress.current;
+        const previous = saved.collection.find(item => item.index === selected.index);
+        game.delivery = {index:selected.index, before:previous?.count || 0};
+        saved.collection = [{index:selected.index, count:game.delivery.before+1},
+          ...saved.collection.filter(item => item !== previous)];
         if (!game.speed) {
           game.stage++;
-          const saved = progress.current;
           if (game.stage === 3) {
             game.completed = true; saved.stage = 0; saved.index = (game.target + 1) % letters.length;
             if (!saved.learned.includes(game.target)) saved.learned.push(game.target);
           } else saved.stage = game.stage;
-          persist(saved);
         }
+        persist(saved);
         updateHud();
+      }
+      function flyToTray() {
+        const token = tray.current?.querySelector('[data-letter="' + game.target + '"]');
+        const sprite = flyingLetter.current;
+        if (!token || !sprite || reduce.matches || !sprite.animate) return;
+        const box = surface.getBoundingClientRect(), end = token.getBoundingClientRect();
+        const scaleX = box.width / view.width, scaleY = box.height / view.height;
+        const x = birdX()*scaleX, y = (game.y+view.worldY)*scaleY;
+        const tx = end.left+end.width/2-box.left, ty = end.top+end.height/2-box.top;
+        const at = (x,y,scale) => 'translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+scale+')';
+        sprite.textContent = letters[game.target];
+        sprite.animate([
+          {transform:at(x,y,.76),opacity:.9},
+          {transform:at(x+(tx-x)*.56, y+(ty-y)*.65,1.05),opacity:1,offset:.55},
+          {transform:at(tx,ty,.72),opacity:1}
+        ], {duration:420,easing:'ease-in-out'});
       }
       function tick(dt) {
         if (!game || game.phase === 'over') return;
@@ -125,7 +161,10 @@ function createLetterGame(React, createViewport, letters, pulse) {
             game.hint = released ? 'letter' : 'gesture'; updateHud();
           }
         } else if (game.phase === 'capture' && game.elapsed >= .34) {
-          game.phase = 'gold'; game.elapsed = 0;
+          game.phase = 'gold'; game.elapsed = 0; flyToTray();
+          if (reduce.matches) {game.delivery = null; updateHud();}
+        } else if (game.phase === 'gold' && game.delivery && game.elapsed >= .42) {
+          game.delivery = null; updateHud();
         } else if (game.phase === 'gold' && game.elapsed >= .78) {
           if (game.completed) {finish(); return;}
           if (game.speed) {
@@ -209,7 +248,7 @@ function createLetterGame(React, createViewport, letters, pulse) {
         if (event.key==='ArrowUp' || event.key==='ArrowDown') {event.preventDefault(); game.aim = lanes[event.key==='ArrowUp' ? 0 : 1]; game.armed = event.type === 'keyup';}
       }
       function visibility() {last=performance.now(); if(document.hidden) speaker.pause();}
-      engine.current = {start, replay:()=>{if(game) say(game.target);}, silence:()=>speaker.pause()};
+      engine.current = {start, say, replay:()=>{if(game) say(game.target);}, silence:()=>speaker.pause()};
       surface.addEventListener('pointerdown',down); surface.addEventListener('pointermove',move);
       surface.addEventListener('pointerup',release); surface.addEventListener('lostpointercapture',cancel);
       surface.addEventListener('keydown',key); surface.addEventListener('keyup',key);
@@ -231,6 +270,13 @@ function createLetterGame(React, createViewport, letters, pulse) {
     const symbol=(index)=>el('span',{className:'lf-glyph',lang:'ar',dir:'rtl'},letters[index]);
     const modeButton=(name,action,active)=>el('button',{type:'button',className:active?'active letters':'',onClick:action},el('span',null,'Mode'),el('strong',null,name));
     const target=over?hud.target:saved.index;
+    function collectionToken(item) {
+      const waiting = hud.delivery?.index === item.index;
+      const count = waiting ? hud.delivery.before : item.count;
+      return el('span',{key:item.index,'data-letter':item.index,className:'lf-token'+(count?'':' lf-empty'),
+        'aria-label':names[item.index]+', '+count+(count>1?' captures':' capture')},
+        count>0 && symbol(item.index), count>1 && el('small',{dir:'ltr'},'×'+count));
+    }
     return el('main',{className:'page-shell'},el('section',{className:'game-column','aria-label':'Mimi Fly'},
       el('header',{className:'game-header'},el('h1',null,'Mimi Fly')),
       el('div',{className:'mode-picker','aria-label':'Choisir le mode de jeu'},modeButton('Normal',chooseNormal,false),modeButton('Lettres',()=>{},true)),
@@ -238,16 +284,29 @@ function createLetterGame(React, createViewport, letters, pulse) {
         el('canvas',{ref:canvas,tabIndex:0,role:'application','aria-label':'Glisse ou utilise les flèches haut et bas. Relâche pour attraper la lettre.'}),
         running ? el('div',{className:'lf-hud'},
           el('button',{type:'button',className:'lf-cue','aria-label':'Réécouter '+names[hud.target],onClick:()=>{if(muted)toggleSound();else engine.current?.replay(); canvas.current?.focus({preventScroll:true});}},symbol(hud.target),el('span',null,names[hud.target]),el('span',{'aria-hidden':'true'},'↻')),
-          hud.speed?el('span',{className:'lf-count'},hud.score+' · '+hud.seconds+' s'):el('span',{className:'lf-dots','aria-label':hud.stage+' sur 3'},...[0,1,2].map(n=>el('i',{key:n,className:n<hud.stage?'filled':''}))),
+          el('div',{ref:tray,className:'lf-tray',dir:'rtl',role:'group','aria-label':'Lettres attrapées'},
+            saved.collection.length ? saved.collection.slice(0,4).map(collectionToken) : el('span',{className:'lf-token lf-empty','aria-label':'Première lettre à attraper'}),
+            saved.collection.length>4 && el('span',{className:'lf-more',dir:'ltr'},'+'+(saved.collection.length-4))),
+          hud.speed && el('span',{className:'lf-count'},hud.score+' · '+hud.seconds+' s'),
           hud.hint && el('span',{className:'lf-hint',role:'status'},hud.hint==='gesture' ? 'Vise un anneau et relâche' : hints[hud.target] || 'Regarde la forme de '+names[hud.target])
+        ) : albumOpen ? el('div',{className:'lf-card lf-album'},
+          el('h2',null,'Mes lettres'),
+          el('p',null,saved.collection.length+' / '+letters.length),
+          el('div',{className:'lf-grid',dir:'rtl'},...saved.collection.slice().sort((a,b)=>a.index-b.index).map(item=>
+            el('button',{key:item.index,type:'button','aria-label':'Écouter '+names[item.index]+', '+item.count+(item.count>1?' captures':' capture'),
+              onClick:()=>{if(muted){soundOff.current=false;setMuted(false);write('mimi-flight-muted',false);}engine.current?.say(item.index);}},
+              symbol(item.index),el('small',{dir:'ltr'},'×'+item.count)))),
+          el('button',{type:'button',className:'lf-action',onClick:()=>{engine.current?.silence();setAlbumOpen(false);}},'Retour')
         ) : el('div',{className:'lf-card'},
           el('div',{className:'lf-sample'},symbol(target)),
           el('h2',null,over ? (hud.speed?'Défi terminé':names[target]+' attrapée !') : 'Le vol des lettres'),
           el('p',null,over ? (hud.speed ? `${hud.score} lettre${hud.score===1?'':'s'} · Record ${saved.best}` : 'Prochaine lettre · '+names[saved.index]) : 'Glisse pour viser l’anneau. Relâche pour attirer la lettre.'),
           play(over && !hud.speed?'Lettre suivante':'Vol découverte', false),
           saved.learned.length>0 && play('Défi vitesse · 30 s',true,true),
+          saved.collection.length>0 && el('button',{type:'button',className:'lf-collection-link',onClick:()=>setAlbumOpen(true)},'Mes lettres · '+saved.collection.length+'/'+letters.length),
           el('button',{type:'button',className:'lf-sound','aria-pressed':!muted,onClick:toggleSound},muted?'Son désactivé':'Son activé')
-        )
+        ),
+        running && el('span',{ref:flyingLetter,className:'lf-flying-letter','aria-hidden':'true',lang:'ar'})
       )
     ));
   };

@@ -26,6 +26,10 @@ for name in ['index.html', 'index.txt', '__next._full.txt', '__next.__PAGE__.txt
     page = base / name
     text, count = re.subn(r'page-(?:buzz-v2|6a3a73e2f2810245|letter-flight-[0-9a-f]{12})\.js', filename, page.read_text())
     assert count > 0, name
-    if name == 'index.html' and '/applications/mimi/letter-flight-v1.css' not in text:
-        text = text.replace('</head>', '<link rel="stylesheet" href="/applications/mimi/letter-flight-v1.css"/></head>', 1)
+    if name == 'index.html':
+        stylesheet = '/applications/mimi/letter-flight-v1.css?v=collection-1'
+        if '/applications/mimi/letter-flight-v1.css' in text:
+            text = re.sub(r'/applications/mimi/letter-flight-v1\.css(?:\?[^"]*)?', stylesheet, text)
+        else:
+            text = text.replace('</head>', f'<link rel="stylesheet" href="{stylesheet}"/></head>', 1)
     page.write_text(text)

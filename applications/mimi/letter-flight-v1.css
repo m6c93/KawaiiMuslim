@@ -24,3 +24,14 @@
   .lf-sample .lf-glyph { font-size: 27px }
   .lf-card p { margin-bottom: 5px }
 }
+.lf-tray { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; background: #fffaf1f5; border: 1.5px solid #735f75; border-radius: 17px; padding: 3px 5px; box-shadow: 0 2px 0 #594b6226 }
+.lf-token { display: inline-flex; height: 28px; min-width: 29px; padding: 0 4px; justify-content: center; align-items: center; gap: 2px; border-radius: 10px; background: #f4e3e7; color: #493548 }
+.lf-token .lf-glyph { font-size: 23px }
+.lf-token small, .lf-more, .lf-grid small { font: 700 10px/1 system-ui,sans-serif; color: #705564 }
+.lf-empty { background: transparent; border: 1px dashed #b6a2ac; }
+.lf-flying-letter { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; opacity: 0; color: #66472f; background: #fff2cc; border: 1.5px solid #be9044; border-radius: 12px; min-width: 36px; height: 36px; display: grid; place-items: center; font: 600 27px/1 'Noto Naskh Arabic','Geeza Pro',Tahoma,Arial,sans-serif }
+.lf-collection-link { border: 0; background: transparent; color: #654357; text-decoration: underline; text-underline-offset: 3px; padding: 0 8px; min-height: 44px; font-size: 13px; font-weight: 650 }
+.lf-card { max-height: calc(100% - 112px); overflow-y: auto; overscroll-behavior: contain }
+.lf-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; margin: 0 0 12px; }
+.lf-grid button { display: grid; justify-items: center; align-content: center; gap: 3px; background: #f4e3e7; color: #493548; border: 1px solid #ddc6cd; border-radius: 12px; min-height: 52px }
+.lf-grid .lf-glyph { font-size: 25px }
