@@ -1,0 +1,25 @@
+.mimi-review { display:grid; gap:10px; text-align:left }
+.mimi-review p,.mimi-review h3 { margin:0 }
+.rv-intro,.rv-instruction { font-size:15px; line-height:1.55; color:#614d61 }
+.rv-instruction { font-weight:800; min-height:1.55em }
+.rv-button { color:#503749; text-align:center; font:800 15px/1.3 Nunito,system-ui,sans-serif; padding:10px 12px; min-height:44px; height:auto; border:1px solid #d6bdc2; background:#fffaf6; border-radius:11px; cursor:pointer }
+.rv-button[hidden] {display:none!important}
+.rv-button:hover,.rv-button:focus-visible { background:#faeae9; border-color:#a66a80 }
+.rv-button:focus-visible,.rv-source a:focus-visible,.mimi-review summary:focus-visible {outline:3px solid #397f78;outline-offset:2px}
+.rv-button.rv-primary { background:#f6dce5; color:#582e48; border-color:#bd8091 }
+.rv-chapter,.rv-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+.rv-chapter span,.rv-position {font-size:13px;font-weight:750;color:#705567}
+.rv-title {font:900 20px/1.3 Nunito,system-ui,sans-serif}
+.rv-track {display:flex;gap:4px}
+.rv-track i {flex:1;height:5px;border-radius:4px;background:#eee3e5}
+.rv-track .rv-current {background:#d998ad}.rv-track .rv-done{background:#7fae98}
+.rv-card {border-radius:14px;background:#fffcf5;border:1px solid #e8d8ca;padding:13px;min-width:0}
+.rv-arabic,.rv-basmala {font-family:'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif;text-align:center;overflow-wrap:break-word}
+.rv-arabic {font-size:clamp(23px,5vw,32px);line-height:1.9;color:#3e3442}
+.rv-basmala {font-size:20px;line-height:1.9;color:#635b5e;margin-bottom:8px!important}
+.rv-meaning,.rv-source {font-size:14px;line-height:1.5;color:#685463}
+.rv-meaning summary,.rv-source summary {cursor:pointer;width:fit-content;padding:6px 0}
+.rv-meaning p,.rv-source p {margin:4px 0 2px}
+.rv-meaning {border-top:1px dotted #dbc8ba;margin-top:8px;padding-top:4px}
+.rv-actions {display:flex;flex-wrap:wrap;gap:7px}.rv-actions .rv-button {flex:1 1 125px}
+.rv-source a {color:#755067}

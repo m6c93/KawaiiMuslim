@@ -1,0 +1,98 @@
+/* Mimi's care is saved separately from her wardrobe and prayer history. */
+(function (world) {
+  'use strict';
+  const HOUR = 60 * 60 * 1000;
+  const REVIEW_INTERVAL = 24 * HOUR;
+  const MEAL_KEY = 'care.appetite.v1';
+  const REVIEW_KEY = 'care.recitation.v1';
+  const foods = Object.freeze({
+    fraise: {name: 'Fraise', article: 'la fraise', reduction: 36},
+    poire: {name: 'Poire', article: 'la poire', reduction: 48},
+    myrtilles: {name: 'Myrtilles', article: 'les myrtilles', reduction: 26}
+  });
+
+  function createMimiCare({storage, now = Date.now, locks, scope = '', active = () => true, changed = () => {}}) {
+    const fallback = new Map();
+    function read(key) {
+      if (fallback.has(key)) return fallback.get(key);
+      let raw;
+      try { raw = storage.getItem(key); }
+      catch { return null; }
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+    function write(key, value) {
+      if (!active()) return false;
+      try {
+        storage.setItem(key, JSON.stringify(value));
+        fallback.delete(key);
+      } catch { fallback.set(key, value); }
+      return true;
+    }
+    function appetite(time) {
+      let meal = read(MEAL_KEY);
+      if (!meal || !Number.isFinite(meal.at) || !Number.isFinite(meal.hunger) ||
+          meal.hunger < 0 || meal.hunger > 100 || !Number.isSafeInteger(meal.turn) || meal.turn < 0) {
+        meal = {hunger: 62, at: time, turn: 0};
+        write(MEAL_KEY, meal);
+      }
+      const elapsed = Math.max(0, time - meal.at);
+      return {meal, hunger: Math.min(100, meal.hunger + elapsed / HOUR * 5)};
+    }
+    function state() {
+      const time = now();
+      const {meal, hunger: precise} = appetite(time);
+      const hunger = Math.floor(precise);
+      const last = read(REVIEW_KEY);
+      const lastReviewedAt = last && Number.isFinite(last.at) && Number.isInteger(last.chapter) && last.chapter >= 1 && last.chapter <= 114 ? last.at : null;
+      const elapsed = lastReviewedAt === null ? REVIEW_INTERVAL : Math.max(0, time - lastReviewedAt);
+      return {
+        hunger, fullness: 100 - hunger, wantsFood: hunger >= 28, mealTurn: meal.turn,
+        hungerLabel: hunger < 28 ? 'Rassasiée' : hunger < 55 ? 'Un petit creux' : hunger < 82 ? 'J’ai faim' : 'Un bon appétit',
+        review: Math.max(0, Math.round(100 * (1 - elapsed / REVIEW_INTERVAL))),
+        reviewDue: elapsed >= REVIEW_INTERVAL,
+        reviewLabel: elapsed >= REVIEW_INTERVAL ? 'Envie de réviser' : 'Révision faite',
+        lastReviewedAt, lastSurah: lastReviewedAt === null ? null : last.chapter
+      };
+    }
+    function mutually(key, task) {
+      if (locks?.request) return locks.request('mon-mimi-care:' + scope + ':' + key, task);
+      return Promise.resolve(task());
+    }
+    function feed(foodId, expectedTurn) {
+      return mutually(MEAL_KEY, () => {
+        if (!active() || !Object.hasOwn(foods, foodId)) return {status: 'unavailable'};
+        const time = now(), {meal, hunger} = appetite(time);
+        if (meal.turn !== expectedTurn) return {status: 'changed'};
+        if (hunger < 28) return {status: 'full'};
+        const nextHunger = Math.max(0, hunger - foods[foodId].reduction);
+        if (!write(MEAL_KEY, {hunger: nextHunger, at: Math.max(meal.at, time), turn: meal.turn + 1})) return {status: 'unavailable'};
+        changed('meal');
+        return {status: 'fed', state: state()};
+      });
+    }
+    function completeReview(chapterId) {
+      return mutually(REVIEW_KEY, () => {
+        const chapter = Number(chapterId);
+        if (!active() || !Number.isInteger(chapter) || chapter < 1 || chapter > 114) return {status: 'unavailable'};
+        const previous = read(REVIEW_KEY);
+        const at = Math.max(Number.isFinite(previous?.at) ? previous.at : 0, now());
+        if (!write(REVIEW_KEY, {at, chapter})) return {status: 'unavailable'};
+        changed('review');
+        return {status: 'reviewed', state: state()};
+      });
+    }
+    return {state, feed, completeReview, foods};
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = {createMimiCare};
+  if (typeof document === 'undefined') return;
+  const signal = kind => document.dispatchEvent(new CustomEvent('mimi-care-change',{detail:{kind},bubbles:true}));
+  world.MimiCare = createMimiCare({
+    storage: mimiStorage, scope: mimiProfile?.scope || 'visit',
+    active: () => !mimiProfile || mimiProfile.isCurrent(), locks: navigator.locks, changed: signal
+  });
+  window.addEventListener('storage', event => {
+    const key = mimiLogicalKey(event.key);
+    if (event.key === null || key === MEAL_KEY || key === REVIEW_KEY) signal('sync');
+  });
+})(globalThis);

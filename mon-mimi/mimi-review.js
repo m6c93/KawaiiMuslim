@@ -1,0 +1,239 @@
+/* A short shared reading. Chapter text, access choices and recitations come from Mon Coran. */
+(() => {
+  'use strict';
+  const base = '/applications/coran/';
+  const chapters = new Map([
+    [112, {name:'Al-Ikhlâs', count:4}],
+    [113, {name:'Al-Falaq', count:5}],
+    [1, {name:'Al-Fâtiha', count:7}]
+  ]);
+  let active = null;
+  let library = null;
+
+  function element(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text !== null && text !== undefined) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function button(label, action, callback, primary = false) {
+    const node = element('button', label, 'rv-button' + (primary ? ' rv-primary' : ''));
+    node.type = 'button';
+    node.dataset.reviewAction = action;
+    node.addEventListener('click', callback);
+    return node;
+  }
+  function moduleFiles() {
+    if (!library) {
+      library = Promise.all([import(base+'model.mjs'), import(base+'audio.mjs')])
+        .then(([model, audio]) => ({splitBasmala:model.splitBasmala, reciter:model.RECITER.name, Player:audio.QuranPlayer}))
+        .catch(error => { library=null; throw error; });
+    }
+    return library;
+  }
+  function contentValid(data, id) {
+    const expected = chapters.get(id);
+    return expected && data?.id===id && data.count===expected.count &&
+      Array.isArray(data.verses) && data.verses.length===expected.count &&
+      data.verses.every((verse,i) => verse?.verse===i+1 && verse.id===id+':'+(i+1) &&
+        typeof verse.arabic==='string' && verse.arabic.trim() && typeof verse.translation==='string' &&
+        /^https:\/\/cdn\.islamic\.network\/quran\/audio\/128\/ar\.hudhaify\/\d+\.mp3$/.test(verse.audio));
+  }
+  function stopPlayer(session) {
+    if (session.player) {
+      session.ignoreAudio=true;
+      try { session.player.stop(); } finally { session.ignoreAudio=false; }
+    }
+    session.audioState='idle';
+  }
+  function leave() {
+    const session=active;
+    active=null;
+    if (!session) return;
+    session.abort?.abort();
+    stopPlayer(session);
+  }
+  function mount(panel, callbacks={}) {
+    if (!active) active={view:'choose',callbacks,panel,chapter:null,at:0,turn:false,playingVerse:null};
+    active.panel=panel;
+    active.callbacks=callbacks;
+    render(active);
+  }
+  async function begin(session,id) {
+    if (active!==session || !chapters.has(id)) return;
+    stopPlayer(session);
+    session.abort?.abort();
+    const controller=new AbortController();
+    session.abort=controller;
+    session.view='loading';
+    session.at=0;
+    session.chapterId=id;
+    session.turn=false;
+    session.committed=false;
+    session.saveError=false;
+    render(session);
+    try {
+      const [helpers, data]=await Promise.all([
+        moduleFiles(),
+        fetch(base+'data/'+id+'.json',{credentials:'same-origin',signal:controller.signal}).then(response=>{
+          if (!response.ok) throw Error('chapter unavailable');
+          return response.json();
+        })
+      ]);
+      if (active!==session || session.abort!==controller) return;
+      if (!contentValid(data,id)) throw Error('invalid chapter');
+      session.chapter=data;
+      session.helpers=helpers;
+      const audio=new Audio();
+      audio.preload='none';
+      session.player=new helpers.Player(audio, snap=>{
+        if (active!==session || session.view!=='verse' || session.ignoreAudio || snap.state==='idle' ||
+            snap.current?.id!==session.chapter.verses[session.at].id) return;
+        if (snap.state===session.audioState) return;
+        session.audioState=snap.state;
+        if (snap.state==='ended') session.turn=true;
+        updateVerseControls(session);
+      });
+      session.view='verse';
+      session.callbacks.onMood?.('J’ouvre le livre. On révise '+chapters.get(id).name+' ensemble ?', 'gentle');
+      render(session,true);
+    } catch {
+      if (active!==session || session.abort!==controller) return;
+      session.view='error'; render(session);
+    }
+  }
+  function listen(session) {
+    if (active!==session || session.view!=='verse') return;
+    const verse=session.chapter.verses[session.at];
+    if (session.player.current?.id===verse.id && !['ended','error'].includes(session.audioState)) {
+      session.player.toggle();
+    } else {
+      session.player.start([{...verse,audioSecondary:[verse.audio.replace('/128/','/64/'),verse.audio.replace('/128/','/32/')]}]);
+    }
+  }
+  function readManually(session) {
+    if (active!==session || session.view!=='verse') return;
+    stopPlayer(session);
+    session.turn=true;
+    updateVerseControls(session);
+    session.actions.confirm.focus({preventScroll:true});
+  }
+  async function saveReview(session) {
+    if (session.committed || active!==session || session.view!=='finished') return;
+    session.committed=true; session.saveError=false; render(session);
+    try {
+      const result=await session.callbacks.onComplete?.({chapterId:session.chapter.id,verses:session.chapter.count});
+      if (result?.status==='unavailable') throw Error('save unavailable');
+    } catch {
+      session.committed=false; session.saveError=true;
+      if (active===session) render(session);
+    }
+  }
+  function confirm(session,expected) {
+    if (active!==session || session.view!=='verse' || !session.turn || expected!==session.at) return;
+    stopPlayer(session);
+    session.turn=false;
+    if (session.at+1===session.chapter.count) {
+      session.view='finished';
+      session.callbacks.onMood?.('On a révisé toute la sourate ensemble !','happy');
+      saveReview(session);
+    } else {
+      session.at++; render(session,true);
+    }
+  }
+  function updateVerseControls(session) {
+    const controls=session.actions;
+    if (!controls) return;
+    const state=session.audioState, names={
+      loading:'Pause',playing:'Pause',paused:'Reprendre l’écoute',ended:'Réécouter',error:'Réessayer l’écoute'
+    };
+    const label=names[state]||'Écouter le verset';
+    controls.listen.textContent=label;
+    controls.listen.setAttribute('aria-label',label+' · verset '+(session.at+1));
+    controls.listen.setAttribute('aria-pressed',String(state==='playing'||state==='loading'));
+    const busy=['playing','loading','paused'].includes(state);
+    controls.manual.hidden=session.turn&&!busy;
+    controls.confirm.hidden=!session.turn || busy;
+    controls.hint.textContent=state==='error'?'L’audio est indisponible. Tu peux lire le verset toi-même.':
+      state==='playing'||state==='loading'?'Mimi écoute avec toi.':
+      state==='paused'?'L’écoute est en pause.':session.turn?'À ton tour de réciter.':'Écoute le verset ou lis-le toi-même.';
+  }
+  function sourceFoot(session) {
+    const foot=element('details',null,'rv-source');
+    foot.append(element('summary','Sources de la révision'));
+    const tanzil=element('a','Tanzil');tanzil.href='https://tanzil.net/'; tanzil.target='_blank'; tanzil.rel='noopener noreferrer';
+    const notice=element('a','Notice du texte');notice.href=base+'data/NOTICE.txt';notice.target='_blank';notice.rel='noopener noreferrer';
+    const line=element('p');
+    line.append(tanzil,document.createTextNode(' · Texte coranique via Al Quran Cloud. Sens en français de Muhammad Hamidullah. Récitation de '+session.helpers.reciter+'. '),notice);
+    foot.append(line);
+    return foot;
+  }
+  function render(session, focusHeading=false) {
+    if (active!==session) return;
+    const panel=session.panel;
+    let group=panel.querySelector('[data-mimi-review]');
+    if (!group) { group=element('section',null,'mimi-review'); group.dataset.mimiReview=''; panel.append(group); }
+    group.replaceChildren();
+    if (session.view==='choose') {
+      group.append(element('p','Quelle sourate veux-tu réciter avec Mimi ?','rv-intro'));
+      for (const [id,chapter] of chapters) {
+        const pick=button('', 'pick',()=>begin(session,id));
+        pick.dataset.reviewChapter=String(id);pick.classList.add('rv-chapter');
+        pick.append(element('strong',chapter.name),element('span',chapter.count+' versets'));
+        group.append(pick);
+      }
+    } else if (session.view==='loading') {
+      const wait=element('p','Mimi ouvre la sourate…','rv-intro');wait.setAttribute('role','status');group.append(wait);
+    } else if (session.view==='error') {
+      group.append(element('p','La sourate ne s’est pas chargée.','rv-intro'),
+        button('Réessayer','retry',()=>begin(session,session.chapterId),true));
+    } else if (session.view==='verse') {
+      const verse=session.chapter.verses[session.at];
+      const count=session.chapter.count;
+      const heading=element('h3',chapters.get(session.chapterId).name,'rv-title');
+      heading.tabIndex=-1;
+      const position=element('span','Verset '+(session.at+1)+' sur '+count,'rv-position');
+      position.dataset.reviewStep=String(session.at+1);
+      const top=element('div',null,'rv-head');top.append(heading,position);
+      const track=element('div',null,'rv-track');track.setAttribute('aria-hidden','true');
+      for (let i=0;i<count;i++) track.append(element('i',null,i<session.at?'rv-done':i===session.at?'rv-current':''));
+      const card=element('div',null,'rv-card');
+      const parts=session.helpers.splitBasmala(verse);
+      function addArabic(text,cls) {
+        const line=element('p',text,cls);line.lang='ar';line.dir='rtl';card.append(line);
+      }
+      if(parts.preface) addArabic(parts.preface,'rv-basmala');
+      addArabic(parts.text,'rv-arabic');
+      const meaning=element('details',null,'rv-meaning');
+      meaning.append(element('summary','Sens du verset'),element('p',verse.translation));card.append(meaning);
+      const hint=element('p',null,'rv-instruction');hint.setAttribute('role','status');
+      const listenButton=button('Écouter le verset','listen',()=>listen(session));
+      const manual=button('Je lis moi-même','manual',()=>readManually(session));
+      const verseIndex=session.at;
+      const confirmation=button('J’ai récité ce verset','confirm',()=>confirm(session,verseIndex),true);
+      const controls=element('div',null,'rv-actions');controls.append(listenButton,manual,confirmation);
+      session.actions={listen:listenButton,manual,confirm:confirmation,hint};
+      group.append(top,track,card,hint,controls,sourceFoot(session));
+      updateVerseControls(session);
+      if(focusHeading) heading.focus({preventScroll:true});
+    } else if(session.view==='finished') {
+      const heading=element('h3','Révision terminée !','rv-title');
+      heading.dataset.reviewComplete='';
+      group.append(heading,element('p','Tu as récité les '+session.chapter.count+' versets de '+chapters.get(session.chapterId).name+' avec Mimi.','rv-intro'));
+      if(session.saveError) group.append(element('p','La révision n’a pas pu être enregistrée sur cet appareil.'),
+        button('Réessayer d’enregistrer','save',()=>saveReview(session)));
+    }
+    group.append(button('Retour à la chambre','exit',()=>{
+      if(active!==session) return;
+      const onExit=session.callbacks.onExit;leave();onExit?.();
+    },session.view==='finished'));
+  }
+  function hush() {
+    if (active?.view==='verse' && active.player && !['idle','ended','error','paused'].includes(active.audioState)) {
+      active.player.toggle();
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+  window.addEventListener('pagehide',hush);
+  window.MimiReview=Object.freeze({mount,leave});
+})();
