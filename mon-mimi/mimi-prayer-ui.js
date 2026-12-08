@@ -29,6 +29,7 @@ function setPrayerPlace(place) {
   try { mimiStorage.setItem(prayerPlaceKey, JSON.stringify(place)); } catch {}
   clearTimeout(meeting.reminder);
   meeting.reminderSlot = '';
+  MimiPrayerReminders.refresh();
   openSection('pray');
 }
 function pickPrayerCity(panel) {
@@ -159,12 +160,17 @@ function setGentleReminder(slot) {
   step('waiting','Je te fais signe dans une minute si ma chambre reste ouverte.','gentle');
 }
 function prayerPanel(panel,box) {
-  if (!meeting.place || meeting.choosing) { pickPrayerCity(panel); return; }
+  if (!meeting.place || meeting.choosing) {
+    pickPrayerCity(panel);
+    if(!meeting.place)MimiPrayerReminders.mount(panel);
+    return;
+  }
   const city=make('div',{class:'prayer-city'});
   city.append(make('b',{},meeting.place.label),choose('Changer de ville',()=>{
     meeting.visit++; meeting.choosing=true; drawPanel();
   }));
   panel.append(city);
+  MimiPrayerReminders.mount(panel);
   if(meeting.error) {
     box.append(make('p',{class:'prayer-explain'},'Mimi attend des horaires et une heure vérifiés pour valider ta prière.'));
     box.append(choose('Réessayer',()=>refreshPrayerTimetable(true),true)); return;

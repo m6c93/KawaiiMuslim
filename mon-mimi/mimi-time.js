@@ -233,5 +233,25 @@
     const active=schedule.windows.find(w=>w.startsAt<=ms && ms<w.endsAt) || null;
     return {active,next:schedule.starts.find(w=>w.startsAt>ms) || null,source:active?.source || schedule.source,date};
   }
-  scope.MimiTime=Object.freeze({places,defaultPlace,search,findInternational,withTimezone,localDate,load,current});
+  async function reminderTimes(place,now) {
+    const today=localDate(place.timezone,now);
+    const times=[];
+    // Include yesterday's Isha when it falls after midnight in the selected city.
+    for(let offset=-1;offset<12;offset++){
+      const date=shift(today,offset);
+      let day;
+      try { day=await requestDay(place,date); }
+      catch(error){
+        if(offset<0)continue;
+        if(!times.length)throw error;
+        break;
+      }
+      for(const key of Object.keys(names)){
+        const at=day.events[key].at;
+        if(at>now)times.push({id:date+'.'+key,at});
+      }
+    }
+    return times.sort((a,b)=>a.at-b.at).slice(0,60);
+  }
+  scope.MimiTime=Object.freeze({places,defaultPlace,search,findInternational,withTimezone,localDate,load,current,reminderTimes});
 })(globalThis);
