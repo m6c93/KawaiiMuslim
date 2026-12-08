@@ -14,7 +14,7 @@
 .brand{text-decoration:none;color:var(--ink);min-height:44px}.brand:hover,.brand:focus-visible{color:var(--rose)}.brand:focus-visible{outline:3px solid #337991;outline-offset:3px}.return-glyph{font:800 26px/1 Nunito,sans-serif}.top{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}.mimi-wake{margin-bottom:10px}
 </style>
 <link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=sakura1">
-<link rel="stylesheet" href="mimi-food.css?v=besoins1"><link rel="stylesheet" href="mimi-review.css?v=sakura1"><link rel="stylesheet" href="mimi-garden.css?v=dressing2"><link rel="stylesheet" href="mimi-album.css"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=besoins1"></head>
+<link rel="stylesheet" href="mimi-food.css?v=besoins1"><link rel="stylesheet" href="mimi-review.css?v=sakura1"><link rel="stylesheet" href="mimi-garden.css?v=dressing2"><link rel="stylesheet" href="mimi-album.css"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=bulle1"></head>
 <body><main id="app">
 <header class="top"><a class="brand" id="kmHome" href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
 <h1 class="title">Mon Mimi</h1>
@@ -145,7 +145,14 @@ function chime(notes=[659,831]){if(!prefs.sound)return;try{audio=audio||new (win
 function soundUI(){get('sound').setAttribute('aria-pressed',String(prefs.sound));get('sound').querySelector('span').textContent=prefs.sound?'Son activé':'Son coupé'}
 get('sound').onclick=()=>{prefs.sound=!prefs.sound;save('sound');soundUI();chime()};
 function bounce(){const el=get('bird');el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce')}
-function say(msg,sprite,play=true){get('say').textContent=msg;get('mimi-room-action').hidden=true;document.querySelector('.view').removeAttribute('data-intent');pose=sprite||'welcome';drawSprite();if(play)bounce();drawRoom()}
+function say(msg,sprite,play=true){
+  const view=document.querySelector('.view');
+  view.removeAttribute('data-bubble-only');
+  view.removeAttribute('data-intent');
+  get('mimi-room-action').hidden=true;
+  get('say').textContent=msg;
+  pose=sprite||'welcome';drawSprite();if(play)bounce();drawRoom();
+}
 function sparkle(caress=false){const el=document.querySelector('.effect');
   if(caress && prefs.caress!=='coeur'){
     const c=make('canvas',{width:22,height:20,'aria-hidden':'true'});
@@ -791,7 +798,7 @@ function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(n
 </script>
 <script src="mimi-bedtime.js?v=besoins1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-ui.js?v=dressing2"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=besoins1"></script><script src="mimi-food.js?v=besoins1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=fatiha1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=besoins1"></script><script src="mimi-album.js?v=besoins1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js"></script><script src="mimi-room.js?v=besoins1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=fatiha1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=besoins1"></script><script src="mimi-album.js?v=besoins1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js"></script><script src="mimi-room.js?v=bulle1"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 if(location.hash==='#houppe')MimiDressing.open('mimi','crest');
 else if(location.hash==='#personnaliser')MimiDressing.open('room');
