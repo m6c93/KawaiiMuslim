@@ -7,9 +7,9 @@ const MimiRoom = (() => {
   let previousHint = '';
 
   function suggestion(state, garden) {
-    if (state.wantsQuran) return {to:'review', line:'Tu veux lire un peu de Coran avec moi ?', action:'Lire ensemble'};
-    if (state.hunger >= 55) return {to:'snack', line:'J’ai faim. Tu me donnes un fruit ?', action:'Donner un fruit'};
-    if (MimiBedtime.wantsRest()) return {to:'sleep', line:'Je bâille… Tu me couches sur mon coussin ?', action:'Coucher Mimi'};
+    if (state.wantsQuran) return {to:'review', line:'Je veux lire le Coran', action:'Lire ensemble', bubble:true};
+    if (state.hunger >= 55) return {to:'snack', line:'J’ai faim !', action:'Donner un fruit', bubble:true};
+    if (MimiBedtime.wantsRest()) return {to:'sleep', line:'J’ai sommeil…', action:'Coucher Mimi', bubble:true};
     if (garden.ready && [1,2].includes(garden.stage)) return {to:'garden', line:MimiGarden.greeting(garden), action:'Aller au jardin'};
     const lastFlower = garden.blooms.reduce((last, plant) => !last || plant.bloomed > last.bloomed ? plant : last, null);
     if (lastFlower && Date.now() - lastFlower.bloomed < 2*86400000) {
@@ -35,11 +35,24 @@ const MimiRoom = (() => {
   }
   function showSuggestion(next, returning=false) {
     const action = get('mimi-room-action');
-    say((returning ? 'Salam, quel plaisir de te revoir ! ' : '')+next.line, next.to === 'wake' ? 'sleepy' : next.to === 'sleep' ? 'gentle' : 'welcome', false);
-    action.textContent = next.action;
+    const view = document.querySelector('.view');
+    const greeting = 'Salam, quel plaisir de te revoir !';
+    const message = returning ? (next.bubble ? greeting : greeting+' '+next.line) : next.line;
+    say(message, next.to === 'wake' ? 'sleepy' : next.to === 'sleep' ? 'gentle' : 'welcome', false);
+    if (next.bubble) {
+      view.append(action);
+      action.replaceChildren(icon(next.to), document.createTextNode(next.line));
+      action.setAttribute('aria-label', next.line+' · '+next.action);
+      paintIcons(action);
+      view.toggleAttribute('data-bubble-only', !returning);
+    } else {
+      get('mimi-call-controls').after(action);
+      action.textContent = next.action;
+      action.removeAttribute('aria-label');
+    }
     action.dataset.destination = next.to;
     action.hidden = false;
-    document.querySelector('.view').dataset.intent = next.to;
+    view.dataset.intent = next.to;
     previousHint = next.line;
   }
   function enter() {
