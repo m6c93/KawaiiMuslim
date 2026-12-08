@@ -84,7 +84,7 @@ const MimiRoom = (() => {
       paintIcons(action);
       view.setAttribute('data-bubble-only','');
     } else {
-      get('mimi-call-controls').after(action);
+      get('say').after(action);
       action.textContent = next.action;
       action.removeAttribute('aria-label');
     }
@@ -101,6 +101,9 @@ const MimiRoom = (() => {
       return;
     }
     showSuggestion(suggestion(MimiCare.state(), MimiGarden.summary()), returningAfterBreak());
+  }
+  function callToPrayer(name) {
+    showSuggestion({to:'pray',line:'C’est l’heure de prier',action:'Ouvrir la prière de '+name,bubble:true,pose:'gentle'});
   }
   function applyMeter(button,percent,status,low) {
     if (!button) return;
@@ -152,6 +155,7 @@ const MimiRoom = (() => {
       game.append(make('p',{class:'game-instruction'},'Touche les quatre bulles dans la chambre, une par une.'));
       game.append(choose('Arrêter le jeu',()=>{
         stopPlay();enter();drawPanel();
+        MimiRoomPrayer.check();
         get('mimi-play')?.focus({preventScroll:true});
       }));
       panel.append(game);
@@ -211,6 +215,7 @@ const MimiRoom = (() => {
     if(round.step===bubblesPerGame){
       stopPlay();completed=true;MimiAlbum.keep('bubbles');
       say('Pop ! Quatre bulles ! On en refait ?','happy');sparkle();drawPanel();
+      MimiRoomPrayer.check();
       get('mimi-play')?.focus({preventScroll:true});
     }else{
       const lines=['','Pop ! Une autre !','Celle-ci brille !','Encore une bulle !'];
@@ -242,5 +247,5 @@ const MimiRoom = (() => {
     window.addEventListener('pageshow',()=>refreshNeeds({speak:true}));
     setInterval(()=>{if(!document.hidden)refreshNeeds({speak:true})},60000);
   }
-  return {enter,render,leave,bind,updateObjects,act};
+  return {enter,render,leave,bind,updateObjects,act,callToPrayer};
 })();

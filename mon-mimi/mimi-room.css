@@ -46,8 +46,6 @@
 }
 @media(max-width:360px){.mimi-need-card{grid-template-columns:minmax(0,1fr)}.need-art{display:none}}
 @media(prefers-reduced-motion:reduce){.mimi-pop-ring{display:none}.mimi-room-object img,.need-fill{transition:none}}
-#mimi-call-controls:not(:empty){display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
-#mimi-call-controls .choice{width:auto;min-height:44px;font-size:13px;padding:7px 10px}
 .mimi-room-object.room-pot{left:16%;bottom:16%;width:14%;height:28%}
 .room-pot .garden-pixel{height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 0 #80566340)}
 .room-pot:focus-visible canvas,.room-pot:hover canvas{transform:translateY(-2px)}
@@ -70,6 +68,7 @@
 }
 .view[data-intent="snack"] > #mimi-room-action{left:40%}
 .view[data-intent="review"] > #mimi-room-action{left:61%}
+.view[data-intent="pray"] > #mimi-room-action{left:62%}
 .view[data-intent="sleep"] > #mimi-room-action{left:67%}
 .view[data-intent="gift"] > #mimi-room-action{left:50%}
 .view[data-intent="hello"] > #mimi-room-action{left:51%;width:max-content;max-width:62%;white-space:normal;text-align:center}
@@ -90,6 +89,23 @@
 .view[data-intent="review"] .bird{left:41%}
 .view[data-intent="review"] #sprite{transform:scaleX(-1) rotate(-5deg)}
 .view[data-intent="sleep"] .bird{left:47%;bottom:13%}
+.view[data-intent="pray"] .bird{left:44%;bottom:17%}
+.view[data-intent="pray"] #sprite{transform:rotate(-5deg);transform-origin:50% 90%}
+#mimi-prayer-mat{
+  position:absolute;z-index:2;left:25%;bottom:10%;width:36%;height:20%;min-height:44px;
+  border:0;border-radius:10px;background:transparent;padding:0;
+}
+.scene-head:has(#mimi-prayer-later:not([hidden])) #mimi-decorate{display:none}
+.scene-head:has(#mimi-prayer-later:not([hidden])){min-height:44px}
+#mimi-prayer-later{min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+  .view[data-intent="pray"] .bird{transition:left .85s ease-in-out,bottom .85s ease-in-out}
+  .view[data-intent="pray"] #sprite{animation:mimi-to-mat .85s ease-in-out}
+}
+@keyframes mimi-to-mat{
+  25%,68%{transform:translateY(-4%) rotate(-3deg)}
+  45%,85%{transform:translateY(0) rotate(-5deg)}
+}
 #mimi-flower-gift{display:none;position:absolute;z-index:3;left:40%;bottom:33%;transform:translateX(-50%);width:12%;min-width:44px;height:24%;min-height:44px;border:0;border-radius:12px;padding:2px;background:transparent}
 .view[data-intent="gift"] > #mimi-flower-gift{display:grid;place-items:center}
 #mimi-flower-gift canvas,#mimi-bed-flower canvas{height:100%;width:100%;object-fit:contain;image-rendering:pixelated}
