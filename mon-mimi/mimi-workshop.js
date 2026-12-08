@@ -1,6 +1,6 @@
 /* Select real room furnishings to edit them beside the scene. */
 const MimiWorkshop = (() => {
-  const propKeys = {garden:'pot', snack:'tableware', review:'bookCover'};
+  const propKeys = {garden:'pot', snack:'tableware', review:'bookCover', sleep:'pillow'};
   const zones = [
     ['windowFrame',19,27,13,35], ['curtain',7,26,8,39], ['curtain',30,26,8,39], ['garland',50,10,26,17],
     ['frame',75,15,12,17], ['shelf',83,31,25,11],
@@ -70,6 +70,12 @@ const MimiWorkshop = (() => {
       const key=propKeys[button.dataset.destination];
       button.setAttribute('aria-label', editing?'Personnaliser · '+dressingGroups[key].label:button.dataset.actionLabel);
     });
+    const pillow=view.querySelector('.room-pillow');
+    if(pillow.dataset.style!==prefs.pillow){
+      const [id,,color]=dressingGroups.pillow.items.find(([id])=>id===prefs.pillow) || dressingGroups.pillow.items[0];
+      pillow.replaceChildren(littleIcon('pillow',id,color));
+      pillow.dataset.style=prefs.pillow;
+    }
     if(editing) document.querySelector('.room-pot').replaceChildren(MimiGarden.pot());
     paintBook();
   }
@@ -84,7 +90,7 @@ const MimiWorkshop = (() => {
     }
     view.querySelectorAll('.mimi-room-object').forEach(b=>{
       b.dataset.actionLabel=b.getAttribute('aria-label');
-      b.onclick=()=>section==='dress'?select(propKeys[b.dataset.destination]):openSection(b.dataset.destination);
+      b.onclick=()=>section==='dress'?select(propKeys[b.dataset.destination]):MimiRoom.act(b.dataset.destination);
     });
   }
   return {bind,update};

@@ -1,7 +1,7 @@
 /* One plate at a time. The same action works by tap, drag or keyboard. */
 (function (world) {
   'use strict';
-  let stage = 'choose', selected = '', turn = 0, visit = 0, busy = false, plate;
+  let stage = 'choose', turn = 0, visit = 0, busy = false, plate;
   let dragging = null, justDragged = false;
 
   function removePlate() {
@@ -14,7 +14,6 @@
   function leave() {
     visit++;
     busy = false;
-    selected = '';
     stage = 'choose';
     removePlate();
   }
@@ -22,7 +21,7 @@
     leave();
     const needs = MimiCare.state();
     turn = needs.mealTurn;
-    const line=needs.hunger>=55 ? 'J’ai faim ! Tu me choisis un fruit ?' : needs.wantsFood ? 'J’ai un petit creux. On goûte ?' : 'Mon ventre est bien rempli !';
+    const line=needs.wantsFood ? 'Bismillah ! Touche le fruit que tu veux me donner.' : 'Mon ventre est bien rempli !';
     say(line,needs.wantsFood?'gentle':'happy',false);
   }
   function foodIcon(id) {
@@ -30,13 +29,19 @@
     MimiFoodArt.draw(canvas,id);
     return canvas;
   }
+  function updateGauge(wrapper, needs) {
+    wrapper.classList.toggle('is-low',needs.bellyLow);
+    wrapper.querySelector('.mimi-appetite-text span').textContent=needs.hungerLabel;
+    const meter=wrapper.querySelector('meter');
+    meter.value=needs.fullness;
+    meter.setAttribute('aria-valuetext',needs.hungerLabel+', '+needs.fullness+' sur 100');
+  }
   function renderGauge(needs) {
     const wrapper = make('div',{class:'mimi-appetite'});
     const caption = make('div',{class:'mimi-appetite-text'});
-    caption.append(make('strong',{},'Faim de Mimi'),make('span',{},needs.hungerLabel));
-    const meter = make('meter',{class:'mimi-food-gauge',min:'0',max:'100',value:needs.hunger,
-      'aria-label':'Faim de Mimi','aria-valuetext':needs.hungerLabel+' ('+needs.hunger+' sur 100)'});
-    wrapper.append(caption,meter);
+    caption.append(make('strong',{},'Petit ventre'),make('span'));
+    wrapper.append(caption,make('meter',{class:'mimi-food-gauge',min:'0',max:'100','aria-label':'Petit ventre'}));
+    updateGauge(wrapper,needs);
     return wrapper;
   }
   function move(next, line, sprite) {
@@ -44,29 +49,12 @@
     say(line,sprite);
     drawPanel();
   }
-  function selectFood(id) {
-    const needs=MimiCare.state();
-    if (!needs.wantsFood) { open(); drawPanel(); return; }
-    turn=needs.mealTurn;
-    selected=id;
-    move('bismillah','Avant la première bouchée, qu’est-ce qu’on dit ?','welcome');
-  }
-  function layTable() {
-    move('give','Bismillah ! Approche '+MimiCare.foods[selected].article+' de mon bec.','gentle');
-    chime([620,740]);
-    const target=plate;
-    // Keep the touch gesture within the same small scene, also on a phone.
-    if (target) {
-      const area=target.getBoundingClientRect();
-      if(area.top<0 || area.bottom>window.innerHeight) target.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-    }
-  }
-  async function give() {
-    if (busy || stage !== 'give' || section !== 'snack') return;
+  async function give(foodId) {
+    if (busy || stage !== 'choose' || section !== 'snack') return;
     busy=true;
     const token=visit;
     let result;
-    try { result=await MimiCare.feed(selected,turn); }
+    try { result=await MimiCare.feed(foodId,turn); }
     catch { result={status:'unavailable'}; }
     if (token!==visit || section!=='snack') return;
     busy=false;
@@ -75,19 +63,19 @@
       const line=result.state.wantsFood
         ? 'Miam, al-hamdoulillah ! Il me reste un petit creux.'
         : 'Al-hamdoulillah ! Mon ventre est bien rempli.';
-      move('done',line,'happy'); sparkle(); chime([659,784,988]); return;
+      move('done',line,'happy'); get('panel').querySelector('.choice')?.focus({preventScroll:true}); sparkle(); chime([659,784,988]); return;
     }
     if(result.status==='changed' || result.status==='full'){
-      move('choose','On regarde si j’ai encore faim ?','welcome'); return;
+      open(); drawPanel(); return;
     }
     move('choose','Le goûter attend un instant. Tu pourras réessayer.','gentle');
   }
-  function showPlate() {
+  function showPlate(foodId) {
     if(plate?.isConnected) return;
     const view=document.querySelector('.scene-card .view'), bird=get('bird');
     if(!view || !bird) return;
-    const button=make('button',{type:'button',class:'mimi-feeding-plate','aria-label':'Donner '+MimiCare.foods[selected].article+' à Mimi'});
-    const fruit=foodIcon(selected);
+    const button=make('button',{type:'button',class:'mimi-feeding-plate','aria-label':'Donner '+MimiCare.foods[foodId].article+' à Mimi'});
+    const fruit=foodIcon(foodId);
     button.append(fruit);
     view.append(button);plate=button;
     button.addEventListener('pointerdown',event=>{
@@ -116,12 +104,12 @@
       const box=bird.getBoundingClientRect();
       const landed=event.clientX>=box.left-5 && event.clientX<=box.right+5 && event.clientY>=box.top-5 && event.clientY<=box.bottom+5;
       resetDrag();
-      if(justDragged && landed) give();
+      if(justDragged && landed) give(foodId);
     });
     button.addEventListener('pointercancel',()=>{justDragged=true;resetDrag()});
     button.addEventListener('lostpointercapture',()=>{if(dragging){justDragged=true;resetDrag()}});
     button.addEventListener('click',event=>{
-      if(!justDragged || event.detail===0) give();
+      if(!justDragged || event.detail===0) give(foodId);
       justDragged=false;
     });
   }
@@ -130,37 +118,39 @@
     box.classList.add('mimi-kitchen');
     box.append(renderGauge(needs));
     if(stage==='done' || !needs.wantsFood){
-      if(stage!=='done') removePlate();
-      if(stage==='done' && needs.wantsFood) box.append(choose('Choisir un autre fruit',()=>{open();drawPanel()},true));
+      removePlate();
+      if(stage==='done' && needs.wantsFood){
+        const more=choose('Encore un fruit',()=>{open();drawPanel()},true);
+        more.dataset.moreFruit='';
+        box.append(more);
+      }
       box.append(choose('Retour à la chambre',()=>openSection('home'),!needs.wantsFood));
       return;
     }
-    if(stage==='choose'){
-      const basket=make('div',{class:'mimi-food-basket',role:'group','aria-label':'Choisir un fruit'});
-      for(const [id,food] of Object.entries(MimiCare.foods)){
-        const button=make('button',{type:'button',class:'mimi-food-choice','data-food':id});
-        button.append(foodIcon(id),make('strong',{},food.name));
-        button.onclick=()=>selectFood(id);
-        basket.append(button);
-      }
-      box.append(basket);
-    } else if(stage==='bismillah'){
-      const row=make('div',{class:'mimi-chosen-food'});
-      row.append(foodIcon(selected),make('span',{},MimiCare.foods[selected].name));
-      box.append(row,choose('Bismillah !',layTable,true),choose('On le dit ensemble',()=>{
-        move('together','Bismillah… بِسْمِ اللَّهِ','gentle');
-      }));
-    } else if(stage==='together'){
-      const words=make('p',{class:'mimi-bismillah'});
-      words.append(make('b',{lang:'ar',dir:'rtl'},'بِسْمِ اللَّهِ'),make('span',{},'Bismillah'));
-      box.append(words,choose('À table !',layTable,true));
-    } else if(stage==='give'){
-      showPlate();
-      box.append(make('p',{class:'mimi-food-tip'},'Glisse le fruit jusqu’à Mimi ou touche-le dans son assiette.'));
-      const feedButton=choose('Donner '+MimiCare.foods[selected].article+' à Mimi',give,true);
-      feedButton.dataset.feed=selected;
-      box.append(feedButton);
+    const basket=make('div',{class:'mimi-food-basket',role:'group','aria-label':'Donner un fruit'});
+    for(const [id,food] of Object.entries(MimiCare.foods)){
+      const button=make('button',{type:'button',class:'mimi-food-choice','data-food':id,
+        'aria-label':'Donner '+food.article+' à Mimi'});
+      button.append(foodIcon(id),make('strong',{},food.name));
+      button.onclick=()=>give(id);
+      basket.append(button);
     }
+    box.append(make('p',{class:'mimi-food-tip'},'Bismillah ! Touche un fruit.'),basket);
+    showPlate('fraise');
   }
+  function refresh() {
+    if(section!=='snack' || busy || document.hidden) return;
+    const wrapper=get('panel').querySelector('.mimi-appetite');
+    if(!wrapper) return;
+    const needs=MimiCare.state();
+    const optionsVisible=Boolean(get('panel').querySelector('.mimi-food-basket,[data-more-fruit]'));
+    if(optionsVisible!==needs.wantsFood || (stage==='choose' && needs.mealTurn!==turn)){
+      open(); drawPanel();
+    } else updateGauge(wrapper,needs);
+  }
+  document.addEventListener('mimi-care-change',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pageshow',refresh);
+  setInterval(refresh,60000);
   world.MimiFood={open,leave,render};
 })(globalThis);

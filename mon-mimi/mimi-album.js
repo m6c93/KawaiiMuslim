@@ -100,7 +100,7 @@ const MimiAlbum = (() => {
   }
   function card() {
     const button = make('button',{type:'button',class:'mimi-album-entry'});
-    button.append(icon('review'),make('strong',{},'Nos souvenirs'),
+    button.append(icon('review'),make('strong',{},'Souvenirs'),
       make('span',{class:'mimi-album-count'},countLabel()),make('span',{'aria-hidden':'true'},'›'));
     button.onclick = () => openSection('album');
     return button;
