@@ -11,7 +11,8 @@ const MimiProps = (() => {
     lavande: {shadow:'#806b99',rim:'#a08bbf',lower:'#dab3dd',upper:'#f3edff',side:'#c6b6df',center:'rgba(231,219,252,.76)'}
   };
   function paintBubble(canvas, id = prefs.bubble) {
-    const p = bubbles[id] || bubbles.nacre;
+    const tone=MimiFinishes.get(id);
+    const p=tone?{shadow:tone.edge,rim:tone.shade,lower:tone.color,upper:tone.light,side:tone.soft,center:tone.paper+'c0'}:bubbles[id]||bubbles.nacre;
     canvas.width = canvas.height = 24;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -28,9 +29,26 @@ const MimiProps = (() => {
     ctx.fillStyle='#fffcf4';
     ctx.fillRect(6,7,2,4);ctx.fillRect(8,5,4,2);ctx.fillRect(17,13,2,2);
   }
+  function potPalette(id=prefs.pot){
+    const t=MimiFinishes.get(id);
+    return t?{o:t.edge,q:t.shade,r:t.color,s:t.paper,h:t.light,u:t.shade}:pots[id]||pots.terre;
+  }
+  function applyColors(tone,vars){
+    const style=document.documentElement.style;
+    for(const [name,shade] of Object.entries(vars)){
+      if(tone)style.setProperty('--mimi-'+name,tone[shade]);
+      else style.removeProperty('--mimi-'+name);
+    }
+  }
   function apply(settings) {
+    applyColors(MimiFinishes.get(settings.tableware),{
+      'dish-glaze':'paper','dish-ring':'color','dish-edge':'edge','dish-mark':'shade','napkin':'soft','napkin-thread':'shade'
+    });
+    applyColors(MimiFinishes.get(settings.paper),{
+      sheet:'light','saved-sheet':'paper',binding:'edge',edge:'shade',strip:'soft'
+    });
     document.documentElement.dataset.mimiTableware = settings.tableware;
     document.documentElement.dataset.mimiAlbumPaper = settings.paper;
   }
-  return {apply, paintBubble, potPalette:(id = prefs.pot) => pots[id] || pots.terre};
+  return {apply, paintBubble, potPalette};
 })();

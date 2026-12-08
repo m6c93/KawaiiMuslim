@@ -208,5 +208,7 @@ function updateMimiPrayerUI() {
 document.addEventListener('visibilitychange',updateMimiPrayerUI);
 setInterval(updateMimiPrayerUI,60000);
 window.addEventListener('storage',e=>{
-  if((e.key===null || mimiLogicalKey(e.key) && mimiProgress.isProgressKey(mimiLogicalKey(e.key))) && (section==='dress' || section==='pray' && !meeting.choosing && phase!=='saving')) drawPanel();
+  if(e.key!==null && !mimiProgress.isProgressKey(mimiLogicalKey(e.key)||''))return;
+  if(section==='dress')MimiDressing.sync();
+  if(section==='pray' && !meeting.choosing && phase!=='saving')drawPanel();
 });

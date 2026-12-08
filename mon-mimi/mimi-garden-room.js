@@ -74,6 +74,14 @@
   const ornamentsArt={
     noeud:['dd.....dd','dppd.dppd','dpppdpppd','.ddpppdd.','..dp.dp..','..p...p..'],
     moulin:['..gg....p','..gsg..pp','...gsgppp','ppppod...','ppp.dds..','p..ddss..','....d....','....d....','....d....'],
+    coeur:['.dd.dd.','dppdppd','dplpppd','.dpppd.','..dpd..','...d...'],
+    etoile:['....y....','...yyy...','yyyyyyyyy','.yylyyy..','..yyyyy..','..yy.yy..','.y.....y.'],
+    lune:['...yyyy..','..yyl....','.yyl.....','.yy......','.yyl.....','..yyll..y','...yyyyy.'],
+    arrosoir:['...ggg...','..g...g..','..ggggg.d','..gsssggd','gggsssg.d','.ggsssgg.','..ggggg..'],
+    coccinelle:['...oo....','..oppo...','.dopppd..','dppdpppd.','dopdpopd.','.dpdppd..','..dddd...'],
+    feuille:['......ggg','...gggssg','..gsssgsg','.gsssgsg.','.gssgsg..','..gggg...','.gg......'],
+    marguerite:['...lll...','.lllllll.','.lllylll.','lllyyylll','.lllylll.','.lllllll.','...lll...'],
+    fraise:['..g.gg...','..ggggg..','.dpppppd.','dpplpplpd','dplpppppd','.dpplppd.','..dpppd..','...ddd...'],
     papillon:['dd.....dd','dpp...ppd','dppl.lppd','.dpsdspd.','..pdodp..','.pss.ssp.','..d...d..'],
     nichoir:['....d....','...dpd...','..dpppd..','.dpppppd.','ddddddddd','..sllls..','..slods..','..slods..','..sssss..','....d....'],
     lanterne:['...ddd...','..d...d..','..ddddd..','.dllllld.','.dslllsd.','.dslylsd.','.dsyyysd.','..ddddd..','....p....']
@@ -99,7 +107,7 @@
   }
   const seasons={printemps:'Printemps',été:'Été',automne:'Automne',hiver:'Hiver'};
   const stageOf=p=>!p?0:p.bloomed!==null?3:p.watered!==null?2:1;
-  let screen=null, view='bed', picked=[];
+  let screen=null, view='bed', picked=[], decorGroup='border';
 
   function shelf(s,decor,effect) {
     const bed=el('div','garden-bed');
@@ -194,8 +202,15 @@
   }
   function decorate(board,decor,count) {
     heading(board,'Décorer mon jardin');
-    for(const [group,title,choices] of [['border','Bordure',borders],['ornament','Petit décor',ornaments]]){
-      const field=el('fieldset','garden-field');field.append(el('legend','',title));
+    const tabs=el('div','dress-spaces');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Élément du jardin');
+    for(const [key,title] of [['border','Bordure'],['ornament','Ornement']]){
+      const tab=option(title,()=>{decorGroup=key;paint();screen.querySelector('[data-decor-group="'+key+'"]').focus({preventScroll:true});},key===decorGroup);
+      tab.dataset.decorGroup=key;tabs.append(tab);
+    }
+    board.append(tabs);
+    const group=decorGroup,choices=group==='border'?borders:ornaments;
+    const field=el('div','garden-decor-options');
+    field.setAttribute('role','group');field.setAttribute('aria-label',group==='border'?'Bordures':'Ornements');
       for(const [id,value] of Object.entries(choices)){
         if(value.after>count)continue;
         const b=option(value.name||value,()=>commit(()=>model.decorate(group,id),'Décoration enregistrée.',{focus:group+'-'+id}),decor[group]===id);
@@ -204,8 +219,7 @@
         else if(id!=='simple')b.prepend(ornamentArt(id));
         field.append(b);
       }
-      board.append(field);
-    }
+    board.append(field);
   }
   const pairLabel=ids=>ids.map(id=>seeds[id].name).join(' + ');
   function bouquets(board,s,saved) {

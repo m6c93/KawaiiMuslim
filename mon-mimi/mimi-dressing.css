@@ -1,0 +1,35 @@
+.dress-spaces{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 12px;border:1px solid #e6d3cf;border-radius:14px;background:#f6e8e4}
+.dress-spaces button,.dress-element,.dress-choice,.dress-back{font:inherit;min-height:44px}
+.dress-spaces button{overflow-wrap:anywhere;border:0;border-radius:10px;background:transparent;color:#705461;font-weight:800}
+.dress-spaces button[aria-pressed=true]{background:#fffcf6;color:#813b58;box-shadow:0 1px 3px #8f6c6d33}
+.dress-elements,.dress-colors{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dress-element,.dress-choice{border:1px solid #dfcdc6;border-radius:13px;background:#fffaf2;color:#533f4b;font-weight:800;line-height:1.2}
+.dress-element{display:flex;align-items:center;text-align:start;gap:8px;padding:9px;min-height:53px}
+.dress-element canvas{width:26px;height:26px;flex-shrink:0;image-rendering:pixelated}
+.dress-fold{border-top:1px solid #e8d9d3;margin-top:10px}
+.dress-fold summary{display:list-item;padding:12px 2px;color:#745664;min-height:44px;cursor:pointer;font-size:.88rem;font-weight:750}
+.dress-fold summary:focus-visible{outline:2px solid #397363;outline-offset:2px}
+.dress-fold .dress-elements,.dress-fold .dress-colors{padding-bottom:5px}
+.dress-back{border:0;background:transparent;padding:4px 2px;color:#80556a;font-weight:800}
+.dress-selection{display:flex;align-items:center;gap:14px;margin:0 0 12px}
+.dress-preview{flex:0 0 95px;height:76px;display:grid;place-items:center;overflow:hidden;border:1px solid #ebd7ca;border-radius:15px;background:#fff5e9}
+.dress-preview canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.dress-preview .item-icon{width:44px;height:44px}
+.panel .dress-object-title{margin:0;color:#563f50;font-size:1.15rem;line-height:1.2}
+.dress-current{display:block;color:#795b69;margin-top:3px;font-size:.87rem}
+.dress-colors{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.dress-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;gap:3px;min-width:0;padding:7px 2px;font-size:.74rem;overflow-wrap:anywhere}
+.dress-choice canvas{width:25px;height:25px;image-rendering:pixelated}
+.dress-choice[aria-pressed=true]{border-color:#a6647d;background:#fae8ef;box-shadow:inset 0 0 0 1px #a6647d}
+.dress-choice[aria-pressed=true]:after{content:'✓';position:absolute;top:2px;right:3px;border-radius:50%;background:#885169;color:white;font:800 10px/14px sans-serif;width:14px;height:14px;text-align:center}
+.dress-choice:disabled{background:#f3eeeb;color:#756c70;cursor:default}
+.dress-choice:disabled canvas{filter:grayscale(1);opacity:.65}
+.dress-choice small{font-size:.67rem}
+.dress-remove{flex-direction:row;padding:7px 20px;margin-top:8px;background:transparent}
+.dress-remove canvas{display:none}
+@media(max-width:410px){.dress-colors{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dress-fold summary{display:flex;align-items:center;gap:7px;list-style:none}
+.dress-fold summary::-webkit-details-marker{display:none}
+.dress-fold summary::before{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.dress-fold[open] summary::before{transform:rotate(45deg)}
+.dress-object-title:focus{outline:none}

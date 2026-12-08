@@ -14,9 +14,11 @@
     perceneige:{name:'Perce-neige',petals:['#6a8b7b','#d6e8d8','#fffdf1'], season:'hiver'}
   };
   const names = Object.keys(seeds);
-  const borders = {creme:'Crème', vichy:'Vichy rose', sauge:'Lin sauge'};
+  const borders = {creme:'Crème', vichy:'Vichy rose', sauge:'Lin sauge',pois:'Petits pois',lilas:'Rayures lilas',bleu:'Vichy bleu',abricot:'Lin abricot',miel:'Ruban miel',menthe:'Confettis menthe',peche:'Velours pêche'};
   const ornaments = {
     simple:{name:'Sans ornement'}, noeud:{name:'Petit nœud'}, moulin:{name:'Moulin à vent'},
+    coeur:{name:'Cœur'}, etoile:{name:'Étoile'}, lune:{name:'Lune'}, arrosoir:{name:'Arrosoir'},
+    coccinelle:{name:'Coccinelle'}, feuille:{name:'Feuille'}, marguerite:{name:'Marguerite'}, fraise:{name:'Fraise'},
     papillon:{name:'Papillon', after:1}, nichoir:{name:'Nichoir', after:3}, lanterne:{name:'Lanterne', after:6}
   };
   const key = id => 'garden.pot.v1.'+id;

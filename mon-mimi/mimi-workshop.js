@@ -2,7 +2,7 @@
 const MimiWorkshop = (() => {
   const propKeys = {garden:'pot', snack:'tableware', review:'bookCover'};
   const zones = [
-    ['windowFrame',19,14,24,23], ['garland',50,10,26,17],
+    ['windowFrame',19,27,13,35], ['curtain',7,26,8,39], ['curtain',30,26,8,39], ['garland',50,10,26,17],
     ['frame',75,15,12,17], ['shelf',83,31,25,11],
     ['stool',88,69,18,14], ['cushion',51,84,38,12],
     ['floor',79,93,30,11]
@@ -21,11 +21,17 @@ const MimiWorkshop = (() => {
             const ctx = canvas.getContext('2d');
             ctx.drawImage(image,0,0);
             const pixels = ctx.getImageData(0,0,canvas.width,canvas.height);
-            const [hue,saturation] = bookColors[style];
+            const finish=MimiFinishes.get(style);
+            const tint=finish && MimiFinishes.rgb(finish.color);
+            const [hue,saturation]=bookColors[style]||[];
             for (let i=0;i<pixels.data.length;i+=4) {
               const [r,g,b] = [pixels.data[i],pixels.data[i+1],pixels.data[i+2]];
               if (g-r<6 || g-b<2 || !pixels.data[i+3]) continue;
               const light = (Math.max(r,g,b)+Math.min(r,g,b))/510;
+              if(tint){
+                for(let k=0;k<3;k++)pixels[i+k]=light<.5?tint[k]*light*2:tint[k]+(255-tint[k])*(2*light-1);
+                continue;
+              }
               const amplitude = saturation*Math.min(light,1-light);
               for (let channel=0;channel<3;channel++) {
                 const k = (channel*8 + hue*12)%12;
@@ -47,19 +53,11 @@ const MimiWorkshop = (() => {
     const image=document.querySelector('.room-book img');
     if(image.dataset.cover===style) return;
     image.dataset.cover=style;
-    if(!bookColors[style]) {image.src='room-book.webp';return;}
+    if(!bookColors[style] && !MimiFinishes.get(style)) {image.src='room-book.webp';return;}
     recolorBook(style).then(src=>{if(image.dataset.cover===style)image.src=src;});
   }
   function select(key){
-    if (!dressingGroups[key]) return;
-    dressingSpace=dressingGroups[key].space;
-    lastDressingGroup[dressingSpace]=key;
-    if (section!=='dress') openSection('dress');
-    else {say('On choisit ensemble ?',dressingPose(key),false);drawPanel();}
-    const field=document.querySelector('.dress-category select');
-    field?.focus({preventScroll:true});
-    const bounds=field?.getBoundingClientRect();
-    if(bounds && (bounds.bottom>innerHeight || bounds.top<0)) field.scrollIntoView({block:'center'});
+    if (dressingGroups[key]) MimiDressing.open(dressingGroups[key].space,key);
   }
   function update(){
     const editing=section==='dress' && dressingSpace==='room';
@@ -77,7 +75,7 @@ const MimiWorkshop = (() => {
   }
   function bind(){
     const view=document.querySelector('.view');
-    get('mimi-decorate').onclick=()=>select(lastDressingGroup.room);
+    get('mimi-decorate').onclick=()=>MimiDressing.open('room');
     for(const [key,x,y,w,h] of zones){
       const b=make('button',{type:'button',class:'dress-zone','aria-label':'Personnaliser · '+dressingGroups[key].label});
       b.hidden=true;
