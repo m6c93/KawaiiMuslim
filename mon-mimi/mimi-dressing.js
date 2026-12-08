@@ -1,9 +1,10 @@
 /* One object per fitting. The scene and its swatches share the same selection. */
 const MimiDressing = (() => {
-  const sections={
-    mimi:[['',['scarf','accessory','plumage','ribbons']],['Petits détails',['satchel','crest','caress']]],
-    room:[['',['curtain','wall','cushion','windowFrame']],['Les meubles',['shelf','stool','frame','floor','garland','sky','pillow']],['Les petits objets',['bookCover','pot','tableware','bubble','paper']]]
+  const elements={
+    mimi:['scarf','crest','accessory','plumage','ribbons','satchel','caress'],
+    room:['curtain','wall','cushion','windowFrame','floor','sky','frame','garland','shelf','stool','pillow','bookCover','pot','tableware','bubble','paper']
   };
+  let subpage=null;
   const labels={windowFrame:'Fenêtre',bookCover:'Livre',tableware:'Vaisselle',paper:'Album',cushion:'Tapis',pot:'Pot',bubble:'Bulles'};
   const crops={curtain:[14,8,94,93],wall:[110,35,88,75],cushion:[63,148,192,42],windowFrame:[13,8,97,103],
     shelf:[216,30,83,45],stool:[253,113,55,43],frame:[225,18,35,37],floor:[4,142,88,60],garland:[108,2,113,40],sky:[28,22,63,70]};
@@ -15,8 +16,9 @@ const MimiDressing = (() => {
     b.onclick=handler;
     return b;
   };
-  function details(text) {
-    const d=make('details',{class:'dress-fold'});d.append(make('summary',{},text));return d;
+  function nextPage(text,handler){
+    const b=control('dress-next',text,handler);
+    b.append(make('span',{'aria-hidden':'true'},'›'));return b;
   }
   function position(target){
     if(!target)return;
@@ -24,12 +26,12 @@ const MimiDressing = (() => {
     const box=target.getBoundingClientRect();
     if(box.top<0 || box.bottom>innerHeight) target.scrollIntoView({block:'nearest'});
   }
-  function open(space,key=null){
-    dressingSpace=space;dressingElement=key;
+  function open(space,key=null,page=null){
+    dressingSpace=space;dressingElement=key;subpage=page;
     if(section!=='dress')openSection('dress');
     else drawPanel();
-    if(key)say('On essaie ? Tu peux toucher les couleurs.',dressingPose(key),false);
-    position(get('panel').querySelector(key?'.dress-object-title':'.dress-spaces [aria-pressed=true]'));
+    if(key && !page)say('On essaie ? Tu peux toucher les couleurs.',dressingPose(key),false);
+    position(get('panel').querySelector(key || page?'.dress-object-title':'.dress-spaces [aria-pressed=true]'));
   }
   function picker(panel) {
     const tabs=make('div',{class:'dress-spaces',role:'group','aria-label':'Qui veux-tu personnaliser ?'});
@@ -37,28 +39,36 @@ const MimiDressing = (() => {
       const tab=control('',title,()=>open(space));tab.setAttribute('aria-pressed',String(space===dressingSpace));tabs.append(tab);
     }
     panel.append(tabs);
-    for(const [title,keys] of sections[dressingSpace]){
-      const grid=make('div',{class:'dress-elements'});
-      for(const key of keys){
-        const [id,,color]=itemFor(key),group=dressingGroups[key];
-        const tile=control('dress-element','',()=>open(group.space,key));
-        tile.dataset.element=key;tile.dataset.equipped=id;
-        tile.append(littleIcon(group.shape,id,color),make('span',{},label(key)));grid.append(tile);
-      }
-      if(title){const more=details(title);more.append(grid);panel.append(more);}
-      else panel.append(grid);
+    const grid=make('div',{class:'dress-elements'});
+    for(const key of elements[dressingSpace]){
+      const [id,,color]=itemFor(key),group=dressingGroups[key];
+      const tile=control('dress-element','',()=>open(group.space,key));
+      tile.dataset.element=key;tile.dataset.equipped=id;
+      tile.append(littleIcon(group.shape,id,color),make('span',{},label(key)));grid.append(tile);
     }
-    const rename=details(dressingSpace==='room'?'Renommer la chambre':'Changer son prénom');
-    rename.append(MimiNames.editor(dressingSpace));panel.append(rename);
+    const rename=dressingSpace==='room'?'Renommer la chambre':'Changer son prénom';
+    panel.append(grid,nextPage(rename,()=>open(dressingSpace,null,'name')));
+  }
+  function returnToPicker(){
+    const b=control('dress-back','‹ '+(dressingSpace==='room'?'Sa chambre':MimiNames.bird()),()=>open(dressingSpace));
+    b.setAttribute('aria-label','Revenir au choix de l’élément');
+    return b;
+  }
+  function namePage(panel){
+    panel.append(returnToPicker(),make('h3',{class:'dress-object-title',tabindex:'-1'},dressingSpace==='room'?'Renommer la chambre':'Changer son prénom'),MimiNames.editor(dressingSpace));
   }
   function preview(){
     const host=document.querySelector('.dress-preview'),key=dressingElement;
     if(!host || !key || section!=='dress')return;
     const [id,,color]=itemFor(key);
-    const crop=crops[key];
+    let crop=crops[key];
+    if(key==='crest' && mimiCrestAreas[pose]){
+      const [left,top,right,bottom]=mimiCrestAreas[pose];
+      crop=[left-10,Math.max(0,top-10),right-left+20,bottom-top+20];
+    }
     const bird=(dressingGroups[key].space==='mimi' && key!=='caress')||key==='pillow';
     if(crop || bird){
-      const src=get(crop?'room':'sprite');
+      const src=get(bird?'sprite':'room');
       const [x,y,w,h]=crop||[0,0,src.width,src.height];
       if(!w || !h)return;
       const canvas=host.querySelector('canvas')||make('canvas',{'aria-hidden':'true'});
@@ -113,27 +123,31 @@ const MimiDressing = (() => {
   }
   function editor(panel,key){
     const group=dressingGroups[key];
-    const back=control('dress-back','‹ '+(dressingSpace==='room'?'Sa chambre':MimiNames.bird()),()=>open(dressingSpace));
-    back.setAttribute('aria-label','Revenir au choix de l’élément');
+    const giftsOnly=subpage==='gifts';
+    const back=giftsOnly?control('dress-back','‹ '+label(key),()=>open(dressingSpace,key)):returnToPicker();
     const hero=make('div',{class:'dress-selection'});
-    const title=make('h3',{class:'dress-object-title',tabindex:'-1'},label(key));
+    const title=make('h3',{class:'dress-object-title',tabindex:'-1'},giftsOnly?'Cadeaux de prière':label(key));
     const text=make('div',{});
     text.append(title,make('span',{class:'dress-current',role:'status'}));
     hero.append(make('div',{class:'dress-preview','aria-hidden':'true'}),text);
-    const grid=make('div',{class:'dress-colors',role:'group','aria-label':'10 styles gratuits'});
-    const bonus=details('Cadeaux de prière');
-    const extra=make('div',{class:'dress-colors'});bonus.append(extra);
+    const freeCount=group.items.filter(([id,,,level])=>level===0 && id!=='aucun' && id!=='aucune').length;
+    const caption=giftsOnly?label(key):freeCount+' styles gratuits';
+    const grid=make('div',{class:'dress-colors',role:'group','aria-label':caption});
     const none=optional(group)?group.items[0]:null;
     for(const row of group.items){
-      if(row===none)continue;
-      (row[3]?extra:grid).append(choice(key,row));
+      if(row!==none && (row[3]>0)===giftsOnly)grid.append(choice(key,row));
     }
-    panel.append(back,hero,grid);
-    if(none){
-      const remove=choice(key,none);remove.classList.add('dress-remove');panel.append(remove);
+    panel.append(back,hero,make('p',{class:'dress-grid-caption'},caption),grid);
+    if(!giftsOnly){
+      if(none){const remove=choice(key,none);remove.classList.add('dress-remove');panel.append(remove);}
+      panel.append(nextPage('Cadeaux de prière',()=>open(dressingSpace,key,'gifts')));
     }
-    panel.append(bonus);sync();
+    sync();
   }
-  function mount(panel){if(dressingElement)editor(panel,dressingElement);else picker(panel);}
+  function mount(panel){
+    if(subpage==='name')namePage(panel);
+    else if(dressingElement)editor(panel,dressingElement);
+    else picker(panel);
+  }
   return {mount,open,sync,preview};
 })();
