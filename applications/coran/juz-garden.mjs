@@ -16,7 +16,7 @@ export function createGarden({getProgress,index,review,escape:esc,demo=false,dis
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));memoryOnly=false}catch{memoryOnly=true}}
  const offeredIds=new Set(index.map(s=>s.id)),parcels=discovery?[...new Set(index.map(s=>homeJuz(s.id)))]:Array.from({length:30},(_,i)=>i+1);
  const statsFor=j=>juzStats(j,getProgress(),discovery?offeredIds:null);
- if(discovery&&!parcels.includes(state.last))state.last=30;
+ if(discovery&&!parcels.includes(state.last))state.last=parcels[0];
  const parcelLabel=discovery?'Mes parcelles offertes':'Les 30 parcelles';
  const info=s=>index.find(c=>c.id===Number(s));
  const earned=s=>getProgress().treeEarned.filter(id=>id.startsWith(`${s}:`));

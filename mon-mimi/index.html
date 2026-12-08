@@ -28,7 +28,7 @@
 <nav class="tabs" aria-label="Activités de Mimi" id="activities"></nav></div>
 <section class="right" aria-label="Activité choisie"><div class="panel" id="panel"></div></section></div></main>
 <script defer src="/km-config.js"></script><script defer src="/km-auth.js?v=parent-access-2"></script>
-<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mimi-auth-ready'))"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('km-family-auth-ready'))"></script>
 <script src="/km-activity-progress.js"></script>
 <script src="mimi-progress.js"></script>
 <script src="mimi-state.js"></script>
@@ -789,14 +789,14 @@ function drawPanel(){
 function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(notes);drawPanel()}
 
 </script>
-<script src="mimi-bedtime.js?v=besoins1"></script><script src="mimi-family.js?v=sakura1"></script><script src="mimi-prayer-ui.js?v=dressing2"></script>
+<script src="mimi-bedtime.js?v=besoins1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-ui.js?v=dressing2"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=besoins1"></script><script src="mimi-food.js?v=besoins1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=sakura1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=besoins1"></script><script src="mimi-album.js?v=besoins1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js"></script><script src="mimi-room.js?v=besoins1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=fatiha1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=besoins1"></script><script src="mimi-album.js?v=besoins1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js"></script><script src="mimi-room.js?v=besoins1"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 if(location.hash==='#houppe')MimiDressing.open('mimi','crest');
 else if(location.hash==='#personnaliser')MimiDressing.open('room');
 else openSection('home');
-document.addEventListener('mimi-family-change',()=>{
+document.addEventListener('km-family-access',()=>{
   drawSprite();drawRoom();
   if(section==='dress')MimiDressing.updateAccess();
 });

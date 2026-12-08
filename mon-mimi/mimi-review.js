@@ -245,7 +245,7 @@
       const onExit=session.callbacks.onExit;leave();onExit?.();
     },session.view==='finished'));
   }
-  document.addEventListener('mimi-family-change',()=>{
+  document.addEventListener('km-family-access',()=>{
     const s=active;
     if(!s)return;
     if(s.view==='choose' || s.view==='locked'){

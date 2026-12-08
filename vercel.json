@@ -164,6 +164,9 @@
     }
   ],
   "functions": {
+    "api/mimi-family.js": {
+      "includeFiles": "applications/coran/data/*.json"
+    },
     "api/aya.js": {
       "includeFiles": "applications/aya-chansons/media/*.bin"
     }

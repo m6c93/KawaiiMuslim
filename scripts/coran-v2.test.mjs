@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {cleanProgress,nextRef,validRef,createSession,completeVerse,earnTree,parentPlan,matches,splitBasmala} from '../applications/coran/model.mjs';
+import {practicePool,cleanProgress,nextRef,validRef,createSession,completeVerse,earnTree,parentPlan,matches,splitBasmala} from '../applications/coran/model.mjs';
 import {QuranPlayer} from '../applications/coran/audio.mjs';
 const index=JSON.parse(await readFile(new URL('../applications/coran/data/index.json',import.meta.url),'utf8'));
 test('entire corpus: 114 chapters, 6236 aligned unique verse and audio references',async()=>{
@@ -53,7 +53,36 @@ test('same-reciter fallback retries once per source then exposes failure',async(
 test('whole passage repeats in order and stops after selected rounds',async()=>{const a=new FakeAudio(),p=new QuranPlayer(a,()=>{});p.start([2,3,4,5].map(n=>({id:String(n),audio:String(n)})),{passageRepeat:3});const heard=[];for(let i=0;i<12;i++){await Promise.resolve();heard.push(p.current.id);p.ended()}assert.deepEqual(heard,['2','3','4','5','2','3','4','5','2','3','4','5']);assert.equal(p.state,'ended');p.stop()});
 test('custom silence uses selected seconds and stopping cancels it',async t=>{t.mock.timers.enable({apis:['setTimeout']});const a=new FakeAudio(),p=new QuranPlayer(a,()=>{});p.start([{id:'2',audio:'2'},{id:'3',audio:'3'}],{gap:true,gapSeconds:5});await Promise.resolve();p.ended();assert.equal(p.state,'gap');t.mock.timers.tick(4999);assert.equal(p.current.id,'2');t.mock.timers.tick(1);assert.equal(p.current.id,'3');await Promise.resolve();p.ended();p.stop();t.mock.timers.tick(5000);assert.equal(p.current,null)});
 
-test('free Quran subset advances through every offered verse without opening another chapter',()=>{const offered=index.filter(s=>[1,112,113].includes(s.id));let progress=cleanProgress(null,offered);const visited=[];for(let n=0;n<16;n++){const ref=nextRef(progress,offered);assert.ok(validRef(ref,offered));visited.push(`${ref.surah}:${ref.verse}`);progress=completeVerse(progress,ref,0);progress.lastRead=ref;}assert.equal(new Set(visited).size,16);assert.deepEqual(nextRef(progress,offered),{surah:113,verse:5});assert.ok(createSession(progress,offered,86400001).items.every(ref=>validRef(ref,offered)));});
-test('free Quran saved state excludes paid chapters and their session',()=>{const offered=index.filter(s=>[1,112,113].includes(s.id));const raw=cleanProgress(null,index);raw.bookmarks=['2:1','112:4'];raw.completed={'2:1':{times:1,last:0,due:0}};raw.session={items:[{surah:2,verse:1}],position:0,step:0};const clean=cleanProgress(raw,offered);assert.deepEqual(clean.bookmarks,['112:4']);assert.deepEqual(clean.completed,{});assert.equal(clean.session,null);});
-
-test('discovery garden counts only offered verses while the full garden remains complete',async()=>{const {juzStats}=await import('../applications/coran/juz-garden.mjs');const progress=cleanProgress(null,index);const allowed=new Set([1,112,113]);assert.equal(juzStats(30,progress,allowed).refs.length,9);assert.equal(juzStats(1,progress,allowed).refs.length,7);assert.equal(juzStats(2,progress,allowed).percent,0);assert.equal(juzStats(30,progress).refs.length,564);});
+test('discovery offers the seven verses of Al-Fatiha',()=>{
+ let stored=cleanProgress(null,index);
+ const visited=[];
+ for(let n=0;n<7;n++){
+  const {state,chapters}=practicePool(stored,index,true);
+  const ref=nextRef(state,chapters);
+  visited.push(ref);
+  stored=completeVerse(stored,ref,0);
+  stored.lastRead=ref;
+ }
+ assert.deepEqual(visited,Array.from({length:7},(_,i)=>({surah:1,verse:i+1})));
+ const {state,chapters}=practicePool(stored,index,true);
+ assert.ok(createSession(state,chapters,86400001).items.every(ref=>ref.surah===1));
+});
+test('a former free chapter stays in the saved history while new discovery lessons use Al-Fatiha',()=>{
+ const raw=cleanProgress(null,index);
+ raw.lastRead={surah:112,verse:4};
+ raw.bookmarks=['112:4'];
+ raw.completed={'112:1':{times:1,last:0,due:0}};
+ const {state,chapters}=practicePool(raw,index,true);
+ assert.deepEqual(createSession(state,chapters,Date.now()).items,[{surah:1,verse:1,review:false}]);
+ assert.deepEqual(raw.bookmarks,['112:4']);
+ assert.equal(raw.lastRead.surah,112);
+ assert.equal(raw.completed['112:1'].times,1);
+ assert.equal(practicePool(raw,index,false).chapters.length,114);
+});
+test('the first discovery tree is in Juz 1 and its seven verses stay separate from the full garden',async()=>{
+ const {juzStats}=await import('../applications/coran/juz-garden.mjs');
+ const progress=cleanProgress(null,index),allowed=new Set([1]);
+ assert.equal(juzStats(1,progress,allowed).refs.length,7);
+ assert.equal(juzStats(30,progress,allowed).refs.length,0);
+ assert.equal(juzStats(30,progress).refs.length,564);
+});

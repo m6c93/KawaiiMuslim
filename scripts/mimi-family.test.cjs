@@ -22,11 +22,12 @@ test('Mimi checks the current family before sending a members-only reading',asyn
     else assert.equal(res.body.chapter.id,Number(chapter));
     return res.body;
   }
-  await check('112',401,false);await check('112',403);await check('1',404);
+  await check('112',401,false);await check('112',403);
+  for(const id of ['1','0','115','2.1','../112',['112']])await check(id,404);
   for(const status of ['active','trialing','past_due']){
     subscription={status,current_period_end:new Date(Date.now()+3600000).toISOString()};
     assert.equal((await check(undefined,200)).access,'allowed');
-    await check('112',200);await check('113',200);
+    await check('112',200);await check('113',200);await check('114',200);
   }
   subscription.current_period_end=new Date(0).toISOString();await check('113',403);
   subscription={status:'canceled'};await check('112',403);
