@@ -17,6 +17,13 @@ export function cleanProgress(raw,index){
  const s=raw.session;if(s&&Array.isArray(s.items)&&s.items.length>0&&s.items.length<=2&&s.items.every(v=>validRef(v,index))&&Number.isInteger(s.position)&&s.position>=0&&s.position<s.items.length&&Number.isInteger(s.step)&&s.step>=0&&s.step<4)next.session={items:s.items,position:s.position,step:s.step};
  return next;
 }
+// Keep the full saved history and project only the references eligible for a free lesson.
+export function practicePool(progress,index,discovery){
+ if(!discovery)return {state:progress,chapters:index};
+ const completed=Object.fromEntries(Object.entries(progress.completed).filter(([id])=>id.startsWith('1:')));
+ const lastRead=progress.lastRead.surah===1?progress.lastRead:{surah:1,verse:1};
+ return {state:{...progress,completed,lastRead},chapters:index.filter(chapter=>chapter.id===1)};
+}
 export function nextRef(progress,index){
  const order=[...STARTER.filter(id=>index.some(s=>s.id===id)),...index.map(s=>s.id).filter(id=>!STARTER.includes(id))];
  for(const surah of order){const c=index.find(s=>s.id===surah);for(let verse=1;verse<=c.count;verse++)if(!progress.completed[`${surah}:${verse}`])return{surah,verse}}

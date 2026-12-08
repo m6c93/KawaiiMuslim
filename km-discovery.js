@@ -26,7 +26,7 @@
         if(product) price.textContent = `À partir de ${product.price} / mois · Pour 1 enfant`;
       }).catch(()=>{});
     }
-    sheet.querySelector('#km-unlock-title').textContent=context==='letters'?'Bravo pour ces premières lettres !':context==='quran'?'Fais grandir ton jardin':'La découverte continue…';
+    sheet.querySelector('#km-unlock-title').textContent=context==='letters'?'Bravo pour ces premières lettres !':context==='quran'?'Lire les autres sourates en famille':'La découverte continue…';
     if(!sheet.open) sheet.showModal();
   }
   window.KMDiscovery = {openUnlock};
@@ -51,9 +51,9 @@
         const note=document.createElement('p');note.className='km-discovery-note';note.textContent='Sans compte · livres, coloriages et activités offerts';link.after(note);
       }
     }
-    if(!guest)return;
+    if(!guest || /^\/applications\/coran(?:\/|$)/.test(location.pathname))return;
     sessionStorage.setItem('km-guest-mode','1');
-    for(const [selector,label] of [['.coran .badge','3 sourates offertes'],['.arabic .badge','3 lettres offertes']]){const badge=document.querySelector(selector);if(badge)badge.textContent=label;}
+    for(const [selector,label] of [['.coran .badge','Al-Fâtiha offerte'],['.arabic .badge','3 lettres offertes']]){const badge=document.querySelector(selector);if(badge)badge.textContent=label;}
     document.addEventListener('click',e=>{
       const link=e.target.closest('a[href]');if(!link)return;
       const u=new URL(link.href,location.href);if(u.origin!==location.origin)return;

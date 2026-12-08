@@ -2,17 +2,15 @@
 // Same public Supabase project as km-config.js. All database reads use the family's own token.
 const project = 'https://pasgxojzybmvbjhuokkk.supabase.co';
 const publicKey = 'sb_publishable_JfiHxlqfI8pXr4Emho4vOw_QBePfSHm';
-const chapters = {
-  112: require('../applications/coran/data/112.json'),
-  113: require('../applications/coran/data/113.json')
-};
+const {readFile}=require('node:fs/promises');
+const {join}=require('node:path');
 module.exports = async function mimiFamily(req,res) {
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('Vary','Authorization');
   const reply=(status,access)=>res.status(status).json({access});
   if(req.method!=='GET') return reply(405,'unavailable');
   const chapter=req.query?.chapter;
-  if(chapter!==undefined && (typeof chapter!=='string' || !Object.hasOwn(chapters,chapter))) return reply(404,'unavailable');
+  if(chapter!==undefined && (typeof chapter!=='string' || !/^[1-9]\d{0,2}$/.test(chapter) || Number(chapter)<2 || Number(chapter)>114)) return reply(404,'unavailable');
   const token=req.headers.authorization;
   if(typeof token!=='string' || !/^Bearer [\w.-]{1,8192}$/.test(token)) return reply(401,'signin');
   try {
@@ -34,6 +32,8 @@ module.exports = async function mimiFamily(req,res) {
     const member=['active','trialing','past_due'].includes(family?.status) &&
       (!family.current_period_end || Date.parse(family.current_period_end)>Date.now());
     if(profile?.is_active!==true || (!member && !staff)) return reply(403,'subscribe');
-    return res.status(200).json(chapter ? {access:'allowed',chapter:chapters[chapter]} : {access:'allowed'});
+    if(chapter===undefined)return reply(200,'allowed');
+    const data=await readFile(join(__dirname,'../applications/coran/data',chapter+'.json'),'utf8');
+    return res.status(200).json({access:'allowed',chapter:JSON.parse(data)});
   } catch { return reply(503,'unavailable'); }
 };
