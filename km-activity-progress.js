@@ -34,7 +34,7 @@
     logicalKey(key) {return prefix && key?.startsWith(prefix) ? key.slice(prefix.length) : null;},
     keys() {const keys=[];if(prefix && isCurrent())for(let i=0;i<localStorage.length;i++){const k=this.logicalKey(localStorage.key(i));if(k)keys.push(k);}return keys;}
   };
-  const appNames = {'salah':'Kawaii Salat','aya-chansons':'Aya chante l’arabe','lis-arabe':'Kawaii Lis l’Arabe','mimi':'Mimi Fly','coran':'Mon Coran'};
+  const appNames = {'kawaii-muslim-story':'Kawaii Muslim Story','salah':'Kawaii Salat','aya-chansons':'Aya chante l’arabe','lis-arabe':'Kawaii Lis l’Arabe','mimi':'Mimi Fly','coran':'Mon Coran'};
   function activityFor(href, title) {
     let u;
     try { u = new URL(href, location.href); } catch { return null; }

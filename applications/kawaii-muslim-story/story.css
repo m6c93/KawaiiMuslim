@@ -1,0 +1,30 @@
+:root{color-scheme:light;--ink:#463731;--muted:#715c53;--rose:#9e3f56;--stroke:#decfc1;--paper:#fcf8f2}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.55 ui-rounded,"Avenir Next","Trebuchet MS",sans-serif}
+.masthead{border-bottom:1px solid var(--stroke);background:#fffaf6;padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.masthead-inner{max-width:1070px;margin:auto;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.back{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#604b44;font-size:.92rem;text-decoration:none}
+.back span{font:1.75rem/1 Georgia,serif}
+.wordmark{font:700 clamp(1.05rem,3vw,1.48rem)/1.15 Georgia,serif;letter-spacing:-.03em}.wordmark i{color:var(--rose);font-weight:500}
+main{width:min(1060px,100%);margin:0 auto;padding:clamp(38px,7vw,100px) clamp(20px,4vw,48px) max(56px,env(safe-area-inset-bottom))}
+article{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(28px,5vw,74px)}
+.cover-stage{position:relative;padding:14px 5px 16px}
+.book-cover{position:relative;isolation:isolate;border:1px solid #c78d85;border-left:9px solid #b46570;background:#f1d4c7;padding:7px 7px 7px 4px;border-radius:4px 14px 14px 4px;box-shadow:0 3px #f4e3d3,0 5px #caa990,0 7px #f2dfcc,0 8px #cbb09a,0 16px 21px -12px #75574666;transform:rotate(-2deg)}
+.book-cover img{display:block;width:100%;height:auto;border-radius:1px 8px 8px 1px}
+.series{text-transform:uppercase;letter-spacing:.13em;font-weight:700;color:var(--rose);font-size:.77rem;margin:0 0 11px}
+h1{font:700 clamp(2.4rem,4.7vw,4.5rem)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.055em;text-wrap:balance;margin:0;color:#45362f}
+.summary{font-size:clamp(1rem,1.6vw,1.12rem);line-height:1.55;color:var(--muted);max-width:39ch;margin:17px 0 23px}
+audio{max-width:100%}button,input,summary{font:inherit}
+.play{border:0;border-radius:28px;padding:13px 25px;min-height:50px;display:inline-flex;align-items:center;gap:12px;background:var(--rose);color:white;font-weight:700;cursor:pointer}
+.play:hover{background:#893348}.play-icon{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid currentColor}.play[data-playing] .play-icon{width:12px;height:15px;border:0;border-left:4px solid currentColor;border-right:4px solid currentColor}
+.seek-row{display:flex;align-items:center;gap:10px;margin-top:12px;max-width:390px;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.seek-row input{min-width:0;flex:1;accent-color:var(--rose);height:34px;margin:0;cursor:pointer}
+#message{font-size:.92rem;color:#87324b}
+.transcript{grid-column:1/-1;width:100%;border-block:1px solid var(--stroke)}
+summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:700;min-height:66px;list-style:none}summary::-webkit-details-marker{display:none}.expand{margin-left:auto;font-size:1.5rem;color:var(--rose);font-weight:400}.transcript[open] .expand{transform:rotate(45deg)}
+.book-icon{position:relative;display:inline-block;width:25px;height:16px}.book-icon:before,.book-icon:after{position:absolute;content:"";top:0;width:10px;height:13px;border:1.6px solid var(--rose);border-radius:2px 3px 1px 2px}.book-icon:before{left:1px;transform:skewY(9deg)}.book-icon:after{right:1px;transform:skewY(-9deg)}
+.pages{max-width:62ch;margin:12px auto 42px;font:1.12rem/1.78 Georgia,serif}.pages p{margin:0 0 1.15em}.pages .dialogue{padding-left:12px;border-left:2px solid #e6babd}
+:focus-visible{outline:3px solid #74485f;outline-offset:3px}
+@media(max-width:720px){.masthead-inner{min-height:55px}main{max-width:550px;padding-top:22px}article{grid-template-columns:1fr;gap:19px}.cover-stage{padding:9px 10px 12px}.book-cover{transform:rotate(-1.5deg)}.episode{padding:0 2px}h1{font-size:clamp(2.1rem,8vw,3rem)}.series{margin-bottom:7px}.summary{margin:11px 0 16px;max-width:none}.seek-row{max-width:none}.transcript{margin-top:4px}summary{min-height:56px}}
+@media(max-height:520px) and (orientation:landscape) and (min-width:550px){main{max-width:980px;padding:22px 30px}article{grid-template-columns:1fr 1fr;gap:20px}.masthead-inner{min-height:44px}.summary{margin:8px 0}h1{font-size:2rem}.seek-row{margin-top:2px}}
