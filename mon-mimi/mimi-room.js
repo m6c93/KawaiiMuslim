@@ -127,7 +127,10 @@ const MimiRoom = (() => {
     playButton.setAttribute('aria-label',completed?'Rejouer aux bulles':'Jouer aux bulles');
     playButton.onclick=startPlay;
     const links=make('div',{class:'mimi-room-links'});
-    links.append(MimiGarden.card(),playButton,MimiAlbum.card());
+    const mail=make('button',{type:'button',id:'mimi-mail-link','aria-label':'Ouvrir le courrier d’Aya'});
+    mail.append(icon('letter'),document.createTextNode('Courrier'));
+    mail.onclick=()=>openSection('letter');
+    links.append(MimiGarden.card(),playButton,mail,MimiAlbum.card());
     panel.append(cards,links);
     // drawPanel's document fragment has already been attached.
     refreshNeeds();
@@ -183,10 +186,12 @@ const MimiRoom = (() => {
   }
   function updateObjects() {
     const shown=section==='home' && !round;
+    get('mimi-mail-envelope').hidden=!shown;
     document.querySelectorAll('.mimi-room-object').forEach(b=>b.hidden=!shown);
   }
   function leave() { if(round)stopPlay();completed=false; }
   function bind() {
+    get('mimi-mail-envelope').onclick=()=>openSection('letter');
     const action=get('mimi-room-action');
     action.onclick=()=>act(action.dataset.destination);
     document.addEventListener('mimi-garden-change',()=>refreshNeeds({speak:true}));

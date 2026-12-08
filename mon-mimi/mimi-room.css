@@ -114,3 +114,13 @@
 }
 .mimi-room-links .garden-arrow,.mimi-room-links .mimi-album-entry>span:last-child{display:none}
 .mimi-room-links .mimi-album-entry{background:#fff7ed;border:1px solid #e4d1bf}
+#mimi-mail-envelope{
+  position:absolute;z-index:3;left:4%;top:3%;width:clamp(44px,12%,66px);height:clamp(44px,18%,58px);
+  display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;
+}
+#mimi-mail-envelope[hidden]{display:none}
+#mimi-mail-envelope canvas{width:83%;height:auto;transform:rotate(-8deg);filter:drop-shadow(0 2px 0 #84626c65)}
+#mimi-mail-envelope:hover canvas,#mimi-mail-envelope:focus-visible canvas{transform:rotate(-4deg) translateY(-2px)}
+.mimi-room-links{grid-template-columns:repeat(4,minmax(0,1fr))}
+#mimi-mail-link{background:#fff0ee;border:1px solid #e0babe}
+@media(max-width:350px){.mimi-room-links button{font-size:12px}.mimi-room-links{gap:4px}}
