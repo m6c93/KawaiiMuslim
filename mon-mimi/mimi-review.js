@@ -3,9 +3,9 @@
   'use strict';
   const base = '/applications/coran/';
   const chapters = new Map([
+    [1, {name:'Al-Fâtiha', count:7}],
     [112, {name:'Al-Ikhlâs', count:4}],
-    [113, {name:'Al-Falaq', count:5}],
-    [1, {name:'Al-Fâtiha', count:7}]
+    [113, {name:'Al-Falaq', count:5}]
   ]);
   let active = null;
   let library = null;
@@ -63,6 +63,9 @@
     if (active!==session || !chapters.has(id)) return;
     stopPlayer(session);
     session.abort?.abort();
+    if(id!==1 && !MimiFamily.allowed()){
+      session.chapterId=id;session.view='locked';render(session,true);return;
+    }
     const controller=new AbortController();
     session.abort=controller;
     session.view='loading';
@@ -75,7 +78,7 @@
     try {
       const [helpers, data]=await Promise.all([
         moduleFiles(),
-        fetch(base+'data/'+id+'.json',{credentials:'same-origin',signal:controller.signal}).then(response=>{
+        id!==1 ? MimiFamily.readChapter(id,controller.signal) : fetch(base+'data/'+id+'.json',{credentials:'same-origin',signal:controller.signal}).then(response=>{
           if (!response.ok) throw Error('chapter unavailable');
           return response.json();
         })
@@ -99,7 +102,7 @@
       render(session,true);
     } catch {
       if (active!==session || session.abort!==controller) return;
-      session.view='error'; render(session);
+      session.view=id!==1 && !MimiFamily.allowed()?'locked':'error'; render(session);
     }
   }
   function listen(session) {
@@ -184,8 +187,17 @@
         const pick=button('', 'pick',()=>begin(session,id));
         pick.dataset.reviewChapter=String(id);pick.classList.add('rv-chapter');
         pick.append(element('strong',chapter.name),element('span',chapter.count+' versets'));
+        if(id!==1 && !MimiFamily.allowed()){
+          pick.classList.add('rv-locked');pick.append(MimiFamily.lock());
+          pick.setAttribute('aria-label',chapter.name+', '+chapter.count+' versets, avec l’abonnement famille');
+        }
         group.append(pick);
       }
+    } else if (session.view==='locked') {
+      const title=element('h3',chapters.get(session.chapterId).name,'rv-title');title.tabIndex=-1;
+      group.append(title,element('p','Cette lecture avec Mimi fait partie de l’abonnement famille.','rv-intro'),
+        button('Lire Al-Fâtiha','free',()=>begin(session,1),true),MimiFamily.parentAction());
+      if(focusHeading)title.focus({preventScroll:true});
     } else if (session.view==='loading') {
       const wait=element('p','Mimi ouvre la sourate…','rv-intro');wait.setAttribute('role','status');group.append(wait);
     } else if (session.view==='error') {
@@ -233,6 +245,17 @@
       const onExit=session.callbacks.onExit;leave();onExit?.();
     },session.view==='finished'));
   }
+  document.addEventListener('mimi-family-change',()=>{
+    const s=active;
+    if(!s)return;
+    if(s.view==='choose' || s.view==='locked'){
+      if(s.view==='locked' && MimiFamily.allowed())s.view='choose';
+      render(s);return;
+    }
+    if(s.chapterId!==1 && !MimiFamily.allowed()){
+      s.abort?.abort();s.abort=null;stopPlayer(s);s.chapter=null;s.view='locked';render(s,true);
+    }
+  });
   function hush() {
     if (active?.view==='verse' && active.player && !['idle','ended','error','paused'].includes(active.audioState)) {
       active.player.toggle();

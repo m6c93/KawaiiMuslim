@@ -23,3 +23,4 @@
 .rv-meaning {border-top:1px dotted #dbc8ba;margin-top:8px;padding-top:4px}
 .rv-actions {display:flex;flex-wrap:wrap;gap:7px}.rv-actions .rv-button {flex:1 1 125px}
 .rv-source a {color:#755067}
+.rv-locked{background:#f7f0ed}.rv-chapter strong{margin-right:auto}.rv-chapter .lock-glyph{flex:none}

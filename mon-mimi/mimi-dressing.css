@@ -29,3 +29,10 @@
 .dress-remove canvas{display:none}
 @media(max-width:410px){.dress-colors{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .dress-object-title:focus{outline:none}
+.dress-sakura-card{display:grid;grid-template-columns:76px 1fr auto;grid-template-rows:auto auto;align-items:center;gap:0 10px;width:100%;margin-top:12px;padding:6px 10px 6px 6px;text-align:left;background:#fff2ef;border:1px solid #dcbdc5;border-radius:12px;color:#68435a;font:inherit;font-weight:850}
+.dress-sakura-card img{grid-row:span 2;width:76px;height:49px;object-fit:cover;border-radius:7px;image-rendering:pixelated}
+.dress-sakura-card small{grid-column:2;font-weight:650;font-size:.81rem}
+.dress-sakura-card .lock-glyph,.rv-locked .lock-glyph{width:20px;height:20px;image-rendering:pixelated}
+.sakura-preview{display:block;width:100%;max-width:380px;height:auto;margin:8px 0;border-radius:12px;image-rendering:pixelated}
+.sakura-note{margin:8px 0 12px;color:#744f61;font-size:.92rem}
+.mimi-parent-link{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}

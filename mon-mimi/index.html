@@ -13,8 +13,8 @@
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition:none!important}}
 .brand{text-decoration:none;color:var(--ink);min-height:44px}.brand:hover,.brand:focus-visible{color:var(--rose)}.brand:focus-visible{outline:3px solid #337991;outline-offset:3px}.return-glyph{font:800 26px/1 Nunito,sans-serif}.top{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}.mimi-wake{margin-bottom:10px}
 </style>
-<link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=dressing3">
-<link rel="stylesheet" href="mimi-food.css?v=besoins1"><link rel="stylesheet" href="mimi-review.css"><link rel="stylesheet" href="mimi-garden.css?v=dressing2"><link rel="stylesheet" href="mimi-album.css"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=besoins1"></head>
+<link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=sakura1">
+<link rel="stylesheet" href="mimi-food.css?v=besoins1"><link rel="stylesheet" href="mimi-review.css?v=sakura1"><link rel="stylesheet" href="mimi-garden.css?v=dressing2"><link rel="stylesheet" href="mimi-album.css"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=besoins1"></head>
 <body><main id="app">
 <header class="top"><a class="brand" id="kmHome" href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
 <h1 class="title">Mon Mimi</h1>
@@ -27,10 +27,12 @@
 <div class="bubble-wrap"><div class="speech"><span class="avatar"><canvas class="pixel" data-icon="heart" width="16" height="16" aria-hidden="true"></canvas></span><div><span class="speaker">Mimi</span><p class="say" id="say" aria-live="polite"></p><div id="mimi-call-controls"></div><button id="mimi-room-action" type="button" class="choice primary" hidden></button></div></div></div></section>
 <nav class="tabs" aria-label="Activités de Mimi" id="activities"></nav></div>
 <section class="right" aria-label="Activité choisie"><div class="panel" id="panel"></div></section></div></main>
+<script defer src="/km-config.js"></script><script defer src="/km-auth.js?v=parent-access-2"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mimi-auth-ready'))"></script>
 <script src="/km-activity-progress.js"></script>
 <script src="mimi-progress.js"></script>
 <script src="mimi-state.js"></script>
-<script src="mimi-finishes.js?v=dressing2"></script>
+<script src="mimi-finishes.js?v=sakura1"></script>
 <script src="mimi-clock.js"></script>
 <script src="mimi-time.js"></script>
 <script>
@@ -98,6 +100,11 @@ function newlyUnlockedAt(count){return gifts.filter(item=>item.level===count).ma
 const dressingDefaults=Object.fromEntries(Object.entries(dressingGroups).map(([key,g])=>[key,g.items[0][0]]));
 const defaults={...dressingDefaults,sound:false};
 const prefs={...defaults};
+let wornSakura=new Set();
+function visibleStyle(key){
+  return Object.hasOwn(MimiFinishes.sakura,key) && ((section==='dress' && MimiDressing.trying()) ||
+    (MimiFamily.allowed() && wornSakura.has(key))) ? MimiFinishes.sakuraId : prefs[key];
+}
 const dressingStorage='kmw.monmimi.dressing.v1';
 let dressingSpace='mimi';
 let dressingElement=null;
@@ -107,6 +114,7 @@ function dressingCount(){
 function restoreDressing(){
   let stored={};
   try {stored=JSON.parse(mimiStorage.getItem(dressingStorage)||'null')||{}} catch {}
+  wornSakura=new Set(Array.isArray(stored.sakura)?stored.sakura.filter(key=>Object.hasOwn(MimiFinishes.sakura,key)):[]);
   const count=dressingCount();
   for(const [key,group] of Object.entries(dressingGroups)){
     const selected=group.items.find(([id,,,level])=>id===stored[key] && level<=count);
@@ -118,6 +126,10 @@ function restoreDressing(){
 function save(key){
   try{
     const previous=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}');
+    if(Object.hasOwn(MimiFinishes.sakura,key) && Array.isArray(previous.sakura)){
+      previous.sakura=previous.sakura.filter(part=>part!==key);
+      wornSakura=new Set(previous.sakura);
+    }
     mimiStorage.setItem(dressingStorage,JSON.stringify({...previous,[key]:prefs[key]}));
     return true;
   }catch{return false;}
@@ -276,6 +288,11 @@ function drawMimiCrest(ctx,poseName,id){
     applyBirdTint(rgba,k,ramp,.88);
   }
   ctx.putImageData(img,x,y);
+  if(id===MimiFinishes.sakuraId){
+    const flower={rows:['..ww.ww..','.wppwppw.','.wpppppw.','wwppyppww','wppyyyppw','.wpppppw.','..wpwpw..','...w.w...'],
+      colors:{w:'#fff3df',p:'#e49cb2',y:'#d8a05f'}};
+    drawStylePixels(ctx,[flower.rows,flower.colors],x+w*.43,y+h*.42,3);
+  }
 }
 
 const decodedBirdMasks = new Map();
@@ -317,7 +334,7 @@ function applyBirdTint(rgba, offset, ramp, strength) {
 async function drawSprite() {
   const ticket = ++repaintId;
   const poseName = assets[pose] ? pose : 'welcome', data = assets[poseName];
-  const scarf = MimiFinishes.get(prefs.scarf)?.ramp || fabricRamps[prefs.scarf];
+  const scarf = MimiFinishes.get(visibleStyle('scarf'))?.ramp || fabricRamps[prefs.scarf];
   const plumage=MimiFinishes.get(prefs.plumage);
   const feathers=plumage ? [plumage.ramp,plumage.ramp,plumage.ramp] : featherRamps[prefs.plumage];
   const pillow = poseName === 'sleepy' ? (MimiFinishes.get(prefs.pillow)?.ramp || fabricRamps[prefs.pillow]) : null;
@@ -342,7 +359,7 @@ async function drawSprite() {
     }
     ctx.putImageData(pixels, 0, 0);
   }
-  drawMimiCrest(ctx,poseName,prefs.crest);
+  drawMimiCrest(ctx,poseName,visibleStyle('crest'));
   drawMimiBag(ctx,poseName,prefs.satchel);
   drawMimiRibbons(ctx,poseName,prefs.ribbons);
   drawBrooch(ctx, poseName, prefs.accessory);
@@ -352,7 +369,7 @@ async function drawSprite() {
 function drawRoom(){
 const ctx=get('room').getContext('2d');ctx.imageSmoothingEnabled=false;
 const sky=(section==='home'||section==='sleep')&&MimiBedtime.asleep()?'nuit':prefs.sky;
-const finish=key=>MimiFinishes.get(prefs[key]);
+const finish=key=>MimiFinishes.get(visibleStyle(key));
 const skyTone=MimiFinishes.get(sky);
 const themes={matin:['#f9dfcf','#f3d0c0','#a8d7dc','#d2eef0','#b3cfa9','#c9debd','#ffeec1'],soir:['#f5d6cd','#edc4bf','#e3a9aa','#f9cac0','#b8a6ac','#c6bdab','#ffe4a0'],nuit:['#e2cedf','#d4c0d3','#686b93','#8c8bb4','#8d99a0','#a5abb2','#f5e1a4']};
 const [dayWall,dayMark,top,cloud,hill,hill2,light]=skyTone ? ['#f9dfcf','#f3d0c0',skyTone.color,skyTone.light,'#a4ba9e','#c3cfb2','#ffe8ac'] : themes[sky],
@@ -447,6 +464,12 @@ poly([[20,14],[32,14],[31,29],[29,40],[25,53],[22,56],[24,70],[26,81],[26,90],[2
 poly([[87,14],[101,14],[102,92],[91,92],[92,79],[96,58],[92,47],[88,30]],drapeEdge);
 poly([[89,14],[100,14],[100,90],[94,90],[94,83],[98,58],[94,45]],rightDrape);r(96,15,2,26,rightLight);r(94,57,7,3,'#e7bd77');
 if((section==='home'||section==='sleep')&&MimiBedtime.asleep()){r(20,14,39,81,closed);r(62,14,39,81,closed);for(const x of [22,30,39,48,64,73,82,91]){r(x,15,3,79,fold);r(x+3,15,1,78,foldLight)}r(20,91,39,3,hem);r(62,91,39,3,hem)}
+if(visibleStyle('curtain')===MimiFinishes.sakuraId){
+  const closedNow=(section==='home'||section==='sleep')&&MimiBedtime.asleep();
+  for(const [x,y] of [[24,25],[22,43],[24,75],[95,25],[98,45],[97,76],...(closedNow?[[37,42],[48,70],[74,28],[84,58]]:[])]){
+    r(x-1,y,3,1,'#fff0e4');r(x,y-1,1,3,'#fff0e4');r(x,y,1,1,'#b97866');
+  }
+}
 const weave=MimiFinishes.curtainPatterns[prefs.curtain];
 if(weave){
   const closedCurtains=(section==='home'||section==='sleep')&&MimiBedtime.asleep();
@@ -550,7 +573,7 @@ function drawTabs(){
 function openSection(key){
   const previous=section;
   if(section==='home') MimiRoomPrayer.clear();
-  if(section==='dress' && key!=='dress') dressingElement=null;
+  if(section==='dress' && key!=='dress'){MimiDressing.leave();dressingElement=null;}
   if(section==='review') MimiReview.leave();
   if(section==='snack') MimiFood.leave();
   if(section==='home') MimiRoom.leave();
@@ -766,13 +789,17 @@ function drawPanel(){
 function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(notes);drawPanel()}
 
 </script>
-<script src="mimi-bedtime.js?v=besoins1"></script><script src="mimi-prayer-ui.js?v=dressing2"></script>
+<script src="mimi-bedtime.js?v=besoins1"></script><script src="mimi-family.js?v=sakura1"></script><script src="mimi-prayer-ui.js?v=dressing2"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=besoins1"></script><script src="mimi-food.js?v=besoins1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=coran1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=besoins1"></script><script src="mimi-album.js?v=besoins1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=dressing3"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js"></script><script src="mimi-room.js?v=besoins1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=sakura1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=besoins1"></script><script src="mimi-album.js?v=besoins1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js"></script><script src="mimi-room.js?v=besoins1"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 if(location.hash==='#houppe')MimiDressing.open('mimi','crest');
 else if(location.hash==='#personnaliser')MimiDressing.open('room');
 else openSection('home');
+document.addEventListener('mimi-family-change',()=>{
+  drawSprite();drawRoom();
+  if(section==='dress')MimiDressing.updateAccess();
+});
 window.addEventListener('storage',event=>{
   if(event.key!==null && mimiLogicalKey(event.key)!==dressingStorage)return;
   restoreDressing();soundUI();drawSprite();drawRoom();
