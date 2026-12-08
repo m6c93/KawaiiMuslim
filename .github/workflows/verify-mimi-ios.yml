@@ -1,0 +1,19 @@
+name: Vérification du module iOS de Mimi
+on:
+  push:
+    branches:
+      - atelier/verification-ios-rappels-mimi
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier avec le SDK du simulateur iOS
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 5 \
+            -target arm64-apple-ios15.0-simulator \
+            -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            native-integration/MimiPrayerReminders.swift
