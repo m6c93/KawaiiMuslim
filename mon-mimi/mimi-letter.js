@@ -23,7 +23,10 @@
       const first=cleanPhoto(raw?.first);
       const stage=raw?.stage === 'picnic' && first ? 'picnic' :
         raw?.stage === 'packing' ? 'packing' : 'sealed';
-      return {stage,basket:cleanBasket(raw?.basket),first,latest:first ? cleanPhoto(raw?.latest) : null};
+      const latest=first ? cleanPhoto(raw?.latest) : null;
+      const shared=Object.keys(fruits).filter(id=>first && (first.basket.includes(id) ||
+        latest?.basket.includes(id) || (Array.isArray(raw?.shared) && raw.shared.includes(id))));
+      return {stage,basket:cleanBasket(raw?.basket),first,latest,shared};
     }
     function summary() {
       const {stage,basket,first}=read();
@@ -43,6 +46,7 @@
         } else if (action==='finish' && state.stage==='packing' && state.basket.length===2 &&
             value && value.basket?.join('|')===state.basket.join('|') && imageURL(value.mimi)) {
           const photo={at:now(),mimi:value.mimi,basket:[...state.basket]};
+          state.shared=[...new Set([...state.shared,...photo.basket])];
           if (!state.first) {state.first=photo;kind='first';}
           else state.latest=photo;
           state.stage='picnic';
@@ -57,7 +61,7 @@
       const state=read();
       return firstOnly ? state.first : state.latest || state.first;
     }
-    return {summary,change,photo};
+    return {summary,change,photo,sharedFruit:id=>read().shared.includes(id)};
   }
   if (typeof module!=='undefined' && module.exports) module.exports={createLetter};
   if (typeof document==='undefined') return;
@@ -171,7 +175,7 @@
     if((e.key===null || mimiLogicalKey(e.key)===key) && live?.host.isConnected) live.draw();
   });
   world.MimiLetter=Object.freeze({
-    mount,summary:model.summary,
+    mount,summary:model.summary,sharedFruit:model.sharedFruit,
     memoryPhoto:()=>photoFigure(model.photo(true))
   });
 })(globalThis);
