@@ -41,6 +41,16 @@
     const [d,m,l]=seeds[id].petals;
     pixels(ctx,plants[id],x,y,{d,m,l,y:'#ce914b',...leaf});
   }
+  function sprig(id) {
+    const canvas=el('canvas','garden-pixel');
+    canvas.width=16;canvas.height=22;canvas.setAttribute('aria-hidden','true');
+    const ctx=canvas.getContext('2d');
+    if(ctx){
+      pixels(ctx,['....og....','....og....','oh..og....','.oh.og....','..ogog..go','...oog.ggo','....ogogo.','....ogg...','....og....','....og....'],3,9,leaf);
+      flower(ctx,id,3,2);
+    }
+    return canvas;
+  }
   function art(id,stage) {
     const canvas=el('canvas','garden-pixel');canvas.width=30;canvas.height=34;canvas.setAttribute('aria-hidden','true');
     const ctx=canvas.getContext('2d');if(!ctx)return canvas;
@@ -328,5 +338,5 @@
   window.addEventListener('pageshow',refresh);
   setInterval(()=>{if(screen?.isConnected || document.getElementById('mimi-garden-link'))refresh();},60000);
   function pot() {const s=model.summary();return art(s.color,s.stage);}
-  world.MimiGarden={summary:model.summary,collection:model.collection,bouquetArt,card,mount,greeting,pot};
+  world.MimiGarden={summary:model.summary,collection:model.collection,bouquetArt,card,mount,greeting,pot,sprig};
 })(globalThis);

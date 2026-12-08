@@ -68,7 +68,12 @@
   white-space:nowrap;line-height:1.2;color:#684455;background:#fffbf2;
   border:1.5px solid #aa7e89;border-radius:17px;box-shadow:0 2px 0 #80566332;
 }
-.view[data-intent="snack"] > #mimi-room-action{left:47%}
+.view[data-intent="snack"] > #mimi-room-action{left:40%}
+.view[data-intent="review"] > #mimi-room-action{left:61%}
+.view[data-intent="sleep"] > #mimi-room-action{left:67%}
+.view[data-intent="gift"] > #mimi-room-action{left:50%}
+.view[data-intent="hello"] > #mimi-room-action{left:51%;width:max-content;max-width:62%;white-space:normal;text-align:center}
+.view[data-intent="hello"] > #mimi-room-action .pixel{flex:none}
 .view > #mimi-room-action::after{
   content:'';position:absolute;left:calc(50% - 5px);bottom:-6px;width:9px;height:9px;
   background:#fffbf2;border-right:1.5px solid #aa7e89;border-bottom:1.5px solid #aa7e89;transform:rotate(45deg);
@@ -80,8 +85,30 @@
 
 .mimi-room-object.room-pillow{left:77%;bottom:8%;width:15%;height:23%}
 .room-pillow canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-.view[data-intent="snack"] .bird{left:27%}
-.view[data-intent="review"] .bird,.view[data-intent="sleep"] .bird{left:33%}
+.view[data-intent="snack"] .bird{left:20%}
+.view[data-intent="snack"] #sprite{transform:rotate(-7deg)}
+.view[data-intent="review"] .bird{left:41%}
+.view[data-intent="review"] #sprite{transform:scaleX(-1) rotate(-5deg)}
+.view[data-intent="sleep"] .bird{left:47%;bottom:13%}
+#mimi-flower-gift{display:none;position:absolute;z-index:3;left:40%;bottom:33%;transform:translateX(-50%);width:12%;min-width:44px;height:24%;min-height:44px;border:0;border-radius:12px;padding:2px;background:transparent}
+.view[data-intent="gift"] > #mimi-flower-gift{display:grid;place-items:center}
+#mimi-flower-gift canvas,#mimi-bed-flower canvas{height:100%;width:100%;object-fit:contain;image-rendering:pixelated}
+#mimi-flower-gift canvas{transform:rotate(-13deg);filter:drop-shadow(0 1px 0 #fff6ec)}
+#mimi-room-action .garden-pixel{width:20px;height:25px;object-fit:contain}
+#mimi-bed-flower{pointer-events:none;position:absolute;z-index:2;left:86%;bottom:10%;width:8%;height:17%;transform:rotate(12deg)}
+#mimi-tasted-fruit{position:absolute;left:22%;bottom:34%;width:25%;height:25%;image-rendering:pixelated;pointer-events:none}
+#bird[data-nestle]::after{content:'♥';position:absolute;right:5%;top:12%;color:#b85b78;font-size:clamp(16px,3vw,26px);pointer-events:none}
+#bird[data-nestle="home"]::after{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  #bird[data-meal="peck"] #sprite{transform-origin:42% 84%;animation:mimi-peck .55s ease-in-out}
+  #bird[data-meal="wings"] #sprite{animation:mimi-flutter .6s ease-out}
+  #bird[data-nestle] #sprite{animation:mimi-nestle 1.1s ease-in-out;transform-origin:50% 88%}
+  #bird[data-nestle="home"]::after{animation:mimi-soft-heart 1.4s ease-out}
+}
+@keyframes mimi-peck{30%,70%{transform:translate(-3%,4%) rotate(-12deg)}50%{transform:rotate(-3deg)}}
+@keyframes mimi-flutter{30%{transform:translateY(-5%) rotate(3deg)}65%{transform:translateY(-2%) rotate(-2deg)}}
+@keyframes mimi-nestle{50%{transform:translateY(4%) scale(1.05) rotate(-6deg)}}
+@keyframes mimi-soft-heart{0%,55%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
 .mimi-need-card.is-low .need-track,.mimi-appetite.is-low .mimi-food-gauge{
   background:#f7d8d5;outline:1px solid #bf706e;outline-offset:0;
 }

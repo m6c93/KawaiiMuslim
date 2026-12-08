@@ -7,11 +7,29 @@
   const MEAL_KEY = 'care.appetite.v1';
   const FIRST_VISIT_KEY = 'care.first-visit.v1';
   const REVIEW_KEY = 'care.recitation.v1';
+  const FLOWER_KEY = 'care.keepsake-flower.v1';
   const foods = Object.freeze({
     fraise: {name: 'Fraise', article: 'la fraise', reduction: 36},
     poire: {name: 'Poire', article: 'la poire', reduction: 48},
     myrtilles: {name: 'Myrtilles', article: 'les myrtilles', reduction: 26}
   });
+
+  function localDay(time) {
+    const date=new Date(time);
+    return date.getFullYear()*10000 + (date.getMonth()+1)*100 + date.getDate();
+  }
+  function fruitDays(meal, id) {
+    const count=meal.tastes?.[id]?.days;
+    return Number.isSafeInteger(count) && count>0 ? count : 0;
+  }
+  function favorite(meal) {
+    let best=null, days=1;
+    for (const id of Object.keys(foods)) {
+      const count=fruitDays(meal,id);
+      if (count>days) {best=id;days=count;}
+    }
+    return best;
+  }
 
   function createMimiCare({storage, now = Date.now, locks, scope = '', active = () => true, changed = () => {}}) {
     const fallback = new Map();
@@ -56,6 +74,7 @@
       const wantsQuran = review <= LOW_LEVEL;
       return {
         hunger, fullness, bellyLow: fullness <= LOW_LEVEL, wantsFood: hunger >= 28, mealTurn: meal.turn,
+        favoriteFruit: favorite(meal),
         hungerLabel: hunger < 28 ? 'Rassasiée' : hunger < 55 ? 'Un petit creux' : 'J’ai faim',
         review, wantsQuran,
         reviewDue: elapsed >= REVIEW_INTERVAL,
@@ -74,9 +93,14 @@
         if (meal.turn !== expectedTurn) return {status: 'changed'};
         if (hunger < 28) return {status: 'full'};
         const nextHunger = Math.max(0, hunger - foods[foodId].reduction);
-        if (!write(MEAL_KEY, {hunger: nextHunger, at: Math.max(meal.at, time), turn: meal.turn + 1})) return {status: 'unavailable'};
+        const today=localDay(time), history=meal.tastes?.[foodId];
+        const lastDay=Number.isSafeInteger(history?.lastDay) ? history.lastDay : 0;
+        const newDay=today>lastDay;
+        const remembers=newDay && favorite(meal)===foodId;
+        const tastes={...meal.tastes,[foodId]:{days:fruitDays(meal,foodId)+Number(newDay),lastDay:Math.max(lastDay,today)}};
+        if (!write(MEAL_KEY, {hunger: nextHunger, at: Math.max(meal.at, time), turn: meal.turn + 1,tastes})) return {status: 'unavailable'};
         changed('meal');
-        return {status: 'fed', state: state()};
+        return {status: 'fed', state: state(), remembers};
       });
     }
     function completeReview(chapterId) {
@@ -90,7 +114,14 @@
         return {status: 'reviewed', state: state()};
       });
     }
-    return {state, feed, completeReview, foods};
+    function keepFlower(id) {
+      return mutually(FLOWER_KEY,()=>{
+        if(!active())return false;
+        const saved=read(FLOWER_KEY);
+        return saved ? saved===id : write(FLOWER_KEY,id);
+      });
+    }
+    return {state, feed, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {createMimiCare};
   if (typeof document === 'undefined') return;
@@ -101,6 +132,6 @@
   });
   window.addEventListener('storage', event => {
     const key = mimiLogicalKey(event.key);
-    if (event.key === null || key === MEAL_KEY || key === REVIEW_KEY) signal('sync');
+    if (event.key === null || key === MEAL_KEY || key === REVIEW_KEY || key === FLOWER_KEY) signal('sync');
   });
 })(globalThis);

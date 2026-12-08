@@ -129,6 +129,10 @@
       if (result?.status==='unavailable') throw Error('save unavailable');
       if (result?.status==='reviewed' && active===session) {
         session.saved=true;
+        if(session.chapter.id===1){
+          session.callbacks.onMood?.('J’aime bien quand on lit ensemble.','gentle');
+          document.getElementById('bird').dataset.nestle='reading';
+        }
         render(session);
       }
     } catch {
@@ -142,7 +146,7 @@
     session.turn=false;
     if (session.at+1===session.chapter.count) {
       session.view='finished';
-      session.callbacks.onMood?.('Merci d’avoir lu cette sourate avec moi !','happy');
+      if(session.chapter.id!==1)session.callbacks.onMood?.('Merci d’avoir lu cette sourate avec moi !','happy');
       saveReview(session);
     } else {
       session.at++; render(session,true);
@@ -236,7 +240,7 @@
       const heading=element('h3','Lecture terminée !','rv-title');
       heading.dataset.reviewComplete='';
       group.append(heading,element('p','Tu as récité les '+session.chapter.count+' versets de '+chapters.get(session.chapterId).name+' avec Mimi.','rv-intro'));
-      if(session.saved) group.append(element('p','Ta lecture a rempli la jauge de Coran de Mimi à 100 %.','rv-intro'));
+      if(session.saved) group.append(element('p',session.chapter.id===1 ? '« J’aime bien quand on lit ensemble. » — Mimi' : 'Ta lecture a rempli la jauge de Coran de Mimi à 100 %.','rv-intro'));
       if(session.saveError) group.append(element('p','La révision n’a pas pu être enregistrée sur cet appareil.'),
         button('Réessayer d’enregistrer','save',()=>saveReview(session)));
     }

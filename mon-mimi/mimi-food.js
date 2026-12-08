@@ -3,6 +3,12 @@
   'use strict';
   let stage = 'choose', turn = 0, visit = 0, busy = false, plate;
   let dragging = null, justDragged = false;
+  let reactionTimer;
+  const fruitLines = {
+    fraise:['Miam, une fraise !','Oh, nos fraises !'],
+    poire:['Miam, une poire !','Oh, nos poires !'],
+    myrtilles:['Miam, des myrtilles !','Oh, nos myrtilles !']
+  };
 
   function removePlate() {
     plate?.remove();
@@ -16,6 +22,9 @@
     busy = false;
     stage = 'choose';
     removePlate();
+    clearTimeout(reactionTimer);
+    get('mimi-tasted-fruit')?.remove();
+    delete get('bird').dataset.meal;
   }
   function open() {
     leave();
@@ -60,10 +69,16 @@
     busy=false;
     removePlate();
     if(result.status==='fed') {
-      const line=result.state.wantsFood
-        ? 'Miam, al-hamdoulillah ! Il me reste un petit creux.'
-        : 'Al-hamdoulillah ! Mon ventre est bien rempli.';
-      move('done',line,'happy'); get('panel').querySelector('.choice')?.focus({preventScroll:true}); sparkle(); chime([659,784,988]); return;
+      const [taste,recall]=fruitLines[foodId];
+      const line=result.remembers ? recall+(MimiLetter.sharedFruit(foodId) ? ' Comme au pique-nique avec Aya !' : ' Mon goûter préféré !') : taste+' Al-hamdoulillah !';
+      move('done',line,'gentle');
+      const bird=get('bird'), fruit=foodIcon(foodId);
+      fruit.id='mimi-tasted-fruit';bird.append(fruit);bird.dataset.meal='peck';
+      reactionTimer=setTimeout(()=>{
+        if(token!==visit || section!=='snack')return;
+        fruit.remove();bird.dataset.meal='wings';pose='happy';drawSprite();
+      },650);
+      get('panel').querySelector('.choice')?.focus({preventScroll:true});chime([659,784,988]);return;
     }
     if(result.status==='changed' || result.status==='full'){
       open(); drawPanel(); return;
@@ -136,7 +151,7 @@
       basket.append(button);
     }
     box.append(make('p',{class:'mimi-food-tip'},'Bismillah ! Touche un fruit.'),basket);
-    showPlate('fraise');
+    showPlate(needs.favoriteFruit || 'fraise');
   }
   function refresh() {
     if(section!=='snack' || busy || document.hidden) return;
