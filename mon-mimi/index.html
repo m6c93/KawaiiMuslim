@@ -611,6 +611,14 @@ function openSection(key){
     case 'sleep':MimiBedtime.prepare();break;
   }
   MimiRoom.updateObjects();drawTabs();drawPanel();
+  if(key==='letter'){
+    const title=document.querySelector('.aya-letter-title');
+    title?.focus({preventScroll:true});
+    const speechTop=get('say').getBoundingClientRect().top;
+    const letterBottom=title?.getBoundingClientRect().bottom || 0;
+    if(speechTop<8) window.scrollBy(0,speechTop-12);
+    else if(letterBottom>innerHeight-12) window.scrollBy(0,Math.min(letterBottom-innerHeight+18,speechTop-12));
+  }
   if(['garden','album','review','snack','sleep'].includes(key)){
     const title=get('panel').querySelector('.panel-heading');
     title.tabIndex=-1;
