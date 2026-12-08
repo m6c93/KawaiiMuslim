@@ -1,0 +1,39 @@
+'use strict';
+// Same public Supabase project as km-config.js. All database reads use the family's own token.
+const project = 'https://pasgxojzybmvbjhuokkk.supabase.co';
+const publicKey = 'sb_publishable_JfiHxlqfI8pXr4Emho4vOw_QBePfSHm';
+const chapters = {
+  112: require('../applications/coran/data/112.json'),
+  113: require('../applications/coran/data/113.json')
+};
+module.exports = async function mimiFamily(req,res) {
+  res.setHeader('Cache-Control','private, no-store');
+  res.setHeader('Vary','Authorization');
+  const reply=(status,access)=>res.status(status).json({access});
+  if(req.method!=='GET') return reply(405,'unavailable');
+  const chapter=req.query?.chapter;
+  if(chapter!==undefined && (typeof chapter!=='string' || !Object.hasOwn(chapters,chapter))) return reply(404,'unavailable');
+  const token=req.headers.authorization;
+  if(typeof token!=='string' || !/^Bearer [\w.-]{1,8192}$/.test(token)) return reply(401,'signin');
+  try {
+    const headers={authorization:token,apikey:publicKey,accept:'application/json'};
+    const signal=AbortSignal.timeout(7000);
+    const identity=await fetch(project+'/auth/v1/user',{headers,signal});
+    if(identity.status===401 || identity.status===403) return reply(401,'signin');
+    if(!identity.ok) return reply(503,'unavailable');
+    const {id}=await identity.json();
+    if(typeof id!=='string' || !/^[0-9a-f-]{36}$/i.test(id)) return reply(401,'signin');
+    const [profileReply,familyReply]=await Promise.all([
+      fetch(project+'/rest/v1/profiles?select=is_active,role&id=eq.'+encodeURIComponent(id),{headers,signal}),
+      fetch(project+'/rest/v1/rpc/get_family_subscription',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}',signal})
+    ]);
+    if(!profileReply.ok || !familyReply.ok) return reply(503,'unavailable');
+    const [profiles,rows]=await Promise.all([profileReply.json(),familyReply.json()]);
+    const profile=profiles?.[0],family=Array.isArray(rows)?rows[0]:rows;
+    const staff=['admin','support','content_admin'].includes(profile?.role);
+    const member=['active','trialing','past_due'].includes(family?.status) &&
+      (!family.current_period_end || Date.parse(family.current_period_end)>Date.now());
+    if(profile?.is_active!==true || (!member && !staff)) return reply(403,'subscribe');
+    return res.status(200).json(chapter ? {access:'allowed',chapter:chapters[chapter]} : {access:'allowed'});
+  } catch { return reply(503,'unavailable'); }
+};

@@ -4,13 +4,19 @@ const MimiDressing = (() => {
     mimi:['scarf','crest','accessory','plumage','ribbons','satchel','caress'],
     room:['curtain','wall','cushion','windowFrame','floor','sky','frame','garland','shelf','stool','pillow','bookCover','pot','tableware','bubble','paper']
   };
-  let subpage=null;
+  let subpage=null, visit=0;
+  const trying=()=>subpage==='sakura';
+  function leave(){subpage=null;visit++;}
   const labels={windowFrame:'Fenêtre',bookCover:'Livre',tableware:'Vaisselle',paper:'Album',cushion:'Tapis',pot:'Pot',bubble:'Bulles'};
   const crops={curtain:[14,8,94,93],wall:[110,35,88,75],cushion:[63,148,192,42],windowFrame:[13,8,97,103],
     shelf:[216,30,83,45],stool:[253,113,55,43],frame:[225,18,35,37],floor:[4,142,88,60],garland:[108,2,113,40],sky:[28,22,63,70]};
   const optional=group=>['aucun','aucune'].includes(group.items[0][0]);
   const label=key=>labels[key]||dressingGroups[key].label;
-  const itemFor=key=>dressingGroups[key].items.find(([id])=>id===prefs[key])||dressingGroups[key].items[0];
+  function itemFor(key){
+    const id=visibleStyle(key);
+    if(id===MimiFinishes.sakuraId)return [id,MimiFinishes.sakura[key],MimiFinishes.get(id).color];
+    return dressingGroups[key].items.find(([value])=>value===id)||dressingGroups[key].items[0];
+  }
   const control=(cls,text,handler)=>{
     const b=make('button',{class:cls,type:'button'},text);
     b.onclick=handler;
@@ -27,10 +33,13 @@ const MimiDressing = (() => {
     if(box.top<0 || box.bottom>innerHeight) target.scrollIntoView({block:'nearest'});
   }
   function open(space,key=null,page=null){
-    dressingSpace=space;dressingElement=key;subpage=page;
+    const repaint=trying() || page==='sakura';
+    visit++;dressingSpace=space;dressingElement=key;subpage=page;
     if(section!=='dress')openSection('dress');
     else drawPanel();
-    if(key && !page)say('On essaie ? Tu peux toucher les couleurs.',dressingPose(key),false);
+    if(repaint){drawRoom();drawSprite();}
+    if(page==='sakura')say('Regarde mes fleurs de cerisier !', 'welcome', false);
+    else if(key && !page)say('On essaie ? Tu peux toucher les couleurs.',dressingPose(key),false);
     position(get('panel').querySelector(key || page?'.dress-object-title':'.dress-spaces [aria-pressed=true]'));
   }
   function picker(panel) {
@@ -47,7 +56,7 @@ const MimiDressing = (() => {
       tile.append(littleIcon(group.shape,id,color),make('span',{},label(key)));grid.append(tile);
     }
     const rename=dressingSpace==='room'?'Renommer la chambre':'Changer son prénom';
-    panel.append(grid,nextPage(rename,()=>open(dressingSpace,null,'name')));
+    panel.append(grid,collectionCard(),nextPage(rename,()=>open(dressingSpace,null,'name')));
   }
   function returnToPicker(){
     const b=control('dress-back','‹ '+(dressingSpace==='room'?'Sa chambre':MimiNames.bird()),()=>open(dressingSpace));
@@ -58,6 +67,15 @@ const MimiDressing = (() => {
     panel.append(returnToPicker(),make('h3',{class:'dress-object-title',tabindex:'-1'},dressingSpace==='room'?'Renommer la chambre':'Changer son prénom'),MimiNames.editor(dressingSpace));
   }
   function preview(){
+    if(trying()){
+      const pic=document.querySelector('.sakura-preview');
+      if(!pic)return;
+      const ctx=pic.getContext('2d');ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(get('room'),0,0,320,206);
+      const sprite=get('sprite');
+      if(sprite.width && sprite.height)ctx.drawImage(sprite,96,44,128,128);
+      return;
+    }
     const host=document.querySelector('.dress-preview'),key=dressingElement;
     if(!host || !key || section!=='dress')return;
     const [id,,color]=itemFor(key);
@@ -79,6 +97,11 @@ const MimiDressing = (() => {
   }
   function sync(){
     if(section!=='dress')return;
+    if(trying()){
+      const button=get('panel').querySelector('[data-wear-sakura]');
+      if(button)button.textContent=wearLabel();
+      preview();return;
+    }
     if(!dressingElement){
       for(const tile of document.querySelectorAll('.dress-element')){
         const key=tile.dataset.element,[id,,color]=itemFor(key);
@@ -89,7 +112,7 @@ const MimiDressing = (() => {
       }
       return;
     }
-    const key=dressingElement,id=prefs[key],count=dressingCount();
+    const key=dressingElement,id=visibleStyle(key),count=dressingCount();
     const name=document.querySelector('.dress-current');
     if(name)name.textContent=itemFor(key)[1];
     document.querySelectorAll('.dress-choice').forEach(button=>{
@@ -140,14 +163,75 @@ const MimiDressing = (() => {
     panel.append(back,hero,make('p',{class:'dress-grid-caption'},caption),grid);
     if(!giftsOnly){
       if(none){const remove=choice(key,none);remove.classList.add('dress-remove');panel.append(remove);}
-      panel.append(nextPage('Cadeaux de prière',()=>open(dressingSpace,key,'gifts')));
+      if(Object.hasOwn(MimiFinishes.sakura,key))panel.append(collectionCard());
+      panel.append(nextPage('🎁 Cadeaux de prière',()=>open(dressingSpace,key,'gifts')));
     }
     sync();
   }
+  function collectionCard(){
+    const b=control('dress-sakura-card','',()=>open(dressingSpace,dressingElement,'sakura'));
+    b.append(make('img',{src:'collection-sakura.png',alt:'',width:'84',height:'55'}),
+      make('span',{},'Collection Sakura'));
+    if(!MimiFamily.allowed()){
+      b.append(MimiFamily.lock());
+      b.setAttribute('aria-label','Collection Sakura, avec l’abonnement famille. Essayer sur Mimi');
+    }else b.setAttribute('aria-label','Collection Sakura. Essayer sur Mimi');
+    b.append(make('small',{},'Essayer sur Mimi'));
+    return b;
+  }
+  function wearLabel(){
+    return Object.keys(MimiFinishes.sakura).every(key=>wornSakura.has(key))?'Retirer la collection':'Porter la collection';
+  }
+  async function wear(button){
+    const current=visit;
+    button.disabled=true;
+    const access=await MimiFamily.refresh(true);
+    if(current!==visit || section!=='dress' || !trying())return;
+    if(access!=='allowed' || !mimiCanStore()){drawPanel();return;}
+    const keys=Object.keys(MimiFinishes.sakura);
+    const remove=keys.every(key=>wornSakura.has(key));
+    try{
+      const data=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}');
+      data.sakura=remove?[]:keys;
+      mimiStorage.setItem(dressingStorage,JSON.stringify(data));
+      restoreDressing();
+    }catch{
+      button.disabled=false;
+      document.querySelector('.sakura-note').textContent='La tenue n’a pas pu être enregistrée. Réessaie.';
+      return;
+    }
+    open(dressingSpace,dressingElement);
+    say(remove?'J’ai retrouvé ma tenue !':'Ma collection Sakura est en place !','happy',false);
+  }
+  function collectionPage(panel){
+    const back=control('dress-back','‹ Retour',()=>open(dressingSpace,dressingElement));
+    const title=make('h3',{class:'dress-object-title',tabindex:'-1'},'Collection Sakura');
+    const scene=make('canvas',{class:'sakura-preview',width:'320',height:'206',role:'img',
+      'aria-label':'Mimi avec sa houppe fleurie, son foulard rose et ses rideaux cerisiers'});
+    const note=make('p',{class:'sakura-note',role:'status'},'Houppe fleurie, foulard assorti et rideaux cerisiers.');
+    panel.append(back,title,scene,note);
+    if(MimiFamily.allowed()){
+      const b=control('choice primary',wearLabel(),()=>wear(b));
+      b.dataset.wearSakura='';panel.append(b);
+    }else panel.append(MimiFamily.parentAction());
+    preview();
+  }
+  function updateAccess(){
+    if(subpage==='name')return;
+    const focus=document.activeElement,wasIn=focus && get('panel').contains(focus);
+    drawPanel();
+    if(wasIn){
+      const target=focus.dataset?.value
+        ? [...get('panel').querySelectorAll('[data-value]')].find(b=>b.dataset.value===focus.dataset.value)
+        : null;
+      (target||get('panel').querySelector('.dress-object-title,.dress-spaces button'))?.focus({preventScroll:true});
+    }
+  }
   function mount(panel){
+    if(trying()){collectionPage(panel);return;}
     if(subpage==='name')namePage(panel);
     else if(dressingElement)editor(panel,dressingElement);
     else picker(panel);
   }
-  return {mount,open,sync,preview};
+  return {mount,open,sync,preview,trying,leave,updateAccess};
 })();

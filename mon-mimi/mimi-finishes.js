@@ -90,6 +90,11 @@ const MimiFinishes = (() => {
       ['ivoire','Ivoire','#e2cdbd',0], ['herbier','Herbier','#a5c4a4',46], ['constellations','Constellations','#b9accc',50]]}
   };
   addTo(groups);
-  return {get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  const sakuraId='collection-sakura';
+  const sakura={crest:'Houppe fleurie',scarf:'Foulard Sakura',curtain:'Rideaux cerisiers'};
+  const color='#df95ac';
+  byId.set(sakuraId,{color,shade:'#b86e86',edge:'#95516d',soft:'#f2bac8',light:'#ffe3dd',paper:'#fff4e9',
+    ramp:['#67394d','#a05d75',color,'#f4c2cf','#ffe9df'].map(rgb)});
+  return {sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;
