@@ -90,13 +90,13 @@
   --mimi-edge: #b8add2;
   --mimi-strip: #dfd9ec;
 }
-:root:is([data-mimi-album-paper="herbier"], [data-mimi-album-paper="constellations"]) .mimi-album-page {
+:root:is([data-mimi-album-paper="herbier"], [data-mimi-album-paper="constellations"], [data-mimi-album-paper^="pastel-"]) .mimi-album-page {
   padding-inline-start: 13px;
   background-color: var(--mimi-sheet);
   border-color: var(--mimi-edge);
   box-shadow: inset 4px 0 var(--mimi-strip);
 }
-:root:is([data-mimi-album-paper="herbier"], [data-mimi-album-paper="constellations"]) .mimi-album-page.is-saved {
+:root:is([data-mimi-album-paper="herbier"], [data-mimi-album-paper="constellations"], [data-mimi-album-paper^="pastel-"]) .mimi-album-page.is-saved {
   background-color: var(--mimi-saved-sheet);
   border-color: var(--mimi-binding);
   box-shadow: inset 4px 0 var(--mimi-strip), 0 2px 0 var(--mimi-edge);

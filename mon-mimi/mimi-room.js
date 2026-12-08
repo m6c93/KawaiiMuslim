@@ -36,7 +36,7 @@ const MimiRoom = (() => {
     applyMeter(book,state.review,state.reviewLabel,true);
     const garden = MimiGarden.summary();
     const pot = document.querySelector('.room-pot');
-    const stage = [garden.stage, garden.color, garden.flowers].join('-');
+    const stage = [garden.stage, garden.color, garden.flowers, prefs.pot].join('-');
     if (pot.dataset.stage !== stage) {
       pot.replaceChildren(MimiGarden.pot());
       pot.dataset.stage = stage;

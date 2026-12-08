@@ -35,3 +35,49 @@
 @keyframes garden-rain{to{transform:translateY(34px);opacity:0}}
 @keyframes garden-grow{0%{transform:scale(.88,.7)}65%{transform:scale(1.03,1.08)}}
 @media(prefers-reduced-motion:reduce){.mimi-garden *,.mimi-garden *::before{animation:none!important}.garden-watered::before{display:none}}
+
+/* A folded paper trim and a single ornament frame the three-pot shelf. */
+.garden-bed{--paper:#fff8e9;--line:#d8cab4;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+.garden-bed[data-border=vichy],.garden-swatch[data-border=vichy]{--paper:#fcebf0;--line:#dbb4bf;background-color:var(--paper);background-image:linear-gradient(90deg,transparent 50%,#dd9bad38 50%),linear-gradient(transparent 50%,#dd9bad38 50%);background-size:12px 12px}
+.garden-bed[data-border=sauge],.garden-swatch[data-border=sauge]{--paper:#e9f1e4;--line:#b6c9b2;background-color:var(--paper);background-image:repeating-linear-gradient(90deg,transparent 0 6px,#b1c8b33d 6px 8px)}
+.garden-season{display:flex;align-items:center;justify-content:space-between;min-height:31px;padding:2px 12px;color:#625251;font-size:.8rem;font-weight:800;text-align:start}
+.garden-season>span:first-child{padding:1px 5px;border-radius:4px;background:var(--paper)}
+.garden-ornament{display:block;width:24px;height:24px;image-rendering:pixelated}
+.garden-bed .garden-pots{margin:0 6px 6px;padding:8px 8px 6px;border-radius:10px;border-color:var(--line);background:linear-gradient(180deg,#fffaf1 0%,#fff5ed 63%,#e0c3ad 63%,#e0c3ad 66%,#f6dfc9 66%)}
+.garden-tile.is-empty .garden-pixel{opacity:.42}
+.garden-heading{margin:9px 0 6px;font-size:1.04rem;line-height:1.3}
+.garden-hint.garden-heading{font-size:.98rem}
+.garden-caption{margin:6px auto 10px;max-width:29rem;line-height:1.45;font-size:.88rem;color:#655760}
+.garden-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin-top:8px}
+.garden-secondary{min-height:44px;background:#fff9f2;border:1px solid #e0c9bd;color:#624a50;border-radius:13px;font-weight:750!important;padding:5px 12px}
+.garden-board .garden-action{background:#865366;border:1px solid #77475c;padding:8px 18px;font-weight:800}
+.garden-board button:disabled{cursor:default;transform:none}
+.garden-board .garden-action:disabled{background:#f1e8e8;color:#6b5b61;border-color:#e1d5d6}
+.garden-seed-grid,.garden-flower-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:7px;list-style:none;padding:0;margin:8px 0}
+.garden-seed-packet,.garden-flower-grid li{display:flex;align-items:center;flex-direction:column;justify-content:center;min-width:0;gap:2px;padding:6px 3px;border:1px solid #e5cfc5;border-radius:10px;background:#fffaf0;color:#624a50;font-size:.83rem!important;font-weight:750;line-height:1.25}
+.garden-seed-packet small{font-size:.69rem;color:#526951}
+.garden-seed-packet .garden-pixel,.garden-flower-grid .garden-pixel{width:36px;height:41px}
+.garden-seed-packet:focus-visible,.garden-field button:focus-visible,.garden-keepsakes summary:focus-visible{outline:3px solid #3c7263;outline-offset:2px}
+.garden-field{min-width:0;border:0;padding:4px 0;margin:6px 0;text-align:center}
+.garden-field legend{width:100%;margin-bottom:2px;font-weight:800;font-size:.9rem}
+.garden-field .garden-seed{margin:2px;padding:5px 10px;min-height:44px;font-size:.85rem}
+.garden-field [aria-pressed=true]{border:2px solid #9a5d76;background:#fae3eb;padding:4px 9px;color:#633f52}
+.garden-field button:disabled{color:#706169;background:#f5efea}
+.garden-swatch{display:block;width:17px;height:17px;border-radius:5px;border:1px solid #c9b6a8;background:#fff3da}
+.garden-bouquet-preview{min-height:63px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff6ef;border:1px dashed #dabbc3;color:#70565b;border-radius:13px;font-size:.87rem;font-weight:750}
+.garden-bouquet-art{display:block;width:64px;height:54px;image-rendering:pixelated;flex-shrink:0}
+.garden-keepsakes{margin:8px 0}
+.garden-keepsakes summary{display:list-item;cursor:pointer;min-height:44px;padding:10px 0;color:#725063;font-weight:750}
+.garden-board .garden-status{font-size:.87rem}
+.garden-plant-name{overflow-wrap:anywhere}
+.garden-decor-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px}
+.garden-decor-options .garden-seed{min-height:48px;display:grid;justify-items:center;justify-content:center;align-content:center;gap:3px;padding:4px;font-size:.78rem}
+.garden-decor-options [aria-pressed=true]{border-color:#9c627c;box-shadow:inset 0 0 0 1px #9c627c;background:#fbe8ee}
+.garden-board .dress-spaces button{display:block;text-align:center;border-radius:10px;padding:4px}
+.garden-bed[data-border=pois],.garden-swatch[data-border=pois]{--paper:#fae3e7;--line:#cba7a6;background:#fae3e7 radial-gradient(#bc8999 1px,transparent 1.5px) 0 0/7px 7px}
+.garden-bed[data-border=lilas],.garden-swatch[data-border=lilas]{--paper:#f0e7f6;--line:#c8b3cf;background:repeating-linear-gradient(45deg,#f0e7f6 0 5px,#decee7 5px 8px)}
+.garden-bed[data-border=bleu],.garden-swatch[data-border=bleu]{--paper:#eaf1f9;--line:#b6cadd;background-color:#eaf1f9;background-image:linear-gradient(90deg,transparent 50%,#98b2d244 50%),linear-gradient(transparent 50%,#98b2d244 50%);background-size:12px 12px}
+.garden-bed[data-border=abricot],.garden-swatch[data-border=abricot]{--paper:#ffe6d4;--line:#d6b69b;background:repeating-linear-gradient(90deg,#ffe6d4 0 6px,#f2d1b6 6px 8px)}
+.garden-bed[data-border=miel],.garden-swatch[data-border=miel]{--paper:#faeed2;--line:#d3bb89;background:repeating-linear-gradient(0deg,#faeed2 0 5px,#ecd5a7 5px 7px)}
+.garden-bed[data-border=menthe],.garden-swatch[data-border=menthe]{--paper:#e2f1e7;--line:#a9c5b6;background:#e2f1e7 radial-gradient(ellipse at 30% 30%,#97bda9 1.5px,transparent 2px) 0 0/9px 7px}
+.garden-bed[data-border=peche],.garden-swatch[data-border=peche]{--paper:#fce5dc;--line:#d7afa5;background:repeating-linear-gradient(-45deg,#fce5dc 0 6px,#f2cdc3 6px 8px)}

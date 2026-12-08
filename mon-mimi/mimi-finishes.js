@@ -1,0 +1,95 @@
+/* Each finish supplies the same paint for the swatch, the room and Mimi's poses. */
+const MimiFinishes = (() => {
+  const tones = [
+    ['petale','Pétale','#db85a4'], ['corail','Corail','#e9917d'],
+    ['miel','Miel doux','#dbaa58'], ['tilleul','Tilleul','#b2be72'],
+    ['eucalyptus','Eucalyptus','#80ac90'], ['lagon','Lagon','#6cb5b6'],
+    ['bleu','Bleu brume','#8eaad2'], ['iris','Iris','#ab94c9'],
+    ['mure','Mûre','#b67ca6'], ['caramel','Caramel','#bd9475']
+  ];
+  const rgb=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+  function mix(a,b,amount){
+    const target=rgb(b);
+    return '#'+rgb(a).map((v,i)=>Math.round(v+(target[i]-v)*amount).toString(16).padStart(2,'0')).join('');
+  }
+  const byId=new Map();
+  for(const [key,name,color] of tones){
+    const edge=mix(color,'#503749',.53),shade=mix(color,'#6a505a',.28);
+    const soft=mix(color,'#ffecdb',.44),light=mix(color,'#fff5e6',.72),paper=mix(color,'#fffaf1',.84);
+    const ramp=[mix(edge,'#33283c',.48),edge,color,soft,light].map(rgb);
+    const id='pastel-'+key;
+    byId.set(id,{id,name,color,edge,shade,soft,light,paper,ramp});
+  }
+  // Three recognisable fabric swatches. Other shades are plain cotton.
+  const curtainPatterns={'pastel-petale':'pois','pastel-lagon':'rayures','pastel-iris':'vichy'};
+  const curtainNames={'pastel-petale':'Pois roses','pastel-lagon':'Rayures lagon','pastel-iris':'Vichy iris'};
+  function addTo(groups){
+    for(const [key,group] of Object.entries(groups)){
+      const optional=['aucun','aucune'].includes(group.items[0][0]);
+      const count=optional?10:9;
+      const variants=Array.from(byId.values()).slice(0,count);
+      group.items.splice(1,0,...variants.map(v=>[v.id,key==='curtain'?(curtainNames[v.id]||v.name):v.name,v.color,0]));
+    }
+  }
+  const groups = {
+    scarf: {space:'mimi', label:'Foulard', shape:'scarf', items:[
+      ['menthe','Menthe','#74caa9',0], ['rose','Rose','#ed95b1',1],
+      ['lilas','Lilas','#bd9add',10], ['abricot','Abricot','#f3ac7f',19]]},
+    accessory: {space:'mimi', label:'Broche', shape:'pin', items:[
+      ['aucun','Sans broche','#dcc9be',0], ['etoile','Étoile','#edc25e',2],
+      ['noeud','Nœud de satin','#e593ab',11], ['perle','Perle','#bccbdf',20]]},
+    plumage: {space:'mimi', label:'Plumage', shape:'feather', items:[
+      ['original','Arc-en-ciel','#a7d2dc',0], ['sorbet','Sorbet','#eda4af',7],
+      ['aurore','Aurore','#9dbbca',16]]},
+    bookCover: {space:'room', label:'Couverture du livre de Mimi', shape:'bookCover', items:[
+      ['emeraude','Émeraude','#5d9978',0], ['lilas','Lilas','#a389b9',51], ['framboise','Framboise','#bf7091',52]]},
+    garland: {space:'room', label:'Guirlande', shape:'garland', items:[
+      ['aucune','Sans guirlande','#d7c7b8',0], ['fanions','Fanions pastel','#d98aa3',27], ['lucioles','Lunes et lucioles','#e9b968',35]]},
+    windowFrame: {space:'room', label:'Fenêtre', shape:'windowFrame', items:[
+      ['naturelle','Bois clair','#d3ac95',0], ['jardin','Fenêtre du jardin','#83ad91',29], ['vitrail','Vitrail lilas','#a595bf',37]]},
+    shelf: {space:'room', label:'Étagère', shape:'shelf', items:[
+      ['bois','Bois naturel','#cf9a88',0], ['nuage','Petit nuage','#a1b7cd',31], ['tiroirs','Tiroirs cerise','#c18391',39]]},
+    stool: {space:'room', label:'Tabouret', shape:'stool', items:[
+      ['bois','Bois naturel','#cf9a88',0], ['nenuphar','Nénuphar','#8eb7a2',33], ['ruban','Ruban de satin','#d18fa4',41]]},
+    ribbons: {space:'mimi', label:'Rubans', shape:'ribbons', items:[
+      ['aucun','Sans rubans','#d7c6bb',0], ['velours','Velours rose','#df85a1',28], ['ciel','Satin ciel','#84bdcf',36]]},
+    satchel: {space:'mimi', label:'Sacoche', shape:'satchel', items:[
+      ['aucun','Sans sacoche','#d7c6bb',0], ['postiere','Factrice','#c88959',30], ['fraise','Fraise','#e78293',38]]},
+    crest: {space:'mimi', label:'Houppe', shape:'crest', items:[
+      ['nature','Naturelle','#94cfce',0], ['peche','Pêche','#ec9c89',32], ['violette','Violette','#bc9fe0',40]]},
+    caress: {space:'mimi', label:'Caresse', shape:'caress', items:[
+      ['coeur','Petit cœur','#dc8aa1',0], ['petales','Pétales','#eda9ba',34], ['etoiles','Étoiles filantes','#eac06e',42]]},
+    cushion: {space:'room', label:'Tapis', shape:'rug', items:[
+      ['fraise','Fraise','#eaa3ac',0], ['pistache','Pistache','#acccaa',3],
+      ['myrtille','Myrtille','#ae9ac9',12], ['sakura','Sakura','#edb9ca',21]]},
+    wall: {space:'room', label:'Papier peint', shape:'wall', items:[
+      ['peche','Pêche','#f8dbcb',0], ['sauge','Sauge','#b9cebb',6],
+      ['vichy','Vichy','#e8b6c0',15], ['constellations','Constellations','#b2adc9',24]]},
+    curtain: {space:'room', label:'Rideaux', shape:'curtain', items:[
+      ['rose','Rose poudré','#edb2bd',0], ['menthe','Menthe','#a4ccbc',4],
+      ['lilas','Lilas','#c5b1d6',13], ['nuit','Bleu nuit','#969bc6',23]]},
+    frame: {space:'room', label:'Cadre', shape:'frame', items:[
+      ['coeur','Petit cœur','#e9a1a7',0], ['lune','Lune dorée','#ebc473',5],
+      ['cerises','Cerises','#ce7586',14], ['bouquet','Bouquet','#a6c8a9',22]]},
+    floor: {space:'room', label:'Parquet', shape:'floor', items:[
+      ['miel','Miel','#e7ba95',0], ['bouleau','Bouleau','#e1d3b3',9],
+      ['noyer','Noyer','#b98576',18]]},
+    sky: {space:'room', label:'Ciel', shape:'sky', items:[
+      ['matin','Matin','#a6d9e1',0], ['soir','Soir','#f6b59d',8],
+      ['nuit','Nuit','#8985b5',17]]},
+    pillow: {space:'room', label:'Coussin', shape:'pillow', items:[
+      ['pivoine','Pivoine','#ecadc0',0], ['pistache','Pistache','#aed0ad',25],
+      ['lavande','Lavande','#bea7d6',26]]},
+    pot: {space:'room', label:'Pot du jardin', shape:'pot', items:[
+      ['terre','Terre cuite','#df9b81',0], ['sauge','Céramique sauge','#9dc5a9',43], ['azur','Émail azur','#9dbed7',47]]},
+    tableware: {space:'room', label:'Vaisselle du goûter', shape:'saucer', items:[
+      ['creme','Crème','#f0ddba',0], ['cerise','Service cerise','#dc9aa4',44], ['faience','Faïence bleue','#98b8d2',48]]},
+    bubble: {space:'room', label:'Bulles du jeu', shape:'bubble', items:[
+      ['nacre','Nacre','#a6d9db',0], ['abricot','Abricot','#f1cc98',45], ['lavande','Lavande','#c6b6df',49]]},
+    paper: {space:'room', label:'Pages de l’album', shape:'paper', items:[
+      ['ivoire','Ivoire','#e2cdbd',0], ['herbier','Herbier','#a5c4a4',46], ['constellations','Constellations','#b9accc',50]]}
+  };
+  addTo(groups);
+  return {get:id=>byId.get(id),curtainPatterns,groups,rgb};
+})();
+if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;
