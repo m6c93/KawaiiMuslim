@@ -179,6 +179,19 @@
     root.classList.add('km-reader-clean');
 
     const home = toolbar.querySelector('.home');
+    // The top-level native reader, or its colouring wrapper, already offers an exit.
+    let nativeReader = window === window.top;
+    if (libraryFrame) {
+      try {
+        nativeReader ||= window.parent === window.top &&
+          /^\/LivreColoriage\.dc(?:\.html)?\/?$/i.test(window.parent.location.pathname);
+      } catch {}
+    }
+    if (nativeReader && /\biPhone\b/i.test(navigator.userAgent) &&
+        window.webkit?.messageHandlers?.kmShell?.postMessage) {
+      home.style.setProperty('visibility', 'hidden', 'important');
+      home.style.setProperty('pointer-events', 'none', 'important');
+    }
     home.innerHTML = '<span aria-hidden="true">←</span>Retour';
     home.title = 'Retour à la bibliothèque';
     if (libraryFrame || presentationFrame) {
