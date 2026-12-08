@@ -2,6 +2,7 @@
 (function (world) {
   'use strict';
   const HOUR = 60 * 60 * 1000;
+  const LOW_LEVEL = 35;
   const REVIEW_INTERVAL = 24 * HOUR;
   const MEAL_KEY = 'care.appetite.v1';
   const FIRST_VISIT_KEY = 'care.first-visit.v1';
@@ -51,13 +52,14 @@
       const baseline = lastReviewedAt ?? read(FIRST_VISIT_KEY);
       const elapsed = Number.isFinite(baseline) ? Math.max(0, time - baseline) : REVIEW_INTERVAL;
       const review = Math.max(0, Math.round(100 * (1 - elapsed / REVIEW_INTERVAL)));
-      const wantsQuran = review <= 35;
+      const fullness = 100 - hunger;
+      const wantsQuran = review <= LOW_LEVEL;
       return {
-        hunger, fullness: 100 - hunger, wantsFood: hunger >= 28, mealTurn: meal.turn,
-        hungerLabel: hunger < 28 ? 'Rassasiée' : hunger < 55 ? 'Un petit creux' : hunger < 82 ? 'J’ai faim' : 'Un bon appétit',
+        hunger, fullness, bellyLow: fullness <= LOW_LEVEL, wantsFood: hunger >= 28, mealTurn: meal.turn,
+        hungerLabel: hunger < 28 ? 'Rassasiée' : hunger < 55 ? 'Un petit creux' : 'J’ai faim',
         review, wantsQuran,
         reviewDue: elapsed >= REVIEW_INTERVAL,
-        reviewLabel: wantsQuran ? 'Envie de lire' : review === 100 ? 'Jauge pleine' : 'Lecture libre',
+        reviewLabel: wantsQuran ? 'Envie de lire' : review === 100 ? 'Jauge pleine' : 'À ton rythme',
         lastReviewedAt, lastSurah: lastReviewedAt === null ? null : last.chapter
       };
     }

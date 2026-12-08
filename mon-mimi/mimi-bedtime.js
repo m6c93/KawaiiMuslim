@@ -8,6 +8,9 @@ const MimiBedtime = (() => {
   }
   function set(value) {
     if (mimiProfile && !mimiProfile.isCurrent()) return false;
+    if (resting && !value) {
+      try { mimiStorage.setItem('care.last-wake.v1', String(Date.now())); } catch {}
+    }
     resting = value;
     try { mimiStorage.setItem(key, value ? '1' : '0'); } catch {}
     return true;
@@ -15,6 +18,11 @@ const MimiBedtime = (() => {
   function night() {
     const hour = new Date().getHours();
     return hour >= 19 || hour < 6;
+  }
+  function wantsRest() {
+    if (!night() || resting) return false;
+    try { return Date.now() - Number(mimiStorage.getItem('care.last-wake.v1')) >= 4 * 3600000; }
+    catch { return true; }
   }
   function restingMessage() {
     return night() ? 'Zzz… Je dors bien derrière mon rideau.' : 'Zzz… Je suis bien au chaud sur mon coussin.';
@@ -45,7 +53,6 @@ const MimiBedtime = (() => {
     const greeting = new Date().getHours() < 12 ? 'Salam ! Je m’étire… On commence la journée ensemble ?' : 'Salam ! Je déplie mes ailes… On fait quoi ensemble ?';
     if (section === 'home') {
       openSection('home');
-      if (typeof MimiRoomPrayer === 'undefined' || !MimiRoomPrayer.visible() && !MimiCare.state().wantsQuran) say(greeting, 'happy');
       chime([587,740]);
       get('bird').focus({preventScroll:true});
     } else {
@@ -75,5 +82,5 @@ const MimiBedtime = (() => {
     resting = next;
     if (section === 'home' || section === 'sleep') openSection(section);
   });
-  return {asleep: () => resting, restingMessage, prepare, select, wake, wakeButton, sleepPanel, syncBird};
+  return {asleep: () => resting, restingMessage, wantsRest, begin, prepare, select, wake, wakeButton, sleepPanel, syncBird};
 })();

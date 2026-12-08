@@ -102,7 +102,7 @@
     const b=button('mimi-garden-card',undefined,()=>openSection('garden'));
     b.id='mimi-garden-link';
     const copy=el('span','garden-card-copy');
-    copy.append(el('strong','','Le jardin de '+MimiNames.bird()),el('span','',s.hint));
+    copy.append(el('strong','','Jardin'),el('span','',s.hint));
     b.append(art(s.color,s.stage),copy,el('span','garden-arrow','›'));b.lastChild.setAttribute('aria-hidden','true');return b;
   }
   const seasons={printemps:'Printemps',été:'Été',automne:'Automne',hiver:'Hiver'};
