@@ -5,6 +5,7 @@
       !window.webkit?.messageHandlers?.kmShell?.postMessage) return;
 
   // Preserve the header's spacing for the native control and the other actions.
+  document.documentElement.classList.add('km-iphone-back');
   const style = document.createElement('style');
   style.textContent = '[data-km-native-back] { visibility: hidden !important; pointer-events: none !important; }';
   document.head.append(style);
