@@ -34,11 +34,14 @@
       grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
       align-items: center;
     }
-    .ios-discovery-login {
-      grid-area: 1 / 3; justify-self: end; white-space: nowrap;
+    .ios-discovery-login { display: none; }
+    .ios-trial-visible .today-header > :not(.today-brand):not(.ios-discovery-login),
+    .ios-trial-visible .today-header::after { display: none !important; }
+    .ios-trial-visible .today-header .ios-discovery-login {
       display: inline-flex; align-items: center; justify-content: center;
-      min-height: 44px; padding: 0; color: #693d53;
-      font: 700 14px/1.2 Nunito, sans-serif; text-underline-offset: 3px;
+      margin-inline-start: auto; min-height: 44px; padding: 0 14px;
+      border: 1px solid #e8d4de; border-radius: 16px; color: #693d53;
+      font: 800 14px/1.2 Nunito, sans-serif; text-decoration: none; white-space: nowrap;
     }
     .ios-trial-visible .ios-home-trial {
       grid-area: 1 / 2;
@@ -82,6 +85,7 @@
         <img src="brand/mobile/mascot-nour.webp" alt="">
         <span><strong>Kawaii Muslim</strong><small>WORLD</small></span>
       </a>
+      <a class="ios-discovery-login" href="/Connexion.dc.html">Se connecter</a>
       <div class="today-account">
         <a class="today-profile" href="Profils.dc.html" aria-label="Changer de profil">
           <span class="today-avatar" id="todayAvatar">✿</span>
@@ -91,9 +95,8 @@
     </header>
 
     <main class="child-home">
-      <nav class="ios-discovery-access" aria-label="Abonnement et connexion">
+      <nav class="ios-discovery-access" aria-label="Essai gratuit">
         <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
-        <a class="ios-discovery-login" href="/Connexion.dc.html">Se connecter</a>
       </nav>
       <a class="mon-mimi-entry" id="mon-mimi" href="/mon-mimi/?from=today" target="_top">
         <img src="/mon-mimi/mimi-accueil.webp" width="72" height="72" alt="" decoding="async">
