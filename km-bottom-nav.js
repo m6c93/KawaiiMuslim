@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   if (!window.KMActivityProgress) { const progress=document.createElement("script"); progress.src="/km-activity-progress.js?v=1"; document.head.appendChild(progress); }
-  var discoveryScript=document.createElement("script");discoveryScript.src="/km-discovery.js?v=discovery-3";document.head.appendChild(discoveryScript);
+  var discoveryScript=document.createElement("script");discoveryScript.src="/km-discovery.js?v=discovery-trial-4";document.head.appendChild(discoveryScript);
 
   var shellChild = new URLSearchParams(window.location.search).get("kmShell") === "1";
   var localPreview = /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)
@@ -64,6 +64,24 @@
       guestActions.setAttribute("aria-label", "Connexion et inscription");
       guestActions.innerHTML = '<div class="km-guest-actions-inner"><span class="km-guest-brand">Kawaii Muslim World</span><a class="km-guest-login" href="/Connexion.dc.html">Se connecter</a><a class="km-guest-signup km-trial-link" href="/Inscription.dc.html?essai=1#signupForm" aria-label="7 jours gratuits si éligible. Créer mon compte"><b>7 jours gratuits</b><small>S’inscrire →</small></a></div>';
       if (window.KMApple || window.webkit?.messageHandlers?.kmShell) {
+        if (currentKey !== "today" && items.some(item => item.key === currentKey)) {
+          guestActions.classList.add("km-section-trial");
+          // Some app versions insert a second offer in the section header.
+          const hideOldOffer = element => {
+            if (element.matches("a, button") && /^(?:voir l[’'])?accès complet$/i.test(element.textContent.trim())) {
+              element.classList.add("km-replaced-trial");
+            }
+          };
+          const checkOffers = root => {
+            if (!(root instanceof Element)) return;
+            hideOldOffer(root);
+            root.querySelectorAll("a, button").forEach(hideOldOffer);
+          };
+          checkOffers(document.body);
+          new MutationObserver(records => records.forEach(record => {
+            record.addedNodes.forEach(node => checkOffers(node.nodeType === 3 ? node.parentElement : node));
+          })).observe(document.body, { childList: true, subtree: true });
+        }
         const trial = guestActions.querySelector(".km-trial-link");
         trial.href = "/Compte.dc.html?paiement=apple#planOptions";
         trial.setAttribute("aria-label", "7 jours gratuits si éligible. Choisir ma formule avec Apple");
