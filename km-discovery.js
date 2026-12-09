@@ -13,17 +13,18 @@
     if (!sheet) {
       sheet = document.createElement('dialog'); sheet.id = 'km-discovery-unlock';
       sheet.setAttribute('aria-labelledby','km-unlock-title');
-      sheet.innerHTML = `<button class="km-unlock-close" aria-label="Fermer">×</button><div class="km-unlock-content"><h2 id="km-unlock-title">La découverte continue…</h2><p>Des histoires à partager, des activités pour apprendre et de beaux moments en famille.</p><ul><li>Les livres et leurs histoires complètes</li><li>Tous les coloriages et l’atelier créatif</li><li>Les invocations et les activités éducatives</li></ul><p class="km-unlock-price">À partir de <strong>4,99 € / mois</strong><br><small>Pour 1 enfant · consulte les formules et leurs conditions.</small></p></div><div class="km-unlock-actions"><a class="km-unlock-primary" href="/Compte.dc.html?abonnement=requis">Voir l’accès complet</a><button class="km-unlock-continue">Continuer la découverte</button></div>`;
+      sheet.innerHTML = `<button class="km-unlock-close" aria-label="Fermer">×</button><div class="km-unlock-content"><h2 id="km-unlock-title">La découverte continue…</h2><p>Des histoires à partager, des activités pour apprendre et de beaux moments en famille.</p><ul><li>Les livres et leurs histoires complètes</li><li>Tous les coloriages et l’atelier créatif</li><li>Les invocations et les activités éducatives</li></ul><p class="km-unlock-price">À partir de <strong>4,99 € / mois</strong><br><small>Pour 1 enfant · consulte les formules et leurs conditions.</small></p></div><div class="km-unlock-actions"><a class="km-unlock-primary" href="/Compte.dc.html?abonnement=requis">7 jours gratuits</a><button class="km-unlock-continue">Continuer la découverte</button></div>`;
       document.body.appendChild(sheet);
       sheet.querySelector('.km-unlock-close').onclick = sheet.querySelector('.km-unlock-continue').onclick = () => sheet.close();
       sheet.addEventListener('click', e => { if(e.target === sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close();} });
     }
     if (window.KMApple) {
+      sheet.querySelector(".km-unlock-primary").href = "/Compte.dc.html?paiement=apple#planOptions";
       const price = sheet.querySelector('.km-unlock-price');
-      price.textContent = "Accès complet avec un abonnement famille Apple.";
+      price.textContent = "7 jours gratuits pour les nouveaux abonnés éligibles.";
       window.KMApple.products().then(({products})=>{
         const product=products.find(item=>item.id==='com.kawaiimuslimworld.family1.monthly');
-        if(product) price.textContent = `À partir de ${product.price} / mois · Pour 1 enfant`;
+        if(product) price.textContent = `7 jours gratuits si éligible, puis ${product.price} / mois pour 1 enfant`;
       }).catch(()=>{});
     }
     sheet.querySelector('#km-unlock-title').textContent=context==='letters'?'Bravo pour ces premières lettres !':context==='quran'?'Lire les autres sourates en famille':'La découverte continue…';
