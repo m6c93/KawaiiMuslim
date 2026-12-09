@@ -12,11 +12,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,600,1,0&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./km-bottom-nav.css?v=trial-home-1">
+  <link rel="stylesheet" href="./km-bottom-nav.css?v=sticky-trial-1">
   <link rel="stylesheet" href="./today-v2.css?v=paris-calendar-memory-6">
   <link rel="stylesheet" href="./today-child-home.css?v=mimi-visit-2">
   <link rel="stylesheet" href="./prayer-card.css?v=family-strip-1">
-  <script defer src="./km-bottom-nav.js?v=trial-signup-2"></script>
+  <script defer src="./km-bottom-nav.js?v=sticky-trial-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
@@ -29,6 +29,7 @@
   <style>
     .ios-home-trial, .ios-discovery-login { display: none; }
     .ios-trial-visible .today-header {
+      position: sticky; top: 0; z-index: 1003; background: #fffaf2;
       display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
       align-items: center; gap: 0;
     }
