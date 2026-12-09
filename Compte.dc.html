@@ -234,6 +234,7 @@
       }).join("");
     };
 
+    const appleTrialIntro = "7 jours gratuits sur les 3 formules pour les nouveaux abonnés éligibles, puis renouvellement au tarif mensuel indiqué. Apple affiche tes conditions avant confirmation.";
     const renderSignedOutOffer = async () => {
       document.getElementById("hello").textContent = "L’espace des parents";
       document.getElementById("email").textContent = "Un écran qui vous veut du bien, à partager en famille.";
@@ -252,14 +253,14 @@
         return;
       }
       document.getElementById("createParentAccount").textContent = "Créer mon compte gratuitement";
-      subscriptionIntro.textContent = "Crée ton compte gratuitement, puis choisis un abonnement Apple. La découverte gratuite reste accessible depuis l’accueil.";
+      subscriptionIntro.textContent = appleTrialIntro + " Crée ton compte pour choisir ta formule.";
       document.getElementById("familyPrice").textContent = "Choisis le nombre d’enfants";
       document.getElementById("appleTerms").hidden = false;
       billingNote.textContent = "Créer un compte ne déclenche aucun paiement. L’achat se confirme ensuite avec Apple.";
       if (window.KMApple.payBeforeAccount) {
         document.getElementById("restoreApple").hidden = false;
         document.getElementById("createParentAccount").hidden = true;
-        subscriptionIntro.textContent = "Choisis ta formule, confirme le paiement Apple, puis crée ton compte famille. La découverte gratuite reste accessible sans abonnement.";
+        subscriptionIntro.textContent = appleTrialIntro + " Choisis ta formule, puis crée ton compte famille.";
         billingNote.textContent = "Paiement sécurisé par Apple · Création du compte après l’achat";
         let pending;
         try { pending = await window.KMApple.pending(); }
@@ -300,6 +301,9 @@
         options.forEach(option => {
           const product = products.find(item => item.id === `com.kawaiimuslimworld.family${option.dataset.limit}.monthly`);
           option.disabled = !product;
+          if (product && !activeBillingStatuses.has(subscription?.status)) {
+            option.querySelector("small").textContent = "par mois · 7 jours gratuits si éligible";
+          }
           option.querySelector("strong").textContent = product?.price || "Indisponible";
         });
         const current = products.find(item => item.id === subscription?.price_id);
@@ -364,7 +368,7 @@
       if (window.KMApple) {
         document.getElementById("restoreApple").hidden = false;
         document.getElementById("appleTerms").hidden = false;
-        subscriptionIntro.textContent = subscribed ? "Ton accès famille est actif. Retrouve tes livres et activités avec tes profils enfants." : "Débloque les histoires complètes, les coloriages et les activités pour tes enfants.";
+        subscriptionIntro.textContent = subscribed ? "Ton accès famille est actif. Retrouve tes livres et activités avec tes profils enfants." : appleTrialIntro;
         billingNote.textContent = context.subscription?.provider === "stripe" ? "Abonnement souscrit sur le site · Gestion depuis ton espace parent sur le site" : "Paiement Apple · Renouvellement mensuel · Annulation dans tes réglages Apple";
         document.getElementById("familyPrice").textContent = subscribed ? "Accès famille actif" : "Choisis ta formule Apple";
         const back = document.getElementById("appleOfferBack");
