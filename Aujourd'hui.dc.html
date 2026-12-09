@@ -27,23 +27,14 @@
   <link rel="stylesheet" href="./weekly-prophet.css?v=20261014-2">
 
   <style>
-    .ios-guest-links { display: none; }
-    .ios-trial-visible .ios-guest-links {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; grid-column: 1 / -1;
-    }
-    .ios-guest-links a {
+    .ios-home-trial { display: none; }
+    .ios-trial-visible .ios-home-trial {
       display: inline-flex; align-items: center; justify-content: center;
+      grid-column: 1 / -1; justify-self: start; align-self: flex-start;
       min-height: 44px; box-sizing: border-box; white-space: nowrap;
-    }
-    .ios-guest-links .ios-home-trial {
       padding: 6px 16px; border-radius: 14px; background: linear-gradient(115deg, #823b60, #a54f79); color: #fffaf1;
       box-shadow: 0 2px 9px #c46b923d;
       text-decoration: none; font: 800 17px/1.2 "Baloo 2", sans-serif;
-    }
-    .ios-guest-links .ios-parent-login {
-      padding: 4px; color: #693d53; font: 700 14px/1.2 Nunito, sans-serif;
-      text-decoration: underline; text-underline-offset: 3px;
     }
     .ios-trial-visible #todayLoading,
     .ios-trial-visible .today-account,
@@ -84,10 +75,7 @@
     </header>
 
     <main class="child-home">
-      <nav class="ios-guest-links" aria-label="Accès famille">
-        <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
-        <a class="ios-parent-login" href="/Connexion.dc.html">Espace parent</a>
-      </nav>
+      <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
       <a class="mon-mimi-entry" id="mon-mimi" href="/mon-mimi/?from=today" target="_top">
         <img src="/mon-mimi/mimi-accueil.webp" width="72" height="72" alt="" decoding="async">
         <span class="mon-mimi-copy"><strong>Mon Mimi</strong><small id="mimiTodayMessage">Salam ! Tu viens découvrir ma chambre ?</small></span>
