@@ -317,3 +317,18 @@ body.km-immersive-reader .km-guest-actions{display:none}
   }
   @keyframes km-trial-light { to { transform: translateX(120%); } }
 }
+
+/* Keep the offer within reach while scrolling a discovery section. */
+body.km-has-guest-actions > .km-guest-actions { position: sticky; top: 0; }
+body.km-has-guest-actions > .km-section-trial { display: block !important; z-index: 1003; }
+.km-section-trial .km-guest-actions-inner {
+  display: grid; grid-template-columns: minmax(0,1fr) max-content minmax(0,1fr); gap: 0;
+}
+.km-section-trial .km-guest-brand { display: none; }
+.km-section-trial .km-trial-link { grid-area: 1 / 2; }
+.km-section-trial .km-trial-link small { display: none; }
+.km-section-trial .km-guest-login { grid-area: 1 / 3; justify-self: end; padding-inline: 5px; }
+body.km-has-guest-actions.km-immersive-reader > .km-section-trial { display: none !important; }
+body:has(> .km-section-trial) .km-guest-pill { display: none !important; }
+.km-section-trial .km-trial-link { box-shadow: 0 0 9px #ce739653; }
+body.km-has-guest-actions .km-replaced-trial { display: none !important; }
