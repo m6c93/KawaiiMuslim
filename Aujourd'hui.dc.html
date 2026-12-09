@@ -27,19 +27,17 @@
   <link rel="stylesheet" href="./weekly-prophet.css?v=20261014-2">
 
   <style>
-    .ios-discovery-access { display: none; }
-    .ios-trial-visible .ios-discovery-access {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
-      align-items: center;
+    .ios-home-trial, .ios-discovery-login { display: none; }
+    .ios-trial-visible .today-header {
+      display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+      align-items: center; gap: 0;
     }
-    .ios-discovery-login { display: none; }
-    .ios-trial-visible .today-header > :not(.today-brand):not(.ios-discovery-login),
+    .ios-trial-visible .today-brand { grid-area: 1 / 1; justify-self: start; }
+    .ios-trial-visible .today-header > :not(.today-brand):not(.ios-home-trial):not(.ios-discovery-login),
     .ios-trial-visible .today-header::after { display: none !important; }
     .ios-trial-visible .today-header .ios-discovery-login {
       display: inline-flex; align-items: center; justify-content: center;
-      margin-inline-start: auto; min-height: 44px; padding: 0 14px;
+      grid-area: 1 / 3; justify-self: end; min-height: 44px; padding: 0 8px;
       border: 1px solid #e8d4de; border-radius: 16px; color: #693d53;
       font: 800 14px/1.2 Nunito, sans-serif; text-decoration: none; white-space: nowrap;
     }
@@ -51,9 +49,13 @@
       box-shadow: 0 2px 9px #c46b923d;
       text-decoration: none; font: 800 17px/1.2 "Baloo 2", sans-serif;
     }
+    @media (max-width: 640px) {
+      .ios-trial-visible .today-brand span { display: none; }
+      .ios-trial-visible .today-header .ios-discovery-login { font-size: 13px; padding-inline: 5px; }
+    }
     @media (max-width: 374px) {
       .ios-trial-visible .ios-home-trial { font-size: 15px; padding-inline: 9px; }
-      .ios-discovery-login { font-size: 12px; }
+      .ios-trial-visible .today-header .ios-discovery-login { font-size: 12px; padding-inline: 3px; }
     }
     .ios-trial-visible #todayLoading,
     .ios-trial-visible .today-account,
@@ -85,6 +87,7 @@
         <img src="brand/mobile/mascot-nour.webp" alt="">
         <span><strong>Kawaii Muslim</strong><small>WORLD</small></span>
       </a>
+      <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
       <a class="ios-discovery-login" href="/Connexion.dc.html">Se connecter</a>
       <div class="today-account">
         <a class="today-profile" href="Profils.dc.html" aria-label="Changer de profil">
@@ -95,9 +98,6 @@
     </header>
 
     <main class="child-home">
-      <nav class="ios-discovery-access" aria-label="Essai gratuit">
-        <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
-      </nav>
       <a class="mon-mimi-entry" id="mon-mimi" href="/mon-mimi/?from=today" target="_top">
         <img src="/mon-mimi/mimi-accueil.webp" width="72" height="72" alt="" decoding="async">
         <span class="mon-mimi-copy"><strong>Mon Mimi</strong><small id="mimiTodayMessage">Salam ! Tu viens découvrir ma chambre ?</small></span>
