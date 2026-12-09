@@ -12,9 +12,14 @@
 @media(max-width:360px){#app{padding:0 10px 18px}.swatch{font-size:11px;gap:4px}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition:none!important}}
 .brand{text-decoration:none;color:var(--ink);min-height:44px}.brand:hover,.brand:focus-visible{color:var(--rose)}.brand:focus-visible{outline:3px solid #337991;outline-offset:3px}.return-glyph{font:800 26px/1 Nunito,sans-serif}.top{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}.mimi-wake{margin-bottom:10px}
+/* The native back button stays at the top even as the album scrolls. */
+html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0px)); scroll-padding-top:var(--mimi-header-height) }
+.km-iphone-back #app > .top {
+  position:sticky;top:0;z-index:20;height:var(--mimi-header-height);background:var(--paper);
+}
 </style>
 <link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=sakura1">
-<link rel="stylesheet" href="mimi-food.css?v=besoins1"><link rel="stylesheet" href="mimi-review.css?v=sakura1"><link rel="stylesheet" href="mimi-garden.css?v=dressing2"><link rel="stylesheet" href="mimi-album.css"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=tapis1"><link rel="stylesheet" href="mimi-letter.css"><script defer src="/km-native-back.js"></script>
+<link rel="stylesheet" href="mimi-food.css?v=besoins1"><link rel="stylesheet" href="mimi-review.css?v=sakura1"><link rel="stylesheet" href="mimi-garden.css?v=dressing2"><link rel="stylesheet" href="mimi-album.css?v=photo2"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=tapis1"><link rel="stylesheet" href="mimi-letter.css"><script defer src="/km-native-back.js?v=header2"></script>
 </head>
 <body><main id="app">
 <header class="top"><a class="brand" id="kmHome" data-km-native-back href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
@@ -646,7 +651,8 @@ function openSection(key){
     title.tabIndex=-1;
     title.focus({preventScroll:true});
     const bounds=title.getBoundingClientRect();
-    if(bounds.top<0 || bounds.bottom>innerHeight) title.scrollIntoView({block:'start'});
+    const visibleTop=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if(bounds.top<visibleTop || bounds.bottom>innerHeight) title.scrollIntoView({block:'start'});
   }
   if(key==='home'){
     MimiRoomPrayer.check();
