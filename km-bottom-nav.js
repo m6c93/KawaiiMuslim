@@ -62,7 +62,7 @@
       var guestActions = document.createElement("nav");
       guestActions.className = "km-guest-actions";
       guestActions.setAttribute("aria-label", "Connexion et inscription");
-      guestActions.innerHTML = '<div class="km-guest-actions-inner"><span class="km-guest-brand">Kawaii Muslim World</span><a class="km-guest-login" href="/Connexion.dc.html">Se connecter</a><a class="km-guest-signup" href="/Inscription.dc.html?plan=family_1_child" aria-label="S’inscrire — 7 jours gratuits, carte bancaire requise"><b>S’inscrire <span aria-hidden="true">→</span></b><small>7 jours gratuits</small></a></div>';
+      guestActions.innerHTML = '<div class="km-guest-actions-inner"><span class="km-guest-brand">Kawaii Muslim World</span><a class="km-guest-login" href="/Connexion.dc.html">Se connecter</a><a class="km-guest-signup km-trial-link" href="/Compte.dc.html" aria-label="7 jours offerts si éligible. Voir les trois formules famille"><b>7 jours offerts</b><small>Voir les formules →</small></a></div>';
       document.body.classList.add("km-has-guest-actions");
       document.body.prepend(guestActions);
     }
