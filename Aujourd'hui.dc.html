@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<script src="/km-activity-progress.js?v=1"></script><script defer src="/km-activity-sync.js?v=1"></script>
+<script defer src="/km-activity-progress.js?v=1"></script><script defer src="/km-activity-sync.js?v=1"></script>
 <style id="km-app-canvas">html{background:#fffaf2!important;color-scheme:light}html[style*="visibility: hidden"]::before{content:"";position:fixed;inset:0;background:#fffaf2;visibility:visible;z-index:2147483640;pointer-events:none}.km-library-boot{background:#fffaf2!important;color:#69455a!important}.km-library-boot span{color:#8a7180!important}</style><script src="/km-app-shell-entry.js?v=continuous-1"></script>
   <script src="./km-access-gate.js?v=guest-nav-fix-20260830"></script>
   <meta charset="utf-8">
@@ -16,28 +16,42 @@
   <link rel="stylesheet" href="./today-v2.css?v=paris-calendar-memory-6">
   <link rel="stylesheet" href="./today-child-home.css?v=mimi-visit-2">
   <link rel="stylesheet" href="./prayer-card.css?v=family-strip-1">
-  <script src="./km-bottom-nav.js?v=trial-signup-2"></script>
+  <script defer src="./km-bottom-nav.js?v=trial-signup-2"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="./km-config.js"></script>
-  <script src="./km-auth.js?v=child-gender-1"></script>
+  <script defer src="./km-config.js"></script>
+  <script defer src="./km-auth.js?v=child-gender-1"></script>
   <link rel="stylesheet" href="./weekly-invocation.css?v=gentle-training-2">
   <link rel="stylesheet" href="./weekly-prophet.css?v=20261014-2">
 
   <style>
-    .ios-home-trial { display: none; }
-    .ios-trial-visible .ios-home-trial {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 16px; border-radius: 16px; background: #874465; color: white;
-      text-decoration: none; font: 800 18px/1.3 "Baloo 2", sans-serif;
+    .ios-guest-links { display: none; }
+    .ios-trial-visible .ios-guest-links {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; grid-column: 1 / -1;
     }
-    .ios-home-trial small { font: 800 13px Nunito, sans-serif; }
-    .ios-trial-visible .km-guest-actions .km-trial-link { display: none; }
+    .ios-guest-links a {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; box-sizing: border-box; white-space: nowrap;
+    }
+    .ios-guest-links .ios-home-trial {
+      padding: 6px 16px; border-radius: 14px; background: linear-gradient(115deg, #823b60, #a54f79); color: #fffaf1;
+      box-shadow: 0 2px 9px #c46b923d;
+      text-decoration: none; font: 800 17px/1.2 "Baloo 2", sans-serif;
+    }
+    .ios-guest-links .ios-parent-login {
+      padding: 4px; color: #693d53; font: 700 14px/1.2 Nunito, sans-serif;
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+    .ios-trial-visible #todayLoading,
+    .ios-trial-visible .today-account,
+    .ios-trial-visible .km-guest-actions,
+    .ios-trial-visible .km-guest-pill { display: none !important; }
     @media (prefers-reduced-motion: no-preference) {
       .ios-trial-visible .ios-home-trial { animation: ios-trial-glow 1.3s ease-in-out 2; }
-      @keyframes ios-trial-glow { 50% { box-shadow: 0 0 0 3px #f4cbdd; } }
+      @keyframes ios-trial-glow { 50% { box-shadow: 0 0 0 2px #f4cbdd, 0 0 12px #ecabbf80; } }
     }
   </style>
   <script>
@@ -70,7 +84,10 @@
     </header>
 
     <main class="child-home">
-      <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions"><strong>7 jours gratuits</strong><small>Avec Apple →</small></a>
+      <nav class="ios-guest-links" aria-label="Accès famille">
+        <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
+        <a class="ios-parent-login" href="/Connexion.dc.html">Espace parent</a>
+      </nav>
       <a class="mon-mimi-entry" id="mon-mimi" href="/mon-mimi/?from=today" target="_top">
         <img src="/mon-mimi/mimi-accueil.webp" width="72" height="72" alt="" decoding="async">
         <span class="mon-mimi-copy"><strong>Mon Mimi</strong><small id="mimiTodayMessage">Salam ! Tu viens découvrir ma chambre ?</small></span>
@@ -226,7 +243,7 @@
 
 <div class="weekly-moments"><section class="today-salat" id="newSalat" aria-labelledby="newSalatTitle">
         <div class="today-salat-intro">
-          <figure class="today-salat-figure"><img src="applications/salah/art/sit.webp" width="1086" height="1448" alt="Le petit guide de Kawaii Salat assis pour le tachahhoud et la prière sur le Prophète ﷺ." decoding="async"></figure>
+          <figure class="today-salat-figure"><img loading="lazy" decoding="async" src="applications/salah/art/sit.webp" width="1086" height="1448" alt="Le petit guide de Kawaii Salat assis pour le tachahhoud et la prière sur le Prophète ﷺ." decoding="async"></figure>
           <div class="today-salat-copy"><p class="today-salat-badge">✦ Nouveau · Kawaii Salat</p><h2 id="newSalatTitle">La prière s’apprend,<br>un geste à la fois.</h2><p>Des positions en images, une voix douce et les paroles pour apprendre à son rythme.</p><a class="today-salat-cta" href="applications/salah/?from=today" target="_top">Découvrir Kawaii Salat <span aria-hidden="true">→</span></a><p class="today-salat-free">Toute l’application est gratuite, sans abonnement.</p></div>
         </div>
         <div class="today-salat-words"><span class="today-salat-step">UN PETIT APERÇU DU PARCOURS</span><h3>Assis, je prie sur le Prophète ﷺ</h3><p class="today-salat-context">Après le tachahhoud, toujours assis, j’apprends ces paroles.</p><p class="today-salat-arabic" lang="ar" dir="rtl">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.</p><details class="today-salat-help"><summary>Phonétique et traduction <span aria-hidden="true">＋</span></summary><div><h4>Pour m’aider à prononcer</h4><p>Allâhoumma salli ‘alâ Mouhammadin wa ‘alâ âli Mouhammad, kamâ sallayta ‘alâ Ibrâhîma wa ‘alâ âli Ibrâhîm, innaka hamîdoun majîd. Allâhoumma bârik ‘alâ Mouhammadin wa ‘alâ âli Mouhammad, kamâ bârakta ‘alâ Ibrâhîma wa ‘alâ âli Ibrâhîm, innaka hamîdoun majîd.</p><h4>Le sens en français</h4><p>Ô Allah, accorde Ta prière à Muhammad et à la famille de Muhammad, comme Tu as accordé Ta prière à Ibrahim et à la famille d’Ibrahim. Tu es digne de louange et de gloire. Ô Allah, bénis Muhammad et la famille de Muhammad, comme Tu as béni Ibrahim et la famille d’Ibrahim. Tu es digne de louange et de gloire.</p></div></details><p class="today-salat-source">Source : <a href="https://sunnah.com/bukhari:3370" target="_blank" rel="noopener">Sahîh Al-Bukhârî · 3370 ↗</a></p></div>
@@ -234,8 +251,8 @@
     </main>
   </div>
 
-  <script src="./prayer-voice.js?v=1"></script>
-  <script src="./today-v2.js?v=mimi-coran-3"></script>
+  <script defer src="./prayer-voice.js?v=1"></script>
+  <script defer src="./today-v2.js?v=mimi-coran-3"></script>
 <dialog class="dua-dialog" id="duaPractice" aria-labelledby="duaPracticeTitle" aria-describedby="duaPracticeCoach">
   <button type="button" class="close" aria-label="Fermer l’entraînement">×</button>
   <p class="part"></p>
