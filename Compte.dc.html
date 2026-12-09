@@ -18,6 +18,11 @@
     const appleOnlyRoute = appleRouteParams.get("paiement") === "apple" || appleRouteParams.get("apple_paid") === "1";
     if (appleOnlyRoute && !window.KMApple) document.documentElement.classList.add("km-apple-unavailable");
   </script>
+  <style>
+    .plan-option.apple-trial-offer { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+    .plan-option.apple-trial-offer strong { color: #874465; margin: 0; font-size: 19px; line-height: 1.2; }
+    .plan-option.apple-trial-offer small { color: var(--ink); font-size: 19px; font-weight: 800; line-height: 1.25; }
+  </style>
 </head>
 <body>
   <section id="appleUnavailable" role="status"><h1>Ton essai avec Apple</h1><p>Le paiement App Store est indisponible sur cet écran. Ouvre Kawaii Muslim World depuis son icône sur ton iPhone pour continuer.</p><button type="button" class="primary-button" onclick="location.reload()">Réessayer</button></section>
@@ -295,8 +300,9 @@
       const options = [...document.querySelectorAll(".plan-option")];
       for (const option of options) {
         option.disabled = true;
+        option.classList.remove("apple-trial-offer");
         option.querySelector("strong").textContent = label;
-        option.querySelector("small").textContent = "par mois";
+        option.querySelector("small").textContent = "";
       }
       return options;
     };
@@ -310,18 +316,22 @@
         const {products} = await window.KMApple.products();
         options.forEach(option => {
           const product = products.find(item => item.id === `com.kawaiimuslimworld.family${option.dataset.limit}.monthly`);
-          option.disabled = !product;
-          if (product && !activeBillingStatuses.has(subscription?.status)) {
-            option.querySelector("small").textContent = "par mois · 7 jours gratuits si éligible";
+          option.disabled = !product?.price;
+          if (option.disabled) {
+            option.querySelector("strong").textContent = "Indisponible";
+            return;
           }
-          option.querySelector("strong").textContent = product?.price || "Indisponible";
+          const showTrial = !activeBillingStatuses.has(subscription?.status) && product.isEligibleForIntroOffer !== false;
+          option.classList.toggle("apple-trial-offer", showTrial);
+          option.querySelector("strong").textContent = showTrial ? "7 jours gratuits si éligible" : product.price;
+          option.querySelector("small").textContent = showTrial ? "Puis " + product.price + " / mois" : "par mois";
         });
         const current = products.find(item => item.id === subscription?.price_id);
         if (current) document.getElementById("familyPrice").textContent = current.price + " / mois";
         if (options.some(option => !option.disabled)) return;
         billingMessage.textContent = "Les formules Apple sont momentanément indisponibles.";
       } catch (error) {
-        options.forEach(option => { option.querySelector("strong").textContent = "Indisponible"; });
+        setApplePlanState("Indisponible");
         billingMessage.textContent = "Impossible de charger les prix Apple pour le moment.";
       }
       recovery.hidden = false;
