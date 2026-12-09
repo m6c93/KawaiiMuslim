@@ -10,8 +10,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./responsive.css?v=tablet-20260818">
   <link rel="stylesheet" href="./account.css?v=public-parent-2">
+<style>html.km-apple-unavailable .account-shell { display: none !important; }
+    #appleUnavailable { display: none; }
+    html.km-apple-unavailable #appleUnavailable { display: block; max-width: 32rem; margin: 12vh auto; padding: 1.5rem; font-family: Nunito, sans-serif; }</style>
+  <script>
+    const appleRouteParams = new URLSearchParams(location.search);
+    const appleOnlyRoute = appleRouteParams.get("paiement") === "apple" || appleRouteParams.get("apple_paid") === "1";
+    if (appleOnlyRoute && !window.KMApple) document.documentElement.classList.add("km-apple-unavailable");
+  </script>
 </head>
 <body>
+  <section id="appleUnavailable" role="status"><h1>Ton essai avec Apple</h1><p>Le paiement App Store est indisponible sur cet écran. Ouvre Kawaii Muslim World depuis son icône sur ton iPhone pour continuer.</p><button type="button" class="primary-button" onclick="location.reload()">Réessayer</button></section>
   <div class="account-shell">
     <nav class="account-nav">
       <a class="account-brand" href="Bibliotheque%20Kawaii%20Muslim.dc.html">
@@ -253,6 +262,7 @@
         return;
       }
       document.getElementById("createParentAccount").textContent = "Créer mon compte gratuitement";
+      document.getElementById("createParentAccount").href = "Inscription.dc.html?paiement=apple";
       subscriptionIntro.textContent = appleTrialIntro + " Crée ton compte pour choisir ta formule.";
       document.getElementById("familyPrice").textContent = "Choisis le nombre d’enfants";
       document.getElementById("appleTerms").hidden = false;
@@ -450,7 +460,7 @@
           catch (error) { billingMessage.textContent = KMAuth.friendlyError(error);option.disabled = false; }
           return;
         }
-        window.location.assign(`Inscription.dc.html?plan=${encodeURIComponent(option.dataset.plan)}`);
+        window.location.assign(`Inscription.dc.html?plan=${encodeURIComponent(option.dataset.plan)}${window.KMApple ? "&paiement=apple" : ""}`);
         return;
       }
       const buttons = [...document.querySelectorAll(".plan-option")];
@@ -596,7 +606,7 @@
     });
 
     if (window.KMApple) setApplePlanState("Chargement…");
-    load().catch(error => {
+    if (!appleOnlyRoute || window.KMApple) load().catch(error => {
       children.innerHTML = "";
       message.textContent = "Une partie de ton espace n’a pas pu être chargée. Actualise la page ou réessaie dans quelques instants.";
       console.error("Chargement du compte impossible", error);
