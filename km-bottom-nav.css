@@ -290,3 +290,30 @@ body.km-immersive-reader .km-guest-actions{display:none}
   .km-guest-signup b span{display:none}
   .km-guest-signup small{font-size:10px;line-height:1.2}
 }
+
+/* The offer shares the guest header with the sign-in action. */
+.km-guest-actions .km-trial-link {
+  position: relative;
+  overflow: hidden;
+  align-items: center;
+  background: #914568;
+  border-color: #783551;
+  text-align: center;
+}
+.km-guest-actions .km-trial-link b {
+  font: 800 clamp(16px, 4.3vw, 21px)/1.1 "Baloo 2", Nunito, sans-serif;
+  color: #fff7dd;
+}
+.km-guest-actions .km-trial-link small { font-size: 11px; color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .km-trial-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, #fff5 50%, transparent 70%);
+    transform: translateX(-120%);
+    animation: km-trial-light 1.8s ease-in-out .35s 2;
+  }
+  @keyframes km-trial-light { to { transform: translateX(120%); } }
+}
