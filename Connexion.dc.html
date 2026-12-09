@@ -49,7 +49,7 @@
       <section class="auth-panel">
         <form class="auth-form" id="loginForm" novalidate>
           <h2>Se connecter</h2>
-          <p class="form-subtitle">Pas encore de compte ? <a href="Inscription.dc.html?essai=1#signupForm"><strong>7 jours gratuits · S’inscrire →</strong></a></p>
+          <p class="form-subtitle">Pas encore de compte ? <a id="signupTrialLink" href="Inscription.dc.html?essai=1#signupForm"><strong>7 jours gratuits · S’inscrire →</strong></a></p>
 
           <label class="field-label" for="email">E-mail</label>
           <input class="field-input" id="email" type="email" autocomplete="email" placeholder="ton@email.com" required>
@@ -171,6 +171,9 @@
       }
     });
 
+    if (window.KMApple || window.webkit?.messageHandlers?.kmShell) {
+      document.getElementById("signupTrialLink").href = "Compte.dc.html?paiement=apple#planOptions";
+    }
     const appleLogoutNotice = document.getElementById("appleLogoutNotice");
     if (window.KMApple && (KMAuth.hasPendingAppleLogout() || loginParams.get("logout") === "apple")) {
       appleLogoutNotice.hidden = false;
