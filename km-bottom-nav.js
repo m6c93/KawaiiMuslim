@@ -63,6 +63,12 @@
       guestActions.className = "km-guest-actions";
       guestActions.setAttribute("aria-label", "Connexion et inscription");
       guestActions.innerHTML = '<div class="km-guest-actions-inner"><span class="km-guest-brand">Kawaii Muslim World</span><a class="km-guest-login" href="/Connexion.dc.html">Se connecter</a><a class="km-guest-signup km-trial-link" href="/Inscription.dc.html?essai=1#signupForm" aria-label="7 jours gratuits si éligible. Créer mon compte"><b>7 jours gratuits</b><small>S’inscrire →</small></a></div>';
+      if (window.KMApple || window.webkit?.messageHandlers?.kmShell) {
+        const trial = guestActions.querySelector(".km-trial-link");
+        trial.href = "/Compte.dc.html?paiement=apple#planOptions";
+        trial.setAttribute("aria-label", "7 jours gratuits si éligible. Choisir ma formule avec Apple");
+        trial.querySelector("small").textContent = "Avec Apple →";
+      }
       document.body.classList.add("km-has-guest-actions");
       document.body.prepend(guestActions);
     }
