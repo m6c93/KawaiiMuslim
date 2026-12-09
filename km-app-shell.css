@@ -43,11 +43,7 @@ body.km-coloring-open #kmAppViews {
 }
 
 /* Let the workshop open on its drawing choices, including in a short viewport. */
-.km-continuous-app[data-km-section="workshop"] .km-guest-actions,
-.km-continuous-app[data-km-section="workshop"] .km-guest-pill { display:none!important }
-.km-continuous-app[data-km-section="workshop"]:not(.km-book-reading):not(.km-coloring-open) #kmAppViews {
-  top:env(safe-area-inset-top,0px);
-}
+
 @media (orientation:landscape) and (max-height:520px) {
   .km-continuous-app[data-km-section="workshop"] .km-app-nav {
     box-sizing:border-box; padding:3px 8px; min-height:48px; bottom:max(3px,env(safe-area-inset-bottom)); border-radius:16px;
