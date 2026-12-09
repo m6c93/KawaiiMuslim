@@ -27,10 +27,20 @@
   <link rel="stylesheet" href="./weekly-prophet.css?v=20261014-2">
 
   <style>
-    .ios-home-trial { display: none; }
+    .ios-discovery-access { display: none; }
+    .ios-trial-visible .ios-discovery-access {
+      grid-column: 1 / -1;
+      display: grid;
+      justify-items: center;
+      row-gap: 2px;
+    }
+    .ios-discovery-login {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 0 10px; color: #693d53;
+      font: 700 14px/1.2 Nunito, sans-serif; text-underline-offset: 3px;
+    }
     .ios-trial-visible .ios-home-trial {
       display: inline-flex; align-items: center; justify-content: center;
-      grid-column: 1 / -1; justify-self: start; align-self: flex-start;
       min-height: 44px; box-sizing: border-box; white-space: nowrap;
       padding: 6px 16px; border-radius: 14px; background: linear-gradient(115deg, #823b60, #a54f79); color: #fffaf1;
       box-shadow: 0 2px 9px #c46b923d;
@@ -75,7 +85,10 @@
     </header>
 
     <main class="child-home">
-      <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
+      <nav class="ios-discovery-access" aria-label="Abonnement et connexion">
+        <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
+        <a class="ios-discovery-login" href="/Connexion.dc.html">Se connecter</a>
+      </nav>
       <a class="mon-mimi-entry" id="mon-mimi" href="/mon-mimi/?from=today" target="_top">
         <img src="/mon-mimi/mimi-accueil.webp" width="72" height="72" alt="" decoding="async">
         <span class="mon-mimi-copy"><strong>Mon Mimi</strong><small id="mimiTodayMessage">Salam ! Tu viens découvrir ma chambre ?</small></span>
