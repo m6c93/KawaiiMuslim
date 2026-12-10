@@ -168,7 +168,7 @@
 #mimi-mail-link{background:#fff0ee;border:1px solid #e0babe}
 @media(max-width:350px){.mimi-room-links button{font-size:12px}.mimi-room-links{gap:4px}}
 #mimi-peek{background:#ffedef;border-color:#deb7c2}
-.view.is-peeking .bird{left:var(--peek-left);bottom:26%;width:24%;height:39%;z-index:1;pointer-events:none;opacity:1;transition:none}
+.view.is-peeking .bird{left:var(--peek-left);bottom:18%;width:24%;height:39%;z-index:1;pointer-events:none;opacity:1;transition:none}
 .view.is-peeking.peek-found .bird{bottom:42%}
 .mimi-hideouts{position:absolute;inset:46% 3.5% 11%;display:grid;grid-template-columns:repeat(3,1fr);z-index:3}
 .mimi-hideouts button{min-width:44px;min-height:44px;padding:0 6%;border:0;border-radius:12px;background:transparent;display:flex;align-items:end;justify-content:center}

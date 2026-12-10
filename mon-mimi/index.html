@@ -19,7 +19,7 @@ html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0
 }
 </style>
 <link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=coucou1">
-<link rel="stylesheet" href="mimi-food.css?v=besoins1"><link rel="stylesheet" href="mimi-review.css?v=sakura1"><link rel="stylesheet" href="mimi-album.css?v=photo2"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=coucou1"><link rel="stylesheet" href="mimi-letter.css"><script defer src="/km-native-back.js?v=header2"></script>
+<link rel="stylesheet" href="mimi-food.css?v=besoins1"><link rel="stylesheet" href="mimi-review.css?v=sakura1"><link rel="stylesheet" href="mimi-album.css?v=photo2"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=coucou2"><link rel="stylesheet" href="mimi-letter.css"><script defer src="/km-native-back.js?v=header2"></script>
 </head>
 <body><main id="app">
 <header class="top"><a class="brand" id="kmHome" data-km-native-back href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
@@ -40,7 +40,8 @@ html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0
 <script src="/km-activity-progress.js"></script>
 <script src="mimi-progress.js"></script>
 <script src="mimi-state.js"></script>
-<script src="mimi-finishes.js?v=coucou1"></script>
+<script src="mimi-finishes.js?v=coucou2"></script>
+<script src="mimi-fabric.js?v=1"></script>
 <script src="mimi-portrait.js?v=coucou1"></script>
 <script src="mimi-clock.js"></script>
 <script src="mimi-time.js?v=rappels1"></script>
@@ -366,15 +367,7 @@ if (!get('mimi-prayer-mat').hidden) {
   ctx.restore();
   return;
 }
-const matDesign=MimiFinishes.modelArt('cushion',prefs.cushion);
-if(matDesign){
-  const [rows]=matDesign;
-  ctx.save();
-  ctx.translate(81,150);ctx.scale(156/rows[0].length,36/rows.length);
-  drawStylePixels(ctx,matDesign,0,0,1);
-  ctx.restore();
-  return;
-}
+if(MimiFabric.paint(ctx,'cushion',prefs.cushion,69,147,180,43))return;
 e(160,172,91,16,'#d4ab98');e(159,170,93,15,m0);e(159,168,91,15,m1);e(159,167,84,12,m2);e(159,167,79,10,m1);
 for(let x=90;x<231;x+=10){const dy=Math.round(9*Math.sqrt(Math.max(0,1-(x-159)**2/79**2)));r(x,167+dy,3,1,m3);r(x,167-dy,3,1,m3)}
 if(prefs.cushion==='sakura'){
@@ -469,11 +462,9 @@ function littleIcon(group,id,color){
       pattern(['...eeeeeeee...','..ewllllllee..','.eccccccllce..','.ecllllllcce..','.ecclcclccce..','.eccllllccce..','.eccccccccce..','.eeeeeeeeeee..','..ewwwwwwwwe..','...eeeeeeeeee.'],p,2,4);
       break;
 
-    case 'hideout': {
-      const design=MimiFinishes.modelArt('pot',id);
-      drawStylePixels(ctx,design,(18-design[0][0].length)>>1,(18-design[0].length)>>1,1);
+    case 'hideout':
+      MimiFabric.paint(ctx,'pot',id,0,1,18,16);
       break;
-    }
     case 'saucer':
       pattern(['....eeeeee....','..eecllllcce..','.ecllllllllle.','ecllllllllccee','.ecccccccccce.','..eeddddddde..','....eeeeee....'],p,2,7);
       if(id==='cerise'){r(6,8,2,2,'#ad5469');r(9,8,2,2,'#bb5f6d');r(8,7,2,1,'#697c66')}
@@ -531,10 +522,8 @@ function littleIcon(group,id,color){
       r(2,6,14,2,edge);r(3,6,12,1,light);r(3,8,12,3,color);r(4,11,2,5,dark);r(12,11,2,5,dark);
       if(id==='nenuphar')pattern(['.p.','pyp','.p.'],p,7,6);
       if(id==='ruban'){r(5,8,3,3,'#f5c2cf');r(10,8,3,3,'#f5c2cf');r(8,9,2,1,'#ffe4b2')}break;
-    case 'rug': {
-      const design=MimiFinishes.modelArt('cushion',id);
-      if(design){drawStylePixels(ctx,design,(18-design[0][0].length)>>1,(18-design[0].length)>>1,1);break;}
-    }
+    case 'rug':
+      if(MimiFabric.paint(ctx,'cushion',id,0,3,18,13))break;
       pattern(['....eeeeee....','..eeccccccce..','.ecllllllllce.','eclcccccccclce','eclcccccccclce','.ecllllllllce.','..eeccccccce..','....eeeeee....'],p,2,5);
       if(id==='sakura')pattern(['.p.','pwp','.p.'],p,8,6);
       break;
@@ -648,7 +637,7 @@ function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(n
 </script>
 <script src="mimi-bedtime.js?v=bulle1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-reminders.js"></script><script src="mimi-prayer-ui.js?v=priere2"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=bulle1"></script><script src="mimi-food.js?v=complice1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=complice1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=complice1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=coucou1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=coucou1"></script><script src="mimi-workshop.js?v=coucou1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-room.js?v=coucou1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=complice1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=complice1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=coucou1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=coucou1"></script><script src="mimi-workshop.js?v=coucou1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-room.js?v=coucou2"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
   openSection('pray',true);
