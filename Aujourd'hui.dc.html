@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./today-v2.css?v=paris-calendar-memory-6">
   <link rel="stylesheet" href="./today-child-home.css?v=mimi-visit-2">
   <link rel="stylesheet" href="./prayer-card.css?v=family-strip-1">
-  <script defer src="./km-bottom-nav.js?v=sticky-trial-1"></script>
+  <script defer src="./km-bottom-nav.js?v=inline-purchase-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
@@ -46,7 +46,7 @@
       grid-area: 1 / 2;
       display: inline-flex; align-items: center; justify-content: center;
       min-height: 44px; box-sizing: border-box; white-space: nowrap;
-      padding: 6px 16px; border-radius: 14px; background: linear-gradient(115deg, #823b60, #a54f79); color: #fffaf1;
+      padding: 6px 16px; border: 0; border-radius: 14px; background: linear-gradient(115deg, #823b60, #a54f79); color: #fffaf1;
       box-shadow: 0 2px 9px #c46b923d;
       text-decoration: none; font: 800 17px/1.2 "Baloo 2", sans-serif;
     }
@@ -88,7 +88,7 @@
         <img src="brand/mobile/mascot-nour.webp" alt="">
         <span><strong>Kawaii Muslim</strong><small>WORLD</small></span>
       </a>
-      <a class="ios-home-trial" href="/Compte.dc.html?paiement=apple#planOptions">7 jours gratuits</a>
+      <button class="ios-home-trial" type="button" aria-haspopup="dialog" onclick="location.hash='essai-apple'">7 jours gratuits</button>
       <a class="ios-discovery-login" href="/Connexion.dc.html">Se connecter</a>
       <div class="today-account">
         <a class="today-profile" href="Profils.dc.html" aria-label="Changer de profil">
