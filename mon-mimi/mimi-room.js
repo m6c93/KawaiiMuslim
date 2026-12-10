@@ -161,11 +161,10 @@ const MimiRoom = (() => {
     view.classList.add('is-playing','is-peeking');
     get('bird').disabled=true;
     const row=make('div',{class:'mimi-hideouts',role:'group','aria-label':'Les trois cachettes'});
-    const design=MimiFinishes.modelArt('pot',prefs.pot);
     for(const [index,place] of places.entries()){
       const button=make('button',{type:'button','aria-label':'Chercher '+place});
-      const art=make('canvas',{width:design[0][0].length,height:design[0].length,'aria-hidden':'true'});
-      drawStylePixels(art.getContext('2d'),design,0,0,1);
+      const art=make('canvas',{width:96,height:81,'aria-hidden':'true'});
+      MimiFabric.paint(art.getContext('2d'),'pot',prefs.pot,0,0,96,81);
       button.append(art);button.onclick=()=>lookBehind(index);row.append(button);
     }
     view.append(row,make('span',{id:'mimi-bubble-score',class:'mimi-bubble-score','aria-label':'Cachettes trouvées'}));

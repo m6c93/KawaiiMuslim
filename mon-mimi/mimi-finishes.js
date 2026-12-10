@@ -49,11 +49,11 @@ const MimiFinishes = (() => {
     pot:['heart','house','basket','leaf','butterfly','shell','cloud','moon','gift']
   };
   const legacyHideouts={terre:'cushion',sauge:'tent',azur:'house'};
-  function shapeFor(key,id) {
+  function modelType(key,id) {
     const index=tones.findIndex(([tone])=>id==='pastel-'+tone);
-    const slug=models[key]?.[index] || (key==='pot' && legacyHideouts[id]);
-    return shapes[slug];
+    return models[key]?.[index] || (key==='pot' && legacyHideouts[id]);
   }
+  const shapeFor=(key,id)=>shapes[modelType(key,id)];
   function modelArt(key,id) {
     const shape=shapeFor(key,id);
     if(!shape)return null;
@@ -120,7 +120,7 @@ const MimiFinishes = (() => {
       ['pivoine','Pivoine','#ecadc0',0], ['pistache','Pistache','#aed0ad',25],
       ['lavande','Lavande','#bea7d6',26]]},
     pot: {space:'room', label:'Cachette', shape:'hideout', items:[
-      ['terre','Coussin','#df9b81',0], ['sauge','Tipi sauge','#9dc5a9',43], ['azur','Maison azur','#9dbed7',47]]},
+      ['terre','Coussin','#e4aabc',0], ['sauge','Tipi sauge','#9dc5a9',43], ['azur','Maison azur','#9dbed7',47]]},
     tableware: {space:'room', label:'Vaisselle du goûter', shape:'saucer', items:[
       ['creme','Crème','#f0ddba',0], ['cerise','Service cerise','#dc9aa4',44], ['faience','Faïence bleue','#98b8d2',48]]},
     bubble: {space:'room', label:'Bulles du jeu', shape:'bubble', items:[
@@ -142,6 +142,6 @@ const MimiFinishes = (() => {
     }
     return outfit;
   }
-  return {modelArt,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  return {modelType,modelArt,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;
