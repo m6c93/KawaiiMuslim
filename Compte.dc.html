@@ -16,9 +16,21 @@
   <script>
     const appleRouteParams = new URLSearchParams(location.search);
     const appleOnlyRoute = appleRouteParams.get("paiement") === "apple" || appleRouteParams.get("apple_paid") === "1";
+    const directAppleOffer = appleRouteParams.get("paiement") === "apple";
+    if (directAppleOffer) {
+      document.title = "Choisir ma formule — Kawaii Muslim World";
+      document.documentElement.classList.add("apple-purchase-screen");
+    }
     if (appleOnlyRoute && !window.KMApple) document.documentElement.classList.add("km-apple-unavailable");
   </script>
   <style>
+    .apple-purchase-screen .account-nav,
+    .apple-purchase-screen .dashboard > :not(.dashboard-grid),
+    .apple-purchase-screen .dashboard-grid > :not(.subscription-card),
+    .apple-purchase-screen .subscription-summary,
+    .apple-purchase-screen #parentWelcome,
+    .apple-purchase-screen #billingNote { display: none !important; }
+    .apple-purchase-screen .dashboard-grid { display: block; max-width: 40rem; margin: auto; width: 100%; }
     .plan-option.apple-trial-offer { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
     .plan-option.apple-trial-offer strong { color: #874465; margin: 0; font-size: 19px; line-height: 1.2; }
     .plan-option.apple-trial-offer small { color: var(--ink); font-size: 19px; font-weight: 800; line-height: 1.25; }
@@ -337,6 +349,28 @@
       recovery.hidden = false;
     };
 
+    const loadDirectAppleOffer = async () => {
+      subscriptionCard.querySelector("h2").textContent = "Choisis ta formule";
+      subscriptionIntro.textContent = appleTrialIntro;
+      document.getElementById("appleTerms").hidden = false;
+      setApplePlanState("Chargement…");
+      const session = await KMAuth.getSession();
+      context = session ? { subscription: await KMAuth.getSubscription() } : null;
+      if (activeBillingStatuses.has(context?.subscription?.status)) {
+        document.getElementById("planOptions").hidden = true;
+        subscriptionCard.querySelector("h2").textContent = "Ton abonnement est déjà actif";
+        subscriptionIntro.textContent = "Ton compte donne déjà accès à Kawaii Muslim World.";
+        return;
+      }
+      if (window.KMApple.payBeforeAccount && (await window.KMApple.pending()).paid) {
+        if (session) await KMAuth.completeAppleSignup();
+        window.location.replace(session ? "Profils.dc.html" : "Inscription.dc.html?apple_paid=1");
+        return;
+      }
+      document.getElementById("restoreApple").hidden = !(session || window.KMApple.payBeforeAccount);
+      await loadAppleProducts();
+    };
+
     const load = async () => {
       context = await KMAuth.getContext();
       if (context?.profile?.role === "parent" && await KMAuth.completeAppleSignup()) { window.location.replace("Profils.dc.html");return; }
@@ -454,8 +488,11 @@
       const button = event.currentTarget;
       button.disabled = true;
       try {
-        if (context) await loadAppleProducts(context.subscription);
+        if (directAppleOffer) await loadDirectAppleOffer();
+        else if (context) await loadAppleProducts(context.subscription);
         else await renderSignedOutOffer();
+      } catch (error) {
+        billingMessage.textContent = KMAuth.friendlyError(error);
       } finally { button.disabled = false; }
     });
 
@@ -616,7 +653,18 @@
     });
 
     if (window.KMApple) setApplePlanState("Chargement…");
-    if (!appleOnlyRoute || window.KMApple) load().catch(error => {
+    if (directAppleOffer && window.KMApple) {
+      const offerHeading = subscriptionCard.querySelector("h2");
+      offerHeading.textContent = "Choisis ta formule";
+      // Old links target the plans themselves. Keep the title and trial terms in view.
+      if (location.hash === "#planOptions") history.replaceState(null, "", location.pathname + location.search);
+      const reportOfferError = error => {
+        setApplePlanState("Indisponible");
+        billingMessage.textContent = KMAuth.friendlyError(error);
+        document.getElementById("appleOfferRecovery").hidden = false;
+      };
+      loadDirectAppleOffer().catch(reportOfferError);
+    } else if (!appleOnlyRoute || window.KMApple) load().catch(error => {
       children.innerHTML = "";
       message.textContent = "Une partie de ton espace n’a pas pu être chargée. Actualise la page ou réessaie dans quelques instants.";
       console.error("Chargement du compte impossible", error);
