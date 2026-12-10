@@ -19,7 +19,41 @@
     return profile?.scope && profile.isCurrent()?'kmw.monmimi.profile:'+profile.scope+':':null;
   }
   function signature(s){
-    return JSON.stringify([id(s.companion),s.scarf,s.crest,s.plumage,s.accessory,s.ribbons,s.satchel,s.sakura]);
+    return JSON.stringify([2,id(s.companion),s.scarf,s.crest,s.plumage,s.accessory,s.ribbons,s.satchel,s.sakura]);
+  }
+  const readingMotion = new WeakMap();
+  let lastReadingPulse;
+  function signalReading(target, lastReviewedAt) {
+    const scope = prefix();
+    if (!scope || !target?.isConnected || document.hidden ||
+        world.frameElement?.getAttribute('aria-hidden') === 'true' ||
+        world.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const box = target.getBoundingClientRect();
+    if (!box.width || !box.height || box.bottom <= 0 || box.top >= world.innerHeight) return;
+    const episode = scope + (lastReviewedAt ?? 'first');
+    if (readingMotion.get(target) !== episode) {
+      readingMotion.set(target, episode);
+      target.animate?.([{rotate:'0deg'}, {rotate:'-4deg'}, {rotate:'4deg'}, {rotate:'-2deg'}, {rotate:'0deg'}],
+        {duration:420, easing:'ease-in-out'});
+    }
+    if (lastReadingPulse === episode) return;
+    const pulseKey = scope + 'care.quran-pulse.v1';
+    try {
+      if (localStorage.getItem('mimi-buzz') === 'off' || sessionStorage.getItem(pulseKey) === episode) return;
+    } catch {}
+    function remember() {
+      lastReadingPulse = episode;
+      try { sessionStorage.setItem(pulseKey, episode); } catch {}
+    }
+    try {
+      const host = world.Capacitor || world.top?.Capacitor;
+      if (host?.isNativePlatform?.() && host.isPluginAvailable?.('Haptics') && host.Plugins?.Haptics) {
+        remember();
+        Promise.resolve(host.Plugins.Haptics.impact({style:'LIGHT'})).catch(()=>{});
+      } else if (world.navigator?.userActivation?.hasBeenActive !== false && world.navigator?.vibrate?.(22)) {
+        remember();
+      }
+    } catch {}
   }
   function read(){
     let key='mimi',name='Mimi',portrait='',custom=false;
@@ -62,7 +96,7 @@
     }
     world.dispatchEvent(new CustomEvent('km-companion-render',{detail:active.name}));
   }
-  world.KMCompanion={forms,id,src,read,signature,refresh,miniKey,player:()=>player?.complete && player.naturalWidth?player:null};
+  world.KMCompanion={forms,id,src,read,signature,refresh,miniKey,signalReading,player:()=>player?.complete && player.naturalWidth?player:null};
   refresh();document.addEventListener('DOMContentLoaded',refresh);world.addEventListener('pageshow',refresh);
   world.addEventListener('km-profile-selected',refresh);
   world.addEventListener('storage',e=>{

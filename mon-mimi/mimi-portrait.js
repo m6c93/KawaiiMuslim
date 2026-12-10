@@ -61,6 +61,81 @@ const MimiPortrait = (() => {
     perle: {rows:['...ooo...','.ooyyyoo.','.oywwpyo.','oywwwppyo','oywwpppyo','oywppdpyo','.oyppdyo.','.ooyyyoo.','...ooo...'], colors:{o:'#92758d',y:'#efc88a',p:'#f5e5ed',w:'#fffdf4',d:'#d8c6df'}}
   };
 
+  // The same fabric, clip and ribbon pixels appear in the wardrobe and on the companion.
+  const wearStyles={
+    'pastel-petale': ['À pois','Marguerite','Cocarde', 'dots','daisy','rosette'],
+    'pastel-corail': ['À carreaux','Fraise','Nœud papillon', 'checks','berry','bowtie'],
+    'pastel-miel': ['Petits soleils','Couronne','Ruban médaille', 'sun','crown','medal'],
+    'pastel-tilleul': ['À chevrons','Duo de feuilles','Ruban en épis', 'zigzag','sprig','sprig'],
+    'pastel-eucalyptus': ['Petites feuilles','Papillon','Ruban papillon', 'leaves','butterfly','butterfly'],
+    'pastel-lagon': ['Marinière','Coquillage','Longs rubans', 'stripes','shell','tails'],
+    'pastel-bleu': ['Petits nuages','Nuage','Rosette double', 'clouds','cloud','double'],
+    'pastel-iris': ['Nuit étoilée','Croissant de lune','Nœud de fête', 'stars','moon','gift'],
+    'pastel-mure': ['Petits cœurs','Cœur','Ruban cœur', 'hearts','heart','heart'],
+    'pastel-caramel': ['Pied-de-poule','Petit livre','Ruban tressé', 'checks','book','braid'],
+    'collection-sakura': ['Foulard Sakura','Houppe fleurie',null, 'blossom','daisy',null]
+  };
+  const wearKeys={scarf:0,crest:1,ribbons:2};
+  function wearName(key,id){return wearStyles[id]?.[wearKeys[key]] || null;}
+  const fabricPrints={
+    dots:['.ww....','.ww....','.......','....ww.','....ww.','.......'],
+    checks:['wwll','wwll','ll..','ll..'],
+    sun:['...l....','..www...','.wwyww..','..www...','...l....','........','........'],
+    zigzag:['ww....','..w..w','...ww.','......','......'],
+    leaves:['..ww...','..wl...','.lt....','tt.....','.......','.......'],
+    stripes:['wwww','llll','....','....','....'],
+    clouds:['..ww....','.wwww...','wwwww...','........','........','........'],
+    stars:['..w....','..w....','wwyww..','..w....','..w....','.......','.......','.......'],
+    hearts:['.w.w...','wwwww..','.www...','..w....','.......','.......','.......'],
+    blossom:['.w.w....','wwwww...','.wyw....','wwwww...','.w.w....','........','........','........']
+  };
+  const scarfCuts={
+    kerchief:['eee.........eee','elceee...eeecle','.elccceeecclle.','..elcccccccle..','...eccccccce...','....eccccce....','.....eccce.....','......ece......','.......e.......'],
+    sailor:['eee.........eee','elceee...eeecle','elcccceeecclcce','ellccccccccllle','eccclcccclcccde','ecllclcclcllcde','ecccclllcccccde','.eeee.c.c.eeee.','.....ecece.....','.....ee.ee.....'],
+    collar:['.eee.......eee.','ellce.....eclle','elccceeeeeeclce','eclcccelcclccce','elccccececcccde','.ecccce.ecccce.','..ecce...ecce..','...ee.....ee...'],
+    wrap:['.eee.......eee.','elcceeeeeeeccde','elccccccclcccce','eclllllclccclde','.eccccclcccdde.','..eeeccceeeee..','....elcce......','...eclcce......','..eclcce.......','..ececce.......','..ee.ee........'],
+    fringed:['.eee.......eee.','elcce.....eclce','elccceeeeeclcce','.elccccccclcce.','..eclccccclce..','...eccclccce...','...eccececce...','...eee.e.eee...','....ee.e.ee....','.....e...e.....']
+  };
+  const printCuts={checks:'wrap',leaves:'collar',sun:'collar',stripes:'sailor',stars:'wrap',zigzag:'fringed'};
+  const clipPixels={
+    daisy:['.....eee.....','..eeewwweee..','.ewwllwllwwe.','.ewwwwlwwwwe.','..elwwywwle..','.eewwyyywwee.','ewllwyyywllwe','ewwwwyyywwwwe','.eewwwywwwee.','..ewwwlwwwe..','.ewwllellwwe.','..eee...eee..'],
+    berry:['....e..e....','...egeege...','....eggge...','..eeeggggee.','.elccgtgcce.','elwcccccccce','ecccyccywcce','ecwyccccycde','.ecyccyccde.','..eccccdde..','...eecdde...','.....eee....'],
+    crown:['.ee....ee....ee.','eyye..eyye..eyye','eyyye.eyye.eyyye','eylwyeelyeeylyye','.eylyyyyyyyylye.','.eyyycyyycyyyye.','..ewyyyyyyyywe..','..ecccccccccce..','..eeeeeeeeeeee..'],
+    sprig:['..........eee','........eetge','.......etggge','..eee.etggge.','.elgleetgge..','elggggedge...','eggcggdge....','.eggcgde.....','..eeegde.....','....edgge....','...edgggte...','..ede.eeee...','..ee.........'],
+    rosette:['....ee.ee....','..eelceclee..','.elccllcccce.','elcceyyyeccee','ecclywwyylcce','.eclywwyylce.','eccceyyyeccee','.elcccccccce.','..eeeccceee..','...ecc.ece...','..elce.ecce..','..ece...ece..','.eee....eee..'],
+    bowtie:['eee.......eee','elcee...eecle','ellcce.ecccce','eccclceclccce','ecccleyecccde','.ecceeyeccce.','.eee..e..eee.'],
+    medal:['ee...ee...ee','elcee..eecee','elclceelccce','.eclcccclce.','..eclcclce..','...eeecee...','....eyye....','...eywwye...','..eywwyyye..','..eyyyyyye..','...eyyyye...','....eeee....'],
+    tails:['ee.........ee','elcee...eecle','elccceeecclce','.elcceyeccce.','..eeceyecee..','...ece.ece...','..ecce.ecce..','..ecle.elce..','.eclce.eclce.','.ecce...ecce.','eclce...eclce','ee.ce...ec.ee','...ee...ee...'],
+    double:['..eeee.eeee..','.elllcecllle.','elwcceyeclwce','eccceyyyeccce','.eccceyeccce.','..eeeccceee..','....elce.....','...elccce....','...eecee.....','....ece......','....eee......'],
+    braid:['eee....eee','elcee.ecle','eccceelcce','.eccyycce.','..eeyyee..','...elce...','....ecce..','...ecce...','..ecce....','..ecce....','...ecce...','....eee...']
+  };
+  const clipModels={butterfly:['accessory','pastel-eucalyptus'],shell:['satchel','pastel-lagon'],
+    cloud:['satchel','pastel-bleu'],moon:['satchel','pastel-iris'],heart:['satchel','pastel-mure'],
+    book:['satchel','pastel-eucalyptus'],gift:['wall','pastel-mure']};
+  function wearPalette(f){
+    return {e:f.edge,c:f.color,d:f.shade,l:f.soft,w:'#fff5dc',y:'#f5c66f',g:'#669978',t:'#a9c999'};
+  }
+  function fabricPixel(print,x,y){
+    return print[y%print.length][x%print[0].length];
+  }
+  function wearArt(key,id){
+    const style=wearStyles[id],part=wearKeys[key];
+    if(!style || part===undefined || !style[part+3])return null;
+    const motif=style[part+3],palette=wearPalette(MimiFinishes.get(id));
+    if(key==='scarf'){
+      const print=fabricPrints[motif];
+      const cut=scarfCuts[printCuts[motif] || 'kerchief'];
+      const rows=cut.map((row,y)=>Array.from(row,(ch,x)=>{
+        const stitch=fabricPixel(print,x,y);
+        return (ch==='c'||ch==='l') && stitch!=='.'?stitch:ch;
+      }).join(''));
+      return [rows,palette];
+    }
+    const model=clipModels[motif];
+    const rows=model?MimiFinishes.modelArt(...model)[0]:clipPixels[motif];
+    return rows?[rows,palette]:null;
+  }
+
   function broochFor(id) {
     const design=MimiFinishes.modelArt('accessory',id);
     return design ? {rows:design[0],colors:design[1]} : broochDesigns[id];
@@ -69,9 +144,11 @@ const MimiPortrait = (() => {
     const f=MimiFinishes.get(id);
     if(!f)return mimiStylePixels[id];
     if(key==='satchel')return MimiFinishes.modelArt(key,id);
+    if(key==='ribbons')return wearArt(key,id);
+    if(key!=='caress')return null;
     const floral=['pastel-petale','pastel-corail','pastel-mure'].includes(id);
     const silky=['pastel-lagon','pastel-bleu','pastel-iris'].includes(id);
-    const base={ribbons:silky?'ciel':'velours',caress:floral?'petales':silky?'etoiles':'coeur'}[key];
+    const base=floral?'petales':silky?'etoiles':'coeur';
     return [mimiStylePixels[base][0],{e:f.edge,o:f.edge,p:f.color,l:f.soft,d:f.shade,a:f.soft,w:f.light,c:f.color,g:'#74977f',y:f.soft}];
   }
   function drawBrooch(ctx, poseName, id) {
@@ -108,8 +185,10 @@ const MimiPortrait = (() => {
   function drawMimiRibbons(ctx,poseName,id){
     const design=drawnAccessory('ribbons',id),k=knotCenters[poseName];
     if(id==='aucun'||!design||!k)return;
-    const scale=poseName==='sleepy'?2:3;
-    drawStylePixels(ctx,design,k[0]-5*scale,k[1]+2,scale);
+    const custom=Boolean(wearStyles[id]);
+    const scale=custom ? (poseName==='sleepy'?3:4) : (poseName==='sleepy'?2:3);
+    const half=custom ? design[0][0].length/2 : 5;
+    drawStylePixels(ctx,design,Math.round(k[0]-half*scale),k[1]+2,scale);
   }
   // The pouch rests next to Mimi's cushion or mat when she curls up or prays.
   const mimiBagPos={
@@ -119,7 +198,9 @@ const MimiPortrait = (() => {
   function drawMimiBag(ctx,poseName,id){
     const design=drawnAccessory('satchel',id),p=mimiBagPos[poseName];
     if(id==='aucun'||!design||!p)return;
-    const [x,y]=p.length===2?p:p.slice(2);
+    const custom=Boolean(wearStyles[id]);
+    const resting=custom && p.length===2;
+    const [x,y]=resting?(poseName==='prayer'?[364,383]:[395,381]):p.slice(-2);
     if(p.length===4){
       const steps=Math.ceil(Math.max(Math.abs(x-p[0]),Math.abs(y-p[1]))/4);
       for(let i=0;i<=steps;i++){
@@ -130,7 +211,8 @@ const MimiPortrait = (() => {
     }else{
       ctx.strokeStyle='#a5756e';ctx.lineWidth=4;ctx.strokeRect(x-9,y-9,18,18);
     }
-    drawStylePixels(ctx,design,x-16,y,3);
+    const scale=custom?5:3;
+    drawStylePixels(ctx,design,x-(custom?Math.round(design[0][0].length*scale/2):16),y,scale);
   }
   // Lower edges follow the seam between the white crest and the green scarf in each pose.
   const mimiCrestAreas={
@@ -155,6 +237,10 @@ const MimiPortrait = (() => {
       applyBirdTint(rgba,k,ramp,.88);
     }
     ctx.putImageData(img,x,y);
+    if(wearStyles[id] && id!==MimiFinishes.sakuraId){
+      const clip=wearArt('crest',id),scale=4;
+      drawStylePixels(ctx,clip,Math.round(x+w*.72-clip[0][0].length*scale/2),Math.round(y+h*.45-clip[0].length*scale/2),scale);
+    }
     if(id===MimiFinishes.sakuraId){
       const flower={rows:['..ww.ww..','.wppwppw.','.wpppppw.','wwppyppww','wppyyyppw','.wpppppw.','..wpwpw..','...w.w...'],
         colors:{w:'#fff3df',p:'#e49cb2',y:'#d8a05f'}};
@@ -203,6 +289,11 @@ const MimiPortrait = (() => {
     'chat-creme':[[119,160],[116,163],[145,176]],'chat-lilas':[[104,151],[112,156],[149,180]],
     'chien-beagle':[[112,135],[109,136],[133,191]],'chien-spitz':[[105,142],[108,148],[144,182]]
   };
+  // Inner ear / fur tuft centres in each source image (hello, calm, asleep).
+  const headClips={
+    'chat-creme':[[179,73],[169,65],[137,112]], 'chat-lilas':[[163,70],[166,64],[122,99]],
+    'chien-beagle':[[183,97],[181,101],[145,153]], 'chien-spitz':[[153,63],[151,64],[111,111]]
+  };
   const bowRows=['eee.....eee','ewle...elce','ellce.eccce','eclleyelcde','.eccyeycce.','..eeeyeee..','...el.el...','..ele.ece..','..eee.eee..'];
   function bow(ctx,x,y,scale,color='#ed9eb8'){
     drawStylePixels(ctx,[bowRows,{e:'#794961',c:color,l:'#ffd9df',d:'#bb7495',w:'#fff0df',y:'#edc783'}],x,y,scale);
@@ -234,14 +325,23 @@ const MimiPortrait = (() => {
       }
       ctx.putImageData(image,0,0);
     }
-    const [x,y]=collars[key][mode==='hello'?0:mode==='calm'?1:2];
+    const poseIndex=mode==='hello'?0:mode==='calm'?1:2;
+    const [x,y]=collars[key][poseIndex];
     const scarf=MimiFinishes.get(outfit.scarf)?.color||({rose:'#eb94b0',lilas:'#bb97d4',abricot:'#f1ac7f'}[outfit.scarf]||'#82c9ad');
     const fabric=[['eeeeeee........eeeee','elccccceeeeeeeellcce','.elcccccllllcccccce.','..eeccccccccccccce..','....ecccccclcccce...','.....eccccccccee....','......ecccccee......','.......ecccee.......','........eee.........'],{e:'#615261',l:'#deeed9',c:scarf}];
     const sx=mode==='sleep'?39:x-24,sy=mode==='sleep'?225:y;
-    drawStylePixels(ctx,fabric,sx,sy,2);
+    const printed=wearArt('scarf',outfit.scarf);
+    if(printed){
+      const left=mode==='sleep'?26:x-29,top=mode==='sleep'?218:sy-2;
+      drawStylePixels(ctx,printed,left,top,mode==='sleep'?3:4);
+    }else drawStylePixels(ctx,fabric,sx,sy,2);
     if(outfit.crest && outfit.crest!=='nature'){
       const color=MimiFinishes.get(outfit.crest)?.color||({peche:'#eda58e',violette:'#ba9cde'}[outfit.crest]||'#dd9db0');
-      bow(ctx,mode==='sleep'?x-39:x+19,mode==='sleep'?y-55:y-91,2,color);
+      const clip=wearArt('crest',outfit.crest);
+      if(clip){
+        const [cx,cy]=headClips[key][poseIndex],scale=3;
+        drawStylePixels(ctx,clip,Math.round(cx-clip[0][0].length*scale/2),Math.round(cy-clip[0].length*scale/2),scale);
+      }else bow(ctx,mode==='sleep'?x-39:x+19,mode==='sleep'?y-55:y-91,2,color);
     }
     if(outfit.ribbons!=='aucun')drawStylePixels(ctx,drawnAccessory('ribbons',outfit.ribbons),sx+23,sy+3,2);
     const pin=broochFor(outfit.accessory);
@@ -251,7 +351,9 @@ const MimiPortrait = (() => {
       ctx.strokeStyle='#9e7868';ctx.lineWidth=2;ctx.beginPath();
       ctx.moveTo(mode==='sleep'?bx-9:x-12,mode==='sleep'?by:sy+6);
       if(mode==='sleep')ctx.quadraticCurveTo(bx,by-17,bx+9,by);else ctx.lineTo(bx,by+3);
-      ctx.stroke();drawStylePixels(ctx,drawnAccessory('satchel',outfit.satchel),bx-10,by,2);
+      const bag=drawnAccessory('satchel',outfit.satchel),scale=wearStyles[outfit.satchel]?3:2;
+      const offset=wearStyles[outfit.satchel]?Math.round(bag[0][0].length*scale/2):10;
+      ctx.stroke();drawStylePixels(ctx,bag,bx-offset,by,scale);
     }
   }
   async function paint(c,poseName,outfit,current) {
@@ -259,6 +361,8 @@ const MimiPortrait = (() => {
     if(Object.hasOwn(collars,outfit.companion))return paintPet(c,poseName,outfit,current);
     const data = assets[poseName];
     const scarf = MimiFinishes.get(outfit.scarf)?.ramp || fabricRamps[outfit.scarf];
+    const print=fabricPrints[wearStyles[outfit.scarf]?.[3]];
+    const threads=print?Object.fromEntries(Object.entries(wearPalette(MimiFinishes.get(outfit.scarf))).map(([key,color])=>[key,MimiFinishes.rgb(color)])):null;
     const plumage=MimiFinishes.get(outfit.plumage);
     const feathers=plumage ? [plumage.ramp,plumage.ramp,plumage.ramp] : featherRamps[outfit.plumage];
     const pillow = poseName === 'sleepy' ? (MimiFinishes.get(outfit.pillow)?.ramp || fabricRamps[outfit.pillow]) : null;
@@ -277,7 +381,19 @@ const MimiPortrait = (() => {
       const pixels = ctx.getImageData(0, 0, c.width, c.height), p = pixels.data;
       for (let px = 0, i = 0; i < p.length; px++, i += 4) {
         if (!p[i+3]) continue;
-        if (scarfMask && scarfMask[px]) applyBirdTint(p, i, scarf, scarfMask[px]/255);
+        if (scarfMask && scarfMask[px]) {
+          const coverage=scarfMask[px]/255;
+          applyBirdTint(p,i,scarf,coverage);
+          if(print){
+            const x=px%c.width,y=Math.floor(px/c.width);
+            const symbol=fabricPixel(print,Math.floor((x+y*.22)/5),Math.floor(y/5));
+            const thread=threads[symbol];
+            if(thread){
+              const opacity=coverage*.77;
+              for(let k=0;k<3;k++)p[i+k]+=(thread[k]-p[i+k])*opacity;
+            }
+          }
+        }
         else if (featherMask && featherMask[px]) applyBirdTint(p, i, feathers[featherBand(p[i], p[i+1], p[i+2])], featherMask[px]/255);
         else if (cushionMask && cushionMask[px]) applyBirdTint(p, i, pillow, cushionMask[px]/255);
       }
@@ -286,8 +402,13 @@ const MimiPortrait = (() => {
     drawMimiCrest(ctx,poseName,outfit.crest);
     if(outfit.companion==='mimi-noeud'){const [x,y]=mimiCrestAreas[poseName];bow(ctx,x-15,y+17,5);}
     drawMimiBag(ctx,poseName,outfit.satchel);
+    if(printCuts[wearStyles[outfit.scarf]?.[3]] && (!outfit.ribbons || outfit.ribbons==='aucun')){
+      const [x,y]=knotCenters[poseName],scale=poseName==='sleepy'?2:3;
+      const scarfEnd=wearArt('scarf',outfit.scarf);
+      drawStylePixels(ctx,scarfEnd,Math.round(x-scarfEnd[0][0].length*scale/2),y+2,scale);
+    }
     drawMimiRibbons(ctx,poseName,outfit.ribbons);
     drawBrooch(ctx, poseName, outfit.accessory);
   }
-  return {paint, broochFor, drawnAccessory, drawStylePixels, mimiCrestAreas};
+  return {paint, broochFor, drawnAccessory, drawStylePixels, mimiCrestAreas, wearArt, wearName};
 })();

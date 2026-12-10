@@ -13,7 +13,7 @@ function copyWorkshopFields(from,to){
   if(from?.searchParams.has(key))to.searchParams.set(key,from.searchParams.get(key));
  }
 }
-function source(item,workshopUrl){const u=new URL(item[2],location.href);u.searchParams.set('kmShell','1');if(item[0]==='workshop')copyWorkshopFields(workshopUrl,u);if(item[0]==='today')u.searchParams.set('v','family-prayer-strip-1');if(guest)u.searchParams.set('guest','1');for(const name of ['preview','theme'])if(params.has(name))u.searchParams.set(name,params.get(name));return u}
+function source(item,workshopUrl){const u=new URL(item[2],location.href);u.searchParams.set('kmShell','1');if(item[0]==='workshop')copyWorkshopFields(workshopUrl,u);if(item[0]==='today')u.searchParams.set('v','compagnon-lecture-2');if(guest)u.searchParams.set('guest','1');for(const name of ['preview','theme'])if(params.has(name))u.searchParams.set(name,params.get(name));return u}
 function externalAccount(url){return /\/(?:Connexion|Inscription|Compte|Profils|MFA)\.dc(?:\.html)?$/i.test(url.pathname)}
 function notice(message,error=false){status.querySelector('span').textContent=message;status.toggleAttribute('data-loading',Boolean(message)&&!error&&start.hidden);status.hidden=!message;retry.hidden=!error}
 function markNav(){const index=items.findIndex(i=>i[0]===active);document.body.dataset.kmSection=active||wanted||'today';const nav=document.querySelector('.km-app-nav');if(!nav)return;nav.style.setProperty('--km-nav-index',Math.max(0,index));nav.querySelectorAll('a[data-km-nav-index]').forEach(a=>{const key=items[Number(a.dataset.kmNavIndex)][0];if(key===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.classList.toggle('is-pending',key===wanted&&wanted!==active)})}

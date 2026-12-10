@@ -24,3 +24,9 @@
 .rv-actions {display:flex;flex-wrap:wrap;gap:7px}.rv-actions .rv-button {flex:1 1 125px}
 .rv-source a {color:#755067}
 .rv-locked{background:#f7f0ed}.rv-chapter strong{margin-right:auto}.rv-chapter .lock-glyph{flex:none}
+.rv-chapter.rv-fatiha{background:#f2f8ed;border-color:#a6c8a9}
+.rv-fatiha .rv-read{border-radius:8px;background:#d6ead6;color:#28533b;padding:5px 13px}
+.scene-card:has(.view[data-intent="review"]) #mimi-picnic-later{
+  display:block;margin-left:auto;min-height:44px;background:#fff9f3;color:#694453;
+  border:1px solid #bc969b;border-radius:10px;padding:4px 10px
+}

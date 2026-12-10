@@ -11,6 +11,7 @@ const MimiRoom = (() => {
   let hiddenAt=null;
   let laterTurn=0;
   let noteLater=false;
+  let readingLater=false;
   let packing=false;
   function invitation() {
     const snack=MimiCare.lastSnack();
@@ -19,7 +20,9 @@ const MimiRoom = (() => {
     return snack;
   }
   function postpone(){
-    if(document.querySelector('.view').dataset.intent==='ayaNote'){noteLater=true;return;}
+    const intent=document.querySelector('.view').dataset.intent;
+    if(intent==='review'){readingLater=true;return;}
+    if(intent==='ayaNote'){noteLater=true;return;}
     const snack=invitation();
     if(snack)laterTurn=snack.turn;
   }
@@ -35,6 +38,9 @@ const MimiRoom = (() => {
     }finally{packing=false;}
   }
   function suggestion(state) {
+    if(!state.wantsQuran)readingLater=false;
+    const need=MimiCare.needRequest(readingLater ? {...state,wantsQuran:false} : state);
+    if(need?.to==='review')return need;
     if(!noteLater && MimiLetter.hasNote(visitBegan)){
       return {to:'ayaNote',icon:'letter',line:'Aya nous a laissé un petit mot ! On l’ouvre ?',action:'Lire le mot d’Aya',bubble:true,pose:'happy'};
     }
@@ -43,9 +49,12 @@ const MimiRoom = (() => {
       const line={poire:'Tu te souviens de la poire ? On en apporte une à Aya ?',fraise:'Tu te souviens de la fraise ? On en apporte une à Aya ?',myrtilles:'Tu te souviens des myrtilles ? On en apporte à Aya ?'}[snack.fruit];
       return {to:'picnic',icon:'letter',line,action:'Préparer le panier',bubble:true,pose:'happy'};
     }
-    return MimiCare.needRequest(state) || {to:'peek',line:'Je me cache et tu me cherches ?',action:'Jouer à coucou-caché'};
+    return need || {to:'peek',line:'Je me cache et tu me cherches ?',action:'Jouer à coucou-caché'};
   }
   function act(destination) {
+    if(destination==='review' && document.querySelector('.view').dataset.intent==='review'){
+      KMCompanion.signalReading(get('bird'),MimiCare.state().lastReviewedAt);
+    }
     if(destination==='hello'){
       sparkle(true);
       showSuggestion(suggestion(MimiCare.state()));
@@ -87,7 +96,7 @@ const MimiRoom = (() => {
   function showSuggestion(next, returning=false) {
     const action = get('mimi-room-action');
     const view = document.querySelector('.view');
-    if(returning)next={to:'hello',icon:'heart',line:'Salam ! Ça me fait plaisir de te revoir.',action:'Saluer '+MimiNames.bird(),bubble:true,pose:'happy'};
+    if(returning && next.to!=='review')next={to:'hello',icon:'heart',line:'Salam ! Ça me fait plaisir de te revoir.',action:'Saluer '+MimiNames.bird(),bubble:true,pose:'happy'};
     say(next.line, next.pose || 'welcome', false);
     if (next.bubble) {
       view.append(action);
@@ -104,6 +113,9 @@ const MimiRoom = (() => {
     action.hidden = false;
     view.dataset.intent = next.to;
     previousHint = next.line;
+    if(next.to==='review')requestAnimationFrame(()=>{
+      if(section==='home' && view.dataset.intent==='review')KMCompanion.signalReading(get('bird'),MimiCare.state().lastReviewedAt);
+    });
   }
   function enter() {
     completed = false;
@@ -134,12 +146,13 @@ const MimiRoom = (() => {
     applyMeter(get('mimi-review-need'),state.review,state.reviewLabel,state.wantsQuran);
     bedsideFlower();
     if (!speak || MimiBedtime.asleep() || MimiRoomPrayer.visible() || round) return;
-    if(document.querySelector('.view').dataset.intent==='hello')return;
+    if(document.querySelector('.view').dataset.intent==='hello' && (!state.wantsQuran || readingLater))return;
     const next = suggestion(state);
     const returning = returningAfterBreak();
     const needsAttention = !completed || state.wantsQuran || state.bellyLow;
     const hintChanged = next.line !== previousHint || get('mimi-room-action').hidden;
     if (returning || (needsAttention && hintChanged)) showSuggestion(next,returning && !['picnic','ayaNote'].includes(next.to));
+    else if(next.to==='review') KMCompanion.signalReading(get('bird'),state.lastReviewedAt);
   }
   function needCard({id,title,action,iconName,destination}) {
     const b=make('button',{class:'mimi-need-card need-'+destination,id,type:'button','data-action':action});
@@ -350,7 +363,7 @@ const MimiRoom = (() => {
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){hiddenAt=Date.now();return;}
       if(hiddenAt && (Date.now()-hiddenAt>=1800000 || new Date(hiddenAt).toDateString()!==new Date().toDateString())){
-        visitBegan=Date.now();laterTurn=0;noteLater=false;
+        visitBegan=Date.now();laterTurn=0;noteLater=false;readingLater=false;
       }
       hiddenAt=null;refreshNeeds({speak:true});
     });
