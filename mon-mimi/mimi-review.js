@@ -166,7 +166,7 @@
     controls.manual.hidden=session.turn&&!busy;
     controls.confirm.hidden=!session.turn || busy;
     controls.hint.textContent=state==='error'?'L’audio est indisponible. Tu peux lire le verset toi-même.':
-      state==='playing'||state==='loading'?'Mimi écoute avec toi.':
+      state==='playing'||state==='loading'?MimiNames.bird()+' écoute avec toi.':
       state==='paused'?'L’écoute est en pause.':session.turn?'À ton tour de réciter.':'Écoute le verset ou lis-le toi-même.';
   }
   function sourceFoot(session) {
@@ -186,7 +186,7 @@
     if (!group) { group=element('section',null,'mimi-review'); group.dataset.mimiReview=''; panel.append(group); }
     group.replaceChildren();
     if (session.view==='choose') {
-      group.append(element('p','Choisis une sourate à lire avec Mimi.','rv-intro'));
+      group.append(element('p','Choisis une sourate à lire avec '+MimiNames.bird()+'.','rv-intro'));
       for (const [id,chapter] of chapters) {
         const pick=button('', 'pick',()=>begin(session,id));
         pick.dataset.reviewChapter=String(id);pick.classList.add('rv-chapter');
@@ -199,11 +199,11 @@
       }
     } else if (session.view==='locked') {
       const title=element('h3',chapters.get(session.chapterId).name,'rv-title');title.tabIndex=-1;
-      group.append(title,element('p','Cette lecture avec Mimi fait partie de l’abonnement famille.','rv-intro'),
+      group.append(title,element('p','Cette lecture avec '+MimiNames.bird()+' fait partie de l’abonnement famille.','rv-intro'),
         button('Lire Al-Fâtiha','free',()=>begin(session,1),true),MimiFamily.parentAction());
       if(focusHeading)title.focus({preventScroll:true});
     } else if (session.view==='loading') {
-      const wait=element('p','Mimi ouvre la sourate…','rv-intro');wait.setAttribute('role','status');group.append(wait);
+      const wait=element('p',MimiNames.bird()+' ouvre la sourate…','rv-intro');wait.setAttribute('role','status');group.append(wait);
     } else if (session.view==='error') {
       group.append(element('p','La sourate ne s’est pas chargée.','rv-intro'),
         button('Réessayer','retry',()=>begin(session,session.chapterId),true));
@@ -239,8 +239,8 @@
     } else if(session.view==='finished') {
       const heading=element('h3','Lecture terminée !','rv-title');
       heading.dataset.reviewComplete='';
-      group.append(heading,element('p','Tu as récité les '+session.chapter.count+' versets de '+chapters.get(session.chapterId).name+' avec Mimi.','rv-intro'));
-      if(session.saved) group.append(element('p',session.chapter.id===1 ? '« J’aime bien quand on lit ensemble. » — Mimi' : 'Ta lecture a rempli la jauge de Coran de Mimi à 100 %.','rv-intro'));
+      group.append(heading,element('p','Tu as récité les '+session.chapter.count+' versets de '+chapters.get(session.chapterId).name+' avec '+MimiNames.bird()+'.','rv-intro'));
+      if(session.saved) group.append(element('p',session.chapter.id===1 ? '« J’aime bien quand on lit ensemble. » — '+MimiNames.bird() : 'Ta lecture a rempli la jauge de Coran de '+MimiNames.bird()+' à 100 %.','rv-intro'));
       if(session.saveError) group.append(element('p','La révision n’a pas pu être enregistrée sur cet appareil.'),
         button('Réessayer d’enregistrer','save',()=>saveReview(session)));
     }
@@ -269,3 +269,4 @@
   window.addEventListener('pagehide',hush);
   window.MimiReview=Object.freeze({mount,leave});
 })();
+

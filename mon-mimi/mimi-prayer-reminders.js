@@ -16,16 +16,16 @@ const MimiPrayerReminders = (() => {
       row.append(b);
     };
     if(state?.enabled){
-      button('Désactiver les rappels de Mimi',()=>refresh('disable'),true);
+      button('Désactiver les rappels de '+MimiNames.bird(),()=>refresh('disable'),true);
     } else if(state?.permission!=='denied' && meeting.place && state){
-      button('Activer les rappels de Mimi',()=>refresh('enable'));
+      button('Activer les rappels de '+MimiNames.bird(),()=>refresh('enable'));
     }
     if(state?.permission==='denied')button('Autoriser dans les réglages de l’app',()=>refresh('settings'));
     let line=error;
     if(!line && state?.enabled && state.permission==='allowed' && state.until>Date.now()){
       line='Rappels prévus jusqu’au '+new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',timeZone:meeting.place?.timezone}).format(state.until)+'.';
     }
-    if(!line && busy && state?.enabled)line='Mimi prépare tes rappels…';
+    if(!line && busy && state?.enabled)line=MimiNames.bird()+' prépare tes rappels…';
     if(line)row.append(make('p',{class:'prayer-explain',role:'status'},line));
     if(error && !busy)button('Réessayer',()=>refresh());
   }
@@ -73,3 +73,4 @@ const MimiPrayerReminders = (() => {
   }
   return {start,mount,refresh};
 })();
+

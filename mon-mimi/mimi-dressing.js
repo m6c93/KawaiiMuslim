@@ -11,7 +11,7 @@ const MimiDressing = (() => {
   const crops={curtain:[14,8,94,93],wall:[110,35,88,75],cushion:[63,148,192,42],windowFrame:[13,8,97,103],
     shelf:[216,30,83,45],stool:[253,113,55,43],frame:[225,18,35,37],floor:[4,142,88,60],garland:[108,2,113,40],sky:[28,22,63,70]};
   const optional=group=>['aucun','aucune'].includes(group.items[0][0]);
-  const label=key=>labels[key]||dressingGroups[key].label;
+  const label=key=>(KMCompanion.forms[prefs.companion]?.species!=='Oiseau' && ({plumage:'Pelage',crest:'Nœud'})[key])||labels[key]||dressingGroups[key].label;
   function itemFor(key){
     const id=visibleStyle(key);
     if(id===MimiFinishes.sakuraId)return [id,MimiFinishes.sakura[key],MimiFinishes.get(id).color];
@@ -38,7 +38,8 @@ const MimiDressing = (() => {
     if(section!=='dress')openSection('dress');
     else drawPanel();
     if(repaint){drawRoom();drawSprite();}
-    if(page==='sakura')say('Regarde mes fleurs de cerisier !', 'welcome', false);
+    if(page==='companion')say('Avec qui veux-tu jouer ?','welcome',false);
+    else if(page==='sakura')say('Regarde mes fleurs de cerisier !', 'welcome', false);
     else if(key && !page)say('Touche le modèle qui te plaît !',dressingPose(key),false);
     position(get('panel').querySelector(key || page?'.dress-object-title':'.dress-spaces [aria-pressed=true]'));
   }
@@ -47,6 +48,7 @@ const MimiDressing = (() => {
     for(const [space,title] of [['mimi',MimiNames.bird()],['room','Sa chambre']]){
       const tab=control('',title,()=>open(space));tab.setAttribute('aria-pressed',String(space===dressingSpace));tabs.append(tab);
     }
+    if(dressingSpace==='mimi')panel.append(control('adopt-entry','Choisir mon compagnon',chooseCompanion));
     panel.append(tabs);
     const grid=make('div',{class:'dress-elements'});
     for(const key of elements[dressingSpace]){
@@ -80,7 +82,7 @@ const MimiDressing = (() => {
     if(!host || !key || section!=='dress')return;
     const [id,,color]=itemFor(key);
     let crop=crops[key];
-    if(key==='crest' && mimiCrestAreas[pose]){
+    if(key==='crest' && KMCompanion.forms[prefs.companion]?.species==='Oiseau' && mimiCrestAreas[pose]){
       const [left,top,right,bottom]=mimiCrestAreas[pose];
       crop=[left-10,Math.max(0,top-10),right-left+20,bottom-top+20];
     }
@@ -184,9 +186,9 @@ const MimiDressing = (() => {
       make('span',{},'Collection Sakura'));
     if(!MimiFamily.allowed()){
       b.append(MimiFamily.lock());
-      b.setAttribute('aria-label','Collection Sakura, avec l’abonnement famille. Essayer sur Mimi');
-    }else b.setAttribute('aria-label','Collection Sakura. Essayer sur Mimi');
-    b.append(make('small',{},'Essayer sur Mimi'));
+      b.setAttribute('aria-label','Collection Sakura, avec l’abonnement famille. Essayer sur '+MimiNames.bird());
+    }else b.setAttribute('aria-label','Collection Sakura. Essayer sur '+MimiNames.bird());
+    b.append(make('small',{},'Essayer sur '+MimiNames.bird()));
     return b;
   }
   function wearLabel(){
@@ -217,7 +219,7 @@ const MimiDressing = (() => {
     const back=control('dress-back','‹ Retour',()=>open(dressingSpace,dressingElement));
     const title=make('h3',{class:'dress-object-title',tabindex:'-1'},'Collection Sakura');
     const scene=make('canvas',{class:'sakura-preview',width:'320',height:'206',role:'img',
-      'aria-label':'Mimi avec sa houppe fleurie, son foulard rose et ses rideaux cerisiers'});
+      'aria-label':MimiNames.bird()+' avec la collection Sakura'});
     const note=make('p',{class:'sakura-note',role:'status'},'Houppe fleurie, foulard assorti et rideaux cerisiers.');
     panel.append(back,title,scene,note);
     if(MimiFamily.allowed()){
@@ -227,7 +229,7 @@ const MimiDressing = (() => {
     preview();
   }
   function updateAccess(){
-    if(subpage==='name')return;
+    if(subpage==='name'||subpage==='companion')return;
     const focus=document.activeElement,wasIn=focus && get('panel').contains(focus);
     drawPanel();
     if(wasIn){
@@ -238,6 +240,7 @@ const MimiDressing = (() => {
     }
   }
   function mount(panel){
+    if(subpage==='companion'){MimiAdopt.mount(panel);return;}
     if(trying()){collectionPage(panel);return;}
     if(subpage==='name')namePage(panel);
     else if(dressingElement)editor(panel,dressingElement);

@@ -1,3 +1,9 @@
+(function(){
+  if(window.KMCompanion || document.querySelector('script[src*="/km-companion.js"]'))return;
+  const add=()=>{const s=document.createElement('script');s.src='/km-companion.js?v=1';document.head.append(s);};
+  if(window.KMActivityProgress){add();return;}
+  const profile=document.createElement('script');profile.src='/km-activity-progress.js?v=1';profile.onload=add;document.head.append(profile);
+})();
 (function () {
   "use strict";
   if (!window.KMActivityProgress) { const progress=document.createElement("script"); progress.src="/km-activity-progress.js?v=1"; document.head.appendChild(progress); }

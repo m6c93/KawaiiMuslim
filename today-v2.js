@@ -325,7 +325,7 @@
     // Keep the companion on the board when the timetable is loading or only a poster is available.
     prayerNoteRow.prepend(prayerMimi);
     prayerMimi.disabled = true;
-    prayerMimi.setAttribute("aria-label", "Mimi");
+    prayerMimi.setAttribute("aria-label", KMCompanion.read().name);
     prayerMimi.removeAttribute("title");
     prayerMore.hidden = true;
     prayerHint.textContent = message;
@@ -1117,7 +1117,7 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        var versions = {"mimi-care":"?v=bulle1","mimi-finishes":"?v=coucou1","mimi-portrait":"?v=coucou1"};
+        var versions = {"mimi-care":"?v=bulle1","mimi-finishes":"?v=coucou1","mimi-portrait":"?v=amis1"};
         script.src = name === "km-family-access" ? "/km-family-access.js?v=fatiha1" :
           "/mon-mimi/" + name + ".js" + (versions[name] || "");
         script.async = false; // Preserve dependency order while fetching in parallel.
@@ -1137,11 +1137,13 @@
     var defaults = images.map(function (img) { return img.getAttribute("src"); });
     var prefix = "kmw.monmimi.profile:" + profile.scope + ":";
     var dressingKey = prefix + "kmw.monmimi.dressing.v1";
-    var revision = 0, lastOutfit = "";
+    var revision = 0, lastOutfit = "", lastKind = "";
 
     function reset() {
+      var pet = KMCompanion.read();
       images.forEach(function (img, index) {
-        if (img.getAttribute("src") !== defaults[index]) img.src = defaults[index];
+        var fallback=pet.key==="mimi"?defaults[index]:(img.dataset.mimiPortrait==="prayer"?KMCompanion.src(pet.key,"calm"):pet.src);
+        if (img.getAttribute("src") !== fallback) img.src = fallback;
       });
       lastOutfit = "";
     }
@@ -1152,6 +1154,8 @@
         var raw = profile.isCurrent() && localStorage.getItem(dressingKey);
         if (!raw) { reset(); return; }
         var saved = JSON.parse(raw) || {};
+        var kind=KMCompanion.id(saved.companion);
+        if(lastKind!==kind){lastKind=kind;reset();}
         var sakura = (Array.isArray(saved.sakura) ? saved.sakura : []).filter(function (part) {
           return part === "scarf" || part === "crest";
         });
@@ -1166,9 +1170,10 @@
           sakura.forEach(function (part) { style[part] = MimiFinishes.sakuraId; });
         }
         var birdKeys = ["scarf","crest","plumage","satchel","ribbons","accessory"];
-        var signature = JSON.stringify(birdKeys.map(function (key) { return style[key]; }));
+        style.companion=KMCompanion.id(saved.companion);
+        var signature = style.companion+JSON.stringify(birdKeys.map(function (key) { return style[key]; }));
         if (signature === lastOutfit) return;
-        if (birdKeys.every(function (key) { return style[key] === MimiFinishes.groups[key].items[0][0]; })) {
+        if (style.companion==="mimi" && birdKeys.every(function (key) { return style[key] === MimiFinishes.groups[key].items[0][0]; })) {
           reset(); lastOutfit = signature; return;
         }
         var portraits = await Promise.all(images.map(async function (img) {
@@ -1238,7 +1243,7 @@
     async function refresh() {
       var ticket = ++revision;
       try {
-        var petName = profile.isCurrent() && localStorage.getItem(nameKey);
+        var petName = profile.isCurrent() && KMCompanion.read().name;
         visitLabel.textContent = "Voir " + (petName || "Mimi");
         // Reading the home card must not start a new pet’s care clock.
         if (!profile.isCurrent()) { greet(); return; }
@@ -1272,7 +1277,7 @@
     document.addEventListener("km-app-active", refresh);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
     window.addEventListener("storage", function (event) {
-      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === sleepKey || event.key === prefix + "care.last-wake.v1" || event.key === nameKey) refresh();
+      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === sleepKey || event.key === prefix + "care.last-wake.v1" || event.key === nameKey || event.key === prefix+"kmw.monmimi.dressing.v1") refresh();
     });
   }
 

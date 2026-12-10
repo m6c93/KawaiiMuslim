@@ -4,8 +4,8 @@ const MimiAlbum = (() => {
   const pages = {
     meal: {
       title: 'Notre goûter', picture: 'snack.webp', stamp: 'snack',
-      caption: 'Tu m’as tendu un fruit et je l’ai picoré tout près de toi.',
-      invitation: 'Donne un fruit à Mimi quand elle a faim.'
+      caption: 'Tu m’as tendu un fruit et je l’ai savouré tout près de toi.',
+      invitation: 'Partage un fruit avec Mimi.'
     },
     review: {
       title: 'À deux voix', picture: 'room-book.webp', stamp: 'review',
@@ -19,7 +19,7 @@ const MimiAlbum = (() => {
     },
     peek: {
       title:'Coucou, te voilà !', picture:'happy.webp', stamp:'heart',
-      caption:'Tu as repéré ma petite houppe dans les trois cachettes !',
+      caption:'Trois cachettes et trois coucous rien que pour toi !',
       invitation:'Retrouve Mimi trois fois à coucou-caché dans sa chambre.'
     },
     flower: {
@@ -122,7 +122,8 @@ const MimiAlbum = (() => {
       const note = make('article',{class:'mimi-album-page page-'+kind+(saved?' is-saved':'')});
       const photo = make('div',{class:'mimi-album-photo','aria-hidden':'true'});
       if (saved && page.picture) {
-        photo.append(make('img',{src:page.picture,alt:'',decoding:'async',width:120,height:78}));
+        const live=['meal','bubbles','peek'].includes(kind) && (prefs.companion!=='mimi' || KMCompanion.read().custom);
+        photo.append(make('img',{src:live?KMCompanion.read().src:page.picture,alt:'',decoding:'async',width:120,height:78}));
       } else if (saved && kind==='picnic') {
         const memory=MimiLetter.memoryPhoto();
         if(memory)photo.append(memory);
@@ -132,7 +133,7 @@ const MimiAlbum = (() => {
       }
       photo.append(icon(page.stamp));
       note.append(photo,make('h3',{},page.title));
-      note.append(make('p',{},saved ? page.caption : page.invitation));
+      note.append(make('p',{},(saved ? page.caption : page.invitation).replace(/\bMimi\b/g,()=>MimiNames.bird())));
       if (saved) {
         const date = saved.at ? new Date(saved.at) : null;
         const label = date ? date.toLocaleDateString('fr-FR',{day:'numeric', month:'long',year:'numeric'}) : 'Souvenir retrouvé';
