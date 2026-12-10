@@ -1,5 +1,6 @@
 /* The family previews are local to this screen until the child confirms a name and a friend. */
 const MimiAdopt=(()=>{
+  let previewKey=null;
   function mount(panel){
     let selected=KMCompanion.id(prefs.companion);
     const form=make('form',{class:'adopt-form'});
@@ -22,6 +23,7 @@ const MimiAdopt=(()=>{
       }
     }
     function draw(focus){
+      previewKey=selected;drawSprite();
       const species=KMCompanion.forms[selected].species;
       const all=Object.entries(KMCompanion.forms);
       choices(kinds,[['mimi','Oiseau'],['chat-creme','Chat'],['chien-beagle','Chien']],key=>KMCompanion.forms[key].species===species,key=>{
@@ -40,10 +42,11 @@ const MimiAdopt=(()=>{
         mimiStorage.setItem(dressingStorage,JSON.stringify({...saved,companion:selected,companionName:name}));
       }catch{status.textContent='Le choix n’a pas pu être enregistré. Réessaie.';return;}
       restoreDressing();MimiNames.reload();KMCompanion.refresh();rememberPortrait();
+      if(location.hash==='#compagnon')history.replaceState(null,'',location.pathname+location.search);
       openSection('home');
       if(!MimiRoomPrayer.visible() && !MimiBedtime.asleep())say('Salam ! C’est moi, '+name+' !','happy');
     };
     draw();form.append(title,kinds,coats,label,input,submit,status,back);panel.append(form);
   }
-  return {mount};
+  return {mount,preview:()=>previewKey};
 })();

@@ -1,7 +1,7 @@
-const CACHE = "mimi-fly-compagnon-v4";
+const CACHE = "mimi-fly-compagnon-v5";
 const CORE = [
   "/applications/mimi/",
-  "/km-companion.js?v=1",
+  "/km-companion.js?v=2",
   "/km-activity-progress.js?v=1",
   "/applications/mimi/manifest.webmanifest",
   "/applications/mimi/game-navigation.css?v=edge-4",

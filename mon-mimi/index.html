@@ -38,7 +38,7 @@ html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0
 <script defer src="/km-config.js"></script><script defer src="/km-auth.js?v=parent-access-2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('km-family-auth-ready'))"></script>
 <script src="/km-activity-progress.js"></script>
-<script src="/km-companion.js?v=1"></script>
+<script src="/km-companion.js?v=2"></script>
 <script src="mimi-progress.js"></script>
 <script src="mimi-state.js"></script>
 <script src="mimi-finishes.js?v=coucou2"></script>
@@ -182,6 +182,7 @@ async function capturePicnicMimi() {
 }
 function paintDressedBird(canvas,poseName,current) {
   const outfit={...prefs,scarf:visibleStyle('scarf'),crest:visibleStyle('crest')};
+  if(section==='dress' && MimiDressing.choosing())outfit.companion=MimiAdopt.preview()||prefs.companion;
   return MimiPortrait.paint(canvas,poseName,outfit,current);
 }
 
@@ -662,7 +663,7 @@ function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(n
 </script>
 <script src="mimi-bedtime.js?v=amis1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-reminders.js?v=amis1"></script><script src="mimi-prayer-ui.js?v=amis1"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=bulle1"></script><script src="mimi-food.js?v=amis1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=amis1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=amis1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=amis1"></script><script src="mimi-names.js?v=amis1"></script><script src="mimi-adopt.js?v=1"></script><script src="mimi-dressing.js?v=amis1"></script><script src="mimi-workshop.js?v=coucou1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-room.js?v=amis1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=amis1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=amis1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=amis1"></script><script src="mimi-names.js?v=amis2"></script><script src="mimi-adopt.js?v=2"></script><script src="mimi-dressing.js?v=amis2"></script><script src="mimi-workshop.js?v=coucou1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-room.js?v=amis2"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
   openSection('pray',true);

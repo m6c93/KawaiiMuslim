@@ -58,7 +58,7 @@
       if(img.getAttribute('src')!==target)img.src=target;
     }
     if(world===world.top && world.KMActivityProgress?.isCurrent()){
-      try{world.webkit?.messageHandlers?.kmShell?.postMessage({kind:'companionPortrait',model:active.key});}catch{}
+      try{world.webkit?.messageHandlers?.kmShell?.postMessage({kind:'companionPortrait',model:active.key,name:active.name});}catch{}
     }
     world.dispatchEvent(new CustomEvent('km-companion-render',{detail:active.name}));
   }
