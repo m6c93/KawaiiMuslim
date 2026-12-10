@@ -17,10 +17,15 @@ const MimiAlbum = (() => {
       caption: 'Pop, pop, pop… et pop ! Tu as trouvé les quatre bulles !',
       invitation: 'Éclate les quatre bulles dans la chambre.'
     },
+    peek: {
+      title:'Coucou, te voilà !', picture:'happy.webp', stamp:'heart',
+      caption:'Tu as repéré ma petite houppe dans les trois cachettes !',
+      invitation:'Retrouve Mimi trois fois à coucou-caché dans sa chambre.'
+    },
     flower: {
       title: 'Notre première fleur', picture: 'welcome.webp', stamp: 'heart',
       caption: 'Je me souviens de la petite graine. Regarde ce qu’elle est devenue !',
-      invitation: 'Fais fleurir une graine avec Mimi dans le jardin.'
+      archived: true
     },
     picnic: {
       title:'Le pique-nique avec Aya', stamp:'letter',
@@ -30,7 +35,7 @@ const MimiAlbum = (() => {
     bouquet: {
       title: 'Un bouquet pour toi', stamp: 'garden',
       caption: 'Tu as choisi deux fleurs et noué le ruban. Ce premier bouquet, je le garde ici.',
-      invitation: 'Compose un bouquet avec deux fleurs de ton jardin.'
+      archived: true
     }
   };
   const names = Object.keys(pages);
@@ -73,7 +78,7 @@ const MimiAlbum = (() => {
   }
   function recoverBouquet(blooms) {
     if (record('bouquet')) return;
-    const saved = MimiGarden.collection(blooms);
+    const saved = MimiFlowerMemories.collection(blooms);
     if (saved.length) keep('bouquet',{at:Math.min(...saved.map(entry=>entry.first))});
   }
   function recover() {
@@ -84,7 +89,7 @@ const MimiAlbum = (() => {
     const state = MimiCare.state();
     if (state.mealTurn > 0 && !record('meal')) keep('meal',{at:null});
     if (state.lastReviewedAt && !record('review')) keep('review',{at:null});
-    const garden = MimiGarden.summary();
+    const garden = MimiFlowerMemories.summary();
     if (garden.flowers && !record('flower')) keep('flower',{at:garden.firstBloomAt});
     if (garden.flowers>=2) recoverBouquet(garden.blooms);
   }
@@ -97,10 +102,6 @@ const MimiAlbum = (() => {
       if (kind === 'sync') refresh();
     });
     document.addEventListener('mimi-letter-finish',event=>keep('picnic',{at:event.detail.at}));
-    document.addEventListener('mimi-garden-bloom',() => keep('flower',{at:MimiGarden.summary().firstBloomAt}));
-    document.addEventListener('mimi-garden-change',event => {
-      if (event.detail?.kind==='bouquet') recoverBouquet();
-    });
     window.addEventListener('storage',event => {
       if (!event.key || mimiLogicalKey(event.key)?.startsWith(prefix)) refresh();
     });
@@ -117,6 +118,7 @@ const MimiAlbum = (() => {
     spread.replaceChildren();
     for (const kind of names) {
       const page = pages[kind], saved = record(kind);
+      if(page.archived && !saved)continue;
       const note = make('article',{class:'mimi-album-page page-'+kind+(saved?' is-saved':'')});
       const photo = make('div',{class:'mimi-album-photo','aria-hidden':'true'});
       if (saved && page.picture) {
@@ -125,8 +127,8 @@ const MimiAlbum = (() => {
         const memory=MimiLetter.memoryPhoto();
         if(memory)photo.append(memory);
       } else if (saved && kind==='bouquet') {
-        const first=MimiGarden.collection().sort((a,b)=>a.first-b.first)[0];
-        if (first) photo.append(MimiGarden.bouquetArt(first.ids));
+        const first=MimiFlowerMemories.collection().sort((a,b)=>a.first-b.first)[0];
+        if (first) photo.append(MimiFlowerMemories.bouquetArt(first.ids));
       }
       photo.append(icon(page.stamp));
       note.append(photo,make('h3',{},page.title));

@@ -25,3 +25,25 @@ test('the garden offers ten borders and ten ornaments before any bouquet has bee
   assert.equal(Object.entries(ornaments).filter(([id,o])=>id!=='simple'&&!o.after).length,10);
   assert.deepEqual(Object.values(ornaments).map(o=>o.after).filter(Boolean),[1,3,6]);
 });
+
+test('free cut-outs have different silhouettes and use the same catalogue artwork in play',()=>{
+  for(const key of ['accessory','satchel','cushion','wall','pot']){
+    const outlines=new Set();
+    for(const [id,,color,level] of finishes.groups[key].items){
+      if(level || id==='aucun')continue;
+      const model=finishes.modelArt(key,id);
+      if(!model){assert.ok(['cushion','wall'].includes(key) && !id.startsWith('pastel-'));continue;}
+      const [rows,palette]=model;
+      for(const row of rows){
+        assert.equal(row.length,rows[0].length);
+        assert.ok([...row].every(pixel=>pixel==='.' || palette[pixel]));
+      }
+      assert.equal(palette.c,color);
+      const outline=rows.map(row=>row.replace(/[^.]/g,'#')).join('/');
+      assert.ok(!outlines.has(outline),key+' '+id);
+      outlines.add(outline);
+    }
+    assert.ok(outlines.size>=9,key);
+  }
+  for(const id of ['terre','sauge','azur'])assert.ok(finishes.modelArt('pot',id));
+});

@@ -62,20 +62,16 @@ const MimiPortrait = (() => {
   };
 
   function broochFor(id) {
-    const f=MimiFinishes.get(id);
-    if(!f)return broochDesigns[id];
-    const rows={
-      'pastel-miel':broochDesigns.etoile.rows,'pastel-iris':broochDesigns.noeud.rows,
-      'pastel-bleu':broochDesigns.perle.rows,'pastel-mure':broochDesigns.noeud.rows
-    }[id]||['..ooo.ooo..','.oppoloppo.','.olllollpo.','..opppppo..','...opppo...','....opo....','.....o.....'];
-    return {rows,colors:{o:f.edge,p:f.color,l:f.light,y:f.color,w:f.paper,d:f.shade}};
+    const design=MimiFinishes.modelArt('accessory',id);
+    return design ? {rows:design[0],colors:design[1]} : broochDesigns[id];
   }
   function drawnAccessory(key,id) {
     const f=MimiFinishes.get(id);
     if(!f)return mimiStylePixels[id];
+    if(key==='satchel')return MimiFinishes.modelArt(key,id);
     const floral=['pastel-petale','pastel-corail','pastel-mure'].includes(id);
     const silky=['pastel-lagon','pastel-bleu','pastel-iris'].includes(id);
-    const base={satchel:floral?'fraise':'postiere',ribbons:silky?'ciel':'velours',caress:floral?'petales':silky?'etoiles':'coeur'}[key];
+    const base={ribbons:silky?'ciel':'velours',caress:floral?'petales':silky?'etoiles':'coeur'}[key];
     return [mimiStylePixels[base][0],{e:f.edge,o:f.edge,p:f.color,l:f.soft,d:f.shade,a:f.soft,w:f.light,c:f.color,g:'#74977f',y:f.soft}];
   }
   function drawBrooch(ctx, poseName, id) {

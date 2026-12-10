@@ -23,12 +23,51 @@ const MimiFinishes = (() => {
   // Three recognisable fabric swatches. Other shades are plain cotton.
   const curtainPatterns={'pastel-petale':'pois','pastel-lagon':'rayures','pastel-iris':'vichy'};
   const curtainNames={'pastel-petale':'Pois roses','pastel-lagon':'Rayures lagon','pastel-iris':'Vichy iris'};
+  // Fabric cut-outs share their silhouette between the wardrobe, the bird and the room.
+  const shapes = {
+    heart:['Cœur',['.eee...eee.','elwle.elcce','ellllelccce','elcccccccce','.eccccccce.','..eccccde..','...eccde...','....ede....','.....e.....']],
+    tulip:['Tulipe',['.e...e...e.','.le.ece.ec.','.elclclcce.','..elcccce..','...eccce...','....eee....','.....g.....','..gg.g..gg.','...ggg.gg..','....gggg...','.....g.....']],
+    basket:['Panier',['....eee....','...el.le...','..el...le..','.el.....le.','eeeeeeeeeee','ewllclllcwe','.eccdccdce.','.elclclcle.','..ecdcdce..','...eeeee...']],
+    leaf:['Feuille',['.......eeee','.....eelcce','...eelcccde','..elccclcde','.elccllccde','elcllccdde.','elwlccdde..','elcccdee...','eecdee.....','eee........']],
+    shell:['Coquillage',['....eee....','..eelclee..','.elclclcle.','elclclclcle','eclclclclce','.eclclclce.','..eccdcce..','...eclce...','...eeeee...']],
+    cloud:['Nuage',['....eeee...','...ellwle..','..eelccce..','.elccccceee','elcccccccce','eccccccccde','.eddddddee.','..eeeeee...']],
+    envelope:['Enveloppe',['eeeeeeeeeee','ewlllllllwe','eclwlllwlce','ecclwlwlcce','eccclwlccce','eccccycccce','eccdddcccde','eeeeeeeeeee']],
+    moon:['Lune',['.....eeee..','...eelce...','..elcce....','.elcce.....','elccce.....','elccce.....','eccccee...e','.eccccceeee','..eccccdde.','...eeddee..','.....eee...']],
+    gift:['Cadeau',['..ee...ee..','.elce.elce.','..eececee..','eeeeeeeeeee','elccwywccle','eeeeeyeeeee','.eccwywcde.','.eccwywcde.','.eccwywcde.','.eeeeeeeee.']],
+    book:['Livre',['..eeeeeeee.','.elllllllee','eccccccccee','ecwwwwccewe','ecccccccewe','ecwwwcccewe','ecccccccewe','ecccccceewe','eeeeeeellwe','.ewwwwwwwwe','..eeeeeeeee']],
+    bow:['Nœud',['eee.....eee','ewle...elce','ellce.eccce','eclleyelcde','.eccyeycce.','..eeeyeee..','...el.el...','..elc.ecce.','..eee..eee.']],
+    butterfly:['Papillon',['.eee...eee.','elwle.elwle','elllcecllle','.eccceccce.','..eedgdee..','.ellcgclle.','.elcceccle.','..eee.eee..']],
+    house:['Maisonnette',['.....e.....','....ece....','...eclce...','..ecllcce..','.eclllccce.','eeecccceeee','..ewwwwwe..','..ewllwwe..','..ewllwwe..','..eeeeeee..']],
+    tent:['Tipi',['....e.e....','.....e.....','....ece....','...elwce...','...elcce...','..ellccce..','..eccecce..','.eccedecce.','.ecedddece.','eeedddddeee']],
+    cushion:['Coussin',['.ee.....ee.','ecceeeeecce','ecllllllcce','.elwllllce.','.elccccdce.','.eccccddce.','eccdddddcce','ecceeeeecce','.ee.....ee.']]
+  };
+  const models = {
+    accessory:['heart','tulip','basket','leaf','butterfly','shell','cloud','moon','bow','book'],
+    satchel:['bow','tulip','basket','leaf','book','shell','cloud','moon','heart','envelope'],
+    cushion:['heart','tulip','bow','leaf','butterfly','shell','cloud','moon','gift'],
+    wall:['heart','tulip','bow','leaf','butterfly','shell','cloud','moon','gift'],
+    pot:['heart','house','basket','leaf','butterfly','shell','cloud','moon','gift']
+  };
+  const legacyHideouts={terre:'cushion',sauge:'tent',azur:'house'};
+  function shapeFor(key,id) {
+    const index=tones.findIndex(([tone])=>id==='pastel-'+tone);
+    const slug=models[key]?.[index] || (key==='pot' && legacyHideouts[id]);
+    return shapes[slug];
+  }
+  function modelArt(key,id) {
+    const shape=shapeFor(key,id);
+    if(!shape)return null;
+    const base=byId.get(id);
+    const color=base?.color || groups[key].items.find(([item])=>item===id)[2];
+    return [shape[1], {e:base?.edge||mix(color,'#503749',.53),c:color,l:base?.soft||mix(color,'#ffecdb',.44),
+      d:base?.shade||mix(color,'#6a505a',.28),w:'#fff4df',y:'#edc276',g:'#72937b'}];
+  }
   function addTo(groups){
     for(const [key,group] of Object.entries(groups)){
       const optional=['aucun','aucune'].includes(group.items[0][0]);
       const count=optional?10:9;
       const variants=Array.from(byId.values()).slice(0,count);
-      group.items.splice(1,0,...variants.map(v=>[v.id,key==='curtain'?(curtainNames[v.id]||v.name):v.name,v.color,0]));
+      group.items.splice(1,0,...variants.map(v=>[v.id,shapeFor(key,v.id)?.[0] || (key==='curtain' && curtainNames[v.id]) || v.name,v.color,0]));
     }
   }
   const groups = {
@@ -46,7 +85,7 @@ const MimiFinishes = (() => {
     garland: {space:'room', label:'Guirlande', shape:'garland', items:[
       ['aucune','Sans guirlande','#d7c7b8',0], ['fanions','Fanions pastel','#d98aa3',27], ['lucioles','Lunes et lucioles','#e9b968',35]]},
     windowFrame: {space:'room', label:'Fenêtre', shape:'windowFrame', items:[
-      ['naturelle','Bois clair','#d3ac95',0], ['jardin','Fenêtre du jardin','#83ad91',29], ['vitrail','Vitrail lilas','#a595bf',37]]},
+      ['naturelle','Bois clair','#d3ac95',0], ['jardin','Fenêtre fleurie','#83ad91',29], ['vitrail','Vitrail lilas','#a595bf',37]]},
     shelf: {space:'room', label:'Étagère', shape:'shelf', items:[
       ['bois','Bois naturel','#cf9a88',0], ['nuage','Petit nuage','#a1b7cd',31], ['tiroirs','Tiroirs cerise','#c18391',39]]},
     stool: {space:'room', label:'Tabouret', shape:'stool', items:[
@@ -80,8 +119,8 @@ const MimiFinishes = (() => {
     pillow: {space:'room', label:'Coussin', shape:'pillow', items:[
       ['pivoine','Pivoine','#ecadc0',0], ['pistache','Pistache','#aed0ad',25],
       ['lavande','Lavande','#bea7d6',26]]},
-    pot: {space:'room', label:'Pot du jardin', shape:'pot', items:[
-      ['terre','Terre cuite','#df9b81',0], ['sauge','Céramique sauge','#9dc5a9',43], ['azur','Émail azur','#9dbed7',47]]},
+    pot: {space:'room', label:'Cachette', shape:'hideout', items:[
+      ['terre','Coussin','#df9b81',0], ['sauge','Tipi sauge','#9dc5a9',43], ['azur','Maison azur','#9dbed7',47]]},
     tableware: {space:'room', label:'Vaisselle du goûter', shape:'saucer', items:[
       ['creme','Crème','#f0ddba',0], ['cerise','Service cerise','#dc9aa4',44], ['faience','Faïence bleue','#98b8d2',48]]},
     bubble: {space:'room', label:'Bulles du jeu', shape:'bubble', items:[
@@ -103,6 +142,6 @@ const MimiFinishes = (() => {
     }
     return outfit;
   }
-  return {resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  return {modelArt,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;
