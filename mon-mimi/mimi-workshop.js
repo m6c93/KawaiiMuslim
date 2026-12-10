@@ -1,6 +1,6 @@
 /* Select real room furnishings to edit them beside the scene. */
 const MimiWorkshop = (() => {
-  const propKeys = {garden:'pot', snack:'tableware', review:'bookCover', sleep:'pillow'};
+  const propKeys = {snack:'tableware', review:'bookCover', sleep:'pillow'};
   const zones = [
     ['windowFrame',19,27,13,35], ['curtain',7,26,8,39], ['curtain',30,26,8,39], ['garland',50,10,26,17],
     ['frame',75,15,12,17], ['shelf',83,31,25,11],
@@ -76,7 +76,6 @@ const MimiWorkshop = (() => {
       pillow.replaceChildren(littleIcon('pillow',id,color));
       pillow.dataset.style=prefs.pillow;
     }
-    if(editing) document.querySelector('.room-pot').replaceChildren(MimiGarden.pot());
     paintBook();
   }
   function bind(){

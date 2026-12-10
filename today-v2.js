@@ -1117,7 +1117,7 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        var versions = {"mimi-care":"?v=bulle1","mimi-finishes":"?v=outfit1","mimi-portrait":"?v=1"};
+        var versions = {"mimi-care":"?v=bulle1","mimi-finishes":"?v=coucou1","mimi-portrait":"?v=coucou1"};
         script.src = name === "km-family-access" ? "/km-family-access.js?v=fatiha1" :
           "/mon-mimi/" + name + ".js" + (versions[name] || "");
         script.async = false; // Preserve dependency order while fetching in parallel.
@@ -1208,7 +1208,6 @@
     var sleepKey = prefix + "care.sleep.v1";
     var nameKey = prefix + "names.bird.v1";
     var visitLabel = document.getElementById("mimiVisitLabel");
-    var gardenPrefix = prefix + "garden.pot.v1.";
     var requestLink = document.getElementById("mimiRequestLink");
     var meters = document.getElementById("mimiHomeNeeds");
     var revision = 0;
@@ -1262,14 +1261,7 @@
           speak(request.line, destinations[request.to], request.action);
           return;
         }
-        await loadMimiRewardScript("mimi-garden").catch(function () {});
-        if (ticket !== revision || !profile.isCurrent()) return;
-        var garden = window.MimiGarden && window.MimiGarden.summary();
-        if (garden && garden.ready && (garden.stage === 1 || garden.stage === 2)) {
-          speak(garden.stage === 1 ? "On arrose notre pousse ?" : "Notre fleur est prête à éclore !", "#jardin", "Aller au jardin");
-        } else {
-          speak("On joue aux bulles ensemble ?", "#bulles", "Jouer aux bulles");
-        }
+        speak("On joue aux bulles ensemble ?", "#bulles", "Jouer aux bulles");
       } catch {
         if (ticket === revision) greet();
       }
@@ -1280,7 +1272,7 @@
     document.addEventListener("km-app-active", refresh);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
     window.addEventListener("storage", function (event) {
-      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === sleepKey || event.key === prefix + "care.last-wake.v1" || event.key === nameKey || event.key.startsWith(gardenPrefix)) refresh();
+      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === sleepKey || event.key === prefix + "care.last-wake.v1" || event.key === nameKey) refresh();
     });
   }
 

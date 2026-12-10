@@ -7,7 +7,7 @@ const MimiDressing = (() => {
   let subpage=null, visit=0;
   const trying=()=>subpage==='sakura';
   function leave(){subpage=null;visit++;}
-  const labels={windowFrame:'Fenêtre',bookCover:'Livre',tableware:'Vaisselle',paper:'Album',cushion:'Tapis',pot:'Pot',bubble:'Bulles'};
+  const labels={windowFrame:'Fenêtre',bookCover:'Livre',tableware:'Vaisselle',paper:'Album',cushion:'Tapis',pot:'Cachette',bubble:'Bulles'};
   const crops={curtain:[14,8,94,93],wall:[110,35,88,75],cushion:[63,148,192,42],windowFrame:[13,8,97,103],
     shelf:[216,30,83,45],stool:[253,113,55,43],frame:[225,18,35,37],floor:[4,142,88,60],garland:[108,2,113,40],sky:[28,22,63,70]};
   const optional=group=>['aucun','aucune'].includes(group.items[0][0]);
@@ -39,7 +39,7 @@ const MimiDressing = (() => {
     else drawPanel();
     if(repaint){drawRoom();drawSprite();}
     if(page==='sakura')say('Regarde mes fleurs de cerisier !', 'welcome', false);
-    else if(key && !page)say('On essaie ? Tu peux toucher les couleurs.',dressingPose(key),false);
+    else if(key && !page)say('Touche le modèle qui te plaît !',dressingPose(key),false);
     position(get('panel').querySelector(key || page?'.dress-object-title':'.dress-spaces [aria-pressed=true]'));
   }
   function picker(panel) {
@@ -160,7 +160,17 @@ const MimiDressing = (() => {
     for(const row of group.items){
       if(row!==none && (row[3]>0)===giftsOnly)grid.append(choice(key,row));
     }
-    panel.append(back,hero,make('p',{class:'dress-grid-caption'},caption),grid);
+    panel.append(back,hero);
+    if(!giftsOnly && ['satchel','accessory','pot','cushion','wall'].includes(key)){
+      const surprise=control('dress-surprise','Surprends-moi !',()=>{
+        const other=group.items.filter(([id,,,level])=>!level && !['aucun','aucune',visibleStyle(key)].includes(id));
+        const [id,name,,level]=other[Math.floor(Math.random()*other.length)];
+        equip(key,id,name,level);
+      });
+      panel.append(surprise);
+      if(key==='pot')panel.append(control('dress-surprise','Jouer à coucou-caché',()=>{openSection('home');MimiRoom.act('peek');}));
+    }
+    panel.append(make('p',{class:'dress-grid-caption'},caption),grid);
     if(!giftsOnly){
       if(none){const remove=choice(key,none);remove.classList.add('dress-remove');panel.append(remove);}
       if(Object.hasOwn(MimiFinishes.sakura,key))panel.append(collectionCard());
