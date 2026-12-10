@@ -91,7 +91,7 @@
     if(!record)return null;
     const scene=el('div','aya-picnic-photo');
     scene.setAttribute('role','img');
-    scene.setAttribute('aria-label','Aya et Mimi sur la nappe de pique-nique avec les fruits du panier');
+    scene.setAttribute('aria-label','Aya et son compagnon sur la nappe de pique-nique avec les fruits du panier');
     const setting=el('img','aya-picnic-setting');setting.alt='';setting.src='picnic-aya.webp';setting.width=600;setting.height=400;
     const bird=el('img','aya-picnic-bird');bird.alt='';bird.src=record.mimi;
     const treats=el('span','aya-picnic-treats');record.basket.forEach(id=>treats.append(fruitArt(id)));
@@ -179,3 +179,4 @@
     memoryPhoto:()=>photoFigure(model.photo(true))
   });
 })(globalThis);
+

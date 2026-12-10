@@ -29,7 +29,12 @@ const MimiNames = (() => {
     if (!active()) return '';
     if (temporary.has(space)) return temporary.get(space);
     let value;
-    try { value = mimiStorage.getItem(keys[space]); } catch {}
+    try {
+      if(space==='mimi'){
+        const s=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}');
+        value=typeof s?.companionName==='string'?s.companionName:mimiStorage.getItem(keys[space]);
+      }else value=mimiStorage.getItem(keys[space]);
+    } catch {}
     if (!value) return '';
     value = clean(value);
     return length(value) <= maxLength ? value : '';
@@ -41,6 +46,11 @@ const MimiNames = (() => {
     const plaque = get('mimi-room-name'), speaker = document.querySelector('.speaker');
     if (plaque) plaque.textContent = room || defaults.room;
     if (speaker) speaker.textContent = birdName;
+    for(const [key,line] of [['snack','Préparer le goûter de '],['sleep','Coucher ']]){
+      const b=document.querySelector('[data-destination="'+key+'"].mimi-room-object');
+      if(b){b.dataset.actionLabel=line+birdName;if(section!=='dress')b.setAttribute('aria-label',b.dataset.actionLabel);}
+    }
+    if(section==='home'){const h=get('panel')?.querySelector('h2');if(h?.lastChild?.nodeType===3)h.lastChild.textContent='Avec '+birdName;}
     if (typeof MimiBedtime !== 'undefined') MimiBedtime.syncBird();
     else get('bird')?.setAttribute('aria-label','Caresser '+birdName);
     document.querySelector('.scene-card')?.setAttribute('aria-label',room || 'La chambre de '+birdName);
@@ -72,7 +82,13 @@ const MimiNames = (() => {
       }
       const next = normal === defaults[space] ? '' : normal;
       let durable = true;
-      try { mimiStorage.setItem(keys[space],next); temporary.delete(space); }
+      try {
+        if(space==='mimi'){
+          const s=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}')||{};
+          mimiStorage.setItem(dressingStorage,JSON.stringify({...s,companionName:next||'Mimi'}));KMCompanion.refresh();
+        }else mimiStorage.setItem(keys[space],next);
+        temporary.delete(space);
+      }
       catch { durable = false; temporary.set(space,next); }
       original = next;
       input.value = next;
@@ -107,7 +123,7 @@ const MimiNames = (() => {
     }
     window.addEventListener('storage',event => {
       const key = mimiLogicalKey(event.key);
-      if (!event.key || Object.values(keys).includes(key)) {
+      if (!event.key || key===dressingStorage || Object.values(keys).includes(key)) {
         const space = Object.keys(keys).find(name => keys[name] === key);
         if (space) temporary.delete(space);
         else temporary.clear();
@@ -117,5 +133,6 @@ const MimiNames = (() => {
     window.addEventListener('pageshow',sync);
     display();
   }
-  return {bind,editor,bird};
+  return {bind,editor,bird,reload(){temporary.delete('mimi');display();},validate(value){const name=clean(value);return length(name)<=maxLength?name:'';}};
 })();
+

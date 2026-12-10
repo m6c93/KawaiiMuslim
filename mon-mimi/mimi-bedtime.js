@@ -45,7 +45,7 @@ const MimiBedtime = (() => {
   }
   function wake() {
     if (!resting || !set(false)) return;
-    const greeting = new Date().getHours() < 12 ? 'Salam ! Je m’étire… On commence la journée ensemble ?' : 'Salam ! Je déplie mes ailes… On fait quoi ensemble ?';
+    const greeting = new Date().getHours() < 12 ? 'Salam ! Je m’étire… On commence la journée ensemble ?' : 'Salam ! Je m’étire doucement… On fait quoi ensemble ?';
     if (section === 'home') {
       openSection('home');
       chime([587,740]);

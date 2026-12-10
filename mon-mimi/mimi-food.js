@@ -89,7 +89,7 @@
     if(plate?.isConnected) return;
     const view=document.querySelector('.scene-card .view'), bird=get('bird');
     if(!view || !bird) return;
-    const button=make('button',{type:'button',class:'mimi-feeding-plate','aria-label':'Donner '+MimiCare.foods[foodId].article+' à Mimi'});
+    const button=make('button',{type:'button',class:'mimi-feeding-plate','aria-label':'Donner '+MimiCare.foods[foodId].article+' à '+MimiNames.bird()});
     const fruit=foodIcon(foodId);
     button.append(fruit);
     view.append(button);plate=button;
@@ -145,7 +145,7 @@
     const basket=make('div',{class:'mimi-food-basket',role:'group','aria-label':'Donner un fruit'});
     for(const [id,food] of Object.entries(MimiCare.foods)){
       const button=make('button',{type:'button',class:'mimi-food-choice','data-food':id,
-        'aria-label':'Donner '+food.article+' à Mimi'});
+        'aria-label':'Donner '+food.article+' à '+MimiNames.bird()});
       button.append(foodIcon(id),make('strong',{},food.name));
       button.onclick=()=>give(id);
       basket.append(button);
@@ -169,3 +169,4 @@
   setInterval(refresh,60000);
   world.MimiFood={open,leave,render};
 })(globalThis);
+

@@ -37,3 +37,11 @@
 .sakura-note{margin:8px 0 12px;color:#744f61;font-size:.92rem}
 .mimi-parent-link{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .dress-surprise{min-height:44px;margin:6px 6px 4px 0;padding:7px 12px;border:1px solid #d5a5b6;border-radius:12px;background:#fff0f3;color:#70465a;font:inherit;font-weight:800}
+.adopt-form{display:grid;gap:12px;color:#604352}
+.pet-kinds,.pet-forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pet-forms{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pet-choice{display:grid;place-items:center;gap:3px;padding:6px;border:1px solid #d6bdc2;border-radius:13px;background:#fff9f3;color:#644457;font:inherit;font-weight:800}
+.pet-choice[aria-pressed=true]{background:#f9e4ed;border:2px solid #ad6d88;padding:5px}
+.pet-choice img{width:clamp(44px,12vw,76px);height:auto;image-rendering:pixelated}
+.pet-forms img{width:46px}.adopt-form label{margin-bottom:-8px}.adopt-form input{width:100%;min-height:44px;border:1px solid #cfaebe;border-radius:10px;padding:8px 12px;color:inherit;font:inherit;background:#fff}
+.pet-status{margin:0}.pet-status:empty{display:none}.adopt-entry{width:100%;text-align:left;border:1px solid #d8b8c5;border-radius:12px;background:#fbe9ef;color:#624557;font:inherit;font-weight:850;min-height:44px;margin:0 0 10px;padding:8px 12px}

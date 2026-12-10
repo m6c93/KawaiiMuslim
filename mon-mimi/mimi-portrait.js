@@ -198,8 +198,65 @@ const MimiPortrait = (() => {
     }
   }
 
+  // Coordinates use the shared 256 px canvas for the four animal silhouettes.
+  const collars={
+    'chat-creme':[[119,160],[116,163],[145,176]],'chat-lilas':[[104,151],[112,156],[149,180]],
+    'chien-beagle':[[112,135],[109,136],[133,191]],'chien-spitz':[[105,142],[108,148],[144,182]]
+  };
+  const bowRows=['eee.....eee','ewle...elce','ellce.eccce','eclleyelcde','.eccyeycce.','..eeeyeee..','...el.el...','..ele.ece..','..eee.eee..'];
+  function bow(ctx,x,y,scale,color='#ed9eb8'){
+    drawStylePixels(ctx,[bowRows,{e:'#794961',c:color,l:'#ffd9df',d:'#bb7495',w:'#fff0df',y:'#edc783'}],x,y,scale);
+  }
+  async function paintPet(c,pose,outfit,current){
+    const key=outfit.companion;
+    const mode=pose==='sleepy'?'sleep':pose==='prayer'||pose==='gentle'?'calm':'hello';
+    const img=await load(KMCompanion.src(key,mode));
+    if(!current())return;
+    c.width=c.height=256;
+    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;
+    if(pose==='prayer'){
+      ctx.fillStyle='#bc8c9b';ctx.beginPath();ctx.moveTo(51,214);ctx.lineTo(197,218);ctx.lineTo(159,249);ctx.lineTo(11,243);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#edbdc6';ctx.beginPath();ctx.moveTo(54,218);ctx.lineTo(187,221);ctx.lineTo(155,244);ctx.lineTo(22,239);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff0cc';for(let i=0;i<8;i++){ctx.fillRect(12+i*18,243+i*.65,3,4);}
+    }
+    if(mode==='sleep'){
+      ctx.fillStyle=MimiFinishes.get(outfit.pillow)?.color||({lavande:'#c3a9d8',pistache:'#afd2b1'}[outfit.pillow]||'#eeb8c7');
+      ctx.beginPath();ctx.ellipse(128,229,112,17,0,0,Math.PI*2);ctx.fill();
+    }
+    ctx.drawImage(img,0,0,256,256);
+    const tint=MimiFinishes.get(outfit.plumage)?.color||({sorbet:'#eeafbd',aurore:'#91c3cd'}[outfit.plumage]);
+    if(tint){
+      const image=ctx.getImageData(0,0,256,256),p=image.data,[r,g,b]=MimiFinishes.rgb(tint);
+      for(let i=0;i<p.length;i+=4){
+        if(!p[i+3]||p[i]<110 || p[i+1]<90 || p[i+2]>p[i]+25)continue;
+        const light=(p[i]+p[i+1]+p[i+2])/765;
+        p[i]=p[i]*.54+r*light*.46;p[i+1]=p[i+1]*.54+g*light*.46;p[i+2]=p[i+2]*.54+b*light*.46;
+      }
+      ctx.putImageData(image,0,0);
+    }
+    const [x,y]=collars[key][mode==='hello'?0:mode==='calm'?1:2];
+    const scarf=MimiFinishes.get(outfit.scarf)?.color||({rose:'#eb94b0',lilas:'#bb97d4',abricot:'#f1ac7f'}[outfit.scarf]||'#82c9ad');
+    const fabric=[['eeeeeee........eeeee','elccccceeeeeeeellcce','.elcccccllllcccccce.','..eeccccccccccccce..','....ecccccclcccce...','.....eccccccccee....','......ecccccee......','.......ecccee.......','........eee.........'],{e:'#615261',l:'#deeed9',c:scarf}];
+    const sx=mode==='sleep'?39:x-24,sy=mode==='sleep'?225:y;
+    drawStylePixels(ctx,fabric,sx,sy,2);
+    if(outfit.crest && outfit.crest!=='nature'){
+      const color=MimiFinishes.get(outfit.crest)?.color||({peche:'#eda58e',violette:'#ba9cde'}[outfit.crest]||'#dd9db0');
+      bow(ctx,mode==='sleep'?x-39:x+19,mode==='sleep'?y-55:y-91,2,color);
+    }
+    if(outfit.ribbons!=='aucun')drawStylePixels(ctx,drawnAccessory('ribbons',outfit.ribbons),sx+23,sy+3,2);
+    const pin=broochFor(outfit.accessory);
+    if(pin)drawStylePixels(ctx,[pin.rows,pin.colors],sx+14,sy+5,1.5);
+    if(outfit.satchel && outfit.satchel!=='aucun'){
+      const bx=mode==='sleep'?201:x+35,by=mode==='sleep'?211:y+40;
+      ctx.strokeStyle='#9e7868';ctx.lineWidth=2;ctx.beginPath();
+      ctx.moveTo(mode==='sleep'?bx-9:x-12,mode==='sleep'?by:sy+6);
+      if(mode==='sleep')ctx.quadraticCurveTo(bx,by-17,bx+9,by);else ctx.lineTo(bx,by+3);
+      ctx.stroke();drawStylePixels(ctx,drawnAccessory('satchel',outfit.satchel),bx-10,by,2);
+    }
+  }
   async function paint(c,poseName,outfit,current) {
     if (!Object.hasOwn(assets,poseName)) poseName='welcome';
+    if(Object.hasOwn(collars,outfit.companion))return paintPet(c,poseName,outfit,current);
     const data = assets[poseName];
     const scarf = MimiFinishes.get(outfit.scarf)?.ramp || fabricRamps[outfit.scarf];
     const plumage=MimiFinishes.get(outfit.plumage);
@@ -227,6 +284,7 @@ const MimiPortrait = (() => {
       ctx.putImageData(pixels, 0, 0);
     }
     drawMimiCrest(ctx,poseName,outfit.crest);
+    if(outfit.companion==='mimi-noeud'){const [x,y]=mimiCrestAreas[poseName];bow(ctx,x-15,y+17,5);}
     drawMimiBag(ctx,poseName,outfit.satchel);
     drawMimiRibbons(ctx,poseName,outfit.ribbons);
     drawBrooch(ctx, poseName, outfit.accessory);

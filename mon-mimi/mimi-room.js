@@ -34,7 +34,7 @@ const MimiRoom = (() => {
     el.hidden=!Object.hasOwn(MimiGardenData.seeds,id) || !['home','sleep'].includes(section) || !!round;
     if(!el.hidden) {
       showFlower(el,id);
-      el.setAttribute('aria-label','Fleur offerte par Mimi · '+MimiGardenData.seeds[id].name);
+      el.setAttribute('aria-label','Fleur offerte par '+MimiNames.bird()+' · '+MimiGardenData.seeds[id].name);
     }
   }
   function returningAfterBreak() {
@@ -49,7 +49,7 @@ const MimiRoom = (() => {
   function showSuggestion(next, returning=false) {
     const action = get('mimi-room-action');
     const view = document.querySelector('.view');
-    if(returning)next={to:'hello',icon:'heart',line:'Salam ! Ça me fait plaisir de te revoir.',action:'Saluer Mimi',bubble:true,pose:'happy'};
+    if(returning)next={to:'hello',icon:'heart',line:'Salam ! Ça me fait plaisir de te revoir.',action:'Saluer '+MimiNames.bird(),bubble:true,pose:'happy'};
     say(next.line, next.pose || 'welcome', false);
     if (next.bubble) {
       view.append(action);
@@ -120,7 +120,7 @@ const MimiRoom = (() => {
     if(round){
       const game=make('div',{class:'mimi-game-menu'});
       const peek=round.kind==='peek';
-      game.append(make('p',{class:'game-instruction'},peek?'Touche la cachette où dépasse ma houppe.':'Touche les quatre bulles dans la chambre, une par une.'));
+      game.append(make('p',{class:'game-instruction'},peek?'Touche la cachette où dépasse ma '+clue()+'.':'Touche les quatre bulles dans la chambre, une par une.'));
       if(peek)game.append(choose('Changer de cachette',()=>MimiDressing.open('room','pot')));
       game.append(choose('Arrêter le jeu',()=>{
         stopPlay();enter();drawPanel();
@@ -130,6 +130,8 @@ const MimiRoom = (() => {
       panel.append(game);
       return;
     }
+    const pick=make('button',{type:'button',class:'adopt-entry'},'Choisir mon compagnon');
+    pick.onclick=chooseCompanion;panel.append(pick);
     const cards=make('div',{class:'mimi-needs'});
     cards.append(
       needCard({id:'mimi-food-need',title:'Petit ventre',action:'Donner un fruit',iconName:'snack',destination:'snack'}),
@@ -151,6 +153,7 @@ const MimiRoom = (() => {
     // drawPanel's document fragment has already been attached.
     refreshNeeds();
   }
+  const clue=()=>KMCompanion.forms[prefs.companion]?.species==='Oiseau'?'houppe':'oreille';
   const places=['à gauche','au milieu','à droite'];
   function startPeek() {
     if(section!=='home' || round)return;
@@ -183,22 +186,22 @@ const MimiRoom = (() => {
     const buttons=view.querySelectorAll('.mimi-hideouts button');
     buttons.forEach((b,i)=>{
       b.removeAttribute('data-empty');
-      b.setAttribute('aria-label','Chercher '+places[i]+(i===round.target?' · une petite houppe dépasse':''));
+      b.setAttribute('aria-label','Chercher '+places[i]+(i===round.target?' · une petite '+clue()+' dépasse':''));
     });
     get('mimi-bubble-score').textContent=round.step+' / 3';
-    say(round.step?'Me revoilà cachée !':'Coucou ! Tu vois ma houppe ?','welcome',false);
+    say(round.step?'Je me cache encore !':'Coucou ! Tu vois ma '+clue()+' ?','welcome',false);
   }
   function lookBehind(index) {
     if(round?.kind!=='peek' || round.revealing)return;
     const view=document.querySelector('.view');
     if(index!==round.target){
       view.querySelectorAll('.mimi-hideouts button')[index].dataset.empty='';
-      say('Psst… Regarde où dépasse ma houppe !','welcome',false);
+      say('Psst… Regarde où dépasse ma '+clue()+' !','welcome',false);
       return;
     }
     round.revealing=true;round.step++;
     get('mimi-bubble-score').textContent=round.step+' / 3';
-    view.classList.add('peek-found');say('Coucou ! Tu m’as trouvée !','happy',false);chime([659,831]);
+    view.classList.add('peek-found');say('Coucou ! Me voilà !','happy',false);chime([659,831]);
     round.timer=setTimeout(()=>{
       if(round.step<3){hideAgain();return;}
       stopPlay();completed=true;MimiAlbum.keep('peek');

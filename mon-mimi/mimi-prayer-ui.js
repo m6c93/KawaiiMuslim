@@ -173,7 +173,7 @@ function prayerPanel(panel,box) {
   panel.append(city);
   MimiPrayerReminders.mount(panel);
   if(meeting.error) {
-    box.append(make('p',{class:'prayer-explain'},'Mimi attend des horaires et une heure vérifiés pour valider ta prière.'));
+    box.append(make('p',{class:'prayer-explain'},MimiNames.bird()+' attend des horaires et une heure vérifiés pour valider ta prière.'));
     box.append(choose('Réessayer',()=>refreshPrayerTimetable(true),true)); return;
   }
   const state=actualPrayerNow();
