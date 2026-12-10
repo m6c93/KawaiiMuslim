@@ -45,3 +45,13 @@ body{background:var(--paper);font-family:'Nunito',sans-serif}.sidebar{background
 .reader-basmala small{display:block;color:#877967;font-size:12px;font-weight:800}
 .reader-basmala .basmala{margin:4px 0 0}
 .night-mode .reader-basmala{background:#303446;border-color:#515267}
+
+.home-hero .garden-entry {display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:6px;padding:8px 12px;border:1px solid currentColor;border-radius:16px;background:transparent;color:inherit;font:inherit;font-weight:800}
+.garden-entry svg {width:17px;height:17px}
+.reader-size {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.9rem;font-weight:800}
+.reader-size button,.keep-place {min-height:44px;padding:6px 12px;border:1px solid #c9c4bb;border-radius:12px;background:#fffcf6;color:#413b46;font:inherit;font-weight:800}
+.reader-size button {min-width:44px}
+.reader-size button:disabled,.keep-place:disabled {opacity:.65;cursor:default}
+.reader-size output {min-width:4ch;text-align:center}
+.keep-place {margin-top:8px}
+@media (max-width:600px){.reader-size {justify-content:flex-start}.reader-size span {margin-inline-end:4px}}

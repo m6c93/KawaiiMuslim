@@ -24,11 +24,11 @@
   .arabic{background:linear-gradient(155deg,#fff9eb,#f8eee0)}.arabic .visual{background:radial-gradient(circle at 18% 12%,#ffd09b 0,transparent 32%),linear-gradient(145deg,#f49a89,#3f9187)}.arabic .visual img{width:245px!important;height:245px!important;object-fit:contain!important;border:0;border-radius:0;box-shadow:none;rotate:0deg}.arabic .card-body h2{color:#174f51}.arabic .card-body p{color:#6e625b}.arabic .meta span{background:#fff5e4;color:#386b66;border:1px solid #efdbc2}.arabic .launch{background:linear-gradient(135deg,#e56f64,#db9560);box-shadow:0 12px 25px #c56f4d35}.mimi .visual img{width:245px!important;height:245px!important;object-fit:contain!important;border-radius:25px}.arabic .visual img,.mimi .visual img{filter:drop-shadow(0 14px 13px rgba(34,42,58,.3));transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s ease}.arabic:hover .visual img{transform:translateY(-6px) rotate(-2deg) scale(1.035);filter:drop-shadow(0 22px 17px rgba(24,67,63,.38))}.mimi:hover .visual img{transform:translateY(-6px) rotate(2deg) scale(1.035);filter:drop-shadow(0 22px 17px rgba(90,54,132,.38))}.coran .visual img{transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .65s ease;filter:saturate(1.02) drop-shadow(0 12px 16px rgba(28,87,62,.22))}.coran:hover .visual img{transform:scale(1.045) rotate(-.6deg);filter:saturate(1.12) brightness(1.035) drop-shadow(0 20px 20px rgba(28,87,62,.3))}@media(max-width:760px){.arabic .visual img,.mimi .visual img{width:210px!important;height:210px!important}}@media(prefers-reduced-motion:reduce){.arabic .visual img,.mimi .visual img,.coran .visual img{transition:none}.arabic:hover .visual img,.mimi:hover .visual img,.coran:hover .visual img{transform:none}}
 .prophets .visual{background:linear-gradient(145deg,#e2efda,#e5f1f9);padding:18px}.prophets-cover{width:min(280px,85%);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:white;border:2px solid #c7d8be;border-radius:24px;box-shadow:0 12px 22px #5b765426;transform:rotate(-2deg)}.prophets-title{width:88%;height:35%;object-fit:contain}.prophets-art{width:75%;height:60%;object-fit:contain}.prophets .launch{background:linear-gradient(135deg,#648950,#739c85);box-shadow:0 12px 25px #638b5035}.prophets .card-body h2{color:#416a48}.prophets .meta span{background:#edf5e7;color:#56764c}.prophets:hover .prophets-cover{transform:translateY(-4px) rotate(0deg);transition:transform .3s}@media(prefers-reduced-motion:reduce){.prophets:hover .prophets-cover{transform:none;transition:none}}
 </style>
-  <script src="/km-activity-progress.js?v=arabic-corner-1"></script><script src="/km-companion.js?v=3"></script>
+  <script src="/km-activity-progress.js?v=family-groups-1"></script><script src="/km-companion.js?v=3"></script>
   <script src="./km-bottom-nav.js?v=warm-tab-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
-<link rel="stylesheet" href="app-illustrations.css?v=arabic-corner-1">
+<link rel="stylesheet" href="app-illustrations.css?v=family-groups-1">
 </head>
 <body data-km-section="apps">
   <main class="shell">
@@ -39,25 +39,37 @@
     <section class="hero">
       <h1>Mes applications</h1>
     </section>
-    <section class="apps" aria-label="Applications disponibles">
+    <nav class="activity-jumps" aria-label="Choisir un univers">
+      <a href="#jouer-creer">Je joue et je crée</a><a href="#mon-coin-arabe">L’arabe</a><a href="#mon-islam">Mon islam</a>
+    </nav>
+    <a class="last-activity" id="lastActivity" hidden><span>Ma dernière activité<strong></strong></span><span aria-hidden="true">→</span></a>
+    <section class="activity-family" id="jouer-creer" aria-labelledby="playHeading">
+      <h2 id="playHeading">Je joue et je crée</h2>
+      <div class="apps">
       <article class="app-card" id="app-mon-mimi">
         <div class="visual"><img class="app-illustration" src="/mon-mimi/mimi-accueil.webp" data-companion-art width="256" height="256" alt="" decoding="async"></div>
         <div class="card-body">
-          <h2 data-companion-title>Mon Mimi</h2>
-          <p>Prends soin de <span data-companion-name>Mimi</span>, décore sa chambre et jouez à coucou-caché.</p>
+          <h3 data-companion-title>Mon Mimi</h3>
+          <p>Nourris <span data-companion-name>Mimi</span>, joue avec elle ou décore sa chambre.</p>
           <a class="launch" href="/mon-mimi/?from=apps" target="_top">Entrer chez <span data-companion-name>Mimi</span> <span aria-hidden="true">→</span></a>
         </div>
       </article>
       <article class="app-card" id="app-kawaii-muslim-story">
         <div class="visual"><img class="app-illustration" src="/applications/kawaii-muslim-story/couverture-ines.webp" width="1200" height="800" loading="lazy" alt="Aya et Inès au club de dessin"></div>
         <div class="card-body">
-          <h2>Kawaii Muslim Story</h2>
-          <p>Écoute les histoires du quotidien d’Aya, de sa famille et de ses amis.</p>
+          <h3>Kawaii Muslim Story</h3>
+          <p>Écoute ce qui arrive à Aya et Inès à l’école.</p>
           <a class="launch" href="/applications/kawaii-muslim-story/?from=apps" target="_top">Écouter une histoire <span aria-hidden="true">→</span></a>
         </div>
       </article>
 
-      <section id="mon-coin-arabe" class="arabic-corner" aria-labelledby="arabic-title">
+      <article class="app-card" id="app-coloriage">
+        <div class="visual"><img class="app-illustration" src="brand/mobile/aya-mimi-atelier.webp" data-boy-src="brand/assets/adam-mimi-atelier.webp" width="256" height="256" alt="" decoding="async"></div>
+        <div class="card-body"><h3>Mon coloriage</h3><p>Choisis un dessin ou retrouve celui que tu as commencé.</p><a class="launch" href="Atelier.dc.html">Ouvrir mon atelier <span aria-hidden="true">→</span></a></div>
+      </article>
+      </div>
+    </section>
+    <section id="mon-coin-arabe" class="arabic-corner" aria-labelledby="arabic-title">
         <h2 id="arabic-title">Mon coin d’arabe</h2>
         <div class="arabic-choices">
           <a class="arabic-choice arabic" id="app-lettres" href="books/colorie-ecris-apprends.html" target="_top" data-featured="true">
@@ -82,23 +94,31 @@
           </a>
         </div>
       </section>
+    <section class="activity-family" id="mon-islam" aria-labelledby="islamHeading">
+      <h2 id="islamHeading">Je découvre l’islam</h2>
+      <div class="apps">
       <article class="app-card salah" id="app-salah">
         <div class="visual"><img class="app-illustration" src="brand/app-illustrations/salah.webp?v=1" width="640" height="640" alt="Un tapis de prière devant une petite mosquée" loading="eager"></div>
-        <div class="card-body"><h2>Kawaii Salah</h2><span class="badge">Entièrement gratuit</span><p>Découvre les gestes et répète les paroles de la prière.</p><div class="meta"><span>🕌 Positions illustrées</span><span>🧩 Jeux</span><span>🌷 En famille</span></div><a class="launch" style="background:#35735e" href="applications/salah/?from=apps">Apprendre la prière <span aria-hidden="true">→</span></a></div>
+        <div class="card-body"><h3>Kawaii Salah</h3><span class="badge">Entièrement gratuit</span><p>Découvre les gestes et répète les paroles de la prière.</p><div class="meta"><span>🕌 Positions illustrées</span><span>🧩 Jeux</span><span>🌷 En famille</span></div><a class="launch" style="background:#35735e" href="applications/salah/?from=apps">Apprendre la prière <span aria-hidden="true">→</span></a></div>
       </article>
-      <article class="app-card coran">
+      <article class="app-card coran" id="app-coran">
         <div class="visual"><img class="app-illustration" src="brand/app-illustrations/coran.webp?v=1" width="640" height="640" alt="Le Coran sur son support en bois" loading="lazy"></div>
-        <div class="card-body"><h2>Le jardin du Coran</h2><span class="badge">114 sourates</span><p>Lis et écoute tout le Coran avec la vraie voix d’Al-Houdhaïfi. Répète les versets et fais grandir doucement ton jardin.</p><div class="meta"><span>📖 Lire</span><span>🎧 Écouter</span><span>🌳 Cultiver</span></div><a class="launch" href="applications/coran/">Entrer dans le jardin <span aria-hidden="true">→</span></a></div>
+        <div class="card-body"><h3>Le jardin du Coran</h3><span class="badge">114 sourates</span><p>Écoute un verset, puis répète-le pour faire grandir ton jardin.</p><div class="meta"><span>📖 Lire</span><span>🎧 Écouter</span><span>🌳 Cultiver</span></div><a class="launch" href="applications/coran/">Entrer dans le jardin <span aria-hidden="true">→</span></a></div>
       </article>
       <article class="app-card prophets" id="app-prophets">
         <div class="visual"><img class="app-illustration" src="brand/app-illustrations/prophetes.webp?v=1" width="640" height="640" alt="Un livre ouvert devant un arbre et un chemin" loading="lazy"></div>
-        <div class="card-body"><h2>Les 25 prophètes</h2><span class="badge">Les 25 prophètes · Gratuit en entier</span><p>Retourne les cartes, découvre leurs histoires et leurs leçons, puis retrouve leurs invocations du Coran.</p><div class="meta"><span>25 cartes</span><span>Histoires et leçons</span><span>Invocations sourcées</span></div><a class="launch" href="prophetes/?from=apps">Découvrir les prophètes <span aria-hidden="true">→</span></a></div>
+        <div class="card-body"><h3>Les 25 prophètes</h3><span class="badge">Accès gratuit</span><p>Retourne une carte pour découvrir l’histoire d’un prophète.</p><div class="meta"><span>25 cartes</span><span>Histoires et leçons</span><span>Invocations sourcées</span></div><a class="launch" href="prophetes/?from=apps">Découvrir les prophètes <span aria-hidden="true">→</span></a></div>
       </article>
+      <article class="app-card" id="app-invocations">
+        <div class="visual"><img class="app-illustration" src="brand/assets/landing-safe-place.webp" alt="" width="256" height="256" loading="lazy"></div>
+        <div class="card-body"><h3>Mes invocations</h3><p>Choisis un moment et lis l’invocation avec son sens en français.</p><a class="launch" href="Safe%20Place.dc.html">Choisir une invocation <span aria-hidden="true">→</span></a></div>
+      </article>
+      </div>
     </section>
   </main>
 <script>
   const activityLinks = [...document.querySelectorAll('.apps .launch')].map(link => ({
-    link, originalUrl: link.href, label: link.firstChild.textContent.trim()
+    link, originalUrl: link.href
   }));
 
   const choices = document.querySelector('.arabic-choices');
@@ -132,22 +152,35 @@
     updateArabicChoice();
     const last = window.KMActivityProgress?.recent();
     const recent = last && new URL(last.href, location.href);
-    for (const {link, originalUrl, label} of activityLinks) {
+    const resumeButton = document.getElementById('lastActivity');
+    resumeButton.hidden = true;
+    for (const {link, originalUrl} of activityLinks) {
       const base = new URL(originalUrl);
       const resume = recent && recent.origin === base.origin && recent.pathname === base.pathname;
       const destination = resume ? new URL(recent.href) : base;
       if (base.searchParams.get('from') === 'apps') destination.searchParams.set('from', 'apps');
       if (new URLSearchParams(location.search).get('guest') === '1') destination.searchParams.set('guest', '1');
       link.href = destination.href;
-      link.firstChild.textContent = resume ? 'Reprendre ' : label + ' ';
-      if (resume) link.setAttribute('aria-label', 'Reprendre ' + last.title);
-      else link.removeAttribute('aria-label');
+      if (resume) showLastActivity(link, last);
     }
+    const arabic = arabicLinks.find(({base}) => recent && base.pathname === recent.pathname);
+    if (arabic) showLastActivity(arabic.link, last);
+  }
+
+  function showLastActivity(source, last) {
+    const button = document.getElementById('lastActivity');
+    button.href = source.href;
+    button.target = source.target || '_self';
+    button.title = last.title;
+    button.querySelector('strong').textContent = source.closest('#app-mon-mimi')
+      ? document.querySelector('#app-mon-mimi [data-companion-title]').textContent : last.title;
+    button.hidden = false;
   }
 
   updateResumeLink();
   window.addEventListener('pageshow', updateResumeLink);
   document.addEventListener('km-app-active', updateResumeLink);
+  window.addEventListener('km-companion-render', updateResumeLink);
 </script>
 </body>
 </html>

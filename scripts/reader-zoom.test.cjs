@@ -101,3 +101,25 @@ test('interrupted touches, keyboard pan and escape preserve the current spread',
   assert.equal(spread.style.transform, '');
   assert.equal(key('ArrowRight'), false);
 });
+
+test('a finished gallery drawing can be enlarged and fitted without a book or a page-turn handler', () => {
+  const window = new EventTarget();
+  const document = {getElementById: () => null, documentElement:{classList:{contains: () => false}}};
+  const context = vm.createContext({window, document});
+  vm.runInContext(source, context);
+  const artwork = {style:{}};
+  const viewport = Object.assign(new EventTarget(), {
+    firstElementChild:artwork, clientWidth:200, clientHeight:300,
+    hasAttribute:() => false, classList:{toggle(){}}
+  });
+  const button = () => ({setAttribute(){}});
+  const fit=button(), bigger=button(), smaller=button();
+  context.bindBookGestures({book:viewport, zoomButton:fit, zoomIn:bigger, zoomOut:smaller});
+  assert.equal(fit.disabled, true);
+  bigger.onclick();
+  assert.equal(artwork.style.transform, 'translate(-50px, -75px) scale(1.5)');
+  assert.equal(fit.disabled, false);
+  fit.onclick();
+  assert.equal(artwork.style.transform, '');
+  assert.equal(smaller.disabled, true);
+});

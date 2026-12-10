@@ -98,17 +98,11 @@ const MimiRoom = (() => {
     const view = document.querySelector('.view');
     if(returning && next.to!=='review')next={to:'hello',icon:'heart',line:'Salam ! Ça me fait plaisir de te revoir.',action:'Saluer '+MimiNames.bird(),bubble:true,pose:'happy'};
     say(next.line, next.pose || 'welcome', false);
-    if (next.bubble) {
-      view.append(action);
-      action.replaceChildren(icon(next.icon || next.to), document.createTextNode(next.line));
-      action.setAttribute('aria-label', next.line+' · '+next.action);
-      paintIcons(action);
-      view.setAttribute('data-bubble-only','');
-    } else {
-      get('say').after(action);
-      action.textContent = next.action;
-      action.removeAttribute('aria-label');
-    }
+    // Keep the requested action beside Mimi's words and clear of the touchable furniture.
+    action.replaceChildren();
+    if (next.bubble) action.append(icon(next.icon || next.to));
+    action.append(document.createTextNode(next.action));
+    paintIcons(action);
     action.dataset.destination = next.to;
     action.hidden = false;
     view.dataset.intent = next.to;
@@ -187,7 +181,7 @@ const MimiRoom = (() => {
       return;
     }
     const pick=make('button',{type:'button',class:'adopt-entry'},'Choisir mon compagnon');
-    pick.onclick=chooseCompanion;panel.append(pick);
+    pick.onclick=chooseCompanion;
     const cards=make('div',{class:'mimi-needs'});
     cards.append(
       needCard({id:'mimi-food-need',title:'Petit ventre',action:'Donner un fruit',iconName:'snack',destination:'snack'}),
@@ -208,7 +202,7 @@ const MimiRoom = (() => {
     scarf.append(MimiScarf.art(),document.createTextNode('Foulard'));
     scarf.onclick=()=>openSection('scarf');
     links.append(peek,playButton,scarf,mail,MimiAlbum.card());
-    panel.append(cards,links);
+    panel.append(cards,links,pick);
     // drawPanel's document fragment has already been attached.
     refreshNeeds();
   }

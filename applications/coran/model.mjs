@@ -2,14 +2,18 @@ export const RECITER={id:'ar.hudhaify',name:'Ali Al-Houdhaïfi',arabic:'علي �
 export const STEPS=['Écouter','Répéter','Comprendre','Réciter'];
 export const STARTER=[1,112,113,114,108,103,110,109,107,106,105,104];
 export const GOALS={discover:'Je débute',read:'Je veux mieux lire',memorize:'Je veux mémoriser',listen:'Je veux écouter',together:'Avec mon enfant'};
-export const DEFAULT={version:2,goal:'discover',together:false,completed:{},bookmarks:[],treeEarned:[],treeReview:{},lastRead:{surah:1,verse:1},session:null,font:1,translation:true};
+export const DEFAULT={version:2,goal:'discover',together:false,completed:{},bookmarks:[],treeEarned:[],treeReview:{},lastRead:{surah:1,verse:1},hasRead:false,session:null,font:1,translation:true};
 export function validRef(ref,index){return ref&&Number.isInteger(ref.surah)&&Number.isInteger(ref.verse)&&ref.verse>0&&ref.verse<=(index.find(s=>s.id===ref.surah)?.count||0)}
 export function cleanProgress(raw,index){
  const next={...DEFAULT,completed:{},bookmarks:[],treeEarned:[],treeReview:{},lastRead:{surah:1,verse:1}};
  if(!raw||typeof raw!=='object')return next;
- if(raw.version===1){for(const id of Array.isArray(raw.completed)?raw.completed:[])if(/^112:[1-4]$/.test(id))next.completed[id]={times:1,last:0,due:0};next.lastRead={surah:112,verse:Math.min(4,Math.max(1,Math.floor(Number(raw.verse)||0)+1))};return next}
+ if(raw.version===1){next.hasRead=true;for(const id of Array.isArray(raw.completed)?raw.completed:[])if(/^112:[1-4]$/.test(id))next.completed[id]={times:1,last:0,due:0};next.lastRead={surah:112,verse:Math.min(4,Math.max(1,Math.floor(Number(raw.verse)||0)+1))};return next}
  if(GOALS[raw.goal])next.goal=raw.goal;next.together=raw.together===true;next.font=[1,1.2,1.4].includes(raw.font)?raw.font:1;next.translation=raw.translation!==false;
- if(validRef(raw.lastRead,index))next.lastRead=raw.lastRead;
+ if(validRef(raw.lastRead,index)){
+  next.lastRead=raw.lastRead;
+  next.hasRead=raw.hasRead===true||raw.lastRead.surah!==1||raw.lastRead.verse!==1;
+ }
+
  for(const [id,entry]of Object.entries(raw.completed||{})){const [surah,verse]=id.split(':').map(Number);if(validRef({surah,verse},index)&&Number.isFinite(entry?.last)&&Number.isFinite(entry?.due)&&Number.isInteger(entry?.times)&&entry.times>0)next.completed[id]={times:Math.min(entry.times,10000),last:entry.last,due:entry.due}}
  next.bookmarks=[...new Set(Array.isArray(raw.bookmarks)?raw.bookmarks:[])].filter(id=>{if(typeof id!=='string')return false;const[surah,verse]=id.split(':').map(Number);return validRef({surah,verse},index)});
  next.treeEarned=[...new Set(Array.isArray(raw.treeEarned)?raw.treeEarned:[])].filter(id=>{if(typeof id!=='string')return false;const[surah,verse]=id.split(':').map(Number);return validRef({surah,verse},index)});

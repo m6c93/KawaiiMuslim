@@ -7,10 +7,10 @@
   <meta name="description" content="Écoute La blague qu’Inès voulait raconter, la première histoire de la vie d’Aya et de ses amis sur Kawaii Muslim Story.">
   <title>La blague qu’Inès voulait raconter · Kawaii Muslim Story</title>
   <link rel="icon" href="/brand/assets/logo-kawaii-muslim.png">
-  <link rel="stylesheet" href="story.css">
+  <link rel="stylesheet" href="story.css?v=lecteur2">
   <script defer src="/km-activity-progress.js?v=story1"></script>
   <script defer src="/km-native-back.js"></script>
-  <script defer src="player.js"></script>
+  <script defer src="player.js?v=lecteur2"></script>
 </head>
 <body>
   <header class="masthead">
@@ -31,6 +31,7 @@
         <audio id="audio" preload="metadata" controls src="la-blague-d-ines.m4a">Ton navigateur ne peut pas lire cet audio.</audio>
         <div id="player" hidden>
           <button type="button" class="play" id="play"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Écouter l’histoire</span></button>
+          <button type="button" class="rewind" id="rewind" disabled>Reculer de 10 s</button>
           <div class="seek-row">
             <time id="elapsed" aria-hidden="true">0:00</time>
             <input id="seek" type="range" min="0" max="1" value="0" step="1" disabled aria-label="Position dans l’histoire">
@@ -40,32 +41,36 @@
         </div>
       </section>
       <details class="transcript">
-        <summary><span class="book-icon" aria-hidden="true"></span>Lire l’histoire<span class="expand" aria-hidden="true">+</span></summary>
+        <summary><span class="book-icon" aria-hidden="true"></span><span id="read-label">Lire l’histoire</span><span class="expand" aria-hidden="true">+</span></summary>
+        <header class="reader-tools" id="reader-tools" hidden>
+          <div><small id="part-count"></small><h2 id="part-title" tabindex="-1"></h2></div>
+          <button type="button" id="large-text" aria-pressed="false">Grands caractères</button>
+        </header>
         <div class="pages">
-        <p>Lundi midi, à la cantine, Aya était assise à côté de son amie Inès. Inès tendit la main vers la corbeille.</p>
+        <p data-scene="À la cantine">Lundi midi, à la cantine, Aya était assise à côté de son amie Inès. Inès tendit la main vers la corbeille.</p>
         <p class="dialogue">— Tu peux me passer le pain, s’il te plaît ?</p>
         <p>Elle avait buté un peu sur le mot « pain ». Derrière elle, deux garçons de leur classe se mirent à l’imiter. L’un répétait le début du mot et l’autre riait.</p>
         <p class="dialogue">— Arrêtez, dit Aya. Elle vous a déjà demandé d’arrêter vendredi.</p>
         <p>Les garçons retournèrent à leurs assiettes. Aya passa le pain à son amie.</p>
         <p class="dialogue">— Ils font ça aussi quand je ne suis pas là ? demanda-t-elle.<br>— Presque tous les jours. À la cantine, dans la cour… Des fois, je préfère me taire.</p>
-        <p>Aya se tourna vers elle. Avec Inès, d’habitude, c’était plutôt difficile de s’arrêter de parler. À elles deux, elles avaient même inventé un club de dessin. Vendredi, elles devaient le présenter à toute la classe.</p>
+        <p data-scene="Le club de dessin">Aya se tourna vers elle. Avec Inès, d’habitude, c’était plutôt difficile de s’arrêter de parler. À elles deux, elles avaient même inventé un club de dessin. Vendredi, elles devaient le présenter à toute la classe.</p>
         <p class="dialogue">— Pour vendredi, reprit Inès, tu pourrais montrer mon affiche et parler à ma place ?<br>— Bien sûr… Mais je croyais que tu voulais leur raconter la blague du poulpe.<br>— Moi aussi, j’en ai envie ! Ça fait trois jours que je lui dessine ses huit bras. J’ai juste pas envie que ces garçons m’imitent devant tout le monde.</p>
         <p>Aya posa sa fourchette. Elle avait failli répondre « D’accord, je parlerai ». Mais ce qu’Inès voulait, c’était pouvoir raconter sa blague elle-même.</p>
         <p class="dialogue">— Après le déjeuner, on va voir la maîtresse ensemble ? proposa Aya. On pourra lui expliquer ce qui se passe.<br>— Oui. Tu restes à côté de moi ?<br>— Tout le temps.<br>— Et tu me laisses raconter ?<br>— Promis.</p>
         <p>Inès reprit un morceau de pain.</p>
         <p class="dialogue">— Par contre, si je mets du temps à finir ma phrase, ne la termine pas pour moi. La dernière fois, je voulais te dire que ma mamie avait adopté une poule. Tu m’as coupée pour crier « UN PONEY ! »<br>— C’est vrai, dit Aya. J’ai même demandé de quelle couleur il était.</p>
-        <p>Cette fois, elles rirent toutes les deux. Après le déjeuner, elles trouvèrent la maîtresse près de la porte de la classe. Aya avait promis de laisser parler Inès. Alors elle se mit à côté d’elle et attendit.</p>
+        <p data-scene="Avec la maîtresse">Cette fois, elles rirent toutes les deux. Après le déjeuner, elles trouvèrent la maîtresse près de la porte de la classe. Aya avait promis de laisser parler Inès. Alors elle se mit à côté d’elle et attendit.</p>
         <p class="dialogue">— Maîtresse, commença Inès, j’ai quelque chose à vous dire. Ça dure depuis deux semaines. Deux garçons se moquent de moi quand je parle. Ils répètent les mots sur lesquels je bloque. Je leur ai dit d’arrêter. Ils continuent.<br>— Je les ai entendus ce midi, ajouta Aya.</p>
         <p>La maîtresse posa son cahier.</p>
         <p class="dialogue">— Tu as bien fait de venir, Inès. Quand on se moque de quelqu’un encore et encore, ça s’appelle du harcèlement. C’est à nous, les adultes, de le faire cesser. Je vais parler aux deux garçons. Et à Samira aussi, puisqu’elle est avec vous à la cantine.</p>
         <p>Inès avait encore une question. Celle-là, elle la posa tout bas.</p>
         <p class="dialogue">— Vendredi, je pourrai quand même présenter notre club ?<br>— Bien sûr. J’ai même très envie de voir cette fameuse affiche.<br>— Ah, pour ça, il faudra attendre vendredi ! répondit Inès.</p>
-        <p>Cet après-midi-là, la maîtresse parla aux deux garçons, puis à Samira. Le lendemain midi, l’un des garçons recommença. Cette fois, Samira l’entendit.</p>
+        <p data-scene="Au déjeuner suivant">Cet après-midi-là, la maîtresse parla aux deux garçons, puis à Samira. Le lendemain midi, l’un des garçons recommença. Cette fois, Samira l’entendit.</p>
         <p class="dialogue">— Stop, Yanis. Tu laisses Inès parler.</p>
         <p>Elle alla discuter avec lui un peu plus loin.</p>
         <p class="dialogue">— Qu’est-ce que tu disais ? demanda Aya à son amie.<br>— Que tu as de la sauce sur le nez.<br>— Depuis quand ?<br>— Depuis le début du repas. Ça fait trois fois que j’essaie de te le dire !</p>
         <p>Aya attrapa sa serviette. Inès riait tellement qu’elle dut lui montrer l’endroit du doigt.</p>
-        <p>Enfin, vendredi arriva. Devant la classe, Aya tenait l’affiche contre elle pour cacher le dessin. Inès se tenait juste à côté. Elle avait les mains un peu moites. Alors Aya lui donna un petit coup de coude, comme elles en avaient l’habitude.</p>
+        <p data-scene="Le mystère du poulpe">Enfin, vendredi arriva. Devant la classe, Aya tenait l’affiche contre elle pour cacher le dessin. Inès se tenait juste à côté. Elle avait les mains un peu moites. Alors Aya lui donna un petit coup de coude, comme elles en avaient l’habitude.</p>
         <p class="dialogue">— Prête ? chuchota-t-elle.<br>— Moi, oui. Mais ton affiche est à l’envers.</p>
         <p>Aya la retourna juste à temps.</p>
         <p class="dialogue">— On a ouvert un club de dessin, commença Inès. Et pour entrer, il faut résoudre un mystère. Pourquoi notre poulpe est-il si fâché ?</p>
@@ -78,7 +83,7 @@
         <p>Puis elle prit une grosse voix de poulpe fâché.</p>
         <p class="dialogue">— Un coup de main, Mamie ! J’ai dit UNE main !</p>
         <p>Cette fois, même la maîtresse éclata de rire. Inès fit un petit salut. Elle avait raconté sa blague jusqu’au bout, exactement comme elle en avait envie. À la récréation, quatre enfants les attendaient déjà, un crayon à la main. Le club était ouvert !</p>
-        <p>Quelques jours plus tard, la maîtresse prit des nouvelles d’Inès en rangeant les cahiers.</p>
+        <p data-scene="Dans le carnet d’Inès">Quelques jours plus tard, la maîtresse prit des nouvelles d’Inès en rangeant les cahiers.</p>
         <p class="dialogue">— Et dans la cour ? Et le midi ?<br>— Ils ont arrêté de m’imiter, dit Inès. Hier, j’ai même pu finir toute mon histoire à table.<br>— Celle de ta mamie et de sa poule ?<br>— Oui. Vous voulez la voir ?</p>
         <p>Elle ouvrit son carnet. On y voyait une poule debout dans la cuisine de Mamie, les pattes dans la farine. Et juste derrière elle… un petit poney qui passait la tête par la fenêtre. Inès se tourna vers Aya.</p>
         <p class="dialogue">— Mais qu’est-ce qu’il fait là, celui-là ?</p>
@@ -87,6 +92,10 @@
         <p>Inès regarda le dessin. Puis elle ajouta un tablier au poney.</p>
         <p class="dialogue">— D’accord, on le garde. Mais cette fois, c’est lui qui fait la vaisselle !</p>
         </div>
+        <nav class="reader-steps" id="reader-steps" aria-label="Parcourir l’histoire" hidden>
+          <button type="button" id="prev-part">← Précédent</button>
+          <button type="button" id="next-part">Lire la suite →</button>
+        </nav>
       </details>
     </article>
   </main>

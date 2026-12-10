@@ -59,3 +59,19 @@ body::after{background:radial-gradient(ellipse 370px 320px at 82% 17%,#f4e5cb73,
 @media(max-width:650px){body::before{background:radial-gradient(ellipse 290px 380px at 0% 35%,#e6d5e866,transparent 80%),radial-gradient(ellipse 300px 380px at 100% 80%,#dfe9d466,transparent 80%)}.inv-card.card-pop .card-depth{animation-name:inv-card-pop-touch}}
 @keyframes inv-card-pop-touch{0%{transform:scale(1)}35%{transform:scale(.98)}75%{transform:scale(1.012)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){body::before,body::after,.card-depth,.inv-card.flipped .card-depth{transform:none!important}.card-depth,.card-face,.flip-inner{transition:none!important}.card-pop .card-depth,.card-pop .card-front::after,.reader[open]{animation:none!important}}
+
+.reader-size{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;margin:0 auto 15px;padding:8px 16px;
+  border:1px solid #ae889b;border-radius:22px;background:#fff9f3;color:#713d57;
+  font-family:inherit;font-size:.95rem;font-weight:700;line-height:1.35;cursor:pointer
+}
+.reader-size>span{font-size:1.15em}
+.reader-size[aria-pressed=true]{color:white;background:#783b58;border-color:#783b58}
+.reader-size:focus-visible{outline:3px solid #783b58;outline-offset:3px}
+.reader.large-type .reader-arabic{
+  font-size:clamp(2.5rem,9vw,3rem);line-height:1.95;word-break:normal;overflow-wrap:break-word
+}
+.reader.large-type .reading-block p{
+  max-width:42ch;margin-inline:auto;font-size:1.35rem;line-height:1.7;word-break:normal;overflow-wrap:break-word
+}

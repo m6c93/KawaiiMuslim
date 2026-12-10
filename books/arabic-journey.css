@@ -17,3 +17,12 @@
 .quiz-model{display:flex;align-items:center;justify-content:center;gap:14px;max-width:430px;margin:12px auto 0;padding:10px 16px;text-align:left;background:#f8edf1;border-radius:16px}
 .quiz-model .arabic{flex-shrink:0;padding:0 6px;font-size:52px;color:var(--plum);line-height:1.35}
 #canvasLoading button{pointer-events:auto}
+
+.sheet-zoom{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:8px auto 10px}
+.sheet-zoom button{min-width:44px;min-height:44px;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--plum);font-weight:800}
+.sheet-zoom button:disabled{opacity:.55}
+.sheet-zoom button[aria-pressed="true"]{color:white;background:var(--plum)}
+#sheetFit{font-variant-numeric:tabular-nums;min-width:66px}
+#canvasWrap{touch-action:none}
+#drawingCanvas{transform-origin:0 0}
+@media print{.sheet-zoom{display:none}#drawingCanvas{transform:none!important}}

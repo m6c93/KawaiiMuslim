@@ -61,6 +61,9 @@
       pendingLetters = false;
       if (frame.classList.contains('status-ready') && !mode.classList.contains('active')) { mode.click(); return; }
     }
+    for (const button of column.querySelectorAll('.mode-picker button')) {
+      button.setAttribute('aria-pressed',String(button.classList.contains('active')));
+    }
     if (guide.parentNode !== frame) frame.append(guide);
     let state = 'normal';
     if (mode.classList.contains('active')) {
@@ -90,6 +93,12 @@
       }, 350);
     }
   }
+  // Space activates the focused mode button. Flight shortcuts belong to the game itself.
+  column.addEventListener('keydown', event => {
+    if (event.target.closest('.mode-picker button') && ['Space','ArrowUp','ArrowDown'].includes(event.code)) {
+      event.stopPropagation();
+    }
+  });
   for (const type of ['pointerdown', 'pointerup', 'keydown']) {
     listen.addEventListener(type, event => event.stopPropagation());
   }

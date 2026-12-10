@@ -4,6 +4,7 @@
   const play = document.getElementById('play');
   const label = document.getElementById('play-label');
   const seek = document.getElementById('seek');
+  const rewind = document.getElementById('rewind');
   const elapsed = document.getElementById('elapsed');
   const duration = document.getElementById('duration');
   const message = document.getElementById('message');
@@ -48,6 +49,7 @@
       const seconds = Math.floor(at % 60);
       seek.setAttribute('aria-valuetext', Math.floor(at / 60) + ' min ' + seconds + ' s');
     }
+    rewind.disabled = seek.disabled || at < 1;
     elapsed.textContent = clock(at);
     play.toggleAttribute('data-playing', !audio.paused && !audio.ended);
     label.textContent = !audio.paused && !audio.ended ? 'Mettre en pause'
@@ -69,13 +71,24 @@
   play.addEventListener('click', async () => {
     if (!audio.paused) { audio.pause(); return; }
     message.hidden = true;
-    if (audio.error) audio.load();
+    if (audio.error) {
+      resume = audio.currentTime || Math.max(0,lastSaved) || resume;
+      restored = false;
+      audio.load();
+    }
     if (audio.ended) audio.currentTime = 0;
     try {
       await audio.play();
       progress?.remember(location.href, 'Kawaii Muslim Story');
     } catch (error) {
       if (error.name !== 'AbortError') reportError();
+    }
+  });
+  rewind.addEventListener('click', () => {
+    if (!seek.disabled) {
+      audio.currentTime = Math.max(0, audio.currentTime - 10);
+      update();
+      save();
     }
   });
   seek.addEventListener('input', () => {
@@ -90,10 +103,55 @@
   for (const event of ['pause','seeked','ended']) audio.addEventListener(event, () => { update(); save(); });
   audio.addEventListener('play', update);
   audio.addEventListener('error', reportError);
-  window.addEventListener('pagehide', save);
+  function leave() { save(); audio.pause(); }
+  window.addEventListener('pagehide', leave);
+  document.addEventListener('km-app-inactive', leave);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
   audio.controls = false;
   document.getElementById('player').hidden = false;
+  const details = document.querySelector('.transcript');
+  const parts = [];
+  for (const paragraph of details.querySelectorAll('.pages p')) {
+    if (paragraph.dataset.scene) parts.push({title:paragraph.dataset.scene, paragraphs:[]});
+    parts[parts.length-1].paragraphs.push(paragraph);
+  }
+  const positionKey = 'story.reading.ines.v1';
+  const sizeKey = 'story.text.large.v1';
+  function preference(key) { try { return progress?.storage.getItem(key); } catch { return null; } }
+  function remember(key,value) { try { progress?.storage.setItem(key,value); } catch {} }
+  let part = Number(preference(positionKey));
+  if (!Number.isInteger(part) || !parts[part]) part = 0;
+  const heading = document.getElementById('part-title');
+  const prev = document.getElementById('prev-part');
+  const next = document.getElementById('next-part');
+  const size = document.getElementById('large-text');
+  function showPart(moveFocus) {
+    parts.forEach((section,i)=>section.paragraphs.forEach(p=>p.hidden=i!==part));
+    heading.textContent = parts[part].title;
+    document.getElementById('read-label').textContent = part ? 'Reprendre ma lecture' : 'Lire l’histoire';
+    document.getElementById('part-count').textContent = 'Partie '+(part+1)+' sur '+parts.length;
+    prev.disabled = part===0;
+    next.textContent = part===parts.length-1 ? 'Relire depuis le début' : 'Lire la suite →';
+    if (moveFocus) {
+      remember(positionKey,part);
+      heading.focus();
+      heading.scrollIntoView({block:'start'});
+    }
+  }
+  prev.onclick = () => { if(part>0) { part--; showPart(true); } };
+  next.onclick = () => { part=(part+1)%parts.length; showPart(true); };
+  function textSize(large) {
+    details.classList.toggle('large-type',large);
+    size.setAttribute('aria-pressed',String(large));
+  }
+  textSize(preference(sizeKey)==='1');
+  size.onclick = () => {
+    const large=!details.classList.contains('large-type');
+    textSize(large); remember(sizeKey,large?'1':'0');
+  };
+  document.getElementById('reader-tools').hidden=false;
+  document.getElementById('reader-steps').hidden=false;
+  showPart(false);
   ready();
   if (audio.error) reportError();
 })();

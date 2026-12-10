@@ -40,6 +40,15 @@
     { key: "apps", label: "Applications", icon: "apps", href: "Applications.dc.html" }
   ];
 
+  // Keep the five destinations visible while web fonts load, including offline.
+  const navIcons = {
+    home:'<path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/>',
+    menu_book:'<path d="M12 6C9 4 5 4 2.5 5v14c3-1 6.5-1 9.5 1 3-2 6.5-2 9.5-1V5C19 4 15 4 12 6Zm0 0v14"/>',
+    brush:'<path d="m9 13 9.6-9.6c1.4-1.4 3.4.4 2.1 2.1L13 16zM12.5 17c0 3-2.6 4.6-7.9 3.4 2-.8 1.4-2.2 2-3.4.9-2 3.4-2.8 5.9 0Z"/>',
+    prayer_times:'<path d="M18.5 15.4A8 8 0 0 1 9 4.5a8.6 8.6 0 1 0 9.5 10.9Z"/><path d="m17 3 .7 2.3L20 6l-2.3.7L17 9l-.7-2.3L14 6l2.3-.7z"/>',
+    apps:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'
+  };
+
   function mount() {
     if (shellChild) {
       document.body.classList.add("km-shell-child");
@@ -56,7 +65,7 @@
     nav.style.setProperty("--km-nav-index", activeIndex);
     nav.innerHTML = '<span class="km-nav-indicator" aria-hidden="true"></span>' + items.map(function (item, index) {
       var current = index === activeIndex ? ' aria-current="page"' : "";
-      return '<a href="' + preserveDiscoveryMode(item.href) + '" data-km-nav-index="' + index + '"' + current + '><span class="material-symbols-rounded" aria-hidden="true">' + item.icon + '</span><span>' + item.label + '</span></a>';
+      return '<a href="' + preserveDiscoveryMode(item.href) + '" data-km-nav-index="' + index + '"' + current + '><span class="material-symbols-rounded" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + navIcons[item.icon] + '</svg></span><span>' + item.label + '</span></a>';
     }).join("");
     document.body.appendChild(nav);
     if (guestMode || localPreview) {

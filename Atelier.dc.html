@@ -137,8 +137,15 @@
     .art-button.secondary { min-width:44px; }
     .finished-art { width:min(600px,95vw); padding:12px; border:0; border-radius:18px; color:var(--ink); }
     .finished-art::backdrop { background:rgba(35,27,47,.65); }
-    .finished-art div { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
-    .finished-art img { display:block; width:100%; height:auto; max-height:70dvh; object-fit:contain; }
+    .finished-art > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .art-zoom-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 8px; }
+    .art-zoom-controls button { min-width:44px; }
+    .art-zoom-controls button:disabled { opacity:.55; }
+    .art-zoom-viewport { display:block; width:min(100%,calc(58dvh * var(--photo-aspect,1))); aspect-ratio:var(--photo-aspect,1); margin:0 auto; overflow:hidden; background:#fffaf6; touch-action:none; }
+    .art-zoom-viewport.zoomed { cursor:grab; }
+    .art-zoom-viewport:focus-visible { outline:2px solid #884967; }
+    .art-zoom-viewport img { display:block; width:100%; height:100%; object-fit:contain; transform-origin:0 0; user-select:none; -webkit-user-select:none; }
+    .finished-art [hidden] { display:none !important; }
     .finished-art details { margin:8px 2px 0; }
     .finished-art summary { min-height:44px; width:fit-content; padding:10px 0; cursor:pointer; }
     .finished-art form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
@@ -222,7 +229,12 @@
 
   <dialog class="finished-art" id="artViewer" aria-labelledby="viewTitle">
     <div><strong id="viewTitle"></strong><button class="chip" type="button" id="closeViewer">Fermer</button></div>
-    <img id="viewImage" alt="">
+    <div class="art-zoom-controls" id="viewZoom" role="group" aria-label="Taille du dessin" hidden>
+      <button type="button" class="chip" id="artZoomOut" aria-label="Réduire le dessin">−</button>
+      <button type="button" class="chip" id="artZoomIn" aria-label="Agrandir le dessin">+</button>
+      <button type="button" class="chip" id="artFit">Tout voir</button>
+    </div>
+    <div class="art-zoom-viewport" id="artViewport" role="region" tabindex="0" aria-label="Dessin. Pince pour zoomer, puis fais glisser pour voir un détail." hidden><img id="viewImage" draggable="false" alt=""></div>
     <details id="renameOptions">
       <summary>Renommer mon dessin</summary>
       <form id="renameForm">
@@ -259,6 +271,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
   <script src="./km-auth.js?v=coloring-gallery-1"></script>
+  <script src="./books/picture-reader.js?v=gallery-zoom-1"></script>
   <script>
     const guestMode = new URLSearchParams(window.location.search).get("guest") === "1";
     const localDesignPreview = (/^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)
@@ -506,6 +519,18 @@
     });
     const artViewer = document.getElementById("artViewer");
     let viewedArtwork = null;
+    const artViewport = document.getElementById('artViewport');
+    const viewImage = document.getElementById('viewImage');
+    const viewZoom = document.getElementById('viewZoom');
+    const artGestures = bindBookGestures({book:artViewport, zoomButton:document.getElementById('artFit'),
+      zoomIn:document.getElementById('artZoomIn'), zoomOut:document.getElementById('artZoomOut')});
+    artViewport.addEventListener('keydown', event => artGestures.handleKey(event));
+    function sizeViewedImage() {
+      if (!viewImage.naturalWidth || !viewImage.naturalHeight) return;
+      artViewport.style.setProperty('--photo-aspect',viewImage.naturalWidth / viewImage.naturalHeight);
+      artGestures.reset();
+    }
+    viewImage.addEventListener('load', sizeViewedImage);
     document.getElementById("renameForm").addEventListener("submit",async event => {
       event.preventDefault();
       if (!viewedArtwork) return;
@@ -541,7 +566,7 @@
         if (viewedArtwork?.id === item.id) viewedArtwork = artworks.find(art => art.id === item.id);
       } finally { save.disabled = false; }
     });
-    artViewer.addEventListener("close",() => { viewedArtwork = null; });
+    artViewer.addEventListener("close",() => { viewedArtwork = null; artGestures.reset(); });
     document.getElementById("closeViewer").addEventListener("click",() => artViewer.close());
     gallery.addEventListener("click", async event => {
       const view = event.target.closest("[data-view]");
@@ -556,10 +581,13 @@
         document.getElementById("renameOptions").open = false;
         document.getElementById("renameOptions").hidden = item.kind !== "digital";
         const image = galleryImage(item);
-        document.getElementById("viewImage").hidden = !image;
-        if (image) document.getElementById("viewImage").src = image;
-        document.getElementById("viewImage").alt = title;
+        artViewport.hidden = viewZoom.hidden = !image;
+        if (image) viewImage.src = image;
+        else viewImage.removeAttribute('src');
+        viewImage.alt = title;
         artViewer.showModal();
+        sizeViewedImage();
+        artGestures.reset();
         return;
       }
       const button = event.target.closest("[data-delete]");

@@ -1,12 +1,12 @@
-const CACHE = "mimi-fly-letters-v6";
+const CACHE = "mimi-fly-letters-v7";
 const CORE = [
   "/applications/mimi/",
   "/km-companion.js?v=3",
   "/km-activity-progress.js?v=arabic-corner-1",
   "/applications/mimi/manifest.webmanifest",
-  "/applications/mimi/game-navigation.css?v=letters-1",
+  "/applications/mimi/game-navigation.css?v=letters-2",
   "/applications/lis-arabe/data.js?v=play-1",
-  "/applications/mimi/letter-guide.js?v=1",
+  "/applications/mimi/letter-guide.js?v=2",
   "/km-activity-return.js?v=family-nav-2",
   "/applications/mimi/assets/mimi-flight-cycle-8f.webp",
   "/applications/mimi/assets/mimi-waddle-cycle-8f.webp",

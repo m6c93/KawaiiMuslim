@@ -35,7 +35,7 @@
       --edge-bottom:max(env(safe-area-inset-bottom,0px),var(--km-safe-bottom,0px));
       --edge-left:max(env(safe-area-inset-left,0px),var(--km-safe-left,0px));
       height:100vh; height:100dvh; max-width:100%; min-height:0;
-      display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden;
+      display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); overflow:hidden;
       color:var(--ink); background:#f3ede8; font:800 14px/1.25 "Nunito",system-ui,sans-serif;
     }
     #editorApp button,#editorApp a,#editorApp input { font:inherit; }
@@ -44,7 +44,7 @@
     #editorApp button { color:inherit; cursor:pointer; }
     #editorApp button:disabled { opacity:.48; cursor:default; }
     .paint-header {
-      display:flex; align-items:center; gap:clamp(6px,1.5vw,18px);
+      min-width:0; display:flex; align-items:center; gap:clamp(6px,1.5vw,18px);
       padding:calc(6px + var(--edge-top)) max(9px,var(--edge-right)) 6px max(9px,var(--edge-left));
       background:var(--surface); border-bottom:1px solid var(--line);
     }
@@ -60,9 +60,14 @@
     #editorApp #backAction { color:var(--ink); background:transparent; border:0; padding:0 4px; min-width:44px; }
     .paint-icon { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
     #editorApp #finishButton { color:#fff; background:#407963; border-color:#407963; font-weight:900; }
-    .paint-workspace { display:grid; grid-template-rows:minmax(0,1fr) auto; min-height:0; min-width:0; }
+    .paint-workspace { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; min-height:0; min-width:0; }
+    .paint-sheet { grid-row:1; min-height:0; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+    .paint-view-tools { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:3px; padding:2px max(3px,var(--edge-right)) 2px max(3px,var(--edge-left)); background:var(--surface); border-bottom:1px solid var(--line); }
+    #editorApp .paint-view-tools button { min-width:44px; min-height:44px; border:0; background:transparent; color:var(--accent); border-radius:11px; padding:3px 7px; }
+    #editorApp .paint-view-tools button[aria-pressed=true] { background:#fae4ee; color:#713655; }
+    #zoomValue { min-width:4ch; text-align:center; font-variant-numeric:tabular-nums; }
     #editorApp .stage {
-      grid-row:1; min-height:0; min-width:0; overflow:auto; display:flex; padding:8px;
+      grid-row:2; min-height:0; min-width:0; overflow:auto; display:flex; padding:8px; touch-action:none; overflow-anchor:none;
       overscroll-behavior:contain; background:#f3ede8;
     }
     #editorApp .paper {
@@ -142,7 +147,8 @@
     }
     @media(min-width:700px),(orientation:landscape) and (min-width:440px) {
       .paint-workspace { grid-template-columns:minmax(112px,144px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
-      #editorApp .stage { grid-area:1 / 2; padding:clamp(8px,1.5vw,18px) max(10px,var(--edge-right)) max(8px,var(--edge-bottom)) 10px; }
+      .paint-sheet { grid-area:1 / 2; }
+      #editorApp .stage { padding:clamp(8px,1.5vw,18px) max(10px,var(--edge-right)) max(8px,var(--edge-bottom)) 10px; }
       .paint-tools { grid-area:1 / 1; align-content:center; justify-items:stretch; padding:5px 6px max(5px,var(--edge-bottom)) max(6px,var(--edge-left)); border-top:0; border-right:1px solid var(--line); overflow:auto; }
       .paint-colors { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
       #editorApp .palette-more { grid-column:1 / -1; display:flex; justify-content:center; align-items:center; gap:4px; }
@@ -204,17 +210,24 @@
     <header class="paint-header">
       <a class="paint-action" id="backAction" href="Atelier.dc.html"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 5-7 7 7 7M4 12h17"/></svg><span class="paint-label-compact" id="backLabel">Atelier</span></a>
       <div class="paint-heading"><strong id="coloringTitle">Mon coloriage</strong><small id="saveStatus" role="status">Prêt à colorier</small></div>
-      <button class="paint-action" id="undoButton" type="button" title="Annuler" aria-label="Annuler le dernier geste"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 4 9l5 5M4 9h9a6 6 0 0 1 0 12h-2"/></svg><span class="paint-label-compact">Annuler</span></button>
+      <button class="paint-action" id="undoButton" type="button" disabled title="Annuler" aria-label="Annuler le dernier geste"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 4 9l5 5M4 9h9a6 6 0 0 1 0 12h-2"/></svg><span class="paint-label-compact">Annuler</span></button>
       <button class="paint-action" id="finishButton" type="button"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 12 5 5L20 6"/></svg>J’ai fini</button>
     </header>
     <div class="paint-workspace">
-      <section class="stage" aria-label="Zone de dessin">
+      <div class="paint-sheet">
+      <div class="paint-view-tools" role="group" aria-label="Vue du coloriage">
+        <button id="zoomOut" type="button" aria-label="Dézoomer">−</button><output id="zoomValue" aria-live="off">100 %</output><button id="zoomIn" type="button" aria-label="Zoomer">＋</button>
+        <button id="zoomFit" type="button" title="Ajuster à la feuille">Tout voir</button>
+        <button id="panButton" type="button" aria-pressed="false" title="Déplacer la feuille avec un doigt">Déplacer</button>
+      </div>
+      <section class="stage" aria-label="Zone de dessin" tabindex="0">
         <article class="paper" id="paper">
           <div class="loading" id="loading"><div><span>🖍️</span><strong>Préparation de l’atelier…</strong></div></div>
           <canvas id="baseCanvas" hidden></canvas>
           <canvas id="drawCanvas" hidden></canvas>
         </article>
       </section>
+      </div>
       <aside class="paint-tools" aria-label="Couleurs et outils">
         <div id="palette" class="paint-colors" role="group" aria-label="Couleurs">
 <button type="button" class="color active" style="--color:#ef6f9f" data-color="#ef6f9f" aria-label="Rose" aria-pressed="true" title="Rose"></button>
@@ -272,12 +285,9 @@
           <label class="paint-range" for="pressureRange"><span>Pression · <strong id="pressureLabel">Normale</strong></span><input id="pressureRange" type="range" min="20" max="100" step="5" value="55"></label>
           <label class="paint-range" for="stylusSensitivity"><span>Sensibilité du stylet · <strong id="stylusSensitivityLabel">155 %</strong></span><input id="stylusSensitivity" type="range" min="75" max="200" step="5" value="155"></label>
         </section>
-        <section><h3>Zoom</h3><div class="paint-row">
-          <button class="paint-option" id="zoomOut" type="button" aria-label="Dézoomer">−</button><output id="zoomValue">100 %</output><button class="paint-option" id="zoomIn" type="button" aria-label="Zoomer">＋</button>
-        </div></section>
         </details>
         <section><h3>Mon dessin</h3><div class="paint-row">
-          <button class="paint-option" id="redoButton" type="button">Rétablir</button>
+          <button class="paint-option" id="redoButton" type="button" disabled>Rétablir</button>
           <button class="paint-option" id="compareButton" type="button">Voir l’original</button>
           <button class="paint-option" id="printButton" type="button">Imprimer</button>
           <button class="paint-option" id="saveButton" type="button">Sauvegarder</button>
@@ -375,7 +385,7 @@
     let childId = "";
     let draftId = "";
     let strokes = [];
-    let redoStack = [];
+    const undoStack = [], redoStack = [];
     let currentStroke = null;
     let color = "#ef6f9f";
     let size = 14;
@@ -389,8 +399,11 @@
     let selectedSticker = null;
     let zoom = 1;
     let basePaperWidth = 0;
-    let pinchStartDistance = 0;
-    let pinchStartZoom = 1;
+    let pinchStart = null;
+    let dragView = null;
+    let panMode = false;
+    let viewCenter = {x:.5, y:.5};
+    let fitWidth = 0, fitHeight = 0;
     let pinching = false;
     const activePointers = new Map();
     let saveTimer = null;
@@ -781,6 +794,38 @@
         localStorage.setItem(recoveryKey(), JSON.stringify(record()));
       }
     }
+    function syncHistory() {
+      document.getElementById("undoButton").disabled = !strokes.length && !undoStack.length;
+      document.getElementById("redoButton").disabled = !redoStack.length;
+    }
+    function rememberEdit(edit) {
+      undoStack.push(edit);
+      redoStack.length=0;
+      syncHistory();
+      scheduleSave();
+    }
+    function applyEdit(edit, forward) {
+      if (edit.type === "add") {
+        if (forward) strokes.push(edit.stroke);
+        else strokes.pop();
+      } else if (edit.type === "clear") {
+        strokes = forward ? [] : edit.before;
+      } else {
+        Object.assign(edit.stroke, forward ? edit.after : edit.before);
+      }
+      if (!strokes.includes(selectedSticker)) selectedSticker=null;
+      redraw();
+      syncHistory();
+      scheduleSave();
+    }
+    function editSticker(changes) {
+      const before = {};
+      for (const key of Object.keys(changes)) before[key] = selectedSticker[key];
+      if (Object.keys(changes).every(key=>before[key]===changes[key])) return;
+      Object.assign(selectedSticker,changes);
+      redraw();
+      rememberEdit({type:"change",stroke:selectedSticker,before,after:changes});
+    }
     function scheduleSave() {
       revision++;
       try {
@@ -845,6 +890,7 @@
         savedRevision = revision;
       } else { return; }
       redraw();
+      syncHistory();
       saveStatus.textContent = "Dessin retrouvé";
       if (useLocal && !deviceOnly) saveDraft().catch(() => {});
     }
@@ -904,23 +950,56 @@
       }
     };
 
+    function stageCenter() {
+      const rect = stage.getBoundingClientRect();
+      return {x:rect.left + stage.clientWidth / 2, y:rect.top + stage.clientHeight / 2};
+    }
+    function paperPoint(point) {
+      const rect = paper.getBoundingClientRect();
+      return {x:(point.x - rect.left) / rect.width, y:(point.y - rect.top) / rect.height};
+    }
+    function placePaperPoint(anchor, target) {
+      const rect = paper.getBoundingClientRect();
+      stage.scrollLeft += rect.left + rect.width * anchor.x - target.x;
+      stage.scrollTop += rect.top + rect.height * anchor.y - target.y;
+      viewCenter = paperPoint(stageCenter());
+    }
+    function setZoom(value, target=stageCenter(), anchor=paperPoint(target)) {
+      if (!basePaperWidth) return;
+      zoom = Math.max(.75, Math.min(4, value));
+      paper.style.width = (basePaperWidth * zoom) + "px";
+      placePaperPoint(anchor, target);
+      document.getElementById("zoomValue").value = Math.round(zoom * 100) + " %";
+      document.getElementById("zoomIn").disabled = zoom >= 4;
+      document.getElementById("zoomOut").disabled = zoom <= .75;
+    }
     function fitPaper() {
       if (!initialized || !stage.clientWidth || !stage.clientHeight) return;
       const style = getComputedStyle(stage);
       const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const height = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      if (width === fitWidth && height === fitHeight) return;
+      fitWidth = width;
+      fitHeight = height;
       basePaperWidth = Math.min(width, height * baseCanvas.width / baseCanvas.height);
-      setZoom(zoom);
+      setZoom(zoom, stageCenter(), viewCenter);
     }
-    const setZoom = value => {
-      zoom = Math.max(.75,Math.min(2.5,value));
-      if (basePaperWidth) paper.style.width = `${Math.round(basePaperWidth*zoom)}px`;
-      document.getElementById("zoomValue").value = `${Math.round(zoom*100)}%`;
-    };
-    const pointerDistance = () => {
-      const points = [...activePointers.values()];
-      return points.length < 2 ? 0 : Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
-    };
+    function fingers() {
+      const [a,b] = activePointers.values();
+      const midpoint = {x:(a.x + b.x)/2, y:(a.y + b.y)/2};
+      return {midpoint, distance:Math.max(1,Math.hypot(a.x - b.x, a.y - b.y))};
+    }
+    function beginPinch() {
+      const {midpoint, distance} = fingers();
+      pinchStart = {anchor:paperPoint(midpoint), distance, zoom};
+      dragView = null;
+      pinching = true;
+    }
+    function setPanMode(active) {
+      panMode = active;
+      document.getElementById("panButton").setAttribute("aria-pressed", String(active));
+      stage.style.cursor = active ? "grab" : "";
+    }
     const nearbySticker = point => {
       const radius = Math.max(35,size*3);
       return [...strokes].reverse().find(item => item.type === "sticker" && Math.hypot(item.x-point[0],item.y-point[1]) <= Math.max(radius,item.size*.6));
@@ -934,16 +1013,20 @@
       movingSticker = null; stickerOrigin = null; activePointer = null;
       redraw();
     }
-    drawCanvas.addEventListener("pointerdown", event => {
+    stage.addEventListener("pointerdown", event => {
       if (!editingReady || finishing || event.button !== 0) return;
       event.preventDefault();
-      try { drawCanvas.setPointerCapture(event.pointerId); } catch {}
+      try { stage.setPointerCapture(event.pointerId); } catch {}
       activePointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
       if (activePointers.size === 2) {
-        cancelGesture(); pinching = true;
-        pinchStartDistance = pointerDistance(); pinchStartZoom = zoom;
+        cancelGesture();
+        beginPinch();
       }
       if (pinching || activePointers.size !== 1) return;
+      if (panMode || event.target !== drawCanvas) {
+        dragView = {id:event.pointerId, x:event.clientX, y:event.clientY, left:stage.scrollLeft, top:stage.scrollTop};
+        return;
+      }
       const point = pointFromEvent(event);
       activePointer = event.pointerId;
       if (activeTool === "bucket" && !erasing) {
@@ -970,11 +1053,19 @@
       drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height); drawCtx.drawImage(snapshot,0,0);
       drawStroke(currentStroke); protectContours(currentStroke.safe);
     }
-    drawCanvas.addEventListener("pointermove", event => {
+    stage.addEventListener("pointermove", event => {
       if (!activePointers.has(event.pointerId)) return;
       activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-      if (pinching && activePointers.size >= 2) {
-        event.preventDefault(); if (pinchStartDistance) setZoom(pinchStartZoom * pointerDistance() / pinchStartDistance);
+      if (pinching) {
+        if (activePointers.size >= 2 && pinchStart) {
+          const {midpoint, distance} = fingers();
+          setZoom(pinchStart.zoom * distance / pinchStart.distance, midpoint, pinchStart.anchor);
+        }
+        return;
+      }
+      if (dragView?.id === event.pointerId) {
+        stage.scrollLeft = dragView.left + dragView.x - event.clientX;
+        stage.scrollTop = dragView.top + dragView.y - event.clientY;
         return;
       }
       if (event.pointerId !== activePointer) return;
@@ -991,19 +1082,32 @@
     });
     function endStroke(event) {
       if (!activePointers.delete(event.pointerId)) return;
-      if (pinching) { if (!activePointers.size) pinching=false; return; }
+      if (pinching) {
+        if (activePointers.size >= 2) beginPinch();
+        else pinchStart = null;
+        if (!activePointers.size) pinching=false;
+        return;
+      }
+      if (dragView?.id === event.pointerId) { dragView=null; return; }
       if (event.pointerId !== activePointer) return;
       cancelAnimationFrame(drawFrame); drawFrame=0;
       if (event.type !== "pointerup") { cancelGesture(); return; }
       const action = pendingTap || currentStroke;
+      let edit;
       if (action) {
         if (currentStroke && currentStroke.points.length > 1) currentStroke.points.push(pointFromEvent(event));
         strokes.push(action);
+        edit={type:"add",stroke:action};
         if (action.type === "sticker") selectedSticker = action;
-      } else if (movingSticker) selectedSticker = movingSticker;
+      } else if (movingSticker) {
+        selectedSticker = movingSticker;
+        if (movingSticker.x !== stickerOrigin.x || movingSticker.y !== stickerOrigin.y) {
+          edit={type:"change",stroke:movingSticker,before:stickerOrigin,after:{x:movingSticker.x,y:movingSticker.y}};
+        }
+      }
       else return;
       pendingTap=null; currentStroke=null; movingSticker=null; stickerOrigin=null; activePointer=null;
-      redoStack=[];
+      if (!edit) return;
       if (action && committed.width === drawCanvas.width && committed.height === drawCanvas.height) {
         drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
         drawCtx.drawImage(committed,0,0);
@@ -1011,11 +1115,11 @@
       } else {
         redraw();
       }
-      scheduleSave();
+      rememberEdit(edit);
     }
-    drawCanvas.addEventListener("pointerup",endStroke);
-    drawCanvas.addEventListener("pointercancel",endStroke);
-    drawCanvas.addEventListener("lostpointercapture",endStroke);
+    stage.addEventListener("pointerup",endStroke);
+    stage.addEventListener("pointercancel",endStroke);
+    stage.addEventListener("lostpointercapture",endStroke);
     editorApp.addEventListener("click",event => {
       const button = event.target.closest("[data-color]");
       if (!button) return;
@@ -1040,6 +1144,7 @@
       if (activeTool === "sticker") toast("Touche le dessin pour placer ton sticker 🌟");
     });
     function syncTools() {
+      setPanMode(false);
       for (const button of editorApp.querySelectorAll("[data-tool],[data-color],#eraserButton")) {
         const active = button.dataset.tool ? !erasing && button.dataset.tool === activeTool :
           button.dataset.color ? button.dataset.color.toLowerCase() === color.toLowerCase() : erasing;
@@ -1054,9 +1159,7 @@
       activeTool = "sticker";
       erasing = false;
       if (selectedSticker) {
-        selectedSticker.emoji = activeSticker;
-        redraw();
-        scheduleSave();
+        editSticker({emoji:activeSticker});
       }
       document.querySelectorAll("[data-sticker]").forEach(item => item.classList.toggle("active",item===button));
       syncTools();
@@ -1067,9 +1170,7 @@
       if (!button) return;
       size = Number(button.dataset.size);
       if (activeTool === "sticker" && selectedSticker) {
-        selectedSticker.size = Math.max(30,size*3);
-        redraw();
-        scheduleSave();
+        editSticker({size:Math.max(30,size*3)});
       }
       document.querySelectorAll("[data-size]").forEach(item => item.classList.toggle("active",item===button));
     });
@@ -1095,12 +1196,18 @@
       erasing = !erasing; syncTools();
     });
     document.getElementById("undoButton").addEventListener("click",() => {
-      const stroke = strokes.pop(); if (!stroke) return;
-      redoStack.push(stroke); redraw(); scheduleSave();
+      if (activePointers.size) return;
+      const edit = undoStack.pop() || (strokes.length ? {type:"add",stroke:strokes.at(-1)} : null);
+      if (!edit) return;
+      redoStack.push(edit);
+      applyEdit(edit,false);
     });
     document.getElementById("redoButton").addEventListener("click",() => {
-      const stroke = redoStack.pop(); if (!stroke) return;
-      strokes.push(stroke); redraw(); scheduleSave();
+      if (activePointers.size) return;
+      const edit = redoStack.pop();
+      if (!edit) return;
+      undoStack.push(edit);
+      applyEdit(edit,true);
     });
     document.getElementById("compareButton").addEventListener("click",event => {
       const showingBefore = drawCanvas.hidden;
@@ -1110,11 +1217,24 @@
     });
     document.getElementById("zoomIn").addEventListener("click",() => setZoom(zoom+.2));
     document.getElementById("zoomOut").addEventListener("click",() => setZoom(zoom-.2));
+    document.getElementById("zoomFit").addEventListener("click",() => {
+      setZoom(1, stageCenter(), {x:.5,y:.5});
+      setPanMode(false);
+    });
+    document.getElementById("panButton").addEventListener("click",() => {
+      setPanMode(!panMode);
+      toast(panMode ? "Glisse pour déplacer la feuille. Touche de nouveau Déplacer pour colorier." : "Tu peux colorier.");
+    });
+    stage.addEventListener("scroll",() => { if (basePaperWidth) viewCenter = paperPoint(stageCenter()); },{passive:true});
     window.addEventListener("resize",fitPaper);
     if (window.ResizeObserver) new ResizeObserver(fitPaper).observe(stage);
     document.getElementById("clearButton").addEventListener("click",() => {
       if (!strokes.length || !confirm("Effacer tous les feutres et recommencer ?")) return;
-      redoStack = [...strokes].reverse(); strokes=[]; redraw(); scheduleSave();
+      const before=strokes;
+      strokes=[];
+      selectedSticker=null;
+      redraw();
+      rememberEdit({type:"clear",before});
     });
     document.getElementById("saveButton").addEventListener("click",async event => {
       const button = event.currentTarget;

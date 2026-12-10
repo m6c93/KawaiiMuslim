@@ -49,18 +49,19 @@
       if (app[1] === 'aya-chansons' && ['colors','alphabet','corps','ecole','jours'].includes(u.searchParams.get('lecon'))) query.set('lecon',u.searchParams.get('lecon'));
       if (app[1] === 'mimi' && u.searchParams.get('mode') === 'letters') query.set('mode','letters');
     }
+    else if (/^\/mon-mimi(?:\/index(?:\.html)?|\/)?$/i.test(u.pathname)) { name = 'Mon Mimi'; dest = '/mon-mimi/'; }
     else if (book) {
       name = book[1] === 'colorie-ecris-apprends' ? 'J’apprends les lettres arabes' : title || book[1].replaceAll('-',' ');
       dest = '/books/' + book[1] + '.html';
     }
     else if (/^\/LivreColoriage\.dc(?:\.html)?$/i.test(u.pathname) && /^[\w-]+$/.test(u.searchParams.get('book') || '')) { name = u.searchParams.get('title') || title || 'Mon livre de coloriage'; dest='/LivreColoriage.dc.html'; query.set('book',u.searchParams.get('book')); query.set('title',name); }
     else if (/^\/prophetes\/(?:index\.html)?$/.test(u.pathname)) { name='Les prophètes'; dest='/prophetes/'; const n=u.searchParams.get('prophet'); if (/^(?:[0-9]|1[0-9]|2[0-4])$/.test(n||'')) query.set('prophet',n); }
-    else if (/^\/Safe(?:%20| )Place\.dc(?:\.html)?$/i.test(u.pathname) && /^#dua-[a-z-]+$/.test(u.hash)) { name=title || 'Mon invocation'; dest='/Safe%20Place.dc.html'; }
-    else if (/^\/Atelier\.dc(?:\.html)?$/i.test(u.pathname) && u.hash==='#galerie') { name=title || 'Mon coloriage'; dest='/Atelier.dc.html'; }
+    else if (/^\/Safe(?:%20| )Place\.dc(?:\.html)?$/i.test(u.pathname) && (!u.hash || /^#dua-[a-z-]+$/.test(u.hash))) { name=u.hash ? title || 'Mon invocation' : 'Mes invocations'; dest='/Safe%20Place.dc.html'; }
+    else if (/^\/Atelier\.dc(?:\.html)?$/i.test(u.pathname) && ['', '#choisir', '#galerie'].includes(u.hash)) { name=u.hash==='#galerie' ? title || 'Ma galerie' : 'Mon coloriage'; dest='/Atelier.dc.html'; }
     else if (/^\/(?:Aujourd%27hui|Aujourd'hui)\.dc(?:\.html)?$/i.test(u.pathname) && u.hash==='#weeklyDua') { name='Invocation de la semaine'; dest='/Aujourd%27hui.dc.html'; }
     else return null;
     if (scope === 'guest') query.set('guest','1');
-    const hash = (['#galerie','#weeklyDua'].includes(u.hash) || (dest==='/Safe%20Place.dc.html' && /^#dua-[a-z-]+$/.test(u.hash))) ? u.hash : '';
+    const hash = ((dest==='/Atelier.dc.html' && ['#choisir','#galerie'].includes(u.hash)) || (dest==='/Aujourd%27hui.dc.html' && u.hash==='#weeklyDua') || (dest==='/Safe%20Place.dc.html' && /^#dua-[a-z-]+$/.test(u.hash))) ? u.hash : '';
     return {href:dest + (query.size?'?'+query:'') + hash,title:String(name).trim().slice(0,160)};
   }
   const arabicPaths = new Set(['/applications/mimi/', '/applications/lis-arabe/', '/applications/aya-chansons/', '/books/colorie-ecris-apprends.html']);

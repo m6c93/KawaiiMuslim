@@ -12,6 +12,20 @@ function flip(id,on){const card=[...grid.querySelectorAll('[data-card]')].find(x
 function stop(){if(audio){audio.pause();audio.currentTime=0;audio=null}listen.querySelector('span:nth-child(2)').textContent='Écouter';document.getElementById('audioControls').hidden=true}
 async function entitlement(){try{if(!window.KMAuth)return false;const ctx=await window.KMAuth.getContext();if(!ctx||ctx.profile?.is_active===false)return false;const subscription=await window.KMAuth.getSubscription();if(subscription?.status!=='active')return false;const expires=Date.parse(subscription.current_period_end||'');return Number.isFinite(expires)&&expires>Date.now()}catch{return false}}
 function updateAccess(allowed){document.querySelectorAll('[data-lock]').forEach(x=>{x.hidden=allowed});document.querySelectorAll('.reader-actions button').forEach(x=>x.classList.toggle('locked',!allowed));if(allowed){const note=document.querySelector('.premium-note');note.hidden=true;const account=document.querySelector('.member-link');account.textContent='Mon compte →';account.href='Compte.dc.html'}}
+const readerSize = document.getElementById('readerTextSize');
+const readerSizeKey = 'invocations.large-text.v1';
+function applyReaderSize(large) {
+  reader.classList.toggle('large-type',large);
+  readerSize.setAttribute('aria-pressed',String(large));
+}
+try {
+  applyReaderSize(window.KMActivityProgress?.storage.getItem(readerSizeKey)==='1');
+} catch { applyReaderSize(false); }
+readerSize.addEventListener('click',()=>{
+  const large=!reader.classList.contains('large-type');
+  applyReaderSize(large);
+  try { window.KMActivityProgress?.storage.setItem(readerSizeKey,large?'1':'0'); } catch {}
+});
 function openReader(id){const d=duas.find(x=>x.id===id);if(!d)return;stop();selected=d;window.KMActivityProgress?.remember('/Safe%20Place.dc.html#dua-'+d.id,d.title);document.getElementById('readerTitle').textContent=d.title;document.getElementById('readerMoment').textContent=d.moment||groups[d.group];document.getElementById('readerArabic').textContent=d.arabic;document.getElementById('readerPhonetic').textContent=d.phonetic;document.getElementById('readerTranslation').textContent=d.translation;document.getElementById('readerSource').textContent=d.source;document.getElementById('readerSource').href=d.url;status.textContent='';reader.showModal();authReady.then(updateAccess)}
 const returnCardKey = 'km-invocation-return';
 const joinLink = premiumDialog.querySelector('a.primary');

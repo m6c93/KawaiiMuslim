@@ -184,7 +184,20 @@ function mountPictureReader(config) {
     pageSrc:index => index && index <= count ? (config.pageSource ? config.pageSource(index) : pages[index - 1]) : "",
     paintSide:(side, index) => showPaper(side === "right" ? 1 : 0, index)
   });
-  const gestures = bindBookGestures({book, cover, coverImage, spread, zoomButton:byId("zoomBtn"),
+  const zoomButton = byId("zoomBtn");
+  const zoomStepButton = (text, label) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "icon";
+    button.textContent = text;
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    return button;
+  };
+  const zoomIn = zoomStepButton("+", "Agrandir");
+  const zoomOut = zoomStepButton("−", "Réduire");
+  zoomButton.before(zoomOut, zoomIn);
+  const gestures = bindBookGestures({book, cover, coverImage, spread, zoomButton, zoomIn, zoomOut,
     turn:direction => move(position + direction)});
   function move(value, animated = true) {
     const target = bound(value);
@@ -252,12 +265,12 @@ function mountPictureReader(config) {
   document.dispatchEvent(new Event("km-reader-ready"));
 }
 /* All positions are in the unscaled book's coordinates, even in forced landscape. */
-function bindBookGestures({book, cover, coverImage, spread, zoomButton, turn}) {
+function bindBookGestures({book, cover, coverImage = book, spread, zoomButton, zoomIn, zoomOut, turn}) {
   const coverArt = coverImage.firstElementChild;
   const pointers = new Map();
   let scale = 1, x = 0, y = 0;
   let start = null, usedGesture = false;
-  const viewport = () => cover.hidden ? book : coverImage;
+  const viewport = () => cover?.hidden ? book : coverImage;
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
   function apply(nextScale, nextX, nextY) {
@@ -266,11 +279,20 @@ function bindBookGestures({book, cover, coverImage, spread, zoomButton, turn}) {
     x = clamp(nextX, (1 - scale) * area.clientWidth, 0);
     y = clamp(nextY, (1 - scale) * area.clientHeight, 0);
     const enlarged = scale > 1;
-    const layer = cover.hidden ? spread : coverArt;
+    const layer = cover?.hidden ? spread : coverArt;
     layer.style.transform = enlarged ? `translate(${x}px, ${y}px) scale(${scale})` : "";
-    book.classList.toggle("zoomed-spread", enlarged && cover.hidden);
+    book.classList.toggle("zoomed-spread", enlarged && Boolean(cover?.hidden));
     book.classList.toggle("zoomed", enlarged);
-    const label = enlarged ? "Taille normale" : "Agrandir la page";
+    const label = !cover ? "Voir tout le dessin" : enlarged ? "Taille normale" : "Agrandir la page";
+    if (!cover) zoomButton.disabled = !enlarged;
+    if (zoomIn && zoomOut) {
+      zoomIn.disabled = scale >= 4;
+      zoomOut.disabled = scale <= 1;
+      zoomIn.title = zoomIn.disabled ? "Zoom maximal" : "Agrandir à " + Math.round(Math.min(4,scale + .5)*100) + " %";
+      zoomOut.title = zoomOut.disabled ? "Taille normale" : "Réduire à " + Math.round(Math.max(1,scale - .5)*100) + " %";
+      zoomIn.setAttribute("aria-label", zoomIn.title);
+      zoomOut.setAttribute("aria-label", zoomOut.title);
+    }
     zoomButton.title = label;
     zoomButton.setAttribute("aria-label", label);
     zoomButton.setAttribute("aria-pressed", String(enlarged));
@@ -279,7 +301,8 @@ function bindBookGestures({book, cover, coverImage, spread, zoomButton, turn}) {
     if (pointers.size) usedGesture = true;
     pointers.clear();
     start = null;
-    spread.style.transform = coverArt.style.transform = "";
+    if (spread) spread.style.transform = "";
+    coverArt.style.transform = "";
     apply(1, 0, 0);
   }
   function point(event) {
@@ -304,7 +327,7 @@ function bindBookGestures({book, cover, coverImage, spread, zoomButton, turn}) {
     if (!pointers.size) usedGesture = false;
     pointers.set(event.pointerId, point(event));
     if (pointers.size > 1) usedGesture = true;
-    event.target.setPointerCapture(event.pointerId);
+    try { event.target.setPointerCapture(event.pointerId); } catch {}
     rebase();
   });
   book.addEventListener("pointermove", event => {
@@ -323,7 +346,7 @@ function bindBookGestures({book, cover, coverImage, spread, zoomButton, turn}) {
   });
   function release(event) {
     if (!pointers.has(event.pointerId)) return;
-    const swipe = event.type === "pointerup" && event.pointerType !== "mouse" &&
+    const swipe = turn && event.type === "pointerup" && event.pointerType !== "mouse" &&
       pointers.size === 1 && !usedGesture && scale === 1;
     const origin = start.at;
     pointers.delete(event.pointerId);
@@ -348,12 +371,28 @@ function bindBookGestures({book, cover, coverImage, spread, zoomButton, turn}) {
   for (const name of ["touchstart", "touchmove"]) book.addEventListener(name, preventNativePinch, {passive:false});
   zoomButton.onclick = () => {
     if (book.hasAttribute("aria-busy")) return;
-    if (scale > 1) { reset(); return; }
+    if (!cover || scale > 1) { reset(); return; }
     const area = viewport();
     // Frame the left-hand page when opening the zoom from settings.
-    apply(2, cover.hidden ? 0 : -area.clientWidth / 2, -area.clientHeight / 2);
+    apply(2, cover?.hidden ? 0 : -area.clientWidth / 2, -area.clientHeight / 2);
   };
+  function stepZoom(change) {
+    if (book.hasAttribute("aria-busy")) return;
+    const area = viewport(), next = clamp(scale + change, 1, 4), ratio = next / scale;
+    const cx = area.clientWidth / 2, cy = area.clientHeight / 2;
+    apply(next, cx - (cx - x) * ratio, cy - (cy - y) * ratio);
+  }
+  if (zoomIn && zoomOut) {
+    zoomIn.onclick = () => stepZoom(.5);
+    zoomOut.onclick = () => stepZoom(-.5);
+  }
   function handleKey(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return false;
+    if (["+", "=", "-", "0"].includes(event.key)) {
+      if (event.key === "0") reset(); else stepZoom(event.key === "-" ? -.5 : .5);
+      event.preventDefault();
+      return true;
+    }
     if (scale === 1) return false;
     const steps = {ArrowLeft:[64, 0], ArrowRight:[-64, 0], ArrowUp:[0, 64], ArrowDown:[0, -64]};
     if (event.key === "Escape") reset();

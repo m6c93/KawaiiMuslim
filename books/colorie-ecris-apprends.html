@@ -6,11 +6,11 @@
 <link rel="icon" href="../brand/assets/logo-kawaii-muslim.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="arabic-journey.css?v=lettres-reperes-1">
+<link rel="stylesheet" href="arabic-journey.css?v=zoom-fiche-1">
 <link rel="stylesheet" href="landscape-page.css?v=1">
 <script>if (new URLSearchParams(location.search).get('from') === 'library') document.documentElement.classList.add('km-landscape-page');</script>
 <script src="../km-access-gate.js?v=arabic-journey-1"></script>
-<script src="arabic-journey-core.js?v=lettres-reperes-1" defer></script><script src="arabic-journey.js?v=lettres-reperes-1" defer></script>
+<script src="arabic-journey-core.js?v=lettres-reperes-1" defer></script><script src="arabic-journey.js?v=zoom-fiche-1" defer></script>
 </head>
 <body>
 <header class="app-header"><a id="exitApp" class="text-button" href="../Applications.dc.html?guest=1">← Mes activités</a><a href="#" id="homeLink" class="brand">Mon alphabet arabe</a><button id="parentsButton" class="parent-access" type="button" aria-label="Espace parents — voir ses progrès"><strong>Espace parents</strong><span>Voir ses progrès →</span></button></header>
@@ -31,7 +31,13 @@
  <div id="recognizeStage" class="learning-panel" hidden><button id="quizAudio" class="primary">Écouter la lettre</button><button id="visualQuiz" class="text-button">Voir le modèle sans son</button><div id="quizModel" class="quiz-model" hidden><span id="modelGlyph" class="arabic" lang="ar" dir="rtl"></span><span id="modelCue"></span></div><div id="quizChoices" class="quiz-choices"></div><button id="quizHint" class="text-button">Un petit indice</button><p id="quizFeedback" class="feedback" role="status" aria-live="polite"></p></div>
  <div id="drawStage" class="drawing-panel" hidden>
   <div class="drawing-tools"><div id="colorTools" class="color-tools"><div id="palette" class="palette" role="group" aria-label="Choisir une couleur"></div><div class="tool-choice" role="group" aria-label="Outil de coloriage"><button id="fillTool" aria-pressed="true">Remplir</button><button id="penTool" aria-pressed="false">Crayon</button></div></div><div id="writeTools" class="tool-choice" role="group" aria-label="Modèle d’écriture"><button id="guidedTool" aria-pressed="true">Avec modèle</button><button id="soloTool" aria-pressed="false">Sans modèle</button></div><div class="edit-tools"><button id="undoDrawing" class="secondary" disabled>↶ Annuler</button><button id="clearDrawing" class="text-button">Tout effacer</button></div></div>
-  <div class="canvas-wrap" id="canvasWrap"><canvas id="drawingCanvas" width="768" height="768" tabindex="0" aria-label="Zone de dessin. Utilise le doigt, un stylet ou la souris. Pour une activité sur papier, ouvre la fiche à imprimer."></canvas><p id="canvasLoading" role="status">La fiche se prépare…</p></div>
+  <div class="sheet-zoom" role="group" aria-label="Zoom de la fiche">
+    <button type="button" id="sheetZoomOut" aria-label="Réduire le zoom" disabled>−</button>
+    <button type="button" id="sheetFit" aria-label="Revenir à la fiche entière" disabled>100 %</button>
+    <button type="button" id="sheetZoomIn" aria-label="Agrandir le zoom">+</button>
+    <button type="button" id="sheetPan" aria-pressed="false" disabled>Déplacer</button>
+  </div>
+  <div class="canvas-wrap" id="canvasWrap"><canvas id="drawingCanvas" width="768" height="768" tabindex="0" aria-label="Zone de dessin. Dessine avec un doigt. Avec deux doigts, agrandis ou déplace la fiche. Pour une activité sur papier, ouvre la fiche à imprimer."></canvas><p id="canvasLoading" role="status">La fiche se prépare…</p></div>
   <div class="drawing-footer"><p id="drawingHint" class="subtle"></p><button id="paperButton" class="text-button">La fiche sur papier</button></div>
   <p id="saveStatus" class="save-status" role="status" aria-live="polite"></p>
   <label class="paper-check"><input id="paperComplete" type="checkbox"> J’ai fait cette activité sur papier avec un adulte.</label>

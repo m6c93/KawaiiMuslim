@@ -68,3 +68,17 @@ test('the Arabic catalogue keeps the last Arabic activity after other visits, sc
   guest.remember('/applications/mimi/?from=apps&mode=letters');
   assert.equal(guest.recentArabic().href, '/applications/mimi/?mode=letters&guest=1');
 });
+
+test('catalogue links return to the companion, workshop or exact invocation without carrying unrelated parameters', () => {
+  const page = openPage(store(), {type:'child', id:'amal'});
+  for (const [source, expected] of [
+    ['/mon-mimi/?from=apps', '/mon-mimi/'],
+    ['/Atelier.dc.html?child=other#choisir', '/Atelier.dc.html#choisir'],
+    ['/Safe%20Place.dc.html#dua-sleep', '/Safe%20Place.dc.html#dua-sleep'],
+    ['/Safe%20Place.dc.html', '/Safe%20Place.dc.html']
+  ]) {
+    page.remember(source);
+    assert.equal(page.recent().href, expected);
+  }
+  assert.equal(page.activityFor('/Atelier.dc.html#other'), null);
+});

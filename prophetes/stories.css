@@ -11,3 +11,12 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:'Lilita One',Nunito,sans-serif;font-wei
 .dua-heading{text-align:center;margin-top:25px}.dua-heading h1{color:var(--plum);font-size:35px;line-height:1.15;margin:12px 0}.dua-heading>p:last-child{font-size:14px;color:#8c7480}.dua-arabic{font:500 32px/2 'Noto Naskh Arabic',serif;color:var(--plum);text-align:center;overflow-wrap:anywhere;margin:30px 0}.dua-block{margin-top:22px}.dua-block h2{font:900 11px Nunito,sans-serif;color:var(--plum);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px}.dua-block p{font-size:16px;line-height:1.85;overflow-wrap:anywhere}.translation{background:#f4efe3;padding:18px;border-radius:18px}.dua-source{display:block;font-size:12px;color:#887481;margin-top:18px;text-underline-offset:3px}.dua-screen>.small-note{margin-top:10px}.dua-actions{display:flex;flex-direction:column;gap:12px;margin:27px 0 15px}.dua-actions>.small-note{text-align:center}.load-status{text-align:center;padding:30px;font-size:15px}
 @media(max-width:560px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.story-tile img{height:120px}.story-tile h2{font-size:23px}}@media(max-width:359px){.story,.dua-screen{padding-inline:15px}.story-heading h1{font-size:40px}.story-hero{height:138px}.topic summary{font-size:19px;gap:10px;padding-inline:12px}.topic p{font-size:15px}.button{font-size:14px}.story-tile h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.collection-start{max-width:22rem;margin:16px auto 0}
+#next-topic{margin-top:12px}
+.part-number{display:block;color:var(--green);font-weight:800;font-size:.8rem;margin:0 17px 4px}
+.topic summary{scroll-margin-block-start:12px}
+.original #zoom-card{margin-top:12px}
+.map-frame{overflow:auto;max-height:72svh;margin-top:12px;border-radius:10px}
+.original .map-frame img{margin:0;transform:none}
+.original .map-frame.map-zoom img{width:200%;max-width:none}

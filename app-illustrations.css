@@ -247,3 +247,28 @@ html[data-km-gender="boy"] .arabic-choice .choice-cue { color: #336553; }
   .arabic-choice { gap: 9px; padding: 8px 10px; }
   .arabic-choice .choice-copy { gap: 2px; }
 }
+
+.activity-jumps { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 16px; }
+.activity-jumps a { display:inline-flex; align-items:center; min-height:44px; padding:5px 13px; border:1px solid #d6c3cd; border-radius:18px; color:#624856; background:#fffaf6; font-weight:800; }
+.activity-jumps a:focus-visible, .last-activity:focus-visible { outline:3px solid #805169; outline-offset:2px; }
+.last-activity { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 16px; border-radius:16px; border:1px solid #cfaabc; background:#f9e9ee; color:#694657; font-weight:700; font-size:13px; }
+.last-activity[hidden] { display:none; }
+.last-activity strong { display:block; font-size:18px; }
+.activity-family { margin:16px 0; color:#493842; scroll-margin-top:12px; }
+.activity-family h2 { margin:0 0 9px; font:800 clamp(22px,3vw,30px)/1.2 Nunito,system-ui,sans-serif; }
+.activity-family .card-body h3 { margin:0; color:#3e383d; font:800 clamp(18px,2.2vw,24px)/1.15 Nunito,system-ui,sans-serif; }
+body.km-has-guest-actions .activity-family { scroll-margin-top:calc(var(--km-guest-bar-height,60px) + env(safe-area-inset-top,0px) + 10px); }
+html[data-km-gender="boy"] .last-activity { background:#e3f0e9; border-color:#9dc2ad; color:#35574e; }
+@media (min-width:761px) {
+  body[data-km-section="apps"] .activity-family .apps { grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+}
+@media (max-width:760px), (orientation:landscape) and (max-height:500px) {
+  .activity-jumps,.activity-family,.last-activity { grid-column:1/-1; }
+  body[data-km-section="apps"] .activity-family .apps { grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); }
+  body[data-km-section="apps"] .activity-family .app-card { display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; padding:9px 11px; gap:11px; text-align:left; }
+  body[data-km-section="apps"] .activity-family .visual { --icon-size:56px; }
+  body[data-km-section="apps"] .activity-family .card-body { padding:0; align-items:flex-start; }
+  body[data-km-section="apps"] .activity-family .card-body h3 { font-size:17px; }
+  body[data-km-section="apps"] .activity-family .card-body p { display:block; margin:1px 0; font-size:13px; line-height:1.32; color:#635960; }
+  body[data-km-section="apps"] .activity-family .card-body .badge { order:4; }
+}

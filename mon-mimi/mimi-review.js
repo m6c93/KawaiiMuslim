@@ -11,6 +11,30 @@
   let active = null;
   let library = null;
 
+  // Each chapter keeps the next unconfirmed verse under the current Mimi profile.
+  function bookmark(id) {
+    try {
+      const mark=JSON.parse(mimiStorage.getItem('review.bookmark.v1.'+id));
+      if (Number.isSafeInteger(mark?.round) && mark.round>=0 && Number.isInteger(mark.at) &&
+          mark.at>=0 && mark.at<chapters.get(id).count) return mark;
+    } catch { /* Reading also works when storage is unavailable. */ }
+    return {round:0,at:0};
+  }
+  function rememberVerse(session,finished=false) {
+    const id=session.chapterId, round=session.round, at=session.at;
+    const write=()=>{
+      if (!mimiCanStore()) return;
+      const saved=bookmark(id);
+      // A stale tab must not restore a mark from an already completed reading.
+      if (saved.round!==round || (!finished && saved.at>=at)) return;
+      const next=finished ? {round:round+1,at:0} : {round,at};
+      mimiStorage.setItem('review.bookmark.v1.'+id,JSON.stringify(next));
+    };
+    try {
+      if (navigator.locks?.request) navigator.locks.request('mon-mimi-bookmark:'+mimiProfile.scope+':'+id,write).catch(()=>{});
+      else write();
+    } catch { /* A missing bookmark never interrupts a reading. */ }
+  }
   function element(tag, text, cls) {
     const node = document.createElement(tag);
     if (text !== null && text !== undefined) node.textContent = text;
@@ -98,6 +122,8 @@
         if (snap.state==='ended') session.turn=true;
         updateVerseControls(session);
       });
+      const mark=bookmark(id);
+      session.at=mark.at;session.round=mark.round;
       session.view='verse';
       session.callbacks.onMood?.('J’ouvre le livre. On révise '+chapters.get(id).name+' ensemble ?', 'gentle');
       render(session,true);
@@ -128,6 +154,7 @@
     try {
       const result=await session.callbacks.onComplete?.({chapterId:session.chapter.id,verses:session.chapter.count});
       if (result?.status==='unavailable') throw Error('save unavailable');
+      if (result?.status==='reviewed') rememberVerse(session,true);
       if (result?.status==='reviewed' && active===session) {
         session.saved=true;
         if(session.chapter.id===1){
@@ -150,7 +177,7 @@
       if(session.chapter.id!==1)session.callbacks.onMood?.('Merci d’avoir lu cette sourate avec moi !','happy');
       saveReview(session);
     } else {
-      session.at++; render(session,true);
+      session.at++; rememberVerse(session); render(session,true);
     }
   }
   function updateVerseControls(session) {
@@ -192,12 +219,17 @@
         const pick=button('', 'pick',()=>begin(session,id));
         pick.dataset.reviewChapter=String(id);pick.classList.add('rv-chapter');
         pick.append(element('strong',chapter.name),element('span',chapter.count+' versets'));
-        if(id===1){
-          pick.classList.add('rv-fatiha');
+        const allowed=id===1 || MimiFamily.allowed();
+        const at=allowed ? bookmark(id).at : 0;
+        if(id===1) pick.classList.add('rv-fatiha');
+        if(at>0){
+          pick.append(element('span','Reprendre au verset '+(at+1),'rv-read'));
+          pick.setAttribute('aria-label',chapter.name+' · Reprendre au verset '+(at+1)+' sur '+chapter.count);
+        } else if(id===1){
           pick.append(element('span','Lire','rv-read'));
           pick.setAttribute('aria-label','Lire Al-Fâtiha, 7 versets');
         }
-        if(id!==1 && !MimiFamily.allowed()){
+        if(!allowed){
           pick.classList.add('rv-locked');pick.append(MimiFamily.lock());
           pick.setAttribute('aria-label',chapter.name+', '+chapter.count+' versets, verrouillée, avec l’abonnement famille');
         }
@@ -239,7 +271,11 @@
       const confirmation=button('J’ai récité ce verset','confirm',()=>confirm(session,verseIndex),true);
       const controls=element('div',null,'rv-actions');controls.append(listenButton,manual,confirmation);
       session.actions={listen:listenButton,manual,confirm:confirmation,hint};
-      group.append(top,track,card,hint,controls,sourceFoot(session));
+      group.append(top,track,card,hint,controls);
+      if (session.at>0) group.append(button('Relire depuis le début','restart',()=>{
+        stopPlayer(session);session.at=0;session.turn=false;render(session,true);
+      }));
+      group.append(sourceFoot(session));
       updateVerseControls(session);
       if(focusHeading) heading.focus({preventScroll:true});
     } else if(session.view==='finished') {
