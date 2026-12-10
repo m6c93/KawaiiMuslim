@@ -1,0 +1,23 @@
+.looks-panel { color: #573f50 }
+.looks-intro { margin: 4px 0 14px; color: #755563; font-size: .92rem }
+.looks-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; align-items: start }
+.looks-card { display: grid; justify-items: stretch; gap: 4px; padding: 8px 5px; background: #fff9ee; border: 1px solid #dfcdc6; border-radius: 14px; min-width: 0; text-align: center }
+.looks-card:nth-child(2) { background: #f0f7ef }
+.looks-card:nth-child(3) { background: #f7f1fa }
+.looks-card.is-empty { border-style: dashed }
+.looks-card h4 { margin: 0; align-self: center; font-size: .86rem; line-height: 1.15; overflow-wrap: anywhere }
+.looks-portrait { display: block; width: 100%; max-height: 100px; aspect-ratio: 1; object-fit: contain; image-rendering: pixelated }
+.looks-panel button { font: inherit; font-weight: 800 }
+.looks-panel .looks-empty { display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 86px; padding: 4px 1px; border: 0; border-radius: 9px; color: #70505f; background: transparent; font-size: .8rem }
+.looks-plus { display: grid; place-items: center; width: 34px; height: 34px; border: 1px dashed #bb9ca1; border-radius: 10px; font-size: 1.45rem; line-height: 1 }
+.looks-panel .looks-action { min-height: 44px; padding: 5px 3px; border: 1px solid #bd8c9f; border-radius: 10px; color: #793f58; background: #fbe8ed; font-size: .84rem; overflow-wrap: anywhere }
+.looks-action:disabled { background: #f5f0e9; border-color: #dbd3c9; color: #625c59 }
+.looks-panel .looks-link { min-height: 44px; padding: 4px 0; border: 0; border-radius: 7px; background: transparent; color: #795469; font-size: .76rem; overflow-wrap: anywhere }
+.looks-panel .looks-undo { border-top: 1px solid #dfd4d0 }
+.looks-fallback { padding: 12px 0; font-size: .73rem }
+.looks-form { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; padding: 11px; border: 1px solid #dfc7cf; border-radius: 12px; background: #fff7f6 }
+.looks-form label, .looks-form input { grid-column: 1 / -1 }
+.looks-form label { font-size: .9rem; font-weight: 800; overflow-wrap: anywhere }
+.looks-form input { min-width: 0; width: 100%; min-height: 44px; padding: 6px 9px; border: 1px solid #bf9fa9; border-radius: 8px; background: #fffdfa; color: #553b4b; font: inherit }
+.looks-status { margin: 8px 0 0; color: #694c60; font-size: .86rem }
+.looks-status:empty { margin: 0 }

@@ -6,16 +6,17 @@ const MimiDressing = (() => {
   };
   let subpage=null, visit=0;
   const trying=()=>subpage==='sakura';
-  function leave(){subpage=null;visit++;}
+  function leave(){subpage=null;MimiAtelier.reset();visit++;}
   const labels={windowFrame:'Fenêtre',bookCover:'Livre',tableware:'Vaisselle',paper:'Album',cushion:'Tapis',pot:'Cachette',bubble:'Bulles'};
   const crops={curtain:[14,8,94,93],wall:[110,35,88,75],cushion:[63,148,192,42],windowFrame:[13,8,97,103],
     shelf:[216,30,83,45],stool:[253,113,55,43],frame:[225,18,35,37],floor:[4,142,88,60],garland:[108,2,113,40],sky:[28,22,63,70]};
   const optional=group=>['aucun','aucune'].includes(group.items[0][0]);
-  const label=key=>(KMCompanion.forms[prefs.companion]?.species!=='Oiseau' && ({plumage:'Pelage',crest:'Nœud'})[key])||labels[key]||dressingGroups[key].label;
+  const label=key=>(KMCompanion.forms[prefs.companion]?.species!=='Oiseau' && ({plumage:'Pelage',crest:'Accessoire de tête'})[key])||labels[key]||dressingGroups[key].label;
   function itemFor(key){
     const id=visibleStyle(key);
     if(id===MimiFinishes.sakuraId)return [id,MimiFinishes.sakura[key],MimiFinishes.get(id).color];
-    return dressingGroups[key].items.find(([value])=>value===id)||dressingGroups[key].items[0];
+    const row=dressingGroups[key].items.find(([value])=>value===id)||dressingGroups[key].items[0];
+    return [row[0],MimiPortrait.wearName(key,row[0])||row[1],row[2],row[3]];
   }
   const control=(cls,text,handler)=>{
     const b=make('button',{class:cls,type:'button'},text);
@@ -33,7 +34,8 @@ const MimiDressing = (() => {
     if(box.top<0 || box.bottom>innerHeight) target.scrollIntoView({block:'nearest'});
   }
   function open(space,key=null,page=null){
-    const repaint=trying() || page==='sakura';
+    const repaint=trying() || page==='sakura' || Boolean(MimiAtelier.pieces());
+    MimiAtelier.reset();
     visit++;dressingSpace=space;dressingElement=key;subpage=page;
     if(section!=='dress')openSection('dress');
     else drawPanel();
@@ -48,8 +50,16 @@ const MimiDressing = (() => {
     for(const [space,title] of [['mimi',MimiNames.bird()],['room','Sa chambre']]){
       const tab=control('',title,()=>open(space));tab.setAttribute('aria-pressed',String(space===dressingSpace));tabs.append(tab);
     }
-    if(dressingSpace==='mimi')panel.append(control('adopt-entry','Choisir mon compagnon',chooseCompanion));
     panel.append(tabs);
+    const entries=make('div',{class:'atelier-entries'});
+    const destinations=dressingSpace==='mimi'
+      ? [['outfits','Essayer une tenue','bow'],['lookbook','Mes tenues','review']]
+      : [['themes','Les ambiances','home']];
+    for(const [page,text,symbol] of destinations){
+      const entry=control('',text,()=>open(dressingSpace,null,page));
+      entry.prepend(icon(symbol));entries.append(entry);
+    }
+    panel.append(entries);paintIcons(entries);
     const grid=make('div',{class:'dress-elements'});
     for(const key of elements[dressingSpace]){
       const [id,,color]=itemFor(key),group=dressingGroups[key];
@@ -58,7 +68,9 @@ const MimiDressing = (() => {
       tile.append(littleIcon(group.shape,id,color),make('span',{},label(key)));grid.append(tile);
     }
     const rename=dressingSpace==='room'?'Renommer la chambre':'Changer son prénom';
-    panel.append(grid,collectionCard(),nextPage(rename,()=>open(dressingSpace,null,'name')));
+    panel.append(grid);
+    if(dressingSpace==='mimi')panel.append(nextPage('Choisir mon compagnon',chooseCompanion));
+    panel.append(nextPage(rename,()=>open(dressingSpace,null,'name')),collectionCard());
   }
   function returnToPicker(){
     const b=control('dress-back','‹ '+(dressingSpace==='room'?'Sa chambre':MimiNames.bird()),()=>open(dressingSpace));
@@ -139,7 +151,8 @@ const MimiDressing = (() => {
     chime([660,784]);MimiWorkshop.update();sync();
     if(!saved)document.querySelector('.dress-current').textContent=name+' · Pour cette visite';
   }
-  function choice(key,[id,name,color,level]){
+  function choice(key,[id,label,color,level]){
+    const name=MimiPortrait.wearName(key,id)||label;
     const b=control('dress-choice','',()=>equip(key,id,name,level));
     b.dataset.setting=key;b.dataset.value=id;b.dataset.level=level;
     b.append(littleIcon(dressingGroups[key].shape,id,color),make('span',{},name));
@@ -229,7 +242,7 @@ const MimiDressing = (() => {
     preview();
   }
   function updateAccess(){
-    if(subpage==='name'||subpage==='companion')return;
+    if(['name','companion','lookbook','outfits','themes'].includes(subpage))return;
     const focus=document.activeElement,wasIn=focus && get('panel').contains(focus);
     drawPanel();
     if(wasIn){
@@ -241,6 +254,9 @@ const MimiDressing = (() => {
   }
   function mount(panel){
     if(subpage==='companion'){MimiAdopt.mount(panel);return;}
+    if(subpage==='lookbook'){MimiLookbook.mount(panel);return;}
+    if(subpage==='outfits'){MimiAtelier.showOutfits(panel);return;}
+    if(subpage==='themes'){MimiAtelier.showThemes(panel);return;}
     if(trying()){collectionPage(panel);return;}
     if(subpage==='name')namePage(panel);
     else if(dressingElement)editor(panel,dressingElement);

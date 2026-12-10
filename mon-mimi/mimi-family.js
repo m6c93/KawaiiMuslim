@@ -5,7 +5,7 @@ const MimiFamily=(()=>{
   function parentAction(){
     const status=KMFamilyAccess.status();
     if(status==='checking' || status==='unavailable'){
-      const retry=choose(status==='checking'?'Vérification en cours…':'Réessayer la vérification',()=>refresh(true));
+      const retry=choose(status==='checking'?'Vérification en cours…':'Réessayer la vérification',()=>KMFamilyAccess.refresh(true));
       retry.disabled=status==='checking';
       return retry;
     }

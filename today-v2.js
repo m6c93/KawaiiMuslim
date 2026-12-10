@@ -954,6 +954,7 @@
 
   function reveal() {
     if (loading) loading.classList.add("is-hidden");
+    if (paintMimiSpeech) paintMimiSpeech();
   }
 
   function isLocalPreview() {
@@ -1117,7 +1118,7 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        var versions = {"mimi-care":"?v=bulle1","mimi-finishes":"?v=coucou1","mimi-portrait":"?v=amis1"};
+        var versions = {"mimi-care":"?v=lecture2","mimi-finishes":"?v=coucou2","mimi-portrait":"?v=atelier1"};
         script.src = name === "km-family-access" ? "/km-family-access.js?v=fatiha1" :
           "/mon-mimi/" + name + ".js" + (versions[name] || "");
         script.async = false; // Preserve dependency order while fetching in parallel.
@@ -1171,7 +1172,7 @@
         }
         var birdKeys = ["scarf","crest","plumage","satchel","ribbons","accessory"];
         style.companion=KMCompanion.id(saved.companion);
-        var signature = style.companion+JSON.stringify(birdKeys.map(function (key) { return style[key]; }));
+        var signature = KMCompanion.signature(style);
         if (signature === lastOutfit) return;
         if (style.companion==="mimi" && birdKeys.every(function (key) { return style[key] === MimiFinishes.groups[key].items[0][0]; })) {
           reset(); lastOutfit = signature; return;
@@ -1214,6 +1215,7 @@
     var nameKey = prefix + "names.bird.v1";
     var visitLabel = document.getElementById("mimiVisitLabel");
     var requestLink = document.getElementById("mimiRequestLink");
+    var portrait = document.querySelector(".mon-mimi-pet");
     var meters = document.getElementById("mimiHomeNeeds");
     var revision = 0;
     var careSpeech = {line:welcome, hash:"", action:"Ouvrir la chambre"};
@@ -1224,9 +1226,13 @@
       requestLink.hash = cue ? "#tapis" : careSpeech.hash;
       var action = cue ? "Ouvrir le tapis de prière" : careSpeech.action;
       requestLink.setAttribute("aria-label", line + " " + action);
+      if (!cue && careSpeech.hash === "#lire" && prayerVisible() &&
+          (!loading || loading.classList.contains("is-hidden"))) {
+        KMCompanion.signalReading(portrait, careSpeech.lastReviewedAt);
+      }
     };
-    function speak(line, hash, action) {
-      careSpeech = {line:line, hash:hash, action:action};
+    function speak(line, hash, action, lastReviewedAt) {
+      careSpeech = {line:line, hash:hash, action:action, lastReviewedAt:lastReviewedAt};
       paintMimiSpeech();
     }
     function greet() {
@@ -1263,7 +1269,7 @@
         var request = window.MimiCare.needRequest(needs);
         if (request) {
           var destinations = {review:"#lire", snack:"#gouter", sleep:"#dodo"};
-          speak(request.line, destinations[request.to], request.action);
+          speak(request.line, destinations[request.to], request.action, needs.lastReviewedAt);
           return;
         }
         speak("On joue aux bulles ensemble ?", "#bulles", "Jouer aux bulles");
@@ -1271,6 +1277,12 @@
         if (ticket === revision) greet();
       }
     }
+    if (portrait && window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) paintMimiSpeech();
+      }).observe(portrait);
+    }
+    requestLink.addEventListener("click", paintMimiSpeech);
     refresh();
     window.setInterval(function () { if (!document.hidden) refresh(); }, 60000);
     window.addEventListener("pageshow", refresh);

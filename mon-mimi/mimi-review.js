@@ -5,7 +5,8 @@
   const chapters = new Map([
     [1, {name:'Al-Fâtiha', count:7}],
     [112, {name:'Al-Ikhlâs', count:4}],
-    [113, {name:'Al-Falaq', count:5}]
+    [113, {name:'Al-Falaq', count:5}],
+    [114, {name:'An-Nâs', count:6}]
   ]);
   let active = null;
   let library = null;
@@ -191,9 +192,14 @@
         const pick=button('', 'pick',()=>begin(session,id));
         pick.dataset.reviewChapter=String(id);pick.classList.add('rv-chapter');
         pick.append(element('strong',chapter.name),element('span',chapter.count+' versets'));
+        if(id===1){
+          pick.classList.add('rv-fatiha');
+          pick.append(element('span','Lire','rv-read'));
+          pick.setAttribute('aria-label','Lire Al-Fâtiha, 7 versets');
+        }
         if(id!==1 && !MimiFamily.allowed()){
           pick.classList.add('rv-locked');pick.append(MimiFamily.lock());
-          pick.setAttribute('aria-label',chapter.name+', '+chapter.count+' versets, avec l’abonnement famille');
+          pick.setAttribute('aria-label',chapter.name+', '+chapter.count+' versets, verrouillée, avec l’abonnement famille');
         }
         group.append(pick);
       }
@@ -243,6 +249,14 @@
       if(session.saved) group.append(element('p',session.chapter.id===1 ? '« J’aime bien quand on lit ensemble. » — '+MimiNames.bird() : 'Ta lecture a rempli la jauge de Coran de '+MimiNames.bird()+' à 100 %.','rv-intro'));
       if(session.saveError) group.append(element('p','La révision n’a pas pu être enregistrée sur cet appareil.'),
         button('Réessayer d’enregistrer','save',()=>saveReview(session)));
+    }
+    if(['verse','locked','error','finished'].includes(session.view)){
+      group.append(button('Choisir une sourate','choose',()=>{
+        if(active!==session)return;
+        const {panel,callbacks}=session;
+        leave();mount(panel,callbacks);
+        panel.querySelector('[data-review-chapter="1"]')?.focus({preventScroll:true});
+      }));
     }
     group.append(button('Retour à la chambre','exit',()=>{
       if(active!==session) return;

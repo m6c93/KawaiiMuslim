@@ -1,0 +1,86 @@
+/* Ready-to-try outfits only replace the pieces they contain. Trying one stays local to the fitting room. */
+const MimiAtelier = (() => {
+  const outfits = [
+    {id:'pique-nique', name:'Pique-nique', line:'Mon panier est prêt pour le pique-nique !',
+      pieces:{scarf:'pastel-corail',crest:'pastel-petale',accessory:'pastel-tilleul',satchel:'pastel-miel',ribbons:'aucun'}},
+    {id:'lune', name:'Nuit étoilée', line:'Tu as vu ma petite lune ?',
+      pieces:{scarf:'pastel-iris',crest:'pastel-iris',accessory:'pastel-iris',satchel:'pastel-iris',ribbons:'pastel-bleu'}},
+    {id:'courrier', name:'Courrier d’Aya', line:'Une lettre pour Aya ! Je la glisse dans mon sac.',
+      pieces:{scarf:'pastel-tilleul',crest:'nature',accessory:'pastel-petale',satchel:'pastel-caramel',ribbons:'pastel-corail'}}
+  ];
+  let fitting=null;
+  function reset(){fitting=null;}
+  const pieces=()=>fitting?.pieces;
+  function button(text,style,handler){
+    const node=make('button',{class:style,type:'button'},text);
+    node.onclick=handler;
+    return node;
+  }
+  function portrait(canvas,look){
+    const dressed={...prefs,...look.pieces};
+    MimiPortrait.paint(canvas,'welcome',dressed,()=>canvas.isConnected).catch(()=>{});
+  }
+  function wear(look,status,apply){
+    if(fitting!==look || !mimiCanStore())return;
+    try{
+      const data=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}');
+      Object.assign(data,look.pieces);
+      if(Array.isArray(data.sakura))data.sakura=data.sakura.filter(key=>!Object.hasOwn(look.pieces,key));
+      mimiStorage.setItem(dressingStorage,JSON.stringify(data));
+    }catch{status.textContent='Je n’ai pas pu garder la tenue. Réessaie.';return;}
+    restoreDressing();rememberPortrait();say(look.line,'happy',false);chime([660,784]);
+    apply.disabled=true;apply.textContent='Tenue portée ✓';
+    status.textContent=MimiNames.bird()+' porte la tenue « '+look.name+' ».';
+  }
+  function showOutfits(panel){
+    const back=button('‹ Retour au dressing','dress-back',()=>MimiDressing.open('mimi'));
+    const title=make('h3',{class:'dress-object-title',tabindex:'-1'},'Tenues à essayer');
+    const rail=make('div',{class:'atelier-outfits',role:'group','aria-label':'Choisir une tenue à essayer'});
+    const status=make('p',{class:'atelier-status',role:'status'});
+    const apply=button('Porter cette tenue','choice primary atelier-apply',()=>wear(fitting,status,apply));
+    apply.disabled=true;
+    const cards=[];
+    panel.append(back,title,rail,status,apply);
+    for(const look of outfits){
+      const option=button('','atelier-sample',()=>{
+        fitting=look;
+        for(const [entry,card] of cards)card.setAttribute('aria-pressed',String(entry===look));
+        const worn=Object.entries(look.pieces).every(([key,id])=>visibleStyle(key)===id);
+        apply.disabled=worn;apply.textContent=worn?'Tenue portée ✓':'Porter cette tenue';
+        status.textContent=worn?'Je porte déjà cette tenue !':'J’essaie la tenue « '+look.name+' ».';
+        say(look.line,'welcome',false);
+      });
+      const pic=make('canvas',{'aria-hidden':'true'});
+      option.dataset.look=look.id;
+      option.setAttribute('aria-pressed',String(look===fitting));
+      option.append(pic,make('span',{},look.name));rail.append(option);
+      cards.push([look,option]);portrait(pic,look);
+    }
+    const selected=cards.find(([look])=>look===fitting);
+    if(selected)selected[1].click();
+    else status.textContent='Touche une tenue pour l’essayer.';
+    panel.append(button('Composer ma tenue','dress-next',()=>MimiDressing.open('mimi')));
+  }
+  function showThemes(panel){
+    const back=button('‹ Sa chambre','dress-back',()=>MimiDressing.open('room'));
+    const title=make('h3',{class:'dress-object-title',tabindex:'-1'},'Les ambiances');
+    const options=make('div',{class:'atelier-themes',role:'group','aria-label':'Ambiance de la chambre'});
+    const status=make('p',{class:'atelier-status',role:'status'});
+    panel.append(back,title,options,status);
+    for(const theme of MimiRoomThemes.options){
+      const item=button('','atelier-sample',()=>{
+        if(!mimiCanStore())return;
+        prefs.roomTheme=theme.id;
+        const saved=save('roomTheme');
+        for(const b of options.children)b.setAttribute('aria-pressed',String(b===item));
+        say(theme.message,'happy',false);chime([660,784]);
+        status.textContent=theme.label+(saved?'':' · Pour cette visite');
+      });
+      item.dataset.theme=theme.id;
+      item.setAttribute('aria-pressed',String(prefs.roomTheme===theme.id));
+      const art=make('canvas',{width:64,height:48,'aria-hidden':'true'});MimiRoomThemes.preview(art,theme.id);
+      item.append(art,make('span',{},theme.label));options.append(item);
+    }
+  }
+  return {reset,pieces,showOutfits,showThemes};
+})();
