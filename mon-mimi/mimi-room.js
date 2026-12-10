@@ -7,9 +7,8 @@ const MimiRoom = (() => {
   let previousHint = '';
 
   function suggestion(state, garden) {
-    if (state.wantsQuran) return {to:'review', line:'Je veux lire le Coran', action:'Lire ensemble', bubble:true, pose:'gentle'};
-    if (state.hunger >= 55) return {to:'snack', line:'J’ai faim !', action:'Donner un fruit', bubble:true, pose:'gentle'};
-    if (MimiBedtime.wantsRest()) return {to:'sleep', line:'J’ai sommeil…', action:'Coucher Mimi', bubble:true, pose:'sleepy'};
+    const request = MimiCare.needRequest(state);
+    if (request) return request;
     if (garden.flowers && !MimiCare.keptFlower()) {
       const first=garden.blooms.find(plant=>plant.bloomed===garden.firstBloomAt);
       return {to:'gift', line:'Une fleur pour toi !', action:'Prendre la fleur', bubble:true, flower:first.id};

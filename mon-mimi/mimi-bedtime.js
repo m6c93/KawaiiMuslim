@@ -19,11 +19,6 @@ const MimiBedtime = (() => {
     const hour = new Date().getHours();
     return hour >= 19 || hour < 6;
   }
-  function wantsRest() {
-    if (!night() || resting) return false;
-    try { return Date.now() - Number(mimiStorage.getItem('care.last-wake.v1')) >= 4 * 3600000; }
-    catch { return true; }
-  }
   function restingMessage() {
     return night() ? 'Zzz… Je dors bien derrière mon rideau.' : 'Zzz… Je suis bien au chaud sur mon coussin.';
   }
@@ -82,5 +77,5 @@ const MimiBedtime = (() => {
     resting = next;
     if (section === 'home' || section === 'sleep') openSection(section);
   });
-  return {asleep: () => resting, restingMessage, wantsRest, begin, prepare, select, wake, wakeButton, sleepPanel, syncBird};
+  return {asleep: () => resting, restingMessage, begin, prepare, select, wake, wakeButton, sleepPanel, syncBird};
 })();

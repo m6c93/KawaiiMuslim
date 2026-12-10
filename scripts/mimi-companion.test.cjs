@@ -61,3 +61,34 @@ test('picnic memories use completed baskets, including earlier saved photos and 
   assert.equal(createLetter({storage:saved}).sharedFruit('fraise'), true);
   assert.deepEqual(letter.photo(true), first);
 });
+
+test('the home bubble previews both gauges before a first visit without starting the care clock', () => {
+  const saved = storage();
+  let time = new Date(2026, 11, 10, 12).getTime();
+  const care = createMimiCare({storage:saved, now:() => time});
+  const first = care.peekState();
+  assert.equal(first.fullness, 38);
+  assert.equal(first.review, 100);
+  assert.equal(care.needRequest(first).to, 'snack');
+  time += 86400000;
+  assert.deepEqual(care.peekState(), first);
+  assert.equal(saved.getItem('care.appetite.v1'), null);
+  assert.equal(saved.getItem('care.first-visit.v1'), null);
+  assert.deepEqual(care.state(), first);
+});
+
+test('the home and room share care priorities, including bedtime after a recent wake-up', async () => {
+  const saved = storage();
+  let time = new Date(2026, 11, 10, 12).getTime();
+  const care = createMimiCare({storage:saved, now:() => time});
+  care.state();
+  time += 86400000;
+  assert.equal(care.needRequest(care.peekState()).to, 'review');
+  await care.completeReview(1);
+  assert.equal(care.needRequest(care.peekState()).to, 'snack');
+  time += 7 * 3600000;
+  await care.feed('poire', 0);
+  assert.equal(care.needRequest(care.peekState()).to, 'sleep');
+  saved.setItem('care.last-wake.v1', String(time));
+  assert.equal(care.needRequest(care.peekState()), null);
+});

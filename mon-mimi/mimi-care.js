@@ -49,25 +49,29 @@
       } catch { fallback.set(key, value); }
       return true;
     }
-    function appetite(time) {
+    function appetite(time, initialize = true) {
       let meal = read(MEAL_KEY);
+      let newMeal = false;
       if (!meal || !Number.isFinite(meal.at) || !Number.isFinite(meal.hunger) ||
           meal.hunger < 0 || meal.hunger > 100 || !Number.isSafeInteger(meal.turn) || meal.turn < 0) {
         meal = {hunger: 62, at: time, turn: 0};
-        if (read(FIRST_VISIT_KEY) === null) write(FIRST_VISIT_KEY, time);
-        write(MEAL_KEY, meal);
+        newMeal = true;
+        if (initialize) {
+          if (read(FIRST_VISIT_KEY) === null) write(FIRST_VISIT_KEY, time);
+          write(MEAL_KEY, meal);
+        }
       }
       const elapsed = Math.max(0, time - meal.at);
-      return {meal, hunger: Math.min(100, meal.hunger + elapsed / HOUR * 5)};
+      return {meal, newMeal, hunger: Math.min(100, meal.hunger + elapsed / HOUR * 5)};
     }
-    function state() {
+    function snapshot(initialize) {
       const time = now();
-      const {meal, hunger: precise} = appetite(time);
+      const {meal, newMeal, hunger: precise} = appetite(time, initialize);
       const hunger = Math.floor(precise);
       const last = read(REVIEW_KEY);
       const lastReviewedAt = last && Number.isFinite(last.at) && Number.isInteger(last.chapter) && last.chapter >= 1 && last.chapter <= 114 ? last.at : null;
       // Existing readers keep their recorded time. The welcome gauge never records a reading.
-      const baseline = lastReviewedAt ?? read(FIRST_VISIT_KEY);
+      const baseline = lastReviewedAt ?? read(FIRST_VISIT_KEY) ?? (newMeal ? time : null);
       const elapsed = Number.isFinite(baseline) ? Math.max(0, time - baseline) : REVIEW_INTERVAL;
       const review = Math.max(0, Math.round(100 * (1 - elapsed / REVIEW_INTERVAL)));
       const fullness = 100 - hunger;
@@ -81,6 +85,18 @@
         reviewLabel: wantsQuran ? 'Envie de lire' : review === 100 ? 'Jauge pleine' : 'À ton rythme',
         lastReviewedAt, lastSurah: lastReviewedAt === null ? null : last.chapter
       };
+    }
+    const state = () => snapshot(true);
+    const peekState = () => snapshot(false);
+
+    function needRequest(needs) {
+      if (needs.wantsQuran) return {to:'review', line:'Je veux lire le Coran.', action:'Lire ensemble', bubble:true, pose:'gentle'};
+      if (needs.hunger >= 55) return {to:'snack', line:'J’ai faim !', action:'Donner un fruit', bubble:true, pose:'gentle'};
+      const time = now(), hour = new Date(time).getHours();
+      if ((hour >= 19 || hour < 6) && time - (Number(read('care.last-wake.v1')) || 0) >= 4 * HOUR) {
+        return {to:'sleep', line:'J’ai sommeil…', action:'Aller au coussin', bubble:true, pose:'sleepy'};
+      }
+      return null;
     }
     function mutually(key, task) {
       if (locks?.request) return locks.request('mon-mimi-care:' + scope + ':' + key, task);
@@ -121,7 +137,7 @@
         return saved ? saved===id : write(FLOWER_KEY,id);
       });
     }
-    return {state, feed, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
+    return {state, peekState, needRequest, feed, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {createMimiCare};
   if (typeof document === 'undefined') return;

@@ -621,19 +621,25 @@ function drawPanel(){
 function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(notes);drawPanel()}
 
 </script>
-<script src="mimi-bedtime.js?v=besoins1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-reminders.js"></script><script src="mimi-prayer-ui.js?v=rappels1"></script>
-<script src="food-pixels.js"></script><script src="mimi-care.js?v=complice1"></script><script src="mimi-food.js?v=complice1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=complice1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=complice1"></script><script src="mimi-letter.js?v=complice1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=lettre1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js?v=tapis1"></script><script src="mimi-room.js?v=tapis1"></script>
+<script src="mimi-bedtime.js?v=bulle1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-reminders.js"></script><script src="mimi-prayer-ui.js?v=rappels1"></script>
+<script src="food-pixels.js"></script><script src="mimi-care.js?v=bulle1"></script><script src="mimi-food.js?v=complice1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=complice1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=complice1"></script><script src="mimi-letter.js?v=complice1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=lettre1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js?v=tapis1"></script><script src="mimi-room.js?v=bulle1"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
   openSection('pray');
   pose='prayer';drawSprite();
 }
-if(location.hash==='#tapis')openPrayerMat();
-else if(location.hash==='#houppe')MimiDressing.open('mimi','crest');
-else if(location.hash==='#personnaliser')MimiDressing.open('room');
-else openSection('home');
-window.addEventListener('hashchange',()=>{if(location.hash==='#tapis')openPrayerMat()});
+function openRoomLink() {
+  const routes={'#gouter':'snack','#lire':'review','#dodo':'sleep','#jardin':'garden'};
+  if(location.hash==='#tapis')openPrayerMat();
+  else if(location.hash==='#houppe')MimiDressing.open('mimi','crest');
+  else if(location.hash==='#personnaliser')MimiDressing.open('room');
+  else if(location.hash==='#bulles'){
+    openSection('home');MimiRoom.act('play');
+  } else openSection(routes[location.hash] || 'home');
+}
+openRoomLink();
+window.addEventListener('hashchange',openRoomLink);
 MimiPrayerReminders.start();
 document.addEventListener('km-family-access',()=>{
   drawSprite();drawRoom();
