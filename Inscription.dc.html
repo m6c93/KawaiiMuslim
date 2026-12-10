@@ -17,7 +17,7 @@
     const appleRouteParams = new URLSearchParams(location.search);
     const appleOnlyRoute = appleRouteParams.get("paiement") === "apple" || appleRouteParams.get("apple_paid") === "1";
     if (appleRouteParams.get("essai") === "1" && (window.KMApple || window.webkit?.messageHandlers?.kmShell)) {
-      location.replace("Compte.dc.html?paiement=apple#planOptions");
+      location.replace("/Aujourd%27hui.dc.html?guest=1#essai-apple");
     }
     if (appleOnlyRoute && !window.KMApple) document.documentElement.classList.add("km-apple-unavailable");
   </script>
@@ -173,7 +173,7 @@
           if (window.KMApple) {
             await KMAuth.clearPendingPlan();
             const purchaseCompleted = await KMAuth.completeAppleSignup();
-            window.location.assign(purchaseCompleted ? "Profils.dc.html" : "Compte.dc.html?paiement=apple");
+            window.location.assign(purchaseCompleted ? "Profils.dc.html" : "/Aujourd%27hui.dc.html?guest=1#essai-apple");
             return;
           }
           message.className = "form-message success";
