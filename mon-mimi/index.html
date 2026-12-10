@@ -46,6 +46,7 @@ html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0
 <script src="mimi-portrait.js?v=1"></script>
 <script src="mimi-clock.js"></script>
 <script src="mimi-time.js?v=rappels1"></script>
+<script src="mimi-prayer-cue.js?v=1"></script>
 <script>
 'use strict';
 const appContext=new URLSearchParams(location.search);
@@ -383,7 +384,7 @@ function drawTabs(){
   }
   nav.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(section===button.dataset.section)));
 }
-function openSection(key){
+function openSection(key, fromMat=false){
   const previous=section;
   const afterReading=previous==='review' && key==='home' && get('bird').hasAttribute('data-nestle');
   if(section==='home') MimiRoomPrayer.clear();
@@ -393,6 +394,7 @@ function openSection(key){
   if(section==='snack') MimiFood.leave();
   if(section==='home') MimiRoom.leave();
   resetPrayerView();section=key;phase='start';
+  meeting.fromMat=key==='pray' && fromMat;
   MimiBedtime.select(key);MimiBedtime.syncBird();
   switch(key){
     case 'home': MimiRoom.enter();break;
@@ -621,12 +623,12 @@ function drawPanel(){
 function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(notes);drawPanel()}
 
 </script>
-<script src="mimi-bedtime.js?v=bulle1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-reminders.js"></script><script src="mimi-prayer-ui.js?v=rappels1"></script>
+<script src="mimi-bedtime.js?v=bulle1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-reminders.js"></script><script src="mimi-prayer-ui.js?v=priere2"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=bulle1"></script><script src="mimi-food.js?v=complice1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=complice1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=complice1"></script><script src="mimi-letter.js?v=complice1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=lettre1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js?v=tapis1"></script><script src="mimi-room.js?v=bulle1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=complice1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-garden-room.js?v=complice1"></script><script src="mimi-letter.js?v=complice1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=lettre1"></script><script src="mimi-names.js"></script><script src="mimi-dressing.js?v=sakura1"></script><script src="mimi-workshop.js?v=besoins1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-room.js?v=priere2"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
-  openSection('pray');
+  openSection('pray',true);
   pose='prayer';drawSprite();
 }
 function openRoomLink() {

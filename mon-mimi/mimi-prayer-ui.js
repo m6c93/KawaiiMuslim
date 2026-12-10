@@ -9,9 +9,10 @@ function previousMimiPlace() {
 const meeting = {
   place: previousMimiPlace() || MimiTime.defaultPlace(), schedule: null, request: 0, visit: 0,
   choosing: false, pending: false, error: false, viewId: '', message: '',
-  reminder: null, reminderSlot: ''
+  fromMat: false, startTimer: null, reminder: null, reminderSlot: ''
 };
 function resetPrayerView() {
+  clearTimeout(meeting.startTimer);
   meeting.visit++;
   meeting.choosing = !meeting.place;
   meeting.message = '';
@@ -181,11 +182,25 @@ function prayerPanel(panel,box) {
     if(!meeting.pending) box.append(choose('Actualiser',()=>refreshPrayerTimetable(true)));
     return;
   }
+  const now=MimiClock.estimate();
+  const cue=meeting.fromMat && MimiPrayerCue.at(now,state.active,state.next);
+  if(cue && cue.phase==='soon' && phase==='start'){
+    const next=cue.slot, id='soon:'+next.date+':'+next.key;
+    if(meeting.viewId!==id){
+      meeting.viewId=id;
+      say(cue.line,'prayer',false);
+    }
+    box.append(make('p',{class:'prayer-explain'},next.name+' à '+next.startLabel+' · On prépare le tapis ensemble ?'));
+    if(state.active) box.append(choose('Voir le créneau de '+state.active.name,()=>openSection('pray')));
+    clearTimeout(meeting.startTimer);
+    meeting.startTimer=setTimeout(updateMimiPrayerUI,Math.ceil(next.startsAt-now));
+    return;
+  }
   const slot=state.active, viewId=slot?.id||'gap';
   if(meeting.viewId!==viewId) {
     if(meeting.viewId) {phase='start';meeting.message='';}
     meeting.viewId=viewId;
-    if(slot && !mimiProgress.has(slot)) say('Ton tapis est prêt pour '+slot.name+'. Tu as pu faire ta prière ?','prayer',false);
+    if(slot && !mimiProgress.has(slot)) say(cue && cue.phase==='now' ? cue.line : 'Ton tapis est prêt pour '+slot.name+'. Tu as pu faire ta prière ?','prayer',false);
     else if(!slot) say('On se retrouve à la prochaine prière.','welcome',false);
   }
   if(meeting.message) box.append(make('p',{class:'prayer-message',role:'status'},meeting.message));

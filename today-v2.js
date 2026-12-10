@@ -43,6 +43,7 @@
   var prayerMore = document.getElementById("prayerMore");
   var prayerSpoken = document.getElementById("prayerSpoken");
   var prayerDay = null;
+  var paintMimiSpeech;
   var prayerTomorrow = null;
   var prayerMethod = document.getElementById("prayerMethod");
   var prayerMessage = "";
@@ -315,6 +316,7 @@
   function resetPrayer(message, label) {
     currentPrayer = null;
     prayerDay = null;
+    if (paintMimiSpeech) paintMimiSpeech();
     if (prayerTomorrow && prayerTomorrow.controller) prayerTomorrow.controller.abort();
     prayerTomorrow = null;
     stopPrayerVoice();
@@ -519,6 +521,10 @@
     prayerDone.hidden = true;
     prayerReward.textContent = "Prière notée";
     prayerCard.classList.add("is-completed");
+    if (prayerDay && prayerDay.cue && prayerDay.cue.phase === "now") {
+      prayerDay.cue = null;
+      if (paintMimiSpeech) paintMimiSpeech();
+    }
   }
 
   function renderPrayerSource(data) {
@@ -582,6 +588,18 @@
     schedulePrayerRefresh();
   }
 
+  function homePrayerCue(clock, active, next, place) {
+    var now = clock.minutes * 60000;
+    var current = active && prayerPreference(prayerCompletionKey({date:clock.date, key:active.key})) !== "1"
+      ? {name:active.name, startsAt:active.minutes * 60000} : null;
+    var upcoming = next && {name:next.name, startsAt:next.minutes * 60000};
+    if (!upcoming && prayerTomorrow && prayerTomorrow.place === place) {
+      var fajr = cleanPrayerTime(prayerTomorrow.time);
+      if (fajr) upcoming = {name:prayerNames.Fajr, startsAt:(1440 + fajr.minutes) * 60000};
+    }
+    return MimiPrayerCue.at(now, current, upcoming, place.kind === "reference" ? place.label : "");
+  }
+
   function renderPrayer(data, place) {
     clearTimeout(prayerRefreshTimer);
     var zone = data.meta && data.meta.timezone ? data.meta.timezone : Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -590,15 +608,18 @@
       var time = cleanPrayerTime(data.timings && data.timings[key]);
       return time && { key: key, name: prayerNames[key], label: time.label, minutes: time.minutes };
     }).filter(Boolean);
-    var started = schedule.filter(function (item) { return item.minutes <= clock.minutes; });
-    var next = schedule.find(function (item) { return item.minutes > clock.minutes; });
+    // Keep the five columns in prayer order while locating the nearest displayed clock time.
+    var byTime = schedule.slice().sort(function (left, right) { return left.minutes - right.minutes; });
+    var started = byTime.filter(function (item) { return item.minutes <= clock.minutes; });
+    var next = byTime.find(function (item) { return item.minutes > clock.minutes; });
     var active = started[started.length - 1] || null;
     currentPrayer = active ? { key: active.key, name: active.name, date: clock.date } : null;
 
     if (place.calculated && data.meta && data.meta.source && data.meta.source.id === "gmp-calendar") delete place.calculated;
     prayerMethod.hidden = !place.calculated;
     if (place.calculated) prayerMethod.textContent = "Revenir au calendrier de la mosquée";
-    prayerDay = { data: data, place: place, date: clock.date };
+    prayerDay = { data: data, place: place, date: clock.date, cue: homePrayerCue(clock, active, next, place) };
+    if (paintMimiSpeech) paintMimiSpeech();
     setPrayerCityLabel(place);
     showPrayerDate(zone);
     renderPrayerSchedule(schedule, active, next);
@@ -628,10 +649,10 @@
     if (!prayerVisible() || prayerEditing || !prayerLocation) return;
     prayerRefreshTimer = setTimeout(function () {
       if (!prayerVisible() || prayerEditing) return;
+      var cached = prayerDay && prayerDay.place === prayerLocation && timeParts(prayerLocation.timeZone).date === prayerDay.date;
+      if (cached) renderPrayer(prayerDay.data, prayerLocation);
       if (prayerAutomatic && Date.now() - prayerLastLocated >= 300000) locatePrayer(true);
-      else if (prayerDay && prayerDay.place === prayerLocation && timeParts(prayerLocation.timeZone).date === prayerDay.date) {
-        renderPrayer(prayerDay.data, prayerLocation);
-      } else loadPrayerTimes(prayerLocation);
+      else if (!cached) loadPrayerTimes(prayerLocation);
     }, 60000 - Date.now() % 60000);
   }
 
@@ -903,7 +924,13 @@
   function resumePrayer() {
     if (!prayerInitialized || !prayerVisible() || prayerPending || prayerEditing) return;
     if (!prayerStarted) { startPrayer(); return; }
-    if (Date.now() - prayerLastRequest < 60000) { schedulePrayerRefresh(); return; }
+    if (prayerDay && prayerDay.place === prayerLocation && timeParts(prayerLocation.timeZone).date === prayerDay.date) {
+      renderPrayer(prayerDay.data, prayerLocation);
+      if (Date.now() - prayerLastRequest < 60000) return;
+    } else if (!prayerDay && Date.now() - prayerLastRequest < 60000) {
+      schedulePrayerRefresh();
+      return;
+    }
     if (prayerAutomatic) locatePrayer(true);
     else if (prayerLocation) loadPrayerTimes(prayerLocation);
   }
@@ -914,6 +941,9 @@
     if (prayerVisible()) startPrayer();
   }
 
+  window.addEventListener("storage", function (event) {
+    if (currentPrayer && event.key === prayerCompletionKey(currentPrayer) && prayerVisible()) resumePrayer();
+  });
   window.addEventListener("pageshow", resumePrayer);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) clearTimeout(prayerRefreshTimer);
@@ -1182,10 +1212,18 @@
     var requestLink = document.getElementById("mimiRequestLink");
     var meters = document.getElementById("mimiHomeNeeds");
     var revision = 0;
-    function speak(line, hash, action) {
+    var careSpeech = {line:welcome, hash:"", action:"Ouvrir la chambre"};
+    paintMimiSpeech = function () {
+      var cue = profile.isCurrent() && prayerDay && prayerDay.cue;
+      var line = cue ? cue.line : careSpeech.line;
       if (message.textContent !== line) message.textContent = line;
-      requestLink.hash = hash;
+      requestLink.hash = cue ? "#tapis" : careSpeech.hash;
+      var action = cue ? "Ouvrir le tapis de prière" : careSpeech.action;
       requestLink.setAttribute("aria-label", line + " " + action);
+    };
+    function speak(line, hash, action) {
+      careSpeech = {line:line, hash:hash, action:action};
+      paintMimiSpeech();
     }
     function greet() {
       speak(welcome, "", "Ouvrir la chambre");

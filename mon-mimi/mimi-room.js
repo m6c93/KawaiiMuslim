@@ -28,6 +28,7 @@ const MimiRoom = (() => {
       get('mimi-room-action').focus({preventScroll:true});
       return;
     }
+    if (destination === 'pray') { openPrayerMat(); return; }
     if (destination === 'gift') {receiveFlower();return;}
     if (destination === 'wake') { MimiBedtime.wake(); return; }
     if (destination === 'play') { startPlay(); return; }
@@ -101,8 +102,8 @@ const MimiRoom = (() => {
     }
     showSuggestion(suggestion(MimiCare.state(), MimiGarden.summary()), returningAfterBreak());
   }
-  function callToPrayer(name) {
-    showSuggestion({to:'pray',line:'C’est l’heure de prier',action:'Ouvrir la prière de '+name,bubble:true,pose:'gentle'});
+  function callToPrayer(cue) {
+    showSuggestion({to:'pray',line:cue.line,action:'Ouvrir le tapis de prière',bubble:true,pose:'gentle'});
   }
   function applyMeter(button,percent,status,low) {
     if (!button) return;
