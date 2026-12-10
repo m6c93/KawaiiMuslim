@@ -201,6 +201,9 @@ body[data-km-section="apps"] .card-body .meta { display: none; }
   font: 800 clamp(22px, 3vw, 30px)/1.15 Nunito, system-ui, sans-serif;
   letter-spacing: -.025em;
 }
+body.km-has-guest-actions :is(.arabic-corner, .arabic-choice) {
+  scroll-margin-top: calc(var(--km-guest-bar-height, 60px) + env(safe-area-inset-top, 0px) + 10px);
+}
 .arabic-choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
