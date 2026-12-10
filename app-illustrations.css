@@ -185,3 +185,62 @@ body[data-km-section="apps"] .card-body .meta { display: none; }
   body[data-km-section="apps"] .apps .app-card { padding: 6px; }
   body[data-km-section="apps"] .apps .visual { --icon-size: 60px; }
 }
+
+/* One entry per activity, with the most relevant choice first. */
+.arabic-corner {
+  grid-column: 1 / -1;
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid #e8cfd8;
+  border-radius: 24px;
+  background: #fff7f2;
+  color: #573d4d;
+  scroll-margin-top: 12px;
+}
+.arabic-corner h2 {
+  margin: 0 0 12px;
+  font: 800 clamp(22px, 3vw, 30px)/1.15 Nunito, system-ui, sans-serif;
+  letter-spacing: -.025em;
+}
+.arabic-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.arabic-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e8dad3;
+  border-radius: 15px;
+  background: #fffdf9;
+  color: inherit;
+}
+.arabic-choice:focus-visible { outline: 3px solid #845373; outline-offset: 2px; }
+.arabic-choice:hover { border-color: #b98c9d; }
+.arabic-choice img { width: clamp(48px, 5vw, 68px); height: auto; aspect-ratio: 1; object-fit: contain; }
+.arabic-choice .choice-copy { display: grid; justify-items: start; gap: 3px; }
+.arabic-choice strong { font: 800 clamp(17px, 2vw, 21px)/1.18 Nunito, system-ui, sans-serif; }
+.arabic-choice .choice-copy > span { font-size: 14px; line-height: 1.35; color: #65575d; }
+.arabic-choice .choice-cue { font: 800 12px/1.3 Nunito, system-ui, sans-serif; color: #86395d; }
+.arabic-choice .choice-cue[hidden] { display: none; }
+.arabic-choice .badge, .arabic-choice .choice-info {
+  position: static;
+  padding: 0;
+  background: none;
+  color: #68565c;
+  box-shadow: none;
+  font: 700 12px/1.3 Nunito, system-ui, sans-serif;
+}
+.arabic-choice .choice-arrow { color: #865569; font-size: 19px; }
+.arabic-choice[data-featured="true"] { background: #f9e6ed; border-color: #d7abba; }
+html[data-km-gender="boy"] .arabic-corner { background: #f2f7f0; border-color: #c8dcca; color: #35574e; }
+html[data-km-gender="boy"] .arabic-choice[data-featured="true"] { background: #e3f0e9; border-color: #9dc2ad; }
+html[data-km-gender="boy"] .arabic-choice .choice-cue { color: #336553; }
+@media (max-width: 580px) {
+  .arabic-choices { grid-template-columns: 1fr; gap: 6px; }
+  .arabic-corner { padding: 12px; border-radius: 18px; }
+  .arabic-choice { gap: 9px; padding: 8px 10px; }
+  .arabic-choice .choice-copy { gap: 2px; }
+}

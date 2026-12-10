@@ -9,3 +9,36 @@ body[data-aya-view=home] #screen{max-width:820px;width:calc(100% - 20px);padding
   /* The installed app overlays its own back control at the upper left. */
   .native-app .top { margin-top: 56px; }
 }
+
+.house-welcome #start-song { margin: 12px auto 4px; }
+.word-recap, .song-words {
+  display: grid;
+  width: min(100%, 30rem);
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.word-recap .listen, .song-words li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff8f4;
+}
+.word-recap i {
+  width: 20px;
+  height: 20px;
+  background: var(--swatch);
+  border: 1px solid #735b66;
+  border-radius: 50%;
+}
+.word-recap [lang=ar], .song-words [lang=ar] {
+  font: 700 1.65rem/1.5 "Noto Naskh Arabic", serif;
+}
+.song-words li > span { font-size: 1.5rem; }
+.word-recap ~ [role=status]:empty { display: none; }

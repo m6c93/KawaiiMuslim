@@ -5,3 +5,37 @@
 @media(orientation:landscape) and (max-height:500px){body[data-mode="lesson"] .course-lesson{grid-template-rows:44px 5px 1fr 56px;gap:7px 18px}.course-lesson .mission-stage{grid-column:1;grid-row:3;align-self:start;justify-content:center}.course-lesson .mission-stage span{display:none}body[data-mode="lesson"] .course-lesson>h1{padding-top:18px;font-size:23px}.course-lesson .lesson-example{font-size:34px}.course-lesson .teach-text{font-size:11px!important;line-height:1.3!important}.course-lesson .task-content{gap:4px!important}.course-lesson .raft-scene{min-height:100px;flex-basis:110px}.course-lesson .raft-caption{display:none}.course-lesson .letter-raft{top:24%}.course-lesson .choice-tile{font-size:27px;min-height:44px}.course-lesson .latin-choices{gap:4px}.course-lesson .latin-choices .choice-tile{font-size:12px;min-height:36px}.course-lesson .sentence-example{font-size:27px}.course-lesson .reading-parts{display:none}.course-lesson .quiet-link{min-height:28px;font-size:10px;padding:4px 8px}.course-lesson .adult-reading{display:none}.course-lesson .phon-help small{display:none}.course-lesson .oral-controls button{min-height:36px;font-size:10px}.course-lesson .forms-row b{font-size:27px}.course-lesson .forms-row small{font-size:9px}.course-lesson .forms-row>strong{margin-bottom:3px}.course-finish .finish-mimi{display:none}.course-finish .panel p{margin:5px 0 0!important}.course-finish .panel{padding:10px!important}}
 .full-syllabary{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full-syllabary>div{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#f5eaff;border-radius:14px}.full-syllabary strong{font-size:12px;min-width:55px}.full-syllabary span{flex:1;font-size:32px;text-align:center;line-height:1.5;color:#73459b}
 @media(max-width:650px){.full-syllabary{grid-template-columns:1fr}.full-syllabary span{font-size:31px}}
+
+.course-start .starting-letter {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.26em;
+  padding: 0 .14em .11em;
+  border-radius: .26em;
+  color: #55307e;
+  background: #fff3da;
+  font-size: 1.22em;
+  line-height: 1.35;
+  vertical-align: middle;
+  text-shadow: none;
+}
+.course-start .voyage-copy small { color: #fff1ca; font-weight: 800; }
+.course-start .voyage-copy h1 { margin-top: 0; overflow-wrap: anywhere; }
+.course-start .voyage-copy p { margin-bottom: .35rem; }
+.letter-detail { text-align: center; }
+.letter-detail .workshop-glyph { font-size: 6rem; color: #653493; line-height: 1.5; }
+.letter-detail .primary { width: 100%; }
+.syllabary-details summary { padding: .5rem 0; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
+@media (max-width: 650px) {
+  .course-start .voyage-copy h1 { max-width: calc(100% - 80px); }
+  .course-start .voyage-copy .entry-pill { margin-bottom: .55rem; }
+}
+
+.course-back {
+  min-height: 44px;
+  padding: .5rem .85rem;
+  border: 1px solid #d5c6e4;
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 800;
+}

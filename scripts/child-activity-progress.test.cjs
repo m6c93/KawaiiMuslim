@@ -51,3 +51,20 @@ test('a saved alphabet link resumes the standalone activity under its current na
   assert.equal(page.recent().title, 'J’apprends les lettres arabes');
   assert.equal(page.recent().href, '/books/colorie-ecris-apprends.html');
 });
+
+test('the Arabic catalogue keeps the last Arabic activity after other visits, scoped to its learner', () => {
+  const db = store();
+  const first = openPage(db, {type:'child', id:'amal'});
+  first.remember('/applications/aya-chansons/?lecon=jours');
+  first.remember('/applications/salah/');
+  assert.equal(first.recentArabic().href, '/applications/aya-chansons/?lecon=jours');
+  assert.equal(first.recent().href, '/applications/salah/');
+  const other = openPage(db, {type:'child', id:'nour'});
+  assert.equal(other.recentArabic(), null);
+  assert.equal(first.recentArabic(), null);
+  other.storage.setItem('recent', JSON.stringify({href:'/books/colorie-ecris-apprends.html',time:4}));
+  assert.equal(other.recentArabic().href, '/books/colorie-ecris-apprends.html');
+  const guest = openPage(db, {type:'child', id:'nour'}, '?guest=1');
+  guest.remember('/applications/mimi/?from=apps&mode=letters');
+  assert.equal(guest.recentArabic().href, '/applications/mimi/?mode=letters&guest=1');
+});

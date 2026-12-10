@@ -43,7 +43,12 @@
     const book = u.pathname.match(/^\/books\/([\w-]+?)(?:\.html)?$/i);
     const query = new URLSearchParams();
     let name, dest;
-    if (app && Object.hasOwn(appNames, app[1])) { name = appNames[app[1]]; dest = '/applications/' + app[1] + '/'; if (app[1] === 'aya-chansons' && ['colors','alphabet','corps','ecole','jours'].includes(u.searchParams.get('lecon'))) query.set('lecon',u.searchParams.get('lecon')); }
+    if (app && Object.hasOwn(appNames, app[1])) {
+      name = appNames[app[1]];
+      dest = '/applications/' + app[1] + '/';
+      if (app[1] === 'aya-chansons' && ['colors','alphabet','corps','ecole','jours'].includes(u.searchParams.get('lecon'))) query.set('lecon',u.searchParams.get('lecon'));
+      if (app[1] === 'mimi' && u.searchParams.get('mode') === 'letters') query.set('mode','letters');
+    }
     else if (book) {
       name = book[1] === 'colorie-ecris-apprends' ? 'J’apprends les lettres arabes' : title || book[1].replaceAll('-',' ');
       dest = '/books/' + book[1] + '.html';
@@ -58,15 +63,30 @@
     const hash = (['#galerie','#weeklyDua'].includes(u.hash) || (dest==='/Safe%20Place.dc.html' && /^#dua-[a-z-]+$/.test(u.hash))) ? u.hash : '';
     return {href:dest + (query.size?'?'+query:'') + hash,title:String(name).trim().slice(0,160)};
   }
+  const arabicPaths = new Set(['/applications/mimi/', '/applications/lis-arabe/', '/applications/aya-chansons/', '/books/colorie-ecris-apprends.html']);
+  function isArabic(activity) {
+    return activity && arabicPaths.has(new URL(activity.href, location.href).pathname);
+  }
   function remember(href, title) {
     const activity = activityFor(href, title);
     if (!activity) return;
-    try { storage.setItem('recent',JSON.stringify({...activity,time:Date.now()})); } catch {}
+    try {
+      const record = JSON.stringify({...activity,time:Date.now()});
+      storage.setItem('recent', record);
+      if (isArabic(activity)) storage.setItem('recent-arabic', record);
+    } catch {}
   }
-  function recent() {
-    try { const item=JSON.parse(storage.getItem('recent'));const activity=item && activityFor(item.href,item.title);return activity && Number.isFinite(item.time) ? {...activity,time:item.time} : null; } catch { return null; }
+  function readRecent(key) {
+    try { const item=JSON.parse(storage.getItem(key));const activity=item && activityFor(item.href,item.title);return activity && Number.isFinite(item.time) ? {...activity,time:item.time} : null; } catch { return null; }
   }
-  window.KMActivityProgress = {storage, remember, recent, activityFor,scope,isCurrent};
+  function recent() { return readRecent('recent'); }
+  function recentArabic() {
+    const last = recent();
+    if (isArabic(last)) return last;
+    const saved = readRecent('recent-arabic');
+    return isArabic(saved) ? saved : null;
+  }
+  window.KMActivityProgress = {storage, remember, recent, recentArabic, activityFor,scope,isCurrent};
   function refreshOwner() { if (scope !== profileScope()) location.reload(); }
   addEventListener('storage',e=>{if (e.key===null || e.key===activeKey || e.key==='km-guest-mode') refreshOwner();});
   addEventListener('pageshow',refreshOwner);
@@ -81,3 +101,4 @@
     remember(link.href,title);
   });
 })();
+

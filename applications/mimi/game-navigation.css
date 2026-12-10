@@ -64,3 +64,39 @@ html.km-mimi-native #kmGameExit { display: none !important }
   .km-mimi-layout .mode-picker button { min-height: 44px; padding: 0 14px }
   .km-mimi-layout .mode-picker span { display: none }
 }
+
+.flight-letter-guide {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 5px 8px;
+  border: 2px solid #6c4761;
+  border-radius: 17px;
+  color: #493543;
+  background: #fffaf1;
+  font: 800 15px/1.1 system-ui,sans-serif;
+  pointer-events: none;
+}
+.flight-letter-guide[hidden] { display: none }
+.flight-glyph { color: #65425f; font: bold 34px/1.15 system-ui,sans-serif; min-width: 34px; text-align: center }
+.flight-copy { display: grid; gap: 3px }
+.flight-copy small { font-size: 11px }
+.flight-listen { min-height: 44px; padding: 0 10px; border-radius: 12px; color: #60375b; background: #f7deeb; font: inherit; cursor: pointer; pointer-events: auto }
+.flight-listen:focus-visible { outline: 3px solid #27675d; outline-offset: 1px }
+.flight-audio-status:empty { display: none }
+.flight-audio-status { font-size: 11px; max-width: 68px }
+.flight-letter-guide[data-phase=running] { top: 13%; padding: 2px 8px; border-width: 1px; border-radius: 12px }
+.flight-letter-guide[data-phase=running] .flight-glyph { font-size: 20px; min-width: auto; white-space: pre }
+.flight-letter-guide[data-phase=running] :is(.flight-listen, .flight-copy strong) { display: none }
+.km-mimi-layout .flight-letter-guide { top: calc(var(--game-top) + 52px) }
+.km-mimi-layout .flight-letter-guide[data-phase=running] { top: var(--game-top) }
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 600px) {
+  .km-mimi-layout .flight-letter-guide:not([data-phase=running]) { left: var(--game-left); top: 34%; transform: none; flex-wrap: wrap; width: min(21vw,155px) }
+}

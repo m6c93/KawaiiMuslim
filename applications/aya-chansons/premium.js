@@ -101,32 +101,50 @@
       if(!pending())return;
       access='allowed';snap();
       objectUrl=URL.createObjectURL(video);
-      window.AyaFlow.video(panel,key,topics[key].lesson,objectUrl,'media/'+key+'-poster.webp',()=>{release();quiz(key,0);},destination!=='song-only');
+      window.AyaFlow.video(panel,key,topics[key].lesson,objectUrl,'media/'+key+'-poster.webp',()=>{release();previewWords(key);});
     } catch {if(pending())showUnavailable(key,destination);}
     finally {clearTimeout(timer);}
   }
-  function quiz(key,index){
+  function wordCard(key,index){
+    const [arabic,reading,choices,answer]=topics[key].questions[index];
+    const choice=choices[answer];
+    const french=key==='alphabet'?reading:Array.isArray(choice)?choice[1]:choice;
+    const clue=key==='alphabet'?`Commence par <b lang="ar">${choice}</b>`:reading;
+    return `<li>${Array.isArray(choice)?`<span aria-hidden="true">${choice[0]}</span>`:''}<strong lang="ar" dir="rtl">${arabic}</strong><b>${french}</b><small>${clue}</small></li>`;
+  }
+  function previewWords(key){
+    if(dialog.hidden||current!==key||access!=='allowed')return;
+    const items=topics[key].questions;
+    panel.innerHTML=`<section class="premium-intro"><h3 tabindex="-1">Les mots de ma chanson</h3><ul class="song-words">${items.map((_,i)=>wordCard(key,i)).join('')}</ul><button class="primary" type="button" id="start-game">À moi de les retrouver →</button></section>`;
+    panel.querySelector('h3').focus({preventScroll:true});
+    panel.querySelector('#start-game').onclick=()=>quiz(key,0);
+  }
+  function quiz(key,step,round={items:topics[key].questions.map((_,i)=>i),missed:new Set()}){
     if(dialog.hidden||current!==key||access!=='allowed')return;
     window.AyaQuestionAudio.stop();
     window.AyaFlow.mode('game');
     const t=topics[key];
-    if(index>=t.questions.length){
+    if(step>=round.items.length){
       if(!awarded.includes(key)){awarded.push(key);try{window.KMActivityProgress.storage.setItem('kmw-aya-premium-stamps',JSON.stringify(awarded));}catch{}}
-      panel.innerHTML=`<div class="premium-intro"><span class="premium-reward" aria-hidden="true">${t.icon}</span><h3>Bravo !</h3><p>Tu as terminé la leçon.</p><button type="button" class="primary" id="premium-finish">Chanson suivante →</button><button type="button" class="text-back" id="premium-home">Accueil</button></div>`;
-      panel.querySelector('#premium-finish').onclick=()=>window.AyaFlow.next(key);panel.querySelector('#premium-home').onclick=()=>window.AyaFlow.home();snap();return;
+      const again=[...round.missed];
+      panel.innerHTML=`<div class="premium-intro"><span class="premium-reward" aria-hidden="true">${t.icon}</span><h3 tabindex="-1">Bravo !</h3><p>${again.length?'Tu peux réessayer les mots qui t’ont fait hésiter.':'Tu as retrouvé les mots du jeu.'}</p><button type="button" class="primary" id="premium-finish">${again.length?'Rejouer les mots à revoir':'Chanson suivante'} →</button><button type="button" class="text-back" id="premium-home">Retour à la maison</button></div>`;
+      panel.querySelector('h3').focus({preventScroll:true});
+      panel.querySelector('#premium-finish').onclick=()=>again.length?quiz(key,0,{items:again,missed:new Set()}):window.AyaFlow.next(key);
+      panel.querySelector('#premium-home').onclick=()=>window.AyaFlow.home();snap();return;
     }
+    const index=round.items[step];
     const [arabic,reading,choices,answer]=t.questions[index];
     const order=choices.map((_,i)=>i);
     for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-    panel.innerHTML=`<section class="premium-question"><small>Étape ${index+1} sur ${t.questions.length}</small><h3>${t.prompt}</h3><div class="word" lang="ar" dir="rtl">${arabic}</div><div>${reading}</div><button type="button" class="quiet" data-question-audio>🔊 Écouter la question</button><div class="premium-cards">${order.map(i=>`<button type="button" class="premium-choice" data-choice="${i}">${Array.isArray(choices[i])?`<span aria-hidden="true">${choices[i][0]}</span>${choices[i][1]}`:key==='alphabet'?`<span lang="ar">${choices[i]}</span>`:choices[i]}</button>`).join('')}</div><p role="status"></p><button type="button" class="primary" id="premium-next" hidden>${index+1===t.questions.length?'Terminer':'Continuer'} →</button></section>`;
+    panel.innerHTML=`<section class="premium-question"><small>Question ${step+1} sur ${round.items.length}</small><h3>${t.prompt}</h3><div class="word" lang="ar" dir="rtl">${arabic}</div><div>${reading}</div><button type="button" class="quiet" data-question-audio>🔊 Écouter la question</button><div class="premium-cards">${order.map(i=>`<button type="button" class="premium-choice" data-choice="${i}">${Array.isArray(choices[i])?`<span aria-hidden="true">${choices[i][0]}</span>${choices[i][1]}`:key==='alphabet'?`<span lang="ar">${choices[i]}</span>`:choices[i]}</button>`).join('')}</div><p role="status"></p><button type="button" class="primary" id="premium-next" hidden>${step+1===round.items.length?'Terminer':'Continuer'} →</button></section>`;
     const choicesButtons=[...panel.querySelectorAll('[data-choice]')], feedback=panel.querySelector('[role=status]'), next=panel.querySelector('#premium-next');
     window.AyaQuestionAudio.attach(panel,key+'-'+index);
     let tries=0;
     choicesButtons.forEach(b=>b.onclick=()=>{
-      if(Number(b.dataset.choice)!==answer){b.classList.add('wrong');feedback.textContent=++tries>=2?'Essaie la réponse entourée.':'Essaie encore.';if(tries>=2)choicesButtons.find(c=>Number(c.dataset.choice)===answer).classList.add('good');return;}
+      if(Number(b.dataset.choice)!==answer){round.missed.add(index);b.classList.add('wrong');feedback.textContent=++tries>=2?'Essaie la réponse entourée.':'Essaie encore.';if(tries>=2)choicesButtons.find(c=>Number(c.dataset.choice)===answer).classList.add('good');return;}
       choicesButtons.forEach(c=>c.disabled=true);b.classList.add('good');feedback.textContent='Bien trouvé !';next.hidden=false;next.focus();
     });
-    next.onclick=()=>quiz(key,index+1);
+    next.onclick=()=>quiz(key,step+1,round);
   }
   window.AyaPremium={open,topics,client,stickers:()=>Object.entries(topics).map(([id,topic])=>({
     name:topic.name,stamp:topic.icon,earned:awarded.includes(id)
