@@ -320,7 +320,11 @@
     stopPrayerVoice();
     prayerMessage = "";
     prayerMethod.hidden = true;
-    prayerMimi.hidden = true;
+    // Keep the companion on the board when the timetable is loading or only a poster is available.
+    prayerNoteRow.prepend(prayerMimi);
+    prayerMimi.disabled = true;
+    prayerMimi.setAttribute("aria-label", "Mimi");
+    prayerMimi.removeAttribute("title");
     prayerMore.hidden = true;
     prayerHint.textContent = message;
     prayerDone.hidden = true;
@@ -390,8 +394,8 @@
       slot.children[2].textContent = item.label;
       if (slot.dataset.state === "next" && prayerMimi.parentNode !== slot) slot.appendChild(prayerMimi);
     });
-    if (!next && prayerMimi.parentNode !== prayerNoteRow) prayerNoteRow.appendChild(prayerMimi);
-    prayerMimi.hidden = false;
+    if (!next && prayerMimi.parentNode !== prayerNoteRow) prayerNoteRow.prepend(prayerMimi);
+    prayerMimi.disabled = false;
     prayerSchedule.hidden = false;
   }
 
@@ -1083,7 +1087,9 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        script.src = "/mon-mimi/" + name + ".js" + (name === "mimi-care" ? "?v=coran1" : "");
+        var versions = {"mimi-care":"?v=coran1","mimi-finishes":"?v=outfit1","mimi-portrait":"?v=1"};
+        script.src = name === "km-family-access" ? "/km-family-access.js?v=fatiha1" :
+          "/mon-mimi/" + name + ".js" + (versions[name] || "");
         script.async = false; // Preserve dependency order while fetching in parallel.
         script.onload = resolve;
         script.onerror = function () { script.remove(); reject(new Error("mimi_unavailable")); };
@@ -1092,6 +1098,73 @@
       mimiRewardScripts.set(name, pending.catch(function (error) { mimiRewardScripts.delete(name); throw error; }));
     }
     return mimiRewardScripts.get(name);
+  }
+
+  function initMimiPortraits() {
+    var profile = window.KMActivityProgress;
+    if (!profile || !profile.scope) return;
+    var images = Array.from(document.querySelectorAll("img[data-mimi-portrait]"));
+    var defaults = images.map(function (img) { return img.getAttribute("src"); });
+    var prefix = "kmw.monmimi.profile:" + profile.scope + ":";
+    var dressingKey = prefix + "kmw.monmimi.dressing.v1";
+    var revision = 0, lastOutfit = "";
+
+    function reset() {
+      images.forEach(function (img, index) {
+        if (img.getAttribute("src") !== defaults[index]) img.src = defaults[index];
+      });
+      lastOutfit = "";
+    }
+    async function refresh() {
+      var ticket = ++revision;
+      function current() { return ticket === revision && profile.isCurrent(); }
+      try {
+        var raw = profile.isCurrent() && localStorage.getItem(dressingKey);
+        if (!raw) { reset(); return; }
+        var saved = JSON.parse(raw) || {};
+        var sakura = (Array.isArray(saved.sakura) ? saved.sakura : []).filter(function (part) {
+          return part === "scarf" || part === "crest";
+        });
+        await Promise.all([
+          loadMimiRewardScript("mimi-progress").then(function () { return loadMimiRewardScript("mimi-state"); }),
+          loadMimiRewardScript("mimi-finishes"), loadMimiRewardScript("mimi-portrait"),
+          sakura.length && loadMimiRewardScript("km-family-access").then(function () { return KMFamilyAccess.refresh(); })
+        ]);
+        if (!current()) return;
+        var style = MimiFinishes.resolveDressing(saved, getOnTimePrayerCount());
+        if (sakura.length && KMFamilyAccess.allowed()) {
+          sakura.forEach(function (part) { style[part] = MimiFinishes.sakuraId; });
+        }
+        var birdKeys = ["scarf","crest","plumage","satchel","ribbons","accessory"];
+        var signature = JSON.stringify(birdKeys.map(function (key) { return style[key]; }));
+        if (signature === lastOutfit) return;
+        if (birdKeys.every(function (key) { return style[key] === MimiFinishes.groups[key].items[0][0]; })) {
+          reset(); lastOutfit = signature; return;
+        }
+        var portraits = await Promise.all(images.map(async function (img) {
+          var canvas = document.createElement("canvas");
+          await MimiPortrait.paint(canvas, img.dataset.mimiPortrait, style, current);
+          if (!current()) return;
+          var thumb = document.createElement("canvas");
+          thumb.width = thumb.height = 160;
+          thumb.getContext("2d").drawImage(canvas, 0, 0, 160, 160);
+          return thumb.toDataURL("image/png");
+        }));
+        if (!current()) return;
+        images.forEach(function (img, i) { img.src = portraits[i]; });
+        lastOutfit = signature;
+      } catch (_) { if (current()) reset(); }
+    }
+    window.addEventListener("storage", function (event) {
+      if (!event.key || event.key === dressingKey || event.key === "km-active-profile-v2" ||
+          event.key.startsWith(prefix + "kmw.monmimi.prayer.v2.")) refresh();
+    });
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("km-profile-selected", refresh);
+    document.addEventListener("km-app-active", refresh);
+    document.addEventListener("km-family-access", refresh);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+    refresh();
   }
 
   function initMimiInvitation() {
@@ -1311,6 +1384,7 @@
 
   }
 
+  initMimiPortraits();
   initMimiInvitation();
   setDate();
   enableLocalPreviewLinks();
