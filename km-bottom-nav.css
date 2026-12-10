@@ -332,3 +332,27 @@ body.km-has-guest-actions.km-immersive-reader > .km-section-trial { display: non
 body:has(> .km-section-trial) .km-guest-pill { display: none !important; }
 .km-section-trial .km-trial-link { box-shadow: 0 0 9px #ce739653; }
 body.km-has-guest-actions .km-replaced-trial { display: none !important; }
+
+/* Use the flight cycle only while a loading indicator is painted. */
+:root { --km-loader-mimi: url("/brand/mobile/mimi-vol.webp"); }
+@media (prefers-reduced-motion: reduce) {
+  :root { --km-loader-mimi: url("/brand/mobile/mimi-pose.webp"); }
+}
+.km-flight-icon {
+  display: block; width: 76px; height: 76px; margin-inline: auto;
+  background: var(--km-loader-mimi) center / contain no-repeat;
+}
+html:root[style*="visibility: hidden"]::before {
+  background-image: var(--km-loader-mimi);
+  background-repeat: no-repeat;
+  background-size: 76px 76px;
+  background-position: center;
+}
+#kmAppStatus[data-loading]::before {
+  content: ""; display: block; width: 46px; height: 46px; margin: 0 auto 2px;
+  background: var(--km-loader-mimi) center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .km-flight-icon { animation: km-loader-hover 1.52s ease-in-out infinite alternate; }
+  @keyframes km-loader-hover { from { transform: translateY(3px); } to { transform: translateY(-4px); } }
+}
