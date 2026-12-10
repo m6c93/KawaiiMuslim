@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   if (!window.KMActivityProgress) { const progress=document.createElement("script"); progress.src="/km-activity-progress.js?v=1"; document.head.appendChild(progress); }
-  var discoveryScript=document.createElement("script");discoveryScript.src="/km-discovery.js?v=discovery-trial-4";document.head.appendChild(discoveryScript);
+  var discoveryScript=document.createElement("script");discoveryScript.src="/km-discovery.js?v=inline-purchase-1";document.head.appendChild(discoveryScript);
 
   var shellChild = new URLSearchParams(window.location.search).get("kmShell") === "1";
   var localPreview = /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)
@@ -83,7 +83,7 @@
           })).observe(document.body, { childList: true, subtree: true });
         }
         const trial = guestActions.querySelector(".km-trial-link");
-        trial.href = "/Compte.dc.html?paiement=apple#planOptions";
+        trial.href = "#essai-apple";
         trial.setAttribute("aria-label", "7 jours gratuits si éligible. Choisir ma formule avec Apple");
         trial.querySelector("small").textContent = "Avec Apple →";
       }
