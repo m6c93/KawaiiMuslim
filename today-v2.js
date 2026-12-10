@@ -320,7 +320,11 @@
     stopPrayerVoice();
     prayerMessage = "";
     prayerMethod.hidden = true;
-    prayerMimi.hidden = true;
+    // Keep the companion on the board when the timetable is loading or only a poster is available.
+    prayerNoteRow.prepend(prayerMimi);
+    prayerMimi.disabled = true;
+    prayerMimi.setAttribute("aria-label", "Mimi");
+    prayerMimi.removeAttribute("title");
     prayerMore.hidden = true;
     prayerHint.textContent = message;
     prayerDone.hidden = true;
@@ -390,8 +394,8 @@
       slot.children[2].textContent = item.label;
       if (slot.dataset.state === "next" && prayerMimi.parentNode !== slot) slot.appendChild(prayerMimi);
     });
-    if (!next && prayerMimi.parentNode !== prayerNoteRow) prayerNoteRow.appendChild(prayerMimi);
-    prayerMimi.hidden = false;
+    if (!next && prayerMimi.parentNode !== prayerNoteRow) prayerNoteRow.prepend(prayerMimi);
+    prayerMimi.disabled = false;
     prayerSchedule.hidden = false;
   }
 
