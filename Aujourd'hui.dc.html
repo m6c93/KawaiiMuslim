@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,600,1,0&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./km-bottom-nav.css?v=mimi-flight-1">
   <link rel="stylesheet" href="./today-v2.css?v=paris-calendar-memory-6">
-  <link rel="stylesheet" href="./today-child-home.css?v=mimi-visit-2">
+  <link rel="stylesheet" href="./today-child-home.css?v=mimi-bulle-1">
   <link rel="stylesheet" href="./prayer-card.css?v=mimi-outfit-2">
   <script defer src="./km-bottom-nav.js?v=warm-tab-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
@@ -101,11 +101,23 @@
     </header>
 
     <main class="child-home">
-      <a class="mon-mimi-entry" id="mon-mimi" href="/mon-mimi/?from=today" target="_top">
-        <img data-mimi-portrait="welcome" src="/mon-mimi/mimi-accueil.webp" width="72" height="72" alt="" decoding="async">
-        <span class="mon-mimi-copy"><strong>Mon Mimi</strong><small id="mimiTodayMessage">Salam ! Tu viens découvrir ma chambre ?</small></span>
-        <span class="mon-mimi-visit"><span id="mimiVisitLabel">Voir Mimi</span> <span aria-hidden="true">→</span></span>
-      </a>
+      <section class="mon-mimi-entry" id="mon-mimi" aria-labelledby="mimiHomeTitle">
+        <img class="mon-mimi-pet" data-mimi-portrait="welcome" src="/mon-mimi/mimi-accueil.webp" width="80" height="80" alt="" decoding="async">
+        <h2 id="mimiHomeTitle">Mon Mimi</h2>
+        <a class="mon-mimi-speech" id="mimiRequestLink" href="/mon-mimi/?from=today" target="_top">
+          <span id="mimiTodayMessage" aria-live="polite">Salam ! Tu viens découvrir ma chambre ?</span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <div class="mon-mimi-needs" id="mimiHomeNeeds" hidden>
+          <a href="/mon-mimi/?from=today#gouter" target="_top">
+            <span>Petit ventre</span><progress id="mimiHomeBelly" max="100" aria-label="Petit ventre"></progress>
+          </a>
+          <a href="/mon-mimi/?from=today#lire" target="_top">
+            <span>Coran</span><progress id="mimiHomeQuran" max="100" aria-label="Coran"></progress>
+          </a>
+        </div>
+        <a class="mon-mimi-visit" href="/mon-mimi/?from=today" target="_top"><span id="mimiVisitLabel">Voir Mimi</span> <span aria-hidden="true">→</span></a>
+      </section>
       <section class="prayer-card child-prayer" id="prayerCard" aria-labelledby="prayerHeading">
         <div class="prayer-strip-header">
           <h2 id="prayerHeading">Horaires de prière</h2>
@@ -265,7 +277,7 @@
   </div>
 
   <script defer src="./prayer-voice.js?v=1"></script>
-  <script defer src="./today-v2.js?v=mimi-outfit-2"></script>
+  <script defer src="./today-v2.js?v=mimi-bulle-1"></script>
 <dialog class="dua-dialog" id="duaPractice" aria-labelledby="duaPracticeTitle" aria-describedby="duaPracticeCoach">
   <button type="button" class="close" aria-label="Fermer l’entraînement">×</button>
   <p class="part"></p>

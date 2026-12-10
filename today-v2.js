@@ -1087,7 +1087,7 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        var versions = {"mimi-care":"?v=coran1","mimi-finishes":"?v=outfit1","mimi-portrait":"?v=1"};
+        var versions = {"mimi-care":"?v=bulle1","mimi-finishes":"?v=outfit1","mimi-portrait":"?v=1"};
         script.src = name === "km-family-access" ? "/km-family-access.js?v=fatiha1" :
           "/mon-mimi/" + name + ".js" + (versions[name] || "");
         script.async = false; // Preserve dependency order while fetching in parallel.
@@ -1179,44 +1179,61 @@
     var nameKey = prefix + "names.bird.v1";
     var visitLabel = document.getElementById("mimiVisitLabel");
     var gardenPrefix = prefix + "garden.pot.v1.";
-    function sleeping() {
-      if (localStorage.getItem(sleepKey) !== "1") return false;
-      message.textContent = "Je dors encore… Tu viens me réveiller ?";
-      return true;
+    var requestLink = document.getElementById("mimiRequestLink");
+    var meters = document.getElementById("mimiHomeNeeds");
+    var revision = 0;
+    function speak(line, hash, action) {
+      if (message.textContent !== line) message.textContent = line;
+      requestLink.hash = hash;
+      requestLink.setAttribute("aria-label", line + " " + action);
+    }
+    function greet() {
+      speak(welcome, "", "Ouvrir la chambre");
+      meters.hidden = true;
+    }
+    function meter(id, value, low, label, action) {
+      var bar = document.getElementById(id);
+      bar.value = value;
+      bar.classList.toggle("is-low", low);
+      bar.setAttribute("aria-valuetext", label + ", " + value + " %");
+      bar.parentNode.setAttribute("aria-label", action + " · " + label + ", " + value + " %");
     }
     async function refresh() {
+      var ticket = ++revision;
       try {
-        if (visitLabel) {
-          var petName = profile.isCurrent() && localStorage.getItem(nameKey);
-          visitLabel.textContent = "Voir " + (petName || "Mimi");
-        }
-        // A first visit to Today should not start Mimi’s hunger clock.
-        if (!profile.isCurrent()) { message.textContent = welcome; return; }
-        if (sleeping()) return;
-        if (!localStorage.getItem(mealKey)) { message.textContent = welcome; return; }
+        var petName = profile.isCurrent() && localStorage.getItem(nameKey);
+        visitLabel.textContent = "Voir " + (petName || "Mimi");
+        // Reading the home card must not start a new pet’s care clock.
+        if (!profile.isCurrent()) { greet(); return; }
         await loadMimiRewardScript("mimi-progress");
         await loadMimiRewardScript("mimi-state");
-        await Promise.all([
-          loadMimiRewardScript("mimi-care"),
-          loadMimiRewardScript("mimi-garden").catch(function () {})
-        ]);
-        if (!profile.isCurrent()) { message.textContent = welcome; return; }
-        if (sleeping()) return;
-        if (!localStorage.getItem(mealKey)) { message.textContent = welcome; return; }
-        var needs = window.MimiCare.state();
-        if (needs.wantsQuran) {
-          message.textContent = "Ma jauge de Coran a baissé. Tu viens lire une sourate avec moi ?";
+        await loadMimiRewardScript("mimi-care");
+        if (ticket !== revision) return;
+        if (!profile.isCurrent()) { greet(); return; }
+        var needs = window.MimiCare.peekState();
+        meter("mimiHomeBelly", needs.fullness, needs.bellyLow, needs.hungerLabel, "Choisir un fruit");
+        meter("mimiHomeQuran", needs.review, needs.wantsQuran, needs.reviewLabel, "Lire le Coran");
+        meters.hidden = false;
+        if (localStorage.getItem(sleepKey) === "1") {
+          speak("Zzz… Je dors sur mon coussin.", "#dodo", "Voir son coussin");
           return;
         }
+        var request = window.MimiCare.needRequest(needs);
+        if (request) {
+          var destinations = {review:"#lire", snack:"#gouter", sleep:"#dodo"};
+          speak(request.line, destinations[request.to], request.action);
+          return;
+        }
+        await loadMimiRewardScript("mimi-garden").catch(function () {});
+        if (ticket !== revision || !profile.isCurrent()) return;
         var garden = window.MimiGarden && window.MimiGarden.summary();
         if (garden && garden.ready && (garden.stage === 1 || garden.stage === 2)) {
-          message.textContent = garden.stage === 1 ? "Notre pousse a grandi. On va l’arroser ensemble ?" : "Notre fleur est prête à éclore. Viens voir ses pétales !";
-          return;
+          speak(garden.stage === 1 ? "On arrose notre pousse ?" : "Notre fleur est prête à éclore !", "#jardin", "Aller au jardin");
+        } else {
+          speak("On joue aux bulles ensemble ?", "#bulles", "Jouer aux bulles");
         }
-        if (needs.wantsFood) message.textContent = "J’ai un petit creux. Tu me choisis un fruit ?";
-        else message.textContent = "On fait des bulles dans ma chambre ?";
       } catch {
-        message.textContent = welcome;
+        if (ticket === revision) greet();
       }
     }
     refresh();
@@ -1225,7 +1242,7 @@
     document.addEventListener("km-app-active", refresh);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
     window.addEventListener("storage", function (event) {
-      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === sleepKey || event.key === nameKey || event.key.startsWith(gardenPrefix)) refresh();
+      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === sleepKey || event.key === prefix + "care.last-wake.v1" || event.key === nameKey || event.key.startsWith(gardenPrefix)) refresh();
     });
   }
 
