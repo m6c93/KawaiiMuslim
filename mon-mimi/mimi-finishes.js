@@ -95,6 +95,14 @@ const MimiFinishes = (() => {
   const color='#df95ac';
   byId.set(sakuraId,{color,shade:'#b86e86',edge:'#95516d',soft:'#f2bac8',light:'#ffe3dd',paper:'#fff4e9',
     ramp:['#67394d','#a05d75',color,'#f4c2cf','#ffe9df'].map(rgb)});
-  return {sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  function resolveDressing(saved,count){
+    const outfit={};
+    for(const [key,group] of Object.entries(groups)){
+      const selected=group.items.find(([id,,,level])=>id===saved[key] && level<=count);
+      outfit[key]=(selected || group.items[0])[0];
+    }
+    return outfit;
+  }
+  return {resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;
