@@ -65,16 +65,26 @@ const MimiAlbum = (() => {
   }
   function keep(kind, {at = Date.now()} = {}) {
     if (!Object.hasOwn(pages,kind) || !active()) return;
-    function save() {
+    if (record(kind)) return;
+    const takePortrait=at!==null && ['meal','review','peek','bubbles'].includes(kind);
+    // Capture the outfit now, before another action can change the active companion.
+    const name=takePortrait ? MimiNames.bird() : null;
+    const image=takePortrait ? capturePicnicMimi().catch(()=>null) : null;
+    async function save() {
       if (!active() || record(kind)) return;
       const item = {saved:true, at:Number.isFinite(at) && at > 0 && at <= 8640000000000000 ? at : null};
+      if(image){
+        const src=await image;
+        if(!active() || record(kind))return;
+        if(src){item.portrait=src;item.name=name;}
+      }
       try { mimiStorage.setItem(prefix + kind,JSON.stringify(item)); }
       catch { local.set(kind,item); }
       refresh();
     }
     const lock = navigator.locks;
     if (lock?.request) return lock.request(prefix + mimiProfile?.scope + '.' + kind,save).catch(save);
-    save();
+    return save();
   }
   function recoverBouquet(blooms) {
     if (record('bouquet')) return;
@@ -122,8 +132,14 @@ const MimiAlbum = (() => {
       const note = make('article',{class:'mimi-album-page page-'+kind+(saved?' is-saved':'')});
       const photo = make('div',{class:'mimi-album-photo','aria-hidden':'true'});
       if (saved && page.picture) {
-        const live=['meal','bubbles','peek'].includes(kind) && (prefs.companion!=='mimi' || KMCompanion.read().custom);
-        photo.append(make('img',{src:live?KMCompanion.read().src:page.picture,alt:'',decoding:'async',width:120,height:78}));
+        if(saved.portrait && /^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/.test(saved.portrait)){
+          photo.append(make('img',{src:saved.portrait,alt:'',decoding:'async',width:120,height:78}));
+        } else if(page.archived){
+          photo.append(make('img',{src:page.picture,alt:'',width:120,height:78}));
+        } else {
+          // A legacy page only knows the activity and date; show its emblem.
+          photo.classList.add('memory-emblem');
+        }
       } else if (saved && kind==='picnic') {
         const memory=MimiLetter.memoryPhoto();
         if(memory)photo.append(memory);
@@ -134,6 +150,7 @@ const MimiAlbum = (() => {
       photo.append(icon(page.stamp));
       note.append(photo,make('h3',{},page.title));
       note.append(make('p',{},(saved ? page.caption : page.invitation).replace(/\bMimi\b/g,()=>MimiNames.bird())));
+      if(saved?.name)note.append(make('small',{class:'memory-companion'},'Avec '+saved.name));
       if (saved) {
         const date = saved.at ? new Date(saved.at) : null;
         const label = date ? date.toLocaleDateString('fr-FR',{day:'numeric', month:'long',year:'numeric'}) : 'Souvenir retrouvé';
