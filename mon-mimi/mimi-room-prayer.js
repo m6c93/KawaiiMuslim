@@ -1,6 +1,5 @@
 /* A prayer invitation belongs in the room only while Mimi and the child are there. */
 const MimiRoomPrayer = (() => {
-  const opening = 20 * 60 * 1000;
   const dismissedKey = 'room.prayer.dismissed.v1';
   let lastDismissed = '';
   let schedule = null;
@@ -29,23 +28,14 @@ const MimiRoomPrayer = (() => {
     return section === 'home' && !document.hidden && !MimiBedtime.asleep() && !document.querySelector('.view.is-playing');
   }
 
-  function display(slot) {
-    if (shown === slot.id) return;
-    shown = slot.id;
+  function display(cue, id) {
+    if (shown === id) return;
+    shown = id;
     const mat=get('mimi-prayer-mat');
-    mat.setAttribute('aria-label','Ouvrir la prière de '+slot.name+' sur le tapis');
+    mat.setAttribute('aria-label','Ouvrir le tapis de prière · '+cue.slot.name);
     mat.hidden=false;
     get('mimi-prayer-later').hidden=false;
-    MimiRoom.callToPrayer(slot.name);
-  }
-
-  function checkAtBoundary(now,active,next) {
-    clearTimeout(boundaryTimer);
-    const end=active ? Math.min(active.endsAt,active.startsAt+opening) : 0;
-    const boundary=Math.min(end>now ? end : Infinity,next?.startsAt ?? Infinity);
-    if(Number.isFinite(boundary) && boundary>now){
-      boundaryTimer=setTimeout(check,Math.ceil(boundary-now));
-    }
+    MimiRoom.callToPrayer(cue);
   }
 
   async function check(refreshClock=false) {
@@ -64,11 +54,18 @@ const MimiRoomPrayer = (() => {
         const {active:slot,next:upcoming}=MimiTime.current(schedule, timestamp);
         let dismissed = lastDismissed;
         try { dismissed = mimiStorage.getItem(dismissedKey) || lastDismissed; } catch {}
-        if (slot && timestamp - slot.startsAt < opening && !mimiProgress.has(slot) && slot.id !== dismissed) {
+        const cue=MimiPrayerCue.at(timestamp,slot && !mimiProgress.has(slot) ? slot : null,upcoming);
+        // Dismissing an advance reminder still leaves the at-time reminder available.
+        const id=cue && (cue.slot.date+':'+cue.slot.key+(cue.phase==='soon'?':soon':''));
+        if (cue && id!==dismissed) {
           meeting.schedule=schedule;
-          display(slot);
+          display(cue,id);
         } else clear();
-        checkAtBoundary(timestamp,slot,upcoming);
+        clearTimeout(boundaryTimer);
+        const boundary=MimiPrayerCue.boundary(timestamp,slot,upcoming);
+        if(Number.isFinite(timestamp) && Number.isFinite(boundary)) {
+          boundaryTimer=setTimeout(check,Math.ceil(boundary-timestamp));
+        }
       } catch { if(meeting.place===place)clear(); }
     })();
     try { await flight; } finally {
@@ -78,7 +75,7 @@ const MimiRoomPrayer = (() => {
   }
 
   function bind() {
-    get('mimi-prayer-mat').onclick=()=>openSection('pray');
+    get('mimi-prayer-mat').onclick=openPrayerMat;
     get('mimi-prayer-later').onclick=()=>{if(shown)dismiss(shown)};
     window.addEventListener('pageshow', e=>check(e.persisted));
     document.addEventListener('visibilitychange', ()=>check(!document.hidden));
