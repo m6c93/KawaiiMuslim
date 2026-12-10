@@ -246,5 +246,5 @@ const MimiDressing = (() => {
     else if(dressingElement)editor(panel,dressingElement);
     else picker(panel);
   }
-  return {mount,open,sync,preview,trying,leave,updateAccess};
+  return {mount,open,sync,preview,trying,leave,updateAccess,choosing:()=>subpage==='companion'};
 })();

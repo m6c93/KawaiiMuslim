@@ -46,6 +46,7 @@ const MimiNames = (() => {
     const plaque = get('mimi-room-name'), speaker = document.querySelector('.speaker');
     if (plaque) plaque.textContent = room || defaults.room;
     if (speaker) speaker.textContent = birdName;
+    get('activities')?.setAttribute('aria-label','Activités de '+birdName);
     for(const [key,line] of [['snack','Préparer le goûter de '],['sleep','Coucher ']]){
       const b=document.querySelector('[data-destination="'+key+'"].mimi-room-object');
       if(b){b.dataset.actionLabel=line+birdName;if(section!=='dress')b.setAttribute('aria-label',b.dataset.actionLabel);}

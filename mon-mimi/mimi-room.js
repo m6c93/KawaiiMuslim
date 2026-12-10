@@ -120,7 +120,7 @@ const MimiRoom = (() => {
     if(round){
       const game=make('div',{class:'mimi-game-menu'});
       const peek=round.kind==='peek';
-      game.append(make('p',{class:'game-instruction'},peek?'Touche la cachette où dépasse ma '+clue()+'.':'Touche les quatre bulles dans la chambre, une par une.'));
+      game.append(make('p',{class:'game-instruction'},peek?'Touche la cachette où dépasse '+myClue()+'.':'Touche les quatre bulles dans la chambre, une par une.'));
       if(peek)game.append(choose('Changer de cachette',()=>MimiDressing.open('room','pot')));
       game.append(choose('Arrêter le jeu',()=>{
         stopPlay();enter();drawPanel();
@@ -154,6 +154,7 @@ const MimiRoom = (() => {
     refreshNeeds();
   }
   const clue=()=>KMCompanion.forms[prefs.companion]?.species==='Oiseau'?'houppe':'oreille';
+  const myClue=()=>clue()==='oreille'?'mon oreille':'ma houppe';
   const places=['à gauche','au milieu','à droite'];
   function startPeek() {
     if(section!=='home' || round)return;
@@ -189,14 +190,14 @@ const MimiRoom = (() => {
       b.setAttribute('aria-label','Chercher '+places[i]+(i===round.target?' · une petite '+clue()+' dépasse':''));
     });
     get('mimi-bubble-score').textContent=round.step+' / 3';
-    say(round.step?'Je me cache encore !':'Coucou ! Tu vois ma '+clue()+' ?','welcome',false);
+    say(round.step?'Je me cache encore !':'Coucou ! Tu vois '+myClue()+' ?','welcome',false);
   }
   function lookBehind(index) {
     if(round?.kind!=='peek' || round.revealing)return;
     const view=document.querySelector('.view');
     if(index!==round.target){
       view.querySelectorAll('.mimi-hideouts button')[index].dataset.empty='';
-      say('Psst… Regarde où dépasse ma '+clue()+' !','welcome',false);
+      say('Psst… Regarde où dépasse '+myClue()+' !','welcome',false);
       return;
     }
     round.revealing=true;round.step++;
