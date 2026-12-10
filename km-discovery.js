@@ -19,7 +19,7 @@
       sheet.addEventListener('click', e => { if(e.target === sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close();} });
     }
     if (window.KMApple) {
-      sheet.querySelector(".km-unlock-primary").href = "/Compte.dc.html?paiement=apple#planOptions";
+      sheet.querySelector(".km-unlock-primary").href = "#essai-apple";
       const price = sheet.querySelector('.km-unlock-price');
       price.textContent = "7 jours gratuits pour les nouveaux abonnés éligibles.";
       window.KMApple.products().then(({products})=>{
@@ -31,8 +31,45 @@
     if(!sheet.open) sheet.showModal();
   }
   window.KMDiscovery = {openUnlock};
+  function isAppleTrial() {
+    return Boolean(window.KMApple || window.webkit?.messageHandlers?.kmShell);
+  }
+  async function showAppleOffer() {
+    try {
+      const offer = await import("/km-apple-offer.js?v=inline-1");
+      await offer.openAppleOffer();
+    } catch (error) {
+      console.error("Chargement de l’offre Apple", error);
+      window.alert("Impossible d’ouvrir les formules Apple. Vérifie ta connexion et réessaie.");
+    }
+  }
+  window.addEventListener("click", event => {
+    if (!isAppleTrial()) return;
+    const link = event.target.closest?.("a,button");
+    if (!link || !(link.matches(".ios-home-trial,.km-trial-link,.discovery-trial,.km-unlock-primary,#signupTrialLink") || link.hash === "#essai-apple")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    showAppleOffer();
+  }, true);
+  function openRequestedOffer() {
+    if (location.hash !== "#essai-apple" || !isAppleTrial()) return;
+    history.replaceState(history.state, "", location.pathname + location.search);
+    showAppleOffer();
+  }
+  window.addEventListener("hashchange", openRequestedOffer);
   function mount() {
     const style=document.createElement('style');style.textContent=`
+    dialog.km-apple-offer{box-sizing:border-box;width:min(400px,calc(100% - 28px));max-height:85dvh;overflow:auto;margin:auto;padding:20px;border:1px solid #e8ccdc;border-radius:22px;background:#fffaf2;color:#59384b;font:600 15px/1.45 Nunito,system-ui;text-align:left}
+    dialog.km-apple-offer::backdrop{background:#39223a88}
+    .km-apple-offer h2{margin:4px 44px 4px 0;font:800 24px/1.15 "Baloo 2",system-ui}
+    .km-apple-offer .km-offer-close{float:right;width:44px;height:44px;border:0;border-radius:50%;background:#f8e8ee;color:#693c54;font-size:26px}
+    .km-offer-plans{display:grid;gap:8px;clear:both}
+    .km-offer-plans button{display:grid;gap:2px;width:100%;padding:10px 12px;border:1px solid #c786a3;border-radius:14px;background:#fff;color:#75364f;text-align:left;font:800 16px/1.35 Nunito,system-ui}
+    .km-offer-plans strong{color:#493047}
+    .km-apple-offer [hidden]{display:none!important}
+    .km-apple-offer a{color:#75364f;text-decoration:underline}
+    .km-apple-offer .km-offer-terms{font-size:12px}
+
     #km-discovery-unlock{box-sizing:border-box;width:calc(100% - 28px);max-width:460px;max-height:90dvh;overflow:auto;border:1px solid #edd4e3;border-radius:28px;background:#fff8ee;color:#49335f;padding:32px 24px 20px;font:16px/1.5 Nunito,system-ui;text-align:center}
     #km-discovery-unlock::backdrop{background:#34223c88}#km-discovery-unlock h2{font:800 29px/1.1 'Baloo 2',system-ui;margin:8px 0 16px}.km-unlock-close{position:absolute;right:8px;top:8px;border:0;background:transparent;color:#49335f;font-size:28px;width:44px;height:44px}#km-discovery-unlock ul{text-align:left;padding-left:22px;font-size:14px}#km-discovery-unlock li{margin:8px 0}.km-unlock-price{padding:16px 0;border-top:1px solid #efdce5}.km-unlock-price small{font-size:12px}.km-unlock-primary,.km-discovery-entry{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:16px;padding:6px 16px;background:linear-gradient(110deg,#c64d8e,#a654a3);color:white;text-decoration:none;font-weight:800}.km-unlock-continue{display:block;margin:10px auto 0;min-height:44px;border:0;background:transparent;color:#80527c;font-weight:800}.km-discovery-entry{order:12;margin-top:16px;background:#fff0f5;color:#965081;border:1px solid #e9bfd6}.km-discovery-note{order:13;text-align:center;color:#806c86;font:12px/1.4 system-ui;margin:8px 0}
 
@@ -45,6 +82,7 @@
     #km-discovery-unlock .km-unlock-continue{margin:4px auto 0;min-height:44px}
     @media(max-height:560px){#km-discovery-unlock{max-width:min(620px,calc(100vw - 128px - var(--km-safe-left,0px) - var(--km-safe-right,0px)));padding:12px 18px;gap:6px}#km-discovery-unlock h2{font-size:22px;margin:4px 30px 8px}#km-discovery-unlock .km-unlock-content{font-size:13px;padding-top:0}#km-discovery-unlock ul{font-size:13px;margin:8px 0}#km-discovery-unlock li{margin:2px 0}#km-discovery-unlock .km-unlock-price{margin:8px 0 0;padding:6px 0 0}#km-discovery-unlock .km-unlock-actions{display:flex;align-items:center;gap:10px;padding-top:6px}#km-discovery-unlock .km-unlock-primary,#km-discovery-unlock .km-unlock-continue{flex:1;margin:0;font-size:13px}}
     `;document.head.appendChild(style);
+    openRequestedOffer();
     if(decodeURIComponent(location.pathname)==='/Connexion.dc.html'){
       const form=document.getElementById('loginForm');
       if(form&&!document.getElementById('km-discovery-entry')){
