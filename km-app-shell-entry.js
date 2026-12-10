@@ -21,6 +21,12 @@ let parentShell=false;try{parentShell=parent!==window&&parent.location.origin===
 if(parentShell){
  if(window.__kmAppShellBridge)return;window.__kmAppShellBridge=true;
  const send=data=>parent.postMessage(data,location.origin);
+ function sectionParsed(){
+  window.__kmSectionParsed=true;
+  send({type:'km-section-parsed'});
+ }
+ if(document.readyState==='complete')sectionParsed();
+ else document.addEventListener('DOMContentLoaded',sectionParsed,{once:true});
  document.addEventListener('click',event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const a=event.target.closest('a[href]');if(!a||a.hasAttribute('download')||a.target&&a.target!=='_self')return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;if(normalized(location.pathname)==='/coloriage.dc'&&a.id==='backAction')return;if(sections[normalized(u.pathname)]){event.preventDefault();send({type:'km-app-route',href:u.href})}else if(/\/(?:Connexion|Inscription|Compte|Profils|MFA)\.dc(?:\.html)?$/i.test(u.pathname)){event.preventDefault();send({type:'km-app-exit',href:u.href})}},true);
  addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==parent||!event.data||event.data.type!=='km-app-active')return;if(!event.data.active){document.querySelectorAll('audio,video').forEach(media=>media.pause());document.dispatchEvent(new Event('km-app-inactive'))}else{dispatchEvent(new Event('resize'));document.dispatchEvent(new Event('km-app-active'))}});
  return;

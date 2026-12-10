@@ -91,17 +91,22 @@
       document.body.prepend(guestActions);
     }
 
-    if (!window.KMAppShell) items.forEach(function (item, index) {
-      if (index === activeIndex) return;
-      var preload = document.createElement("link");
-      preload.rel = "prefetch";
-      preload.as = "document";
-      var preloadTarget = new URL(item.href, window.location.href);
-      if (localPreview) preloadTarget.searchParams.set("preview", "1");
-      if (guestMode) preloadTarget.searchParams.set("guest", "1");
-      preload.href = preloadTarget.href;
-      document.head.appendChild(preload);
-    });
+    // Prefetch only the tab the visitor is about to open.
+    if (!window.KMAppShell && !navigator.connection?.saveData) {
+      const warmed = new Set();
+      function warmTab(event) {
+        const link = event.target.closest("a[data-km-nav-index]");
+        if (!link || Number(link.dataset.kmNavIndex) === activeIndex || warmed.has(link.href)) return;
+        warmed.add(link.href);
+        const preload = document.createElement("link");
+        preload.rel = "prefetch";
+        preload.as = "document";
+        preload.href = link.href;
+        document.head.append(preload);
+      }
+      nav.addEventListener("pointerover", warmTab);
+      nav.addEventListener("focusin", warmTab);
+    }
 
     window.addEventListener("message", function (event) {
       if (event.origin !== window.location.origin || !event.data || event.data.type !== "km-reader-mode") return;

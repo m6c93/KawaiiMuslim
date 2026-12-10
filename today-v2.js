@@ -1315,9 +1315,14 @@
   setDate();
   enableLocalPreviewLinks();
   loadProfile();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startMotion, { once: true });
-  } else {
-    startMotion();
+  // Page controls are ready before the optional desktop animation scripts arrive.
+  if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+    for (const name of ["gsap", "ScrollTrigger"]) {
+      const script = document.createElement("script");
+      script.async = false;
+      script.src = "https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/" + name + ".min.js";
+      if (name === "ScrollTrigger") script.onload = startMotion;
+      document.head.append(script);
+    }
   }
 })();

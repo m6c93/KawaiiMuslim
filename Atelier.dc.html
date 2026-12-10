@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<style id="km-app-canvas">html{background:#fffaf2!important;color-scheme:light}html[style*="visibility: hidden"]::before{content:"";position:fixed;inset:0;background:#fffaf2;visibility:visible;z-index:2147483640;pointer-events:none}.km-library-boot{background:#fffaf2!important;color:#69455a!important}.km-library-boot span{color:#8a7180!important}</style><script src="/km-app-shell-entry.js?v=coloring-atelier-1"></script>
+<style id="km-app-canvas">html{background:#fffaf2!important;color-scheme:light}html[style*="visibility: hidden"]::before{content:"";position:fixed;inset:0;background:#fffaf2;visibility:visible;z-index:2147483640;pointer-events:none}.km-library-boot{background:#fffaf2!important;color:#69455a!important}.km-library-boot span{color:#8a7180!important}</style><script src="/km-app-shell-entry.js?v=section-ready-1"></script>
   <script src="./km-access-gate.js?v=guest-nav-fix-20260830"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -100,7 +100,7 @@
     }
   </style>
   <link rel="stylesheet" href="./km-bottom-nav.css?v=sticky-trial-1">
-  <script src="./km-bottom-nav.js?v=inline-purchase-1"></script>
+  <script src="./km-bottom-nav.js?v=warm-tab-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
   <style>
@@ -175,7 +175,7 @@
 <body data-km-section="workshop">
   <div class="shell">
     <nav class="topbar">
-      <a class="brand" href="Bibliotheque%20Kawaii%20Muslim.dc.html"><img src="brand/assets/mascot-nour.png" alt="Mimi"><strong>Kawaii Muslim</strong></a>
+      <a class="brand" href="Bibliotheque%20Kawaii%20Muslim.dc.html"><img src="brand/mobile/mascot-nour.webp" alt="Mimi"><strong>Kawaii Muslim</strong></a>
       <a class="back" href="Bibliotheque%20Kawaii%20Muslim.dc.html">← <span>Bibliothèque</span></a>
     </nav>
 
@@ -185,7 +185,7 @@
           <h1 id="heroTitle">Mon atelier</h1>
           <a class="gallery-link" href="#galerie">Ma galerie <span aria-hidden="true">↓</span></a>
         </div>
-        <img class="km-world-hero-art km-atelier-hero-art" src="brand/assets/aya-mimi-atelier.png" data-boy-src="brand/assets/adam-mimi-atelier.webp" data-boy-alt="Adam dessine une fleur avec Mimi dans son atelier" alt="Aya dessine une fleur avec Mimi dans son atelier">
+        <img class="km-world-hero-art km-atelier-hero-art" src="brand/mobile/aya-mimi-atelier.webp" data-boy-src="brand/assets/adam-mimi-atelier.webp" data-boy-alt="Adam dessine une fleur avec Mimi dans son atelier" alt="Aya dessine une fleur avec Mimi dans son atelier">
       </header>
 
       <div class="child-picker" id="childPicker" aria-label="Choisir un enfant"></div>
@@ -314,7 +314,7 @@
     };
     const renderChoices = () => {
       document.getElementById("drawingChoices").innerHTML = choices.map(item =>
-        `<a class="drawing-choice" href="${escapeHtml(editorLink(item.source,item.title))}"><img src="${item.image}" alt=""><strong>${escapeHtml(item.title)}</strong></a>`
+        `<a class="drawing-choice" href="${escapeHtml(editorLink(item.source,item.title))}"><img loading="lazy" decoding="async" src="${item.image}" alt=""><strong>${escapeHtml(item.title)}</strong></a>`
       ).join("");
     };
     const takeReturningChild = () => {
@@ -452,7 +452,7 @@
         const action = isDraft ? `<a class="art-button" href="${escapeHtml(resumeLink(item))}">Continuer</a>`
           : `<button class="art-button" type="button" data-view="${escapeHtml(item.id)}">${image ? "Voir mon dessin" : "Mon dessin"}</button>`;
         return `<article class="art-card">
-          <div class="art-preview">${preview ? `<img src="${escapeHtml(preview)}" alt="">` : `<div class="book-placeholder"><span class="book-icon" aria-hidden="true">${page ? "📖" : "🖍️"}</span>${page ? `<span>Page ${page}</span>` : ""}</div>`}
+          <div class="art-preview">${preview ? `<img loading="lazy" decoding="async" src="${escapeHtml(preview)}" alt="">` : `<div class="book-placeholder"><span class="book-icon" aria-hidden="true">${page ? "📖" : "🖍️"}</span>${page ? `<span>Page ${page}</span>` : ""}</div>`}
             <span class="art-badge ${isDraft ? "draft" : ""}">${isDraft ? "À continuer" : item.kind === "paper" ? "Sur papier" : "Terminé"}</span>
           </div>
           <div class="art-copy"><strong>${escapeHtml(title)}</strong>
