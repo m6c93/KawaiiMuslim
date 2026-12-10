@@ -95,8 +95,8 @@ html.km-mimi-native #kmGameExit { display: none !important }
 .flight-letter-guide[data-phase=running] { top: 13%; padding: 2px 8px; border-width: 1px; border-radius: 12px }
 .flight-letter-guide[data-phase=running] .flight-glyph { font-size: 20px; min-width: auto; white-space: pre }
 .flight-letter-guide[data-phase=running] :is(.flight-listen, .flight-copy strong) { display: none }
-.km-mimi-layout .flight-letter-guide { top: calc(var(--game-top) + 52px) }
-.km-mimi-layout .flight-letter-guide[data-phase=running] { top: var(--game-top) }
+.km-mimi.km-mimi-layout .flight-letter-guide { top: calc(var(--game-top) + 52px) }
+.km-mimi.km-mimi-layout .flight-letter-guide[data-phase=running] { top: var(--game-top) }
 @media (orientation: landscape) and (max-height: 600px) and (min-width: 600px) {
-  .km-mimi-layout .flight-letter-guide:not([data-phase=running]) { left: var(--game-left); top: 34%; transform: none; flex-wrap: wrap; width: min(21vw,155px) }
+  .km-mimi.km-mimi-layout .flight-letter-guide:not([data-phase=running]) { left: var(--game-left); top: 34%; transform: none; flex-wrap: wrap; width: min(21vw,155px) }
 }
