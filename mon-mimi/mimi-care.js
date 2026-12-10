@@ -102,7 +102,7 @@
       if (locks?.request) return locks.request('mon-mimi-care:' + scope + ':' + key, task);
       return Promise.resolve(task());
     }
-    function feed(foodId, expectedTurn) {
+    function feed(foodId, expectedTurn, companion = null) {
       return mutually(MEAL_KEY, () => {
         if (!active() || !Object.hasOwn(foods, foodId)) return {status: 'unavailable'};
         const time = now(), {meal, hunger} = appetite(time);
@@ -114,7 +114,7 @@
         const newDay=today>lastDay;
         const remembers=newDay && favorite(meal)===foodId;
         const tastes={...meal.tastes,[foodId]:{days:fruitDays(meal,foodId)+Number(newDay),lastDay:Math.max(lastDay,today)}};
-        if (!write(MEAL_KEY, {hunger: nextHunger, at: Math.max(meal.at, time), turn: meal.turn + 1,tastes})) return {status: 'unavailable'};
+        if (!write(MEAL_KEY, {hunger: nextHunger, at: Math.max(meal.at, time), turn: meal.turn + 1, tastes, fruit:foodId, companion})) return {status: 'unavailable'};
         changed('meal');
         return {status: 'fed', state: state(), remembers};
       });
@@ -137,7 +137,12 @@
         return saved ? saved===id : write(FLOWER_KEY,id);
       });
     }
-    return {state, peekState, needRequest, feed, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
+    function lastSnack() {
+      const meal = read(MEAL_KEY);
+      if (!meal || !Object.hasOwn(foods,meal.fruit) || !Number.isSafeInteger(meal.turn) || !Number.isFinite(meal.at)) return null;
+      return {fruit:meal.fruit, companion:meal.companion, turn:meal.turn, at:meal.at};
+    }
+    return {state, lastSnack, peekState, needRequest, feed, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {createMimiCare};
   if (typeof document === 'undefined') return;

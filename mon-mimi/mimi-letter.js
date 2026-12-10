@@ -12,7 +12,10 @@
   function cleanPhoto(value) {
     if (!value || !Number.isSafeInteger(value.at) || value.at <= 0 ||
         !imageURL(value.mimi) || cleanBasket(value.basket).length !== 2) return null;
-    return {at:value.at, mimi:value.mimi, basket:cleanBasket(value.basket)};
+    const photo={at:value.at, mimi:value.mimi, basket:cleanBasket(value.basket)};
+    if(typeof value.name==='string' && value.name)photo.name=value.name.slice(0,80);
+    if(typeof value.companion==='string')photo.companion=value.companion;
+    return photo;
   }
   function createLetter({storage, scope='', current=()=>true, now=Date.now, locks, notify=()=>{}}) {
     function read() {
@@ -26,18 +29,29 @@
       const latest=first ? cleanPhoto(raw?.latest) : null;
       const shared=Object.keys(fruits).filter(id=>first && (first.basket.includes(id) ||
         latest?.basket.includes(id) || (Array.isArray(raw?.shared) && raw.shared.includes(id))));
-      return {stage,basket:cleanBasket(raw?.basket),first,latest,shared};
+      const snackTurn=Number.isSafeInteger(raw?.snackTurn)?raw.snackTurn:0;
+      return {stage,basket:cleanBasket(raw?.basket),first,latest,shared,snackTurn,noteRead:raw?.noteRead===true,pinned:cleanPhoto(raw?.pinned)};
     }
     function summary() {
-      const {stage,basket,first}=read();
-      return {stage,basket,completed:!!first,firstAt:first?.at ?? null};
+      const {stage,basket,first,snackTurn}=read();
+      return {stage,basket,completed:!!first,firstAt:first?.at ?? null,snackTurn};
     }
     function change(action, value) {
       function write() {
         if (!current()) return false;
         const state=read();
         let kind=action;
-        if ((action==='accept' && state.stage==='sealed') || (action==='replay' && state.stage==='picnic')) {
+        if(action==='readNote' && state.first){
+          state.noteRead=true;
+        } else if(action==='pin'){
+          const photo=[state.latest,state.first].find(p=>p && p.at===value?.at && p.mimi===value.mimi && p.basket.join()===value.basket?.join());
+          if(!photo)return false;
+          state.pinned=photo;
+        } else if(action==='snack' && validFruit(value?.fruit) && Number.isSafeInteger(value.turn) && value.turn>state.snackTurn){
+          // Keep the child's unfinished basket when returning from another activity.
+          if(state.stage!=='packing' || !state.basket.length)state.basket=[value.fruit];
+          state.stage='packing';state.snackTurn=value.turn;
+        } else if ((action==='accept' && state.stage==='sealed') || (action==='replay' && state.stage==='picnic')) {
           state.stage='packing';state.basket=[];
         } else if (action==='toggle' && state.stage==='packing' && validFruit(value)) {
           if (state.basket.includes(value)) state.basket=state.basket.filter(id=>id!==value);
@@ -45,7 +59,7 @@
           else return false;
         } else if (action==='finish' && state.stage==='packing' && state.basket.length===2 &&
             value && value.basket?.join('|')===state.basket.join('|') && imageURL(value.mimi)) {
-          const photo={at:now(),mimi:value.mimi,basket:[...state.basket]};
+          const photo=cleanPhoto({...value,at:now(),basket:[...state.basket]});
           state.shared=[...new Set([...state.shared,...photo.basket])];
           if (!state.first) {state.first=photo;kind='first';}
           else state.latest=photo;
@@ -61,7 +75,11 @@
       const state=read();
       return firstOnly ? state.first : state.latest || state.first;
     }
-    return {summary,change,photo,sharedFruit:id=>read().shared.includes(id)};
+    function hasNote(visitBegan){
+      const state=read();
+      return state.stage==='picnic' && !!state.first && !state.noteRead && state.first.at<visitBegan;
+    }
+    return {summary,change,photo,hasNote,pinned:()=>read().pinned,sharedFruit:id=>read().shared.includes(id)};
   }
   if (typeof module!=='undefined' && module.exports) module.exports={createLetter};
   if (typeof document==='undefined') return;
@@ -113,11 +131,13 @@
           const basket=model.summary().basket;
           const mimi=await callbacks.captureMimi();
           if(!host.isConnected)return;
-          changed=await model.change(id,{mimi,basket});
+          changed=await model.change(id,{mimi,basket,name:MimiNames.bird(),companion:prefs.companion});
         } else changed=await model.change(id,value);
       } catch {}
       finally {busy=false;host.removeAttribute('aria-busy');}
       if(!host.isConnected)return;
+      if(changed && id==='readNote' && value==='play'){openSection('scarf');return;}
+      if(changed && id==='pin'){callbacks.onFrame();return;}
       if(!changed)message='Ton panier n’a pas pu être enregistré. Tu peux réessayer.';
       if(changed && id==='accept')callbacks.onMood?.('On prépare le panier pour Aya ?','happy');
       if(changed && id==='finish')callbacks.onMood?.('Salam Aya ! On a apporté de quoi partager !','happy');
@@ -130,7 +150,15 @@
       const status=el('p','aya-letter-status',message);status.setAttribute('role','status');
       const title=el('h3','aya-letter-title');
       title.tabIndex=-1;
-      if(s.stage==='sealed'){
+      if(model.hasNote(MimiRoom.visitStartedAt())){
+        const first=model.photo(true);
+        const fruit=first.basket.map(id=>({fraise:'la fraise',poire:'la poire',myrtilles:'les myrtilles'})[id]).join(' et ');
+        title.textContent='Le petit mot d’Aya';
+        const note=el('article','aya-letter-note');
+        note.append(title,el('p',null,'Salam !'),el('p',null,'Merci pour '+fruit+' au pique-nique. Je vous ai gardé un foulard tout doux pour jouer ensemble !'),el('span','aya-signature','Aya'));
+        content.append(note,action('Jouer avec le foulard','readNote',()=>perform('readNote','play'),true),
+          action('Revoir le pique-nique','readNote',()=>perform('readNote','photo')));
+      }else if(s.stage==='sealed'){
         const note=el('article','aya-letter-note');
         title.textContent='Une invitation au pique-nique';
         note.append(title,el('p',null,'Salam !'),el('p',null,'J’ai étalé ma nappe dans le jardin. Vous venez pique-niquer avec moi ? Apportez deux fruits à partager, j’ai gardé une place pour vous !'),el('span','aya-signature','Aya'));
@@ -157,10 +185,14 @@
         content.append(title,el('p','aya-letter-intro','Choisis deux fruits différents à partager.'),basket,counter,picks,depart);
       }else{
         title.textContent='Le pique-nique avec Aya';
-        const picture=photoFigure(model.photo(false));
+        const moment=model.photo(false);
+        const picture=photoFigure(moment);
         content.append(title);
         if(picture)content.append(picture);
-        content.append(el('p','aya-letter-intro','« Bismillah ! Merci pour les fruits, on partage ? » — Aya'));
+        const thanks={fraise:'la fraise',poire:'la poire',myrtilles:'les myrtilles'};
+        const treats=moment.basket.map(id=>thanks[id]).join(' et ');
+        content.append(el('p','aya-letter-intro','« Bismillah ! Merci pour '+treats+' ! On partage ? » — Aya'));
+        content.append(action('Accrocher la photo dans ma chambre','pin',()=>perform('pin',moment),true));
         if(callbacks.onAlbum)content.append(action('Voir notre souvenir','album',callbacks.onAlbum,true));
         content.append(action('Préparer un autre panier','replay',()=>perform('replay')));
       }
@@ -176,6 +208,8 @@
   });
   world.MimiLetter=Object.freeze({
     mount,summary:model.summary,sharedFruit:model.sharedFruit,
+    packSnack:snack=>model.change('snack',snack),
+    hasNote:model.hasNote, pinned:model.pinned, wallPhoto:()=>photoFigure(model.pinned()),
     memoryPhoto:()=>photoFigure(model.photo(true))
   });
 })(globalThis);

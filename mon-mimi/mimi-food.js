@@ -3,7 +3,7 @@
   'use strict';
   let stage = 'choose', turn = 0, visit = 0, busy = false, plate;
   let dragging = null, justDragged = false;
-  let reactionTimer;
+  let reactionTimer, wagFrame;
   const fruitLines = {
     fraise:['Miam, une fraise !','Oh, nos fraises !'],
     poire:['Miam, une poire !','Oh, nos poires !'],
@@ -23,8 +23,10 @@
     stage = 'choose';
     removePlate();
     clearTimeout(reactionTimer);
+    cancelAnimationFrame(wagFrame);
     get('mimi-tasted-fruit')?.remove();
     delete get('bird').dataset.meal;
+    delete get('bird').dataset.mealSpecies;
   }
   function open() {
     leave();
@@ -58,12 +60,39 @@
     say(line,sprite);
     drawPanel();
   }
+  function wagTail(token){
+    if(visit!==token || section!=='snack' || pose!=='happy' || !prefs.companion.startsWith('chien-') || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const sprite=get('sprite'), ctx=sprite.getContext('2d');
+    const original=make('canvas',{width:sprite.width,height:sprite.height});
+    original.getContext('2d').drawImage(sprite,0,0);
+    const tail=make('canvas',{width:sprite.width,height:sprite.height}), t=tail.getContext('2d');
+    // Isolate only the visible tail, following the seated silhouette of each dog.
+    const spitz=prefs.companion==='chien-spitz';
+    const outline=spitz?[[155,159],[156,141],[179,123],[240,126],[244,231],[169,232],[177,213],[173,186]] :
+      [[188,186],[201,166],[206,141],[240,140],[240,225],[181,224],[185,212]];
+    const pivot=spitz?[173,207]:[187,207];
+    const path=new Path2D();outline.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));path.closePath();
+    t.clip(path);t.drawImage(original,0,0);
+    const body=make('canvas',{width:sprite.width,height:sprite.height}), base=body.getContext('2d');
+    base.drawImage(original,0,0);base.globalCompositeOperation='destination-out';base.fill(path);
+    const start=performance.now();
+    function frame(time){
+      if(visit!==token || section!=='snack' || pose!=='happy')return;
+      const progress=Math.min(1,(time-start)/820);
+      ctx.clearRect(0,0,sprite.width,sprite.height);
+      if(progress>=1){ctx.drawImage(original,0,0);return;}
+      const angle=Math.sin(progress*Math.PI*7)*Math.sin(progress*Math.PI)*.17;
+      ctx.save();ctx.translate(...pivot);ctx.rotate(angle);ctx.drawImage(tail,-pivot[0],-pivot[1]);ctx.restore();
+      ctx.drawImage(body,0,0);wagFrame=requestAnimationFrame(frame);
+    }
+    wagFrame=requestAnimationFrame(frame);
+  }
   async function give(foodId) {
     if (busy || stage !== 'choose' || section !== 'snack') return;
     busy=true;
     const token=visit;
     let result;
-    try { result=await MimiCare.feed(foodId,turn); }
+    try { result=await MimiCare.feed(foodId,turn,prefs.companion); }
     catch { result={status:'unavailable'}; }
     if (token!==visit || section!=='snack') return;
     busy=false;
@@ -73,10 +102,18 @@
       const line=result.remembers ? recall+(MimiLetter.sharedFruit(foodId) ? ' Comme au pique-nique avec Aya !' : ' Mon goûter préféré !') : taste+' Al-hamdoulillah !';
       move('done',line,'gentle');
       const bird=get('bird'), fruit=foodIcon(foodId);
+      bird.dataset.mealSpecies=KMCompanion.forms[prefs.companion]?.species || 'Oiseau';
       fruit.id='mimi-tasted-fruit';bird.append(fruit);bird.dataset.meal='peck';
       reactionTimer=setTimeout(()=>{
         if(token!==visit || section!=='snack')return;
-        fruit.remove();bird.dataset.meal='wings';pose='happy';drawSprite();
+        fruit.remove();bird.dataset.meal='wings';pose='happy';drawSprite().then(()=>wagTail(token));
+        if(bird.dataset.mealSpecies==='Chien'){
+          reactionTimer=setTimeout(()=>{
+            if(token!==visit || section!=='snack')return;
+            say('Je pose ma tête contre ta main…','gentle',false);
+            bird.dataset.meal='nestle';sparkle(true);
+          },950);
+        }
       },650);
       get('panel').querySelector('.choice')?.focus({preventScroll:true});chime([659,784,988]);return;
     }

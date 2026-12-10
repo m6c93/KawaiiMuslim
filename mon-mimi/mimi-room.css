@@ -175,3 +175,55 @@
 .mimi-hideouts canvas{width:93%;height:90%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #90647655)}
 .mimi-hideouts [data-empty] canvas{opacity:.54}
 @media(prefers-reduced-motion:no-preference){.view.peek-found .bird{transition:bottom .2s ease-out}}
+
+#mimi-picnic-basket,#mimi-picnic-later{display:none}
+.scene-card:has(.view:is([data-intent="picnic"],[data-intent="ayaNote"])) #mimi-picnic-later{
+  display:block;margin-left:auto;min-height:44px;background:#fff9f3;color:#694453;
+  border:1px solid #bc969b;border-radius:10px;padding:4px 10px
+}
+.view[data-intent="picnic"] #mimi-picnic-basket,.mimi-scarf-toy{
+  display:grid;place-items:center;position:absolute;z-index:4;background:transparent;
+  border:0;padding:0;min-width:44px;min-height:44px;width:16%;height:23%;cursor:pointer
+}
+#mimi-picnic-basket{left:54%;bottom:11%}
+#mimi-picnic-basket canvas,.mimi-scarf-toy canvas{width:93%;height:93%;object-fit:contain;image-rendering:pixelated}
+.view:is([data-intent="picnic"],[data-intent="ayaNote"]) > #mimi-room-action{left:48%;max-width:76%;width:max-content;white-space:normal;text-align:center;line-height:1.2}
+#mimi-wall-photo{position:absolute;left:67.5%;top:6%;width:18%;height:22%;min-width:44px;min-height:44px;z-index:2;
+  padding:0;border:0;background:transparent;display:grid;place-items:center}
+#mimi-wall-photo[hidden]{display:none}
+#mimi-wall-photo .aya-picnic-photo{width:83%;border:2px solid #ab8074;border-bottom:3px solid #bd9a82;pointer-events:none}
+.memory-companion{font-weight:800;color:#795165}.mimi-album-photo.memory-emblem{display:grid;place-items:center}
+.mimi-album-photo.memory-emblem .pixel{position:static;width:32px;height:32px}
+.mimi-room-links{grid-template-columns:repeat(5,minmax(0,1fr))}
+#mimi-scarf-link .item-icon{width:24px;height:24px;image-rendering:pixelated}
+@media(max-width:370px){.mimi-room-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mimi-scarf-toy{left:19%;bottom:11%}
+.view[data-scarf] .bird{left:42%;bottom:13%}
+.view[data-scarf="fly"].scarf-finished .mimi-scarf-toy{left:79%;bottom:62%}
+.view[data-scarf="fly"].scarf-finished .bird{left:64%;bottom:66%;width:24%;height:33%}
+.view[data-scarf="pounce"].scarf-finished .bird{left:13%;bottom:12%}
+@media(prefers-reduced-motion:no-preference){
+  [data-meal-species="Chien"][data-meal="peck"] #sprite{animation:mimi-sniff .63s ease-in-out}
+  [data-meal-species="Chien"][data-meal="wings"] #sprite{animation:mimi-wag .22s ease-in-out 4 alternate;transform-origin:53% 86%}
+  [data-meal-species="Chien"][data-meal="nestle"] #sprite{animation:mimi-lean .65s ease-out both}
+  @keyframes mimi-sniff{30%,75%{transform:translate(-3%,4%) rotate(-5deg)}50%{transform:translate(-1%,1%)}}
+  @keyframes mimi-wag{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  @keyframes mimi-lean{to{transform:translate(-4%,3%) rotate(-7deg)}}
+  .view[data-scarf="fetch"].scarf-moving .mimi-scarf-toy{animation:mimi-throw 1.4s ease-in-out both}
+  .view[data-scarf="fetch"].scarf-moving .bird{animation:mimi-fetch 1.4s ease-in-out both}
+  .view[data-scarf="pounce"].scarf-moving .mimi-scarf-toy{animation:mimi-tease .32s ease-in-out 4 alternate}
+  .view[data-scarf="pounce"].scarf-moving .bird{animation:mimi-pounce 1.4s ease-in-out both}
+  .view[data-scarf="fly"].scarf-moving .bird{animation:mimi-carry 1.4s ease-in-out both}
+  .view[data-scarf="fly"].scarf-moving .mimi-scarf-toy{animation:mimi-lift 1.4s ease-in-out both}
+  @keyframes mimi-throw{0%{left:19%;bottom:11%}28%{left:65%;bottom:57%}45%,55%{left:78%;bottom:16%}100%{left:19%;bottom:11%}}
+  @keyframes mimi-fetch{0%,20%{left:42%}53%{left:62%;bottom:17%}83%{left:19%;bottom:13%}100%{left:42%}}
+  @keyframes mimi-tease{to{transform:rotate(26deg) translateX(18%)}}
+  @keyframes mimi-pounce{0%,35%{left:42%;bottom:13%}43%{transform:scale(1.05,.94)}70%{left:24%;bottom:33%}100%{left:13%;bottom:12%}}
+  @keyframes mimi-carry{0%{left:42%;bottom:13%}30%{left:10%;bottom:12%}100%{left:64%;bottom:66%;width:24%;height:33%}}
+  @keyframes mimi-lift{0%,30%{left:19%;bottom:11%}100%{left:79%;bottom:62%}}
+}
+
+.panel-heading .item-icon{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
+
+.scene-card:has(.view:is([data-intent="picnic"],[data-intent="ayaNote"])) .scene-head{min-height:46px}
+#mimi-wall-photo:disabled{opacity:1;cursor:default}

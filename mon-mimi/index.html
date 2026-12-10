@@ -19,14 +19,16 @@ html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0
 }
 </style>
 <link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=amis1">
-<link rel="stylesheet" href="mimi-food.css?v=amis1"><link rel="stylesheet" href="mimi-review.css?v=amis1"><link rel="stylesheet" href="mimi-album.css?v=amis1"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=amis1"><link rel="stylesheet" href="mimi-letter.css?v=amis1"><script defer src="/km-native-back.js?v=header2"></script>
+<link rel="stylesheet" href="mimi-food.css?v=amis1"><link rel="stylesheet" href="mimi-review.css?v=amis1"><link rel="stylesheet" href="mimi-album.css?v=amis1"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=histoires1"><link rel="stylesheet" href="mimi-letter.css?v=amis1"><script defer src="/km-native-back.js?v=header2"></script>
 </head>
 <body><main id="app">
 <header class="top"><a class="brand" id="kmHome" data-km-native-back href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
 <h1 class="title">Mon Mimi</h1>
-<div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="scene-head"><span class="plaque"><canvas class="pixel" data-icon="home" width="16" height="16" aria-hidden="true"></canvas><span id="mimi-room-name">Sa chambre</span></span><button type="button" class="mimi-decorate" id="mimi-decorate">Décorer</button><button type="button" class="mimi-decorate" id="mimi-prayer-later" hidden>Plus tard</button></div>
+<div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="scene-head"><span class="plaque"><canvas class="pixel" data-icon="home" width="16" height="16" aria-hidden="true"></canvas><span id="mimi-room-name">Sa chambre</span></span><button type="button" id="mimi-picnic-later">Une autre fois</button><button type="button" class="mimi-decorate" id="mimi-decorate">Décorer</button><button type="button" class="mimi-decorate" id="mimi-prayer-later" hidden>Plus tard</button></div>
 <div class="view"><canvas class="room" id="room" width="320" height="206" aria-hidden="true"></canvas><button type="button" class="bird" id="bird" aria-label="Caresser Mimi"><canvas id="sprite" width="320" height="320"></canvas></button><span class="effect" aria-hidden="true">♥</span>
 <button type="button" id="mimi-mail-envelope" aria-label="Ouvrir le courrier d’Aya" hidden><canvas class="pixel" data-icon="letter" width="16" height="16" aria-hidden="true"></canvas></button>
+<button type="button" id="mimi-wall-photo" aria-label="Regarder la photo du pique-nique au mur" hidden></button>
+<button type="button" id="mimi-picnic-basket" aria-label="Préparer le panier pour Aya"></button>
 <button type="button" id="mimi-prayer-mat" aria-label="Ouvrir la prière sur le tapis" hidden></button>
 <span id="mimi-bed-flower" role="img" hidden></span>
 <button type="button" class="mimi-room-object room-snack" data-destination="snack" aria-label="Préparer le goûter de Mimi" hidden><img src="room-snack.webp" alt="" width="200" height="135"></button>
@@ -415,6 +417,8 @@ function drawTabs(){
 }
 function openSection(key, fromMat=false){
   const previous=section;
+  if(previous==='home' && key!=='home' && key!=='letter' && ['picnic','ayaNote'].includes(document.querySelector('.view').dataset.intent))MimiRoom.postpone();
+  if(previous==='scarf')MimiScarf.leave();
   const afterReading=previous==='review' && key==='home' && get('bird').hasAttribute('data-nestle');
   if(section==='home') MimiRoomPrayer.clear();
   if(section==='dress' && key!=='dress'){MimiDressing.leave();dressingElement=null;}
@@ -428,6 +432,12 @@ function openSection(key, fromMat=false){
   switch(key){
     case 'home': MimiRoom.enter();break;
     case 'letter':say(MimiMailVoice.line,'happy');MimiMailVoice.play();break;
+    case 'photo':{
+      const saved=MimiLetter.pinned();
+      const together=!saved?.name || (saved.name===MimiNames.bird() && saved.companion===prefs.companion);
+      say(together?'Regarde, c’est nous avec Aya !':'Regarde, c’est '+saved.name+' avec Aya !','happy',false);break;
+    }
+    case 'scarf':MimiScarf.enter();break;
     case 'album':say('On feuillette notre album ensemble ?','happy',false);break;
     case 'dress':say(dressingSpace==='room'?'Que veux-tu décorer dans ma chambre ?':'Que veux-tu changer sur moi ?',dressingPose(dressingElement),false);break;
     case 'snack':MimiFood.open();break;
@@ -445,7 +455,7 @@ function openSection(key, fromMat=false){
     if(speechTop<8) window.scrollBy(0,speechTop-12);
     else if(letterBottom>innerHeight-12) window.scrollBy(0,Math.min(letterBottom-innerHeight+18,speechTop-12));
   }
-  if(['album','review','snack','sleep','pray'].includes(key)){
+  if(['album','review','snack','sleep','pray','photo'].includes(key)){
     const title=get('panel').querySelector('.panel-heading');
     title.tabIndex=-1;
     title.focus({preventScroll:true});
@@ -629,14 +639,21 @@ function dressingMessage(key,id,name){
 function drawPanel(){
   MimiProps.apply(prefs);
   const panel=get('panel');panel.replaceChildren();
-  const titles={home:'Avec '+MimiNames.bird(),album:'Nos souvenirs',letter:'Le courrier d’Aya',dress:'Personnaliser',snack:'À table',review:'Lire le Coran',pray:'La prière',sleep:'Au dodo'};
+  const titles={scarf:'Le jeu du foulard',photo:'Notre photo au mur',home:'Avec '+MimiNames.bird(),album:'Nos souvenirs',letter:'Le courrier d’Aya',dress:'Personnaliser',snack:'À table',review:'Lire le Coran',pray:'La prière',sleep:'Au dodo'};
   const heading=make('h2',{class:'panel-heading'});
-  heading.append(icon(({album:'review'})[section] || section),document.createTextNode(titles[section]));panel.append(heading);
+  heading.append(section==='scarf'?MimiScarf.art():icon(({album:'review',photo:'letter'})[section] || section),document.createTextNode(titles[section]));panel.append(heading);
   if(section==='home') MimiRoom.render(panel);
+  if(section==='scarf')MimiScarf.panel(panel);
+  if(section==='photo'){
+    const picture=MimiLetter.wallPhoto();
+    if(picture)panel.append(picture);
+    panel.append(choose('Retour à la chambre',()=>openSection('home')));
+  }
   if(section==='album') MimiAlbum.mount(panel);
   if(section==='letter') MimiLetter.mount(panel,{
     captureMimi:capturePicnicMimi,
     onAlbum:()=>openSection('album'),
+    onFrame:()=>{openSection('home');get('mimi-wall-photo').focus({preventScroll:true});if(!MimiRoomPrayer.visible())say('Notre photo est au mur ! Touche-la pour la regarder.','happy',false);},
     onMood:(message,sprite)=>say(message,sprite,false),
     onExit:()=>openSection('home')
   });
@@ -662,8 +679,8 @@ function step(next,msg,sprite,notes){phase=next;say(msg,sprite);if(notes)chime(n
 
 </script>
 <script src="mimi-bedtime.js?v=amis1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=fatiha1"></script><script src="mimi-prayer-reminders.js?v=amis1"></script><script src="mimi-prayer-ui.js?v=amis1"></script>
-<script src="food-pixels.js"></script><script src="mimi-care.js?v=bulle1"></script><script src="mimi-food.js?v=amis1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=amis1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=amis1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=amis1"></script><script src="mimi-names.js?v=amis2"></script><script src="mimi-adopt.js?v=2"></script><script src="mimi-dressing.js?v=amis2"></script><script src="mimi-workshop.js?v=coucou1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-room.js?v=amis2"></script>
+<script src="food-pixels.js"></script><script src="mimi-care.js?v=histoires1"></script><script src="mimi-food.js?v=histoires1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=amis1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=histoires1"></script><script src="mimi-mail-voice.js"></script><script src="mimi-album.js?v=histoires1"></script><script src="mimi-names.js?v=amis2"></script><script src="mimi-adopt.js?v=2"></script><script src="mimi-dressing.js?v=histoires1"></script><script src="mimi-workshop.js?v=coucou1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=1"></script><script src="mimi-room.js?v=histoires1"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
   openSection('pray',true);
@@ -673,6 +690,7 @@ function openRoomLink() {
   const routes={'#gouter':'snack','#lire':'review','#dodo':'sleep'};
   if(location.hash==='#tapis')openPrayerMat();
   else if(location.hash==='#compagnon')chooseCompanion();
+  else if(location.hash==='#foulard')openSection('scarf');
   else if(location.hash==='#houppe')MimiDressing.open('mimi','crest');
   else if(location.hash==='#personnaliser')MimiDressing.open('room');
   else if(location.hash==='#bulles'){

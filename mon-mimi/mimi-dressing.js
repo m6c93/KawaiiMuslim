@@ -170,7 +170,7 @@ const MimiDressing = (() => {
         equip(key,id,name,level);
       });
       panel.append(surprise);
-      if(key==='pot')panel.append(control('dress-surprise','Jouer à coucou-caché',()=>{openSection('home');MimiRoom.act('peek');}));
+      if(key==='pot')panel.append(control('dress-surprise',MimiRoom.resumeLabel(),()=>{openSection('home');MimiRoom.act('peek');}));
     }
     panel.append(make('p',{class:'dress-grid-caption'},caption),grid);
     if(!giftsOnly){
