@@ -682,7 +682,7 @@ window.KMAuth = (() => {
       window.location.assign("Inscription.dc.html?apple_paid=1");
     },
 
-    startCheckout: async planCode => {
+    startCheckout: async (planCode, {appleOnly = false} = {}) => {
       const session = await getSession();
       if (!session) throw new Error("Connexion requise.");
       if (window.KMApple) {
@@ -698,6 +698,7 @@ window.KMAuth = (() => {
         window.location.assign("Profils.dc.html");
         return;
       }
+      if (appleOnly) throw new Error("Le paiement App Store est indisponible.");
       const result = await client().functions.invoke("create-checkout-session", {
         body: { planCode }
       });
