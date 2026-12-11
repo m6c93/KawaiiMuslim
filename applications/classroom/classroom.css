@@ -454,3 +454,30 @@
 /* Separate teacher navigation from the class form and reading cards. */
 #classroomRoot #cc-navigation > nav[aria-label="Espaces du professeur"]{margin:16px 0 24px;gap:12px;padding:4px 0}
 @media(max-width:600px){#classroomRoot #cc-navigation > nav[aria-label="Espaces du professeur"]{margin:12px 0 20px}}
+#classroomRoot .cc-hero{min-height:0;padding:16px 22px;gap:16px}
+#classroomRoot .cc-hero img{max-height:88px;width:auto;object-fit:contain}
+#classroomRoot .cc-hero p:empty,#classroomRoot .cc-status:empty{display:none}
+#classroomRoot .cc-shell-actions{justify-content:space-between;align-items:center}
+#classroomRoot .cc-back-link{display:inline-flex;align-items:center;min-height:44px;color:#245a47;font-weight:750;text-underline-offset:3px}
+#classroomRoot .cc-back-actions{flex-wrap:wrap}#classroomRoot .cc-motion-toggle{margin-inline-start:auto}
+#classroomRoot .cc-secondary-tools{padding:0 16px;margin:14px 0;border:1px solid #d5e0cc;border-radius:16px;background:#fcfcf6}
+#classroomRoot .cc-secondary-tools>summary{min-height:46px;align-content:center;cursor:pointer;font-weight:750;color:#315b4c}
+#classroomRoot .cc-secondary-tools[open]{padding-bottom:12px}
+#classroomRoot .cc-teacher-hub{align-items:center}#classroomRoot .cc-teacher-hub small{display:block;color:inherit}
+#classroomRoot .cc-student-actions{display:flex;gap:8px;flex-wrap:wrap}
+#classroomRoot .cc-reader [hidden]{display:none!important}
+#classroomRoot .cc-reader-actions button,#classroomRoot .cc-student-nav button,#classroomRoot .cc-student-actions button{min-height:44px}
+#classroomRoot .cc-recording-review audio{width:100%;max-width:28rem}
+#classroomRoot .cc-practice-next{margin:12px 0;padding:10px 14px}
+#classroomRoot :is(button,a,summary,input,select):focus-visible{outline:3px solid #805322;outline-offset:3px}
+@media(max-width:600px){
+ #classroomRoot .cc-hero{padding:12px 14px;min-height:0}#classroomRoot .cc-hero img{height:60px;width:54px}
+ #classroomRoot .cc-hero h2{font-size:24px}#classroomRoot .cc-hero p{margin:3px 0}
+ #classroomRoot .cc-shell-actions{gap:6px}#classroomRoot .cc-today{padding:14px;gap:10px}
+ #classroomRoot .cc-student-actions,#classroomRoot .cc-reader-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #classroomRoot .cc-student-actions .cc-primary,#classroomRoot .cc-reader-actions .cc-primary,#classroomRoot .cc-reader-actions [data-reader=resume]{grid-column:1/-1}
+ #classroomRoot .cc-student-actions>*:only-child,#classroomRoot .cc-reader-actions>*:only-child{grid-column:1/-1}
+ #classroomRoot .cc-student-actions>*,#classroomRoot .cc-reader-actions>*{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ #classroomRoot .cc-reader .cc-practice-next{display:flex;flex-wrap:wrap}#classroomRoot .cc-practice-next button{width:auto;flex:1 1 11rem}
+ #classroomRoot .cc-class-inbox{max-width:100%}#classroomRoot .cc-hero>div{min-width:0;overflow-wrap:anywhere}
+}
