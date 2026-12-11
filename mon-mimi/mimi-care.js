@@ -7,6 +7,7 @@
   const MEAL_KEY = 'care.appetite.v1';
   const FIRST_VISIT_KEY = 'care.first-visit.v1';
   const REVIEW_KEY = 'care.recitation.v1';
+  const WAKE_KEY = 'care.last-wake.v1';
   const FLOWER_KEY = 'care.keepsake-flower.v1';
   const foods = Object.freeze({
     fraise: {name: 'Fraise', article: 'la fraise', reduction: 36},
@@ -104,7 +105,7 @@
       }
       if (needs.hunger >= 55) return {to:'snack', line:'J’ai faim !', action:'Nourrir mon compagnon', bubble:true, pose:'gentle'};
       const time = now(), hour = new Date(time).getHours();
-      if ((hour >= 19 || hour < 6) && time - (Number(read('care.last-wake.v1')) || 0) >= 4 * HOUR) {
+      if ((hour >= 19 || hour < 6) && time - (Number(read(WAKE_KEY)) || 0) >= 4 * HOUR) {
         return {to:'sleep', line:'J’ai sommeil…', action:'Aller au coussin', bubble:true, pose:'sleepy'};
       }
       return null;
@@ -174,7 +175,7 @@
       if (!meal || !Object.hasOwn(foods,meal.fruit) || !Number.isSafeInteger(meal.turn) || !Number.isFinite(meal.at)) return null;
       return {fruit:meal.fruit, companion:meal.companion, turn:meal.fruitTurn ?? meal.turn, at:meal.fruitAt ?? meal.at};
     }
-    return {state, lastSnack, peekState, needRequest, feed, dhikr, shareDhikr, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
+    return {state, lastSnack, peekState, needRequest, recordWake:()=>write(WAKE_KEY,now()), feed, dhikr, shareDhikr, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {createMimiCare};
   if (typeof document === 'undefined') return;
