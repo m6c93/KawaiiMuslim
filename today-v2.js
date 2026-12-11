@@ -1118,7 +1118,7 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        var versions = {"mimi-care":"?v=gouter-lecture1","mimi-finishes":"?v=coucou2","mimi-portrait":"?v=atelier1"};
+        var versions = {"mimi-care":"?v=gouter-lecture1","mimi-finishes":"?v=coucou2","mimi-portrait":"?v=chambre-vivante1"};
         script.src = name === "km-family-access" ? "/km-family-access.js?v=fatiha1" :
           "/mon-mimi/" + name + ".js" + (versions[name] || "");
         script.async = false; // Preserve dependency order while fetching in parallel.

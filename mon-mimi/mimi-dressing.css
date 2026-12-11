@@ -47,15 +47,46 @@
 .pet-status{margin:0}.pet-status:empty{display:none}.adopt-entry{width:100%;text-align:left;border:1px solid #d8b8c5;border-radius:12px;background:#fbe9ef;color:#624557;font:inherit;font-weight:850;min-height:44px;margin:0 0 10px;padding:8px 12px}
 
 .dress-mirror{display:none}
+.quick-mirror{
+  display:grid;place-items:center;height:clamp(136px,24vh,198px);margin:0 0 10px;
+  border:1px solid #dfc5cc;border-radius:20px;
+  --mirror-paper:radial-gradient(ellipse at 50% 87%,#ddbab854 0 17%,transparent 18%),linear-gradient(180deg,#fae8ef,#fff6e9 74%);
+  background:var(--mirror-paper);
+}
+.quick-mirror canvas{display:block;width:auto;height:100%;max-width:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+.dress-pieces,.dress-first-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.dress-piece{
+  display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:65px;
+  padding:6px 3px;border:1px solid #d5b7c1;border-radius:14px;background:#fffcf6;color:#664254;
+  font:inherit;font-weight:800;
+}
+.dress-piece canvas{width:37px;height:37px;image-rendering:pixelated}
+.dress-piece[aria-pressed=true]{border-color:#9c5874;background:#fae3ec;box-shadow:inset 0 0 0 1px #9c5874}
+.dress-first-styles{margin-top:9px}
+.dress-first-styles .dress-choice{min-height:59px;font-size:.81rem}
+.dress-first-styles .dress-choice canvas{width:29px;height:29px}
+.dress-quick .dress-current{text-align:center}
+.dress-first-styles:has([aria-pressed=true]) + .dress-current:not(.visit-only){
+  position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+@media(prefers-reduced-motion:no-preference){
+  .quick-mirror.approaching canvas{animation:mimi-dressing-approach .32s ease-out;transform-origin:50% 88%}
+  @keyframes mimi-dressing-approach{from{transform:scale(.84)}to{transform:scale(1)}}
+}
+.dress-done{width:100%;min-height:44px;margin-top:10px}
+.dress-quick .dress-next{min-height:44px;margin:5px 0 0;padding:5px 4px;justify-content:flex-start}
+.dress-quick .dress-next>span:last-child{margin-inline-start:auto}
+.looks-cover{width:42px;height:42px;border-radius:8px;background:#ffedef;object-fit:contain;image-rendering:pixelated}
 @media(max-width:770px){
   .right:has(.dress-mirror){overflow:clip}
   .panel:has(.dress-mirror){--mirror-height:clamp(72px,20vh,146px)}
   .dress-mirror{
     display:grid;place-items:center;position:sticky;z-index:2;
     top:var(--mimi-header-height,env(safe-area-inset-top,0px));height:var(--mirror-height);
-    margin-bottom:8px;border:1px solid #e3c9c4;border-radius:14px;background:#fff3e8;
+    margin-bottom:8px;border:1px solid #e3c9c4;border-radius:14px;background:var(--mirror-paper,#fff3e8);
   }
   .dress-mirror canvas{display:block;width:auto;height:100%;max-width:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
   .panel:has(.dress-mirror) :is(button,h3){scroll-margin-top:calc(var(--mirror-height) + env(safe-area-inset-top,0px) + 10px)}
   .dress-mirror ~ .dress-selection .dress-preview{display:none}
+  .panel:has(.quick-mirror){--mirror-height:clamp(112px,23vh,172px)}
 }

@@ -63,8 +63,8 @@ const MimiPortrait = (() => {
 
   // The same fabric, clip and ribbon pixels appear in the wardrobe and on the companion.
   const wearStyles={
-    'pastel-petale': ['À pois','Marguerite','Cocarde', 'dots','daisy','rosette'],
-    'pastel-corail': ['À carreaux','Fraise','Nœud papillon', 'checks','berry','bowtie'],
+    'pastel-petale': ['À pois','Marguerite','Nœud vichy rose', 'dots','daisy','ginghamBow'],
+    'pastel-corail': ['À carreaux','Fraise','Nœud fraise', 'checks','berry','berryBow'],
     'pastel-miel': ['Petits soleils','Couronne','Ruban médaille', 'sun','crown','medal'],
     'pastel-tilleul': ['À chevrons','Duo de feuilles','Ruban en épis', 'zigzag','sprig','sprig'],
     'pastel-eucalyptus': ['Petites feuilles','Papillon','Ruban papillon', 'leaves','butterfly','butterfly'],
@@ -102,8 +102,16 @@ const MimiPortrait = (() => {
     berry:['....e..e....','...egeege...','....eggge...','..eeeggggee.','.elccgtgcce.','elwcccccccce','ecccyccywcce','ecwyccccycde','.ecyccyccde.','..eccccdde..','...eecdde...','.....eee....'],
     crown:['.ee....ee....ee.','eyye..eyye..eyye','eyyye.eyye.eyyye','eylwyeelyeeylyye','.eylyyyyyyyylye.','.eyyycyyycyyyye.','..ewyyyyyyyywe..','..ecccccccccce..','..eeeeeeeeeeee..'],
     sprig:['..........eee','........eetge','.......etggge','..eee.etggge.','.elgleetgge..','elggggedge...','eggcggdge....','.eggcgde.....','..eeegde.....','....edgge....','...edgggte...','..ede.eeee...','..ee.........'],
-    rosette:['....ee.ee....','..eelceclee..','.elccllcccce.','elcceyyyeccee','ecclywwyylcce','.eclywwyylce.','eccceyyyeccee','.elcccccccce.','..eeeccceee..','...ecc.ece...','..elce.ecce..','..ece...ece..','.eee....eee..'],
-    bowtie:['eee.......eee','elcee...eecle','ellcce.ecccce','eccclceclccce','ecccleyecccde','.ecceeyeccce.','.eee..e..eee.'],
+    ginghamBow:[
+      '.eee.........eee.', 'elwllee...eelwlle', 'ewlwlcce.eclwlwle', 'ellwllceyecllwlle',
+      '.ecclweeyeeclcce.', '..eeeecyyyceeee..', '....ele.e.ece....', '...elwle.elwle...',
+      '..elwle...elwle..', '..eeee.....eeee..'
+    ],
+    berryBow:[
+      '.eee.........eee.', 'elwlee.....eelwle', 'elclcce.g.geclcce', 'ecllcegggggecccde',
+      '.ecccerrrwrcccde.', '..eecerrwreecce..', '...ee.eree..ee...', '...elce.e.elce...',
+      '..elce.....ecce..', '..eee.......eee..'
+    ],
     medal:['ee...ee...ee','elcee..eecee','elclceelccce','.eclcccclce.','..eclcclce..','...eeecee...','....eyye....','...eywwye...','..eywwyyye..','..eyyyyyye..','...eyyyye...','....eeee....'],
     tails:['ee.........ee','elcee...eecle','elccceeecclce','.elcceyeccce.','..eeceyecee..','...ece.ece...','..ecce.ecce..','..ecle.elce..','.eclce.eclce.','.ecce...ecce.','eclce...eclce','ee.ce...ec.ee','...ee...ee...'],
     double:['..eeee.eeee..','.elllcecllle.','elwcceyeclwce','eccceyyyeccce','.eccceyeccce.','..eeeccceee..','....elce.....','...elccce....','...eecee.....','....ece......','....eee......'],
@@ -122,6 +130,7 @@ const MimiPortrait = (() => {
     const style=wearStyles[id],part=wearKeys[key];
     if(!style || part===undefined || !style[part+3])return null;
     const motif=style[part+3],palette=wearPalette(MimiFinishes.get(id));
+    if(motif==='berryBow')Object.assign(palette,{e:'#8b4e63',c:'#ed8e9f',d:'#c86f88',l:'#ffc2cb',g:'#648860',r:'#d4445c'});
     if(key==='scarf'){
       const print=fabricPrints[motif];
       const cut=scarfCuts[printCuts[motif] || 'kerchief'];
@@ -182,20 +191,71 @@ const MimiPortrait = (() => {
       ctx.fillStyle=palette[ch];ctx.fillRect(x+i*scale,y+j*scale,scale,scale);
     }));
   }
-  function drawMimiRibbons(ctx,poseName,id){
-    const design=drawnAccessory('ribbons',id),k=knotCenters[poseName];
-    if(id==='aucun'||!design||!k)return;
-    const custom=Boolean(wearStyles[id]);
-    const scale=custom ? (poseName==='sleepy'?3:4) : (poseName==='sleepy'?2:3);
-    const half=custom ? design[0][0].length/2 : 5;
-    drawStylePixels(ctx,design,Math.round(k[0]-half*scale),k[1]+2,scale);
+  // The knot stays attached while the two outer loops spring back after a hop.
+  function drawRibbon(ctx,id,x,y,scale,swing){
+    const design=drawnAccessory('ribbons',id);
+    if(!design)return;
+    const [rows,palette]=design,half=(rows[0].length-1)/2;
+    const left=Math.round(x-(half+.5)*scale),top=Math.round(y-2*scale);
+    if(!swing){drawStylePixels(ctx,design,left,top,scale);return;}
+    rows.forEach((row,j)=>[...row].forEach((ch,i)=>{
+      if(!palette[ch])return;
+      const bend=Math.round(swing*2.7*scale*((i-half)/half)**2);
+      ctx.fillStyle=palette[ch];
+      ctx.fillRect(left+i*scale,top+j*scale+bend,scale,scale);
+    }));
   }
+  function hingedPixels(ctx,design,left,top,scale,x,y,angle){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    drawStylePixels(ctx,design,left-x,top-y,scale);
+    ctx.restore();
+  }
+
+  // Cache only the tinted body. A short gesture redraws just the fabric, ribbons and pouch.
+  // Normal photos and wardrobe thumbnails take the static path and allocate no extra canvas.
+  const movablePortraits=new WeakMap();
+  function dressPortrait(canvas,pose,options,draw){
+    if(options?.animateWearables && pose!=='sleepy' && pose!=='prayer'){
+      const body=document.createElement('canvas');
+      body.width=canvas.width;body.height=canvas.height;
+      // A detached pixel copy survives source clears on WebKit, including initially hidden poses.
+      const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+      body.getContext('2d').putImageData(pixels,0,0);
+      movablePortraits.set(canvas,{body,draw,frame:0});
+    }
+    draw(0,0);
+  }
+  function animateWearables(canvas,gesture,drawBody){
+    const portrait=movablePortraits.get(canvas);
+    if(!portrait)return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    if(document.hidden || reduced.matches)return;
+    cancelAnimationFrame(portrait.frame);
+    const start=performance.now(),snack=gesture==='snack',duration=snack?840:680;
+    const ctx=canvas.getContext('2d');
+    function step(now){
+      if(movablePortraits.get(canvas)!==portrait)return;
+      const t=document.hidden || reduced.matches
+        ? 1 : Math.max(0,Math.min(1,(now-start)/duration));
+      const spring=Math.sin(t*Math.PI*3)*(1-t);
+      const lift=snack?Math.sin(t*Math.PI)**2:0;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(drawBody && t<1)drawBody(ctx,portrait.body,t);
+      else ctx.drawImage(portrait.body,0,0);
+      portrait.draw(spring,lift);
+      portrait.frame=t<1?requestAnimationFrame(step):0;
+    }
+    portrait.frame=requestAnimationFrame(step);
+  }
+
   // The pouch rests next to Mimi's cushion or mat when she curls up or prays.
   const mimiBagPos={
     welcome:[210,330,283,386],happy:[164,286,225,323],gentle:[198,319,263,386],
     snack:[206,351,285,369],prayer:[425,360],sleepy:[422,373]
   };
-  function drawMimiBag(ctx,poseName,id){
+  function drawMimiBag(ctx,poseName,id,swing){
     const design=drawnAccessory('satchel',id),p=mimiBagPos[poseName];
     if(id==='aucun'||!design||!p)return;
     const custom=Boolean(wearStyles[id]);
@@ -211,8 +271,8 @@ const MimiPortrait = (() => {
     }else{
       ctx.strokeStyle='#a5756e';ctx.lineWidth=4;ctx.strokeRect(x-9,y-9,18,18);
     }
-    const scale=custom?5:3;
-    drawStylePixels(ctx,design,x-(custom?Math.round(design[0][0].length*scale/2):16),y,scale);
+    const scale=p.length===2?5:custom?7:5;
+    hingedPixels(ctx,design,x-Math.round(design[0][0].length*scale/2),y,scale,x,y,.32*swing);
   }
   // Lower edges follow the seam between the white crest and the green scarf in each pose.
   const mimiCrestAreas={
@@ -298,7 +358,7 @@ const MimiPortrait = (() => {
   function bow(ctx,x,y,scale,color='#ed9eb8'){
     drawStylePixels(ctx,[bowRows,{e:'#794961',c:color,l:'#ffd9df',d:'#bb7495',w:'#fff0df',y:'#edc783'}],x,y,scale);
   }
-  async function paintPet(c,pose,outfit,current){
+  async function paintPet(c,pose,outfit,current,options){
     const key=outfit.companion;
     const mode=pose==='sleepy'?'sleep':pose==='prayer'||pose==='gentle'?'calm':'hello';
     const img=await load(KMCompanion.src(key,mode));
@@ -331,10 +391,6 @@ const MimiPortrait = (() => {
     const fabric=[['eeeeeee........eeeee','elccccceeeeeeeellcce','.elcccccllllcccccce.','..eeccccccccccccce..','....ecccccclcccce...','.....eccccccccee....','......ecccccee......','.......ecccee.......','........eee.........'],{e:'#615261',l:'#deeed9',c:scarf}];
     const sx=mode==='sleep'?39:x-24,sy=mode==='sleep'?225:y;
     const printed=wearArt('scarf',outfit.scarf);
-    if(printed){
-      const left=mode==='sleep'?26:x-29,top=mode==='sleep'?218:sy-2;
-      drawStylePixels(ctx,printed,left,top,mode==='sleep'?3:4);
-    }else drawStylePixels(ctx,fabric,sx,sy,2);
     if(outfit.crest && outfit.crest!=='nature'){
       const color=MimiFinishes.get(outfit.crest)?.color||({peche:'#eda58e',violette:'#ba9cde'}[outfit.crest]||'#dd9db0');
       const clip=wearArt('crest',outfit.crest);
@@ -343,22 +399,31 @@ const MimiPortrait = (() => {
         drawStylePixels(ctx,clip,Math.round(cx-clip[0][0].length*scale/2),Math.round(cy-clip[0].length*scale/2),scale);
       }else bow(ctx,mode==='sleep'?x-39:x+19,mode==='sleep'?y-55:y-91,2,color);
     }
-    if(outfit.ribbons!=='aucun')drawStylePixels(ctx,drawnAccessory('ribbons',outfit.ribbons),sx+23,sy+3,2);
+    const resting=mode==='sleep';
+    const bx=resting?201:x+35,by=resting?211:y+40;
+    const bag=drawnAccessory('satchel',outfit.satchel);
     const pin=broochFor(outfit.accessory);
-    if(pin)drawStylePixels(ctx,[pin.rows,pin.colors],sx+14,sy+5,1.5);
-    if(outfit.satchel && outfit.satchel!=='aucun'){
-      const bx=mode==='sleep'?201:x+35,by=mode==='sleep'?211:y+40;
+    dressPortrait(c,pose,options,(swing,lift)=>{
+      const fabricLeft=resting?26:x-29,fabricTop=resting?218:sy-2;
+      if(printed){
+        hingedPixels(ctx,printed,fabricLeft,fabricTop,resting?3:4,resting?48:x,fabricTop,.12*swing-.13*lift);
+      }else hingedPixels(ctx,fabric,sx,sy,2,sx+20,sy,.14*swing-.14*lift);
+      drawRibbon(ctx,outfit.ribbons,resting?sx+18:x,sy+7,resting?2:3,swing);
+      if(pin)drawStylePixels(ctx,[pin.rows,pin.colors],sx+14,sy+5,1.5);
+      if(!bag)return;
       ctx.strokeStyle='#9e7868';ctx.lineWidth=2;ctx.beginPath();
-      ctx.moveTo(mode==='sleep'?bx-9:x-12,mode==='sleep'?by:sy+6);
-      if(mode==='sleep')ctx.quadraticCurveTo(bx,by-17,bx+9,by);else ctx.lineTo(bx,by+3);
-      const bag=drawnAccessory('satchel',outfit.satchel),scale=wearStyles[outfit.satchel]?3:2;
-      const offset=wearStyles[outfit.satchel]?Math.round(bag[0][0].length*scale/2):10;
-      ctx.stroke();drawStylePixels(ctx,bag,bx-offset,by,scale);
-    }
+      ctx.moveTo(resting?bx-9:x-12,resting?by:sy+6);
+      if(resting)ctx.quadraticCurveTo(bx,by-17,bx+9,by);else ctx.lineTo(bx,by+3);
+      ctx.stroke();
+      const scale=resting?3:4;
+      hingedPixels(ctx,bag,bx-Math.round(bag[0][0].length*scale/2),by,scale,bx,by,.32*swing);
+    });
   }
-  async function paint(c,poseName,outfit,current) {
+  async function paint(c,poseName,outfit,current,options) {
+    const previous=movablePortraits.get(c);
+    if(previous){cancelAnimationFrame(previous.frame);movablePortraits.delete(c);}
     if (!Object.hasOwn(assets,poseName)) poseName='welcome';
-    if(Object.hasOwn(collars,outfit.companion))return paintPet(c,poseName,outfit,current);
+    if(Object.hasOwn(collars,outfit.companion))return paintPet(c,poseName,outfit,current,options);
     const data = assets[poseName];
     const scarf = MimiFinishes.get(outfit.scarf)?.ramp || fabricRamps[outfit.scarf];
     const print=fabricPrints[wearStyles[outfit.scarf]?.[3]];
@@ -401,14 +466,21 @@ const MimiPortrait = (() => {
     }
     drawMimiCrest(ctx,poseName,outfit.crest);
     if(outfit.companion==='mimi-noeud'){const [x,y]=mimiCrestAreas[poseName];bow(ctx,x-15,y+17,5);}
-    drawMimiBag(ctx,poseName,outfit.satchel);
-    if(printCuts[wearStyles[outfit.scarf]?.[3]] && (!outfit.ribbons || outfit.ribbons==='aucun')){
-      const [x,y]=knotCenters[poseName],scale=poseName==='sleepy'?2:3;
-      const scarfEnd=wearArt('scarf',outfit.scarf);
-      drawStylePixels(ctx,scarfEnd,Math.round(x-scarfEnd[0][0].length*scale/2),y+2,scale);
-    }
-    drawMimiRibbons(ctx,poseName,outfit.ribbons);
-    drawBrooch(ctx, poseName, outfit.accessory);
+    const [x,y]=knotCenters[poseName],resting=poseName==='prayer'||poseName==='sleepy';
+    const finish=MimiFinishes.get(outfit.scarf);
+    const thread=finish?wearPalette(finish):scarf
+      ? {e:'rgb('+scarf[1]+')',l:'rgb('+scarf[3]+')',c:'rgb('+scarf[2]+')'}
+      : {e:'#437e6d',l:'#a6debd',c:'#73c6a6'};
+    const tailRows=['ee......','elce....','elcce...','.elcce..','.eclcce.','..elcce.','..eclcce','...eccee','...eclce','....ece.','....ee..'];
+    // Keep the knot and the printed headscarf still. Only the free fabric end lifts.
+    const scarfEnd=[tailRows.map((row,j)=>[...row].map((ch,i)=>
+      ch==='c' && print && fabricPixel(print,i,j)==='w'?'w':ch).join('')),thread];
+    dressPortrait(c,poseName,options,(swing,lift)=>{
+      drawMimiBag(ctx,poseName,outfit.satchel,swing);
+      if(!resting)hingedPixels(ctx,scarfEnd,x+2,y,6,x+2,y,.36*swing-2.25*lift);
+      drawRibbon(ctx,outfit.ribbons,x,y,resting?4:6,swing);
+      drawBrooch(ctx,poseName,outfit.accessory);
+    });
   }
-  return {paint, broochFor, drawnAccessory, drawStylePixels, mimiCrestAreas, wearArt, wearName};
+  return {paint, animateWearables, broochFor, drawnAccessory, drawStylePixels, mimiCrestAreas, wearArt, wearName};
 })();

@@ -86,9 +86,22 @@
     element.onclick = action;
     return element;
   }
-  function mount(panel) {
-    book ||= createLookbook({storage:mimiStorage, scope:mimiProfile?.scope, current:mimiCanStore,
+  function currentBook() {
+    return book ||= createLookbook({storage:mimiStorage, scope:mimiProfile?.scope, current:mimiCanStore,
       finishes:MimiFinishes, companions:KMCompanion, count:dressingCount, family:MimiFamily, locks:navigator.locks});
+  }
+  function addCover(button) {
+    let view;
+    try { view=currentBook().view(); } catch { return; }
+    const saved=view.slots.find(Boolean);
+    if(!saved)return;
+    const cover=make('canvas',{class:'looks-cover',width:60,height:60,'aria-hidden':'true'});
+    button.prepend(cover);
+    MimiPortrait.paint(cover,'welcome',book.outfit(view.form,saved.look),()=>cover.isConnected)
+      .catch(()=>cover.remove());
+  }
+  function mount(panel) {
+    currentBook();
     const host = make('section', {class:'looks-panel', 'aria-labelledby':'looks-heading'});
     const title = make('h3', {class:'dress-object-title', id:'looks-heading', tabindex:'-1'}, 'Mes tenues');
     const back = button('‹ Personnaliser', 'dress-back', () => MimiDressing.open('mimi'));
@@ -206,5 +219,5 @@
     if (event.key === null || key === wardrobeKey || key?.startsWith(prefix)) refresh();
   });
   document.addEventListener('km-family-access', refresh);
-  world.MimiLookbook = {mount, refresh};
+  world.MimiLookbook = {mount, refresh, addCover};
 })(typeof window !== 'undefined' ? window : null);
