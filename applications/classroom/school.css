@@ -27,3 +27,8 @@
 .school-search-results li small{display:block;color:#405f53}.school-search-results a{display:inline-flex;min-height:44px;align-items:center;color:#245a47;font-weight:750}
 .school-search-results .school-open-pupil{display:flex}
 .school-space input:focus-visible{outline:3px solid #85551e;outline-offset:2px}
+
+.school-space .school-account-state{margin:.4rem 0 .75rem;color:#255744;font-weight:800;line-height:1.55}
+.school-space .school-pending .school-account-state{color:#785021}
+.school-space .school-grid>article,.school-space .school-roster-name{min-width:0;overflow-wrap:anywhere}
+.school-space .school-open-pupil{gap:8px;flex-wrap:wrap}

@@ -1,3 +1,4 @@
+import {feedbackFor,reviewRecording,gardenRecording,nextRecording} from './recitation-followup.mjs';
 import {startLiveRefresh} from './live-refresh.mjs';
 import {loadQuranJson} from './quran-cache.mjs';
 import {mountTeacherCoran} from './teacher-coran.mjs';
@@ -25,6 +26,18 @@ export async function mountClassroom(root,profile,options={}){
  let pendingWrites=0,saveFailure='',formBusy=false,practicePassage=null,polling=false,refreshTimer=null;
  let libraryPassage=null,gardenFiltersOpen=false,selectedTask=null,assignmentClass='';
  const recordingIds=new WeakMap();
+ const reviewDrafts=new Map(),seenReviews=new Set();
+ let openedReview='',receipt=null,openFeedback='';
+ const reviewKey=id=>JSON.stringify([classId,studentId,id]);
+ function seenReview(review){
+  const token=key+':feedback:'+reviewKey(review.recordingId)+':'+review.at;
+  if(seenReviews.has(token))return true;
+  try{return localStorage.getItem(token)==='1'}catch{return false}
+ }
+ function rememberReview(review){
+  const token=key+':feedback:'+reviewKey(review.recordingId)+':'+review.at;
+  seenReviews.add(token);try{localStorage.setItem(token,'1')}catch{}
+ }
  let db={classes:[]},classId='',studentId='',selected=0,studentView=false,parcel=30,moving=false,notice='',activePlayer=null,requestVersion=0,studentSection='garden',librarySurah=1,reciteSurah=112,recordingSession=null,draftBlob=null,draftUrl=null,playedUrl=null,verseNoteSession=null,verseNoteBlob=null,verseNoteUrl=null,recitationData=null,recitationState={surah:112,from:1,to:1,message:'',phase:'idle',errorCode:''},bloom=null,latestSent=null,sendMotionUntil=0,progressFrame=0;
  if(cloud){db=await cloud.load()}
  else {try{const stored=JSON.parse(localStorage.getItem(key));if(stored?.classes)db=stored}catch{notice='La sauvegarde précédente ne peut pas être lue. Les essais restent disponibles.'}}
@@ -132,7 +145,7 @@ export async function mountClassroom(root,profile,options={}){
 
  function growthMotion(id){return bloom?.studentId===studentId&&bloom?.surahId===Number(id)&&performance.now()-bloom.at<1600}
  function progressSnapshot(id){const t=tree(id);return {verses:t.verses.length,pending:(t.pendingVerses||[]).length,completed:Boolean(t.completedAt)}}
- function cueGrowth(id,previous){const current=tree(id),pending=(current.pendingVerses||[]).length;if(current.verses.length>previous.verses||pending<previous.pending){queueTreeMoment(current,previous,chapter(id).count);const encouragement=root.querySelector('[name="encouragement"]')?.value.trim();if(encouragement&&current.moment){const message={text:encouragement,author:teacher,at:current.moment.at};current.messages.unshift(message);current.moment.message=message}bloom={studentId,surahId:Number(id),at:performance.now(),progressFrom:Number(root.querySelector('progress[aria-label="Avancement du Juz’"]')?.value),colorReveal:previous.pending>0&&pending===0,complete:!previous.completed&&Boolean(current.completedAt)}}}
+ function cueGrowth(id,previous,includeEncouragement=true){const current=tree(id),pending=(current.pendingVerses||[]).length;if(current.verses.length>previous.verses||pending<previous.pending){queueTreeMoment(current,previous,chapter(id).count);const encouragement=includeEncouragement&&root.querySelector('[name="encouragement"]')?.value.trim();if(encouragement&&current.moment){const message={text:encouragement,author:teacher,at:current.moment.at};current.messages.unshift(message);current.moment.message=message}bloom={studentId,surahId:Number(id),at:performance.now(),progressFrom:Number(root.querySelector('progress[aria-label="Avancement du Juz’"]')?.value),colorReveal:previous.pending>0&&pending===0,complete:!previous.completed&&Boolean(current.completedAt)}}}
  function animateProgress(progress,to){if(!progress||!Number.isFinite(bloom?.progressFrom)||bloom.progressFrom===to||!motion.enabled())return;cancelAnimationFrame(progressFrame);const from=bloom.progressFrom,start=performance.now();progress.value=from;const tick=now=>{if(!progress.isConnected)return;if(!motion.enabled()){progress.value=to;return}const fraction=Math.min(1,(now-start)/800),ease=1-(1-fraction)**3;progress.value=from+(to-from)*ease;if(fraction<1)progressFrame=requestAnimationFrame(tick)};progressFrame=requestAnimationFrame(tick)}
  function art(id){const t=tree(id),pending=(t.pendingVerses||[]).length,p=visibleGrowth(t,chapter(id).count),file=p===100?'blossom':p>=60?'young':p>=25?'sapling':'seedling';return `<img class="cc-art ${pending?'cc-pending-art':''} ${growthMotion(id)?bloom.colorReveal?'cc-bloom-art':'cc-grow-art':''}" src="${new URL(`art/tree-${file}.png`,base)}" alt="${pending?`Arbre gris en attente de validation, ${p} %`:p===100?'Arbre complet':`Arbre en croissance, ${p} %`}">`}
  function allowed(){return index.filter(c=>cls().surahs.includes(c.id)||JUZ_RANGES.find(s=>s.surah===c.id).ranges.some(r=>cls().juz.includes(r.juz)))}
@@ -219,13 +232,66 @@ export async function mountClassroom(root,profile,options={}){
   const state=recitationState,blob=draftBlob;if(!blob||state.phase==='sending')return;
   state.phase='sending';state.errorCode='';notice='';root.querySelector('.cc-status').textContent='';state.message='Je dépose ton enregistrement dans la classe…';renderRecitationWorkspace();
   const id=recordingIds.get(blob)||crypto.randomUUID();recordingIds.set(blob,id);const item={id,surah:recitationData.id,from:state.from,to:state.to,at:new Date().toISOString(),listenedAt:null};
-  try{if(cloud)await cloud.audioSave(classId,studentId,id,blob);else await saveRecording(id,blob);if(draftBlob!==blob)return;const inbox=pupil().submissions||(pupil().submissions=[]);if(!inbox.some(x=>x.id===id))inbox.push(item);if(!await save()){pupil().submissions=(pupil().submissions||[]).filter(r=>r.id!==id);throw new Error('Sauvegarde impossible')}URL.revokeObjectURL(draftUrl);draftUrl=null;draftBlob=null;latestSent={studentId,id,at:performance.now()};sendMotionUntil=performance.now()+1600;state.phase='sent';state.message='Enregistrement envoyé au professeur. Tu peux en faire un autre quand tu veux.';renderRecitationWorkspace()}
+  try{if(cloud)await cloud.audioSave(classId,studentId,id,blob);else await saveRecording(id,blob);if(draftBlob!==blob)return;const inbox=pupil().submissions||(pupil().submissions=[]);if(!inbox.some(x=>x.id===id))inbox.push(item);if(!await save()){pupil().submissions=(pupil().submissions||[]).filter(r=>r.id!==id);throw new Error('Sauvegarde impossible')}URL.revokeObjectURL(draftUrl);draftUrl=null;draftBlob=null;openFeedback='';selectedTask=null;latestSent={studentId,id,at:performance.now()};sendMotionUntil=performance.now()+1600;state.phase='sent';state.message='Enregistrement envoyé au professeur. Tu peux en faire un autre quand tu veux.';renderRecitationWorkspace()}
   catch{state.phase='ready';state.errorCode='L’envoi n’a pas été sauvegardé. Réessaie sans fermer cette page.';state.message='Ton essai reste ici pour que tu puisses réessayer.';renderRecitationWorkspace()}
+ }
+ function recordingLabel(item){return (chapter(item.surah)?.name||'Sourate')+' · '+range(item.from,item.to)}
+ function feedbackContent(review){
+  const title=review.decision==='validate'?'Versets validés':'Passage à revoir';
+  return `<div class="cc-feedback cc-verse-comment"><strong>${title}</strong><small>${esc(review.teacher)} · ${esc(nameDate(review.at))}</small>${review.note?`<p>${esc(review.note)}</p>`:''}${review.audioId?`<button type="button" data-action="play-verse-comment" data-id="${esc(review.audioId)}">Écouter le retour vocal</button><div class="cc-verse-comment-audio"></div>`:''}</div>`;
+ }
+ function reviewFields(item){
+  const draft=reviewDrafts.get(reviewKey(item.id));
+  return `<form class="cc-review-form" data-review="${esc(item.id)}"><h4>Votre retour pour ${esc(pupil().name)}</h4><details ${draft?.note||draft?.audio?'open':''}><summary>Ajouter un commentaire ou un audio</summary><label>Votre commentaire<textarea name="note" maxlength="1500" rows="2">${esc(draft?.note||'')}</textarea></label><label>Joindre un retour vocal<input type="file" name="audio" accept="audio/*"></label><small data-audio-name>${draft?.audio?esc(draft.audio.name):''}</small></details><div class="cc-review-actions"><button type="submit" class="cc-primary" value="validate">Valider ces versets</button><button type="submit" value="revise">Demander de revoir le passage</button></div><p role="status" class="cc-review-status"></p></form>`;
+ }
+ function submissionCard(item){
+  const review=feedbackFor(pupil(),item);
+  return `<article class="cc-submission" data-submission="${esc(item.id)}"><strong>${esc(pupil().name)} · ${esc(recordingLabel(item))}</strong><small>Envoyé le ${esc(nameDate(item.at))}${item.listenedAt?' · écouté':' · à écouter'}</small><div class="cc-row"><button data-action="play-submission" data-id="${esc(item.id)}">▶ Écouter l’élève</button><button data-action="open-submission-tree" data-id="${Number(item.surah)}">🌳 Ouvrir son arbre</button>${!item.listenedAt?`<button data-action="mark-listened" data-id="${esc(item.id)}">Marquer écouté</button>`:''}</div><div class="cc-submission-audio"></div><div class="cc-review-slot">${review?feedbackContent(review):openedReview===reviewKey(item.id)?reviewFields(item):''}</div></article>`;
  }
  function teacherInbox(){
   const items=(pupil().submissions||[]).slice().reverse(),pending=items.filter(item=>!item.listenedAt).length;
   const visible=items.filter(item=>inboxTab==='pending'?!item.listenedAt:Boolean(item.listenedAt));
-  return `<section class="cc-card cc-submissions"><div class="cc-row cc-between"><h3>🎙️ Récitations reçues</h3><span class="cc-inbox-count">${pending} à écouter</span></div><div class="cc-inbox-tabs" role="group" aria-label="Filtrer les récitations"><button data-action="inbox-pending" aria-pressed="${inboxTab==='pending'}">À écouter · ${pending}</button><button data-action="inbox-done" aria-pressed="${inboxTab==='done'}">Traitées · ${items.length-pending}</button></div>${visible.map(item=>`<article class="cc-submission" data-submission="${item.id}"><strong>${esc(chapter(item.surah)?.name||'Sourate')} · ${range(item.from,item.to)}</strong><small>Envoyé le ${esc(nameDate(item.at))} ${item.listenedAt?'· écoute terminée ✓':'· à écouter'}</small><div class="cc-row"><button data-action="play-submission" data-id="${item.id}">▶ Écouter l’élève</button><button data-action="open-submission-tree" data-id="${item.surah}">🌳 Ouvrir son arbre</button>${!item.listenedAt?`<button data-action="mark-listened" data-id="${item.id}">Marquer écouté</button>`:''}</div><div class="cc-submission-audio"></div></article>`).join('')||`<p class="cc-inbox-empty">${inboxTab==='pending'?'Tout est à jour pour cet élève. Les prochaines récitations apparaîtront ici.':'Les récitations marquées comme écoutées apparaîtront ici.'}</p>`}</section>`;
+  let confirmation='';
+  if(receipt&&receipt.key===reviewKey(receipt.id)){
+   const next=nextRecording(cls().students,studentId);
+   confirmation=`<aside class="cc-review-receipt" tabindex="-1"><strong>${esc(receipt.message)}</strong>${next?button(next.student.id!==studentId?'Écouter l’élève suivant':'Écouter la récitation suivante','review-next','',true):'<p>Toutes les récitations de la classe ont été écoutées.</p>'}</aside>`;
+  }
+  return `<section class="cc-card cc-submissions"><div class="cc-row cc-between"><h3>🎙️ Récitations reçues</h3><span class="cc-inbox-count">${pending} à écouter</span></div>${confirmation}<div class="cc-inbox-tabs" role="group" aria-label="Filtrer les récitations"><button data-action="inbox-pending" aria-pressed="${inboxTab==='pending'}">À écouter · ${pending}</button><button data-action="inbox-done" aria-pressed="${inboxTab==='done'}">Traitées · ${items.length-pending}</button></div>${visible.map(submissionCard).join('')||`<p class="cc-inbox-empty">${inboxTab==='pending'?'Tout est à jour pour cet élève. Les prochaines récitations apparaîtront ici.':'Les récitations marquées comme écoutées apparaîtront ici.'}</p>`}</section>`;
+ }
+ function keepReviewDraft(form){
+  const id=reviewKey(form.dataset.review),previous=reviewDrafts.get(id)||{},field=form.elements.audio;
+  reviewDrafts.set(id,{note:form.elements.note.value,audio:field.files[0]||previous.audio||null});
+ }
+ async function sendReview(form,decision){
+  if(studentView||cloud?.studentId||formBusy||pendingWrites||saveFailure)return;
+  if(incomingDb){db=incomingDb;cloud?.accept(db);incomingDb=null}
+  const student=pupil(),id=form.dataset.review,item=student?.submissions?.find(entry=>entry.id===id);
+  if(!item||feedbackFor(student,item)){refreshInbox();return}
+  const ch=chapter(item.surah);if(!ch)return;
+  keepReviewDraft(form);
+  const draft=reviewDrafts.get(reviewKey(id));
+  const controls=[...form.querySelectorAll('button,input,textarea')],status=form.querySelector('[role=status]');
+  formBusy=true;controls.forEach(el=>el.disabled=true);status.textContent='Envoi du retour…';
+  let previous,originalListened;
+  try{
+   let audioId='';
+   if(draft.audio){
+    const file=draft.audio;if(file.size>25*1024*1024)throw Error('Choisissez un audio de moins de 25 Mo.');
+    audioId=recordingIds.get(file)||'verse-comment-'+crypto.randomUUID();recordingIds.set(file,audioId);
+    if(cloud)await cloud.audioSave(classId,studentId,audioId,file);else await saveRecording(audioId,file);
+   }
+   previous=structuredClone(tree(item.surah));originalListened=item.listenedAt;
+   const before=progressSnapshot(item.surah);
+   reviewRecording(student,item,ch.count,{decision,note:draft.note.trim(),audioId,teacher});
+   if(decision==='validate')cueGrowth(item.surah,before,false);
+   if(!await save())throw Error('Le retour n’a pas été confirmé. Gardez cette page ouverte et réessayez après actualisation.');
+   reviewDrafts.delete(reviewKey(id));openedReview='';
+   receipt={key:reviewKey(id),id,message:(decision==='validate'?'Versets validés pour ':'Demande de révision envoyée à ')+student.name+' · '+recordingLabel(item)};
+   notice=receipt.message;draw();root.querySelector('.cc-review-receipt')?.focus();
+  }catch(error){
+   if(previous){student.trees[item.surah]=previous;item.listenedAt=originalListened;bloom=null}
+   status.textContent=error.message||'Impossible d’envoyer le retour. Réessayez.';
+  }finally{formBusy=false;controls.forEach(el=>el.disabled=false)}
  }
  function refreshInbox(){const host=root.querySelector('.cc-submissions');if(host)host.outerHTML=teacherInbox()}
  async function markListened(id,button){
@@ -241,7 +307,14 @@ export async function mountClassroom(root,profile,options={}){
  async function playSubmission(id){
   const host=root.querySelector(`[data-submission="${CSS.escape(id)}"] .cc-submission-audio`);if(!host)return;
   host.textContent='Chargement de la récitation…';
-  try{const blob=cloud?await cloud.audioLoad(classId,studentId,id):await loadRecording(id);if(!blob){host.textContent='Cet enregistrement n’est pas disponible. Réessayez après avoir actualisé.';return}if(!host.isConnected)return;root.querySelectorAll('.cc-submission-audio audio').forEach(audio=>audio.pause());if(playedUrl)URL.revokeObjectURL(playedUrl);playedUrl=URL.createObjectURL(blob);host.innerHTML=`<audio controls src="${playedUrl}" aria-label="Récitation de l’élève"></audio>`;host.querySelector('audio').play().catch(()=>{})}
+  try{const blob=cloud?await cloud.audioLoad(classId,studentId,id):await loadRecording(id);if(!blob){host.textContent='Cet enregistrement n’est pas disponible. Réessayez après avoir actualisé.';return}if(!host.isConnected)return;root.querySelectorAll('.cc-submission-audio audio').forEach(audio=>audio.pause());if(playedUrl)URL.revokeObjectURL(playedUrl);playedUrl=URL.createObjectURL(blob);host.innerHTML=`<audio controls src="${playedUrl}" aria-label="Récitation de l’élève"></audio>`;host.querySelector('audio').play().catch(()=>{});
+   const item=pupil()?.submissions?.find(entry=>entry.id===id);
+   if(item&&!studentView&&!cloud?.studentId&&!feedbackFor(pupil(),item)){
+    openedReview=reviewKey(id);
+    const slot=host.parentElement.querySelector('.cc-review-slot');
+    if(!slot.querySelector('form'))slot.innerHTML=reviewFields(item);
+   }
+  }
   catch{host.textContent='Impossible de lire cet enregistrement dans ce navigateur.'}
  }
  async function playVerseComment(id,control){
@@ -306,7 +379,7 @@ export async function mountClassroom(root,profile,options={}){
   if(host.dataset.moment===activeMoment.id&&host.children.length)return;
   const t=tree(activeMoment.surahId),s=chapter(activeMoment.surahId),message=activeMoment.message;
   host.dataset.moment=activeMoment.id;
-  host.innerHTML=`<aside class="cc-moment-card" aria-label="Nouveau progrès validé"><div class="cc-moment-art" aria-hidden="true">${art(s.id)}<span class="cc-moment-petals">✿ · ✿</span></div><div class="cc-moment-copy"><small>UN MESSAGE POUR TOI</small><h3>${activeMoment.complete?'Ton arbre a fleuri !':'Ton arbre a grandi !'}</h3><p><strong>${esc(s.name)} · ${activeMoment.from} % → ${activeMoment.to} % validés</strong><br>${esc(t.teacher)} a validé tes progrès.</p>${message?`<blockquote>${esc(message.text)}</blockquote>`:''}<div class="cc-row">${button('Voir mon arbre','moment-tree',s.id,true)}${button('Merci, je continue','moment-close')}</div></div><span class="cc-mimi-cheer" role="img" aria-label="Mimi t’encourage"></span></aside>`;
+  host.innerHTML=`<aside class="cc-moment-card" aria-label="Nouveau progrès validé"><div class="cc-moment-art" aria-hidden="true">${art(s.id)}<span class="cc-moment-petals">✿ · ✿</span></div><div class="cc-moment-copy"><small>UN MESSAGE POUR TOI</small><h3>${activeMoment.complete?'Ton arbre a fleuri !':'Ton arbre a grandi !'}</h3><p><strong>${esc(s.name)} · ${activeMoment.from} % → ${activeMoment.to} % validés</strong><br>${esc(t.teacher)} a validé tes progrès.</p>${message?`<blockquote>${esc(message.text)}</blockquote>`:''}<div class="cc-row">${button('Voir mon arbre','moment-tree',s.id,!root.querySelector('.cc-recording-state'))}${button('Merci, je continue','moment-close')}</div></div><span class="cc-mimi-cheer" role="img" aria-label="Mimi t’encourage"></span></aside>`;
   motion.enter(host.firstElementChild);
  }
  function draw(direction=0){stop();moving=false;if(incomingDb){db=incomingDb;cloud?.accept(db);incomingDb=null}if(cloud?.demo&&!cloud.studentId&&studentId&&!pupil()){studentId='';selected=0;studentSection='garden';notice='Ce compte d’essai a été supprimé automatiquement après 48 heures.'}renderScreen();motion.refresh();gardenArrange.refresh();if(parcel===0)root.querySelector('.cc-arrange-toolbar')?.remove();showMoment();if(studentView&&studentSection==='coran')return;motion.enter(direction?root.querySelector('.cc-board'):root.querySelector('#cc-content'),direction);}
@@ -372,15 +445,45 @@ export async function mountClassroom(root,profile,options={}){
  }
  function prepareTask(s){
   const task=tree(s.id).assignment;
-  selectedTask={classId,student:studentId,surah:s.id};
+  selectedTask={classId,student:studentId,surah:s.id};openFeedback='';
   prepareRecording(s.id,task.from,task.to);
+ }
+ function recordingFollowup(item,assignments,first){
+  const review=feedbackFor(pupil(),item),label=recordingLabel(item);
+  const expanded=review&&openFeedback===reviewKey(item.id);
+  const heading=review?'Ton professeur t’a répondu':'Tu as envoyé ta récitation';
+  const description=review?(review.decision==='validate'?'Ton professeur a validé ces versets.':'Ton professeur te propose de reprendre ce passage.'):item.listenedAt?'Ton professeur a écouté ton enregistrement.':'Ton professeur va écouter ton enregistrement.';
+  const work=first&&tree(first.id).assignment;
+  const otherWork=work&&(first.id!==item.surah||work.from!==item.from||work.to!==item.to);
+  let action='';
+  if(!review&&otherWork)action=button('Retrouver mon travail','return-work',first.id);
+  if(!review&&!first)action=button('Choisir une sourate','tab-coran');
+  if(review&&!expanded)action=button('Voir le retour du professeur','show-feedback',esc(item.id),true);
+  if(expanded){
+   action=feedbackContent(review);
+   if(review.decision==='revise')action+=button('Retravailler ce passage','retry-feedback',esc(item.id),true);
+   if(first&&(review.decision==='validate'||otherWork))action+=button('Retrouver mon travail','return-work',first.id,review.decision==='validate');
+   if(!first&&review.decision==='validate')action+=button('Choisir une sourate','tab-coran','',true);
+  }
+  return `<aside class="cc-today cc-recording-state" tabindex="-1"><span class="cc-today-icon" aria-hidden="true">${review?'💌':'✉️'}</span><div><h3>${heading}</h3><strong>${esc(label)}</strong><p>${description}</p>${action}${taskPicker(assignments,first)}</div></aside>`;
+ }
+ function recordingHistory(){
+  const items=(pupil().submissions||[]).slice().reverse();if(!items.length)return '';
+  return `<details class="cc-secondary-tools cc-recording-history"><summary>Mes récitations envoyées (${items.length})</summary>${items.map(item=>{
+   const review=feedbackFor(pupil(),item);
+   return `<article><strong>${esc(recordingLabel(item))}</strong><small>${esc(nameDate(item.at))}</small>${review?button('Voir le retour du professeur','show-feedback',esc(item.id)):`<p>${item.listenedAt?'Écoutée par le professeur':'Envoyée · en attente d’écoute'}</p>`}</article>`;
+  }).join('')}</details>`;
  }
  function nextStep(){
   const assignments=assignedPassages(),first=currentTask(assignments);
+  const explicit=selectedTask?.student===studentId&&selectedTask.classId===classId;
+  const opened=(pupil().submissions||[]).find(item=>openFeedback===reviewKey(item.id));
+  const recent=opened||gardenRecording(pupil(),first,explicit,seenReview);
+  if(recent)return recordingFollowup(recent,assignments,first)+recordingHistory();
   const unread=allowed().find(s=>pupil().trees[s.id]&&hasUnreadTreeMessage(pupil().trees[s.id]));
   const total=(pupil().submissions||[]).filter(item=>!item.listenedAt).length;
   const action=first?button('Écouter mon passage','next-practice',first.id,true):unread?button('Lire mon message','moment-tree',unread.id,true):button('Choisir une sourate','tab-coran','',true);
-  return `<aside class="cc-today"><span class="cc-today-icon" aria-hidden="true">${first?'💧':unread?'💌':'🌱'}</span><div><small>${first?'MON PASSAGE À TRAVAILLER':unread?'MON MESSAGE':'MON JARDIN'}</small><h3>${first?esc(first.name)+' · '+range(tree(first.id).assignment.from,tree(first.id).assignment.to):unread?'Ton professeur t’a écrit':'Fais grandir ton jardin'}</h3><p>${first?(esc(tree(first.id).assignment.note)||'Écoute les versets, puis répète à ton rythme.'):total?`Ton professeur a ${quantity(total,'récitation','récitations')} à écouter. Tu peux continuer à ton rythme.`:'Choisis ce que tu veux écouter et apprendre.'}</p>${action}${taskPicker(assignments,first)}</div></aside>`;
+  return `<aside class="cc-today"><span class="cc-today-icon" aria-hidden="true">${first?'💧':unread?'💌':'🌱'}</span><div><small>${first?'MON PASSAGE À TRAVAILLER':unread?'MON MESSAGE':'MON JARDIN'}</small><h3>${first?esc(first.name)+' · '+range(tree(first.id).assignment.from,tree(first.id).assignment.to):unread?'Ton professeur t’a écrit':'Fais grandir ton jardin'}</h3><p>${first?(esc(tree(first.id).assignment.note)||'Écoute les versets, puis répète à ton rythme.'):total?`Ton professeur a ${quantity(total,'récitation','récitations')} à écouter. Tu peux continuer à ton rythme.`:'Choisis ce que tu veux écouter et apprendre.'}</p>${action}${taskPicker(assignments,first)}</div></aside>`+recordingHistory();
  }
  function pupilSummary(student,trees){
   const counts=[
@@ -438,11 +541,16 @@ export async function mountClassroom(root,profile,options={}){
   host.innerHTML='<p>Chargement de la sourate…</p>';
   try{
    const data=await loadQuranJson(new URL(`data/${id}.json`,base));if(version!==requestVersion||!host.isConnected)return;
-   let from=Math.max(1,Math.min(data.verses.length,startVerse)),to=Math.max(from,Math.min(data.verses.length,endVerse)),choosingEnd=false;
-   host.innerHTML=`<section class="cc-reader"><h3>${esc(data.name)}</h3><p>Pour changer de passage, touche le premier verset puis le dernier.</p><div class="cc-row cc-reader-actions"><button type="button" data-reader="play" class="cc-primary">▶ Écouter le passage</button><button type="button" data-reader="pause" hidden>⏸ Pause</button><button type="button" data-reader="resume" hidden>▶ Reprendre</button><button type="button" data-reader="stop" hidden>■ Arrêter</button></div><p id="cc-passage" aria-live="polite"></p>${studentView&&allowed().some(s=>s.id===Number(id))?`<div class="cc-practice-next"><span>À ton tour</span>${button('Enregistrer ce passage','record-passage',id,true)}</div>`:''}<details class="cc-secondary-tools"><summary>Options d’écoute et répétition</summary><button type="button" data-reader="whole">🎧 Écouter toute la sourate</button><div class="cc-repeat-setting"><label for="cc-passage-repeat">🔁 Combien de fois répéter le passage ?</label><div class="cc-row"><input id="cc-passage-repeat" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" aria-describedby="cc-repeat-hint"><div class="cc-row cc-repeat-presets" role="group" aria-label="Choix rapide du nombre de répétitions">${[1,3,5,10].map(n=>`<button type="button" data-reader="repeat" data-count="${n}" aria-pressed="${n===1}">×${n}</button>`).join('')}</div></div><small id="cc-repeat-hint">Choisis de 1 à 50 fois. Le récitateur répète tout le passage dans l’ordre.</small></div></details><p id="cc-player-status" role="status" aria-live="polite">Prêt à écouter. Tu peux mettre pause à tout moment.</p><audio preload="none" aria-label="Récitation par Ali Al-Hudhaify"></audio>${basmalaMarkup(data.verses[0])}<div class="cc-all-verses" role="group" aria-label="Tous les versets de la sourate">${data.verses.map(v=>`<button type="button" class="cc-verse" data-reader="verse" data-verse="${v.verse}" aria-pressed="false"><strong>Verset ${v.verse}</strong>${verseArabic(v)}<small>${esc(v.translation)}</small></button>`).join('')}</div><small>Récitation : Ali Al-Hudhaify · Texte et traduction : <a href="${new URL('data/NOTICE.txt',base)}" target="_blank" rel="noopener">sources</a></small></section>`;
+   let from=Math.max(1,Math.min(data.verses.length,startVerse)),to=Math.max(from,Math.min(data.verses.length,endVerse)),choosingEnd=false,heardPassage=false;
+   host.innerHTML=`<section class="cc-reader"><h3>${esc(data.name)}</h3><p>Pour changer de passage, touche le premier verset puis le dernier.</p><div class="cc-row cc-reader-actions"><button type="button" data-reader="play" class="cc-primary">▶ Écouter le passage</button><button type="button" data-reader="pause" hidden>⏸ Pause</button><button type="button" data-reader="resume" hidden>▶ Reprendre</button><button type="button" data-reader="stop" hidden>■ Arrêter</button></div><p id="cc-passage" aria-live="polite"></p>${studentView&&allowed().some(s=>s.id===Number(id))?`<div class="cc-practice-next"><span>À ton tour</span>${button('Enregistrer ce passage','record-passage',id)}</div>`:''}<details class="cc-secondary-tools"><summary>Options d’écoute et répétition</summary><button type="button" data-reader="whole">🎧 Écouter toute la sourate</button><div class="cc-repeat-setting"><label for="cc-passage-repeat">🔁 Combien de fois répéter le passage ?</label><div class="cc-row"><input id="cc-passage-repeat" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" aria-describedby="cc-repeat-hint"><div class="cc-row cc-repeat-presets" role="group" aria-label="Choix rapide du nombre de répétitions">${[1,3,5,10].map(n=>`<button type="button" data-reader="repeat" data-count="${n}" aria-pressed="${n===1}">×${n}</button>`).join('')}</div></div><small id="cc-repeat-hint">Choisis de 1 à 50 fois. Le récitateur répète tout le passage dans l’ordre.</small></div></details><p id="cc-player-status" role="status" aria-live="polite">Prêt à écouter. Tu peux mettre pause à tout moment.</p><audio preload="none" aria-label="Récitation par Ali Al-Hudhaify"></audio>${basmalaMarkup(data.verses[0])}<div class="cc-all-verses" role="group" aria-label="Tous les versets de la sourate">${data.verses.map(v=>`<button type="button" class="cc-verse" data-reader="verse" data-verse="${v.verse}" aria-pressed="false"><strong>Verset ${v.verse}</strong>${verseArabic(v)}<small>${esc(v.translation)}</small></button>`).join('')}</div><small>Récitation : Ali Al-Hudhaify · Texte et traduction : <a href="${new URL('data/NOTICE.txt',base)}" target="_blank" rel="noopener">sources</a></small></section>`;
    host.querySelectorAll('.cc-verse').forEach(card=>{const markup=verseCommentsMarkup(id,card.dataset.verse);if(markup)card.insertAdjacentHTML('afterend',markup)});
    mountPhonetics(host,{surah:Number(id),base,storageKey:`${key}:phonetics:${classId}:${studentId}`});
    const audio=host.querySelector('audio'),status=host.querySelector('#cc-player-status');
+   function primaryControl(playing=false,paused=false){
+    const action=playing?'pause':paused?'resume':'play';
+    for(const control of host.querySelectorAll('.cc-reader-actions button'))control.classList.toggle('cc-primary',control.dataset.reader===action&&(!heardPassage||playing||paused));
+    host.querySelector('[data-action="record-passage"]')?.classList.toggle('cc-primary',heardPassage&&!playing&&!paused);
+   }
    const player=new QuranPlayer(audio,state=>{
     if(!host.isConnected||version!==requestVersion)return;
     host.querySelectorAll('.cc-verse').forEach(card=>card.classList.toggle('playing',Number(card.dataset.verse)===state.current?.verse));
@@ -451,12 +559,15 @@ export async function mountClassroom(root,profile,options={}){
     host.querySelector('[data-reader="pause"]').hidden=!playing;
     host.querySelector('[data-reader="resume"]').hidden=!paused;
     host.querySelector('[data-reader="stop"]').hidden=!playing&&!paused;
+    if(state.state==='ended'&&studentView)heardPassage=true;
+    primaryControl(playing,paused);
     if(state.state==='error')status.textContent='Audio indisponible. Vérifie ta connexion puis réessaie.';
     else if(state.state==='ended')status.textContent=studentView?'À toi de réciter. Tu peux enregistrer ce passage ou le réécouter.':'Passage terminé.';
     else if(state.state==='paused')status.textContent='Lecture en pause. Appuie sur Reprendre quand tu veux.';
     else if(state.current)status.textContent=`Répétition ${state.passageRound} sur ${state.passageRepeat} · le récitateur lit le verset ${state.current.verse} (${state.position+1} sur ${state.total}).`;
    });activePlayer=player;
    function showSelection(){
+    heardPassage=false;primaryControl();
     practicePassage={id:Number(id),from,to};
     if(studentView&&studentSection==='coran')libraryPassage={from,to,autoplay:false};
     host.querySelector('#cc-passage').textContent=from===to?`Passage choisi : verset ${from}`:`Passage choisi : versets ${from} à ${to}`;
@@ -482,13 +593,16 @@ export async function mountClassroom(root,profile,options={}){
    };
   }catch{if(version===requestVersion)host.innerHTML='<p>Impossible de charger la sourate. Réessayez.</p>'}
  }
- root.addEventListener('submit',async e=>{if(cloud?.studentId||pendingWrites||saveFailure||formBusy){e.preventDefault();syncStatus();return}const form=e.target.closest('[data-form]');if(!form)return;e.preventDefault();if(incomingDb){db=incomingDb;cloud?.accept(db);incomingDb=null}const f=new FormData(form);notice='';formBusy=true;form.setAttribute('aria-busy','true');
+ root.addEventListener('input',e=>{const form=e.target.closest('form[data-review]');if(form)keepReviewDraft(form)});
+ root.addEventListener('change',e=>{const form=e.target.closest('form[data-review]');if(form&&e.target.name==='audio'){const id=reviewKey(form.dataset.review);reviewDrafts.set(id,{note:form.elements.note.value,audio:e.target.files[0]||null});form.querySelector('[data-audio-name]').textContent=e.target.files[0]?.name||''}});
+ root.addEventListener('submit',async e=>{const review=e.target.closest('form[data-review]');if(review){e.preventDefault();await sendReview(review,e.submitter?.value);return}if(cloud?.studentId||pendingWrites||saveFailure||formBusy){e.preventDefault();syncStatus();return}const form=e.target.closest('[data-form]');if(!form)return;e.preventDefault();if(incomingDb){db=incomingDb;cloud?.accept(db);incomingDb=null}const f=new FormData(form);notice='';formBusy=true;form.setAttribute('aria-busy','true');
  try{if(form.dataset.form==='verse-comment'){
   try{if(studentView)return;const verse=Number(f.get('verse')),text=String(f.get('message')||'').trim(),audio=f.get('audio'),audioBlob=verseNoteBlob||(audio instanceof File&&audio.size?audio:null);if(!Number.isInteger(verse)||verse<1||verse>chapter(selected).count)throw Error('Choisissez un verset valide.');if(!text&&!audioBlob)throw Error('Ajoutez un commentaire écrit ou un message audio.');let audioId='';if(audioBlob){audioId=`verse-comment-${crypto.randomUUID()}`;if(cloud)await cloud.audioSave(classId,studentId,audioId,audioBlob);else await saveRecording(audioId,audioBlob)}const t=tree(selected);t.verseComments||=[];t.verseComments.unshift({id:crypto.randomUUID(),verse,text,audioId,author:teacher,at:new Date().toISOString()});notice=`Commentaire ajouté sous le verset ${verse}.`;if(await save())draw()}catch(error){root.querySelector('.cc-status').textContent=error.message}return
  }
  try{switch(form.dataset.form){case'group-review':{if(studentView)return;const sid=Number(f.get('surah')),ch=chapter(sid),from=Number(f.get('from')),to=Number(f.get('to')),ids=f.getAll('students');if(!openedSurah(sid)||!ids.length)throw Error('Choisissez une sourate ouverte et au moins un élève.');assignReview(emptyTree(),from,to,ch.count,teacher,f.get('note'));for(const pupil of cls().students.filter(s=>ids.includes(s.id))){pupil.trees[sid]||=emptyTree();assignReview(pupil.trees[sid],from,to,ch.count,teacher,f.get('note'))}assignmentClass='';notice=`${ch.name} · ${range(from,to)} envoyé à ${quantity(ids.length,'élève','élèves')}.`;break}case'class':{const name=f.get('name').trim();if(!name)throw Error('Indiquez le nom de la classe.');const c={id:crypto.randomUUID(),name,students:[],juz:[],surahs:[]};db.classes.push(c);classId=c.id;break}case'student':{const name=f.get('name').trim();if(!name)throw Error('Indiquez un prénom.');cls().students.push({id:crypto.randomUUID(),name,trees:{}});break}case'program':{const juz=Number(f.get('juz'));if(!Number.isInteger(juz)||juz<1||juz>30||cls().juz.includes(juz))throw Error('Ce Juz’ est déjà ouvert ou le choix est invalide.');cls().juz.push(juz);notice='Juz’ ouvert pour cette classe.';break}case'surah':{const surah=Number(f.get('surah'));if(!Number.isInteger(surah)||surah<1||surah>114||openedSurah(surah))throw Error('Cette sourate est déjà ouverte ou le choix est invalide.');cls().surahs.push(surah);notice='Sourate ouverte pour cette classe.';break}case'validate':if(studentView)return;{const previous=progressSnapshot(selected);validate(tree(selected),Number(f.get('from')),Number(f.get('to')),chapter(selected).count,teacher);cueGrowth(selected,previous);notice='Les versets sont validés. L’arbre a grandi 🌱'}break;case'review':if(studentView)return;assignReview(tree(selected),Number(f.get('from')),Number(f.get('to')),chapter(selected).count,teacher,f.get('note'));notice='Le passage conseillé apparaît sur l’arbre 💧';break;case'message':if(studentView)return;{const text=f.get('message').trim();if(!text)throw Error('Écrivez votre appréciation.');tree(selected).messages.unshift({text,author:teacher,at:new Date().toISOString()});notice='Votre message est déposé sur l’arbre.'}break}if(await save()){if(form.dataset.form==='class'&&f.get('messaging')){try{await messaging.configure(classId,true)}catch(error){notice='La classe est créée. La messagerie n’a pas été activée : réessayez depuis les réglages de la classe.'}}draw()}}catch(error){root.querySelector('.cc-status').textContent=error.message}}finally{formBusy=false;form.removeAttribute('aria-busy')}});
  root.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b){if(pendingWrites||formBusy||saveFailure)return;if(moving&&e.target.closest('.cc-board')){const rect=root.querySelector('.cc-board').getBoundingClientRect();tree(selected).positions[parcel]={x:Math.max(16,Math.min(84,(e.clientX-rect.left)/rect.width*100)),y:Math.max(35,Math.min(92,(e.clientY-rect.top)/rect.height*100))};notice='Ton arbre a trouvé sa place 🌱';if(await save())draw()}return}const a=b.dataset.action,id=b.dataset.id;if(a==='refresh-cloud'){await refreshCloud(true);return}if(pendingWrites||formBusy||(saveFailure&&a!=='motion')){syncStatus();return}if(cloud?.studentId&&['classes','class','roster','student','toggle','demo','invite-student','inbox-student'].includes(a))return;notice='';if(incomingDb&&a!=='motion'){db=incomingDb;cloud?.accept(db);incomingDb=null}
  if(a==='attendance'){if(studentView||cloud?.studentId||!classId)return;await openAttendance(cls(),cloud?.attendance||localAttendance(key));return}
+ if(a.startsWith('tab-')&&a!=='tab-garden')openFeedback='';
  if(a==='give-passage'){
   if(studentView||studentId||cloud?.studentId||!classId)return;
   const panel=root.querySelector('#cc-give-panel');
@@ -523,7 +637,31 @@ export async function mountClassroom(root,profile,options={}){
  if(a==='chat-open'||a==='tab-messages'){if(!messaging.enabled(classId))return;if(a==='chat-open'){if(studentView||cloud?.studentId)return;if(!cls().students.some(s=>s.id===id))return;studentId=id;studentView=false}selected=0;studentSection='messages';draw();return}
  if(a==='chat-garden'){studentSection='garden';selected=0;draw();return}
  if(a==='invite-student'){await inviteStudent(id);return}
- if(a==='inbox-student'){studentId=id;studentView=false;selected=0;inboxTab='pending';parcel=initialParcel(cls());draw();const card=b.dataset.recording?root.querySelector(`[data-submission="${CSS.escape(b.dataset.recording)}"]`):null;(card||root.querySelector('.cc-submissions'))?.scrollIntoView({block:'start'});if(card)await playSubmission(b.dataset.recording);return}
+ if(a==='review-next'){
+  if(studentView||cloud?.studentId||!receipt||receipt.key!==reviewKey(receipt.id))return;
+  const next=nextRecording(cls().students,studentId);if(!next){refreshInbox();return}
+  studentId=next.student.id;selected=0;inboxTab='pending';receipt=null;openedReview='';parcel=initialParcel(cls());draw();
+  const card=root.querySelector('[data-submission="'+CSS.escape(next.item.id)+'"]');
+  card?.querySelector('[data-action="play-submission"]')?.focus();await playSubmission(next.item.id);return;
+ }
+ if(a==='inbox-student'){receipt=null;openedReview='';studentId=id;studentView=false;selected=0;inboxTab='pending';parcel=initialParcel(cls());draw();const card=b.dataset.recording?root.querySelector(`[data-submission="${CSS.escape(b.dataset.recording)}"]`):null;(card||root.querySelector('.cc-submissions'))?.scrollIntoView({block:'start'});if(card)await playSubmission(b.dataset.recording);return}
+ if(a==='show-feedback'||a==='retry-feedback'){
+  const item=pupil()?.submissions?.find(entry=>entry.id===id);
+  if(!studentView||!item||!feedbackFor(pupil(),item))return;
+  if(a==='show-feedback'){
+   openFeedback=reviewKey(id);rememberReview(feedbackFor(pupil(),item));draw();
+   root.querySelector('.cc-recording-state')?.focus();return;
+  }
+  librarySurah=Number(item.surah);libraryPassage={from:item.from,to:item.to,autoplay:true};
+  openFeedback='';studentSection='coran';draw();root.querySelector('.cc-coran-panel')?.scrollIntoView({block:'start'});return;
+ }
+ if(a==='return-work'){
+  const task=assignedPassages().find(s=>s.id===Number(id));if(!studentView||!task)return;
+  selectedTask={classId,student:studentId,surah:task.id};openFeedback='';
+  const assignment=tree(task.id).assignment;
+  librarySurah=task.id;libraryPassage={from:assignment.from,to:assignment.to,autoplay:false};studentSection='coran';draw();
+  root.querySelector('.cc-coran-panel')?.scrollIntoView({block:'start'});return;
+ }
  if(a==='next-practice'){
   const assignment=pupil()?.trees[id]?.assignment;
   if(!studentView||!assignment)return;
@@ -555,6 +693,7 @@ export async function mountClassroom(root,profile,options={}){
  root.addEventListener('classroom-expired',()=>{stop();messaging.destroy();refreshTimer?.();incomingDb=null;root.dataset.expired='true'});
  root.addEventListener('change',e=>{
   if(e.target.matches('[data-task-choice]')){
+   openFeedback='';
    if(!studentView)return;
    const tasks=assignedPassages(),next=tasks.find(s=>s.id===Number(e.target.value));
    if(!next)return;
