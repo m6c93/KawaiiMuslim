@@ -37,7 +37,8 @@ const MimiAtelier = (() => {
     const title=make('h3',{class:'dress-object-title',tabindex:'-1'},'Tenues à essayer');
     const rail=make('div',{class:'atelier-outfits',role:'group','aria-label':'Choisir une tenue à essayer'});
     const status=make('p',{class:'atelier-status',role:'status'});
-    const apply=button('Porter cette tenue','choice primary atelier-apply',()=>wear(fitting,status,apply));
+    const keepLabel='Garder cette tenue sur '+MimiNames.bird();
+    const apply=button(keepLabel,'choice primary atelier-apply',()=>wear(fitting,status,apply));
     apply.disabled=true;
     const cards=[];
     panel.append(back,title,rail,status,apply);
@@ -46,7 +47,7 @@ const MimiAtelier = (() => {
         fitting=look;
         for(const [entry,card] of cards)card.setAttribute('aria-pressed',String(entry===look));
         const worn=Object.entries(look.pieces).every(([key,id])=>visibleStyle(key)===id);
-        apply.disabled=worn;apply.textContent=worn?'Tenue portée ✓':'Porter cette tenue';
+        apply.disabled=worn;apply.textContent=worn?'Tenue portée ✓':keepLabel;
         status.textContent=worn?'Je porte déjà cette tenue !':'J’essaie la tenue « '+look.name+' ».';
         say(look.line,'welcome',false);
       });

@@ -14,6 +14,12 @@
     myrtilles: {name: 'Myrtilles', article: 'les myrtilles', reduction: 26}
   });
 
+  const dhikr = Object.freeze({
+    bismillah: 'Bismillah',
+    alhamdoulillah: 'Al-hamdoulillah',
+    subhanallah: 'Subhân Allah'
+  });
+
   function localDay(time) {
     const date=new Date(time);
     return date.getFullYear()*10000 + (date.getMonth()+1)*100 + date.getDate();
@@ -90,8 +96,13 @@
     const peekState = () => snapshot(false);
 
     function needRequest(needs) {
-      if (needs.wantsQuran) return {to:'review', line:'Je veux lire le Coran.', action:'Lire ensemble', bubble:true, pose:'gentle'};
-      if (needs.hunger >= 55) return {to:'snack', line:'J’ai faim !', action:'Donner un fruit', bubble:true, pose:'gentle'};
+      if (needs.wantsQuran) {
+        const mark=read('review.bookmark.v1.1');
+        const continuing=Number.isSafeInteger(mark?.round) && mark.round>=0 && Number.isInteger(mark.at) && mark.at>0 && mark.at<7;
+        return {to:'review',line:continuing?'On écoute la suite d’Al-Fâtiha ensemble ?':'Je veux lire le Coran.',
+          action:continuing?'Reprendre au verset '+(mark.at+1):'Lire ensemble',bubble:true,pose:'gentle'};
+      }
+      if (needs.hunger >= 55) return {to:'snack', line:'J’ai faim !', action:'Nourrir mon compagnon', bubble:true, pose:'gentle'};
       const time = now(), hour = new Date(time).getHours();
       if ((hour >= 19 || hour < 6) && time - (Number(read('care.last-wake.v1')) || 0) >= 4 * HOUR) {
         return {to:'sleep', line:'J’ai sommeil…', action:'Aller au coussin', bubble:true, pose:'sleepy'};
@@ -102,21 +113,42 @@
       if (locks?.request) return locks.request('mon-mimi-care:' + scope + ':' + key, task);
       return Promise.resolve(task());
     }
-    function feed(foodId, expectedTurn, companion = null) {
+    function shareMeal(expectedTurn, reduction, prepare) {
       return mutually(MEAL_KEY, () => {
-        if (!active() || !Object.hasOwn(foods, foodId)) return {status: 'unavailable'};
+        if (!active()) return {status: 'unavailable'};
         const time = now(), {meal, hunger} = appetite(time);
         if (meal.turn !== expectedTurn) return {status: 'changed'};
         if (hunger < 28) return {status: 'full'};
-        const nextHunger = Math.max(0, hunger - foods[foodId].reduction);
+        const next = {...meal, hunger:Math.max(0, hunger - reduction), at:Math.max(meal.at,time), turn:meal.turn+1};
+        const remembers = prepare(next, meal, time);
+        if (!write(MEAL_KEY, next)) return {status: 'unavailable'};
+        changed('meal');
+        return {status:'fed', state:state(), remembers};
+      });
+    }
+    function feed(foodId, expectedTurn, companion = null) {
+      if (!Object.hasOwn(foods, foodId)) return Promise.resolve({status:'unavailable'});
+      return shareMeal(expectedTurn, foods[foodId].reduction, (next, meal, time) => {
         const today=localDay(time), history=meal.tastes?.[foodId];
         const lastDay=Number.isSafeInteger(history?.lastDay) ? history.lastDay : 0;
         const newDay=today>lastDay;
-        const remembers=newDay && favorite(meal)===foodId;
-        const tastes={...meal.tastes,[foodId]:{days:fruitDays(meal,foodId)+Number(newDay),lastDay:Math.max(lastDay,today)}};
-        if (!write(MEAL_KEY, {hunger: nextHunger, at: Math.max(meal.at, time), turn: meal.turn + 1, tastes, fruit:foodId, companion})) return {status: 'unavailable'};
-        changed('meal');
-        return {status: 'fed', state: state(), remembers};
+        next.tastes={...meal.tastes,[foodId]:{days:fruitDays(meal,foodId)+Number(newDay),lastDay:Math.max(lastDay,today)}};
+        next.fruit=foodId;
+        next.companion=companion;
+        next.fruitAt=next.at;
+        next.fruitTurn=next.turn;
+        return newDay && favorite(meal)===foodId;
+      });
+    }
+    function shareDhikr(word, expectedTurn) {
+      if (!Object.hasOwn(dhikr, word)) return Promise.resolve({status:'unavailable'});
+      return shareMeal(expectedTurn, 42, (next, meal) => {
+        // Preserve the actual fruit and its original date for Aya’s picnic, including older saves.
+        if (Object.hasOwn(foods,meal.fruit)) {
+          next.fruitAt=meal.fruitAt ?? meal.at;
+          next.fruitTurn=meal.fruitTurn ?? meal.turn;
+        }
+        return false;
       });
     }
     function completeReview(chapterId) {
@@ -140,9 +172,9 @@
     function lastSnack() {
       const meal = read(MEAL_KEY);
       if (!meal || !Object.hasOwn(foods,meal.fruit) || !Number.isSafeInteger(meal.turn) || !Number.isFinite(meal.at)) return null;
-      return {fruit:meal.fruit, companion:meal.companion, turn:meal.turn, at:meal.at};
+      return {fruit:meal.fruit, companion:meal.companion, turn:meal.fruitTurn ?? meal.turn, at:meal.fruitAt ?? meal.at};
     }
-    return {state, lastSnack, peekState, needRequest, feed, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
+    return {state, lastSnack, peekState, needRequest, feed, dhikr, shareDhikr, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {createMimiCare};
   if (typeof document === 'undefined') return;

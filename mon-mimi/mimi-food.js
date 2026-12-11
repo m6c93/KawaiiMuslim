@@ -3,7 +3,8 @@
   'use strict';
   let stage = 'choose', turn = 0, visit = 0, busy = false, plate;
   let dragging = null, justDragged = false;
-  let reactionTimer, wagFrame;
+  let lastWordAt = -Infinity, lastWordId = null;
+  let reactionTimer, wagFrame, wordTimer, wordOverlay;
   const fruitLines = {
     fraise:['Miam, une fraise !','Oh, nos fraises !'],
     poire:['Miam, une poire !','Oh, nos poires !'],
@@ -21,7 +22,11 @@
     visit++;
     busy = false;
     stage = 'choose';
+    lastWordAt = -Infinity;
+    lastWordId = null;
     removePlate();
+    clearTimeout(wordTimer);
+    wordOverlay?.remove();
     clearTimeout(reactionTimer);
     cancelAnimationFrame(wagFrame);
     get('mimi-tasted-fruit')?.remove();
@@ -32,7 +37,7 @@
     leave();
     const needs = MimiCare.state();
     turn = needs.mealTurn;
-    const line=needs.wantsFood ? 'Bismillah ! Touche le fruit que tu veux me donner.' : 'Mon ventre est bien rempli !';
+    const line=needs.wantsFood ? 'J’ai faim ! On dit un petit mot de dhikr ensemble ?' : 'On peut encore faire du dhikr ensemble !';
     say(line,needs.wantsFood?'gentle':'happy',false);
   }
   function foodIcon(id) {
@@ -50,8 +55,8 @@
   function renderGauge(needs) {
     const wrapper = make('div',{class:'mimi-appetite'});
     const caption = make('div',{class:'mimi-appetite-text'});
-    caption.append(make('strong',{},'Petit ventre'),make('span'));
-    wrapper.append(caption,make('meter',{class:'mimi-food-gauge',min:'0',max:'100','aria-label':'Petit ventre'}));
+    caption.append(make('strong',{},'Goûter de Mimi'),make('span'));
+    wrapper.append(caption,make('meter',{class:'mimi-food-gauge',min:'0',max:'100','aria-label':'Goûter de Mimi'}));
     updateGauge(wrapper,needs);
     return wrapper;
   }
@@ -98,8 +103,9 @@
     busy=false;
     removePlate();
     if(result.status==='fed') {
+      turn=result.state.mealTurn;
       const [taste,recall]=fruitLines[foodId];
-      const line=result.remembers ? recall+(MimiLetter.sharedFruit(foodId) ? ' Comme au pique-nique avec Aya !' : ' Mon goûter préféré !') : taste+' Al-hamdoulillah !';
+      const line=result.remembers ? recall+(MimiLetter.sharedFruit(foodId) ? ' Comme au pique-nique avec Aya !' : ' Mon goûter préféré !') : taste+' On dit Al-hamdoulillah ?';
       move('done',line,'gentle');
       const bird=get('bird'), fruit=foodIcon(foodId);
       bird.dataset.mealSpecies=KMCompanion.forms[prefs.companion]?.species || 'Oiseau';
@@ -115,7 +121,7 @@
           },950);
         }
       },650);
-      get('panel').querySelector('.choice')?.focus({preventScroll:true});chime([659,784,988]);return;
+      get('panel').querySelector('[data-dhikr="alhamdoulillah"]')?.focus({preventScroll:true});chime([659,784,988]);return;
     }
     if(result.status==='changed' || result.status==='full'){
       open(); drawPanel(); return;
@@ -165,10 +171,55 @@
       justDragged=false;
     });
   }
+  function showWord(label) {
+    clearTimeout(wordTimer);
+    wordOverlay?.remove();
+    wordOverlay=make('div',{class:'mimi-dhikr-overlay','aria-hidden':'true'});
+    wordOverlay.append(make('strong',{class:'mimi-dhikr-word'},label));
+    document.body.append(wordOverlay);
+    wordTimer=setTimeout(()=>wordOverlay?.remove(),2200);
+  }
+  async function shareWord(id) {
+    if (busy || section!=='snack') return;
+    const time=performance.now();
+    if (id===lastWordId && time-lastWordAt<550) return;
+    lastWordId=id;
+    lastWordAt=time;
+    busy=true;
+    const token=visit, label=MimiCare.dhikr[id];
+    let result;
+    try { result=await MimiCare.shareDhikr(id, turn); }
+    catch { result={status:'unavailable'}; }
+    if (token!==visit || section!=='snack') return;
+    busy=false;
+    if (result.status==='changed') { open(); drawPanel(); return; }
+    if (result.status==='unavailable') {
+      say('Essaie encore dans un petit moment.','gentle',false); return;
+    }
+    if (result.status==='fed') turn=result.state.mealTurn;
+    stage='choose';
+    clearTimeout(reactionTimer);
+    cancelAnimationFrame(wagFrame);
+    get('mimi-tasted-fruit')?.remove();
+    delete get('bird').dataset.meal;
+    say(label+' !','happy',false);
+    drawPanel();
+    get('panel').querySelector('[data-dhikr="'+id+'"]')?.focus({preventScroll:true});
+    showWord(label);
+  }
+  function wordChoices() {
+    const group=make('div',{class:'mimi-dhikr-choices',role:'group','aria-label':'Les mots du dhikr'});
+    for (const [id,label] of Object.entries(MimiCare.dhikr)) {
+      const button=make('button',{type:'button',class:'mimi-dhikr-choice','data-dhikr':id},label);
+      button.onclick=()=>shareWord(id);
+      group.append(button);
+    }
+    return group;
+  }
   function render(box) {
     const needs=MimiCare.state();
     box.classList.add('mimi-kitchen');
-    box.append(renderGauge(needs));
+    box.append(renderGauge(needs), make('p',{class:'mimi-food-tip'},'Le dhikr, c’est la nourriture de l’âme. Choisis un mot à dire avec moi.'), wordChoices());
     if(stage==='done' || !needs.wantsFood){
       removePlate();
       if(stage==='done' && needs.wantsFood){
@@ -187,7 +238,7 @@
       button.onclick=()=>give(id);
       basket.append(button);
     }
-    box.append(make('p',{class:'mimi-food-tip'},'Bismillah ! Touche un fruit.'),basket);
+    box.append(make('p',{class:'mimi-food-tip'},'Ou partage un fruit avec moi.'),basket);
     showPlate(needs.favoriteFruit || 'fraise');
   }
   function refresh() {

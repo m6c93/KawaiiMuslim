@@ -78,11 +78,12 @@
     session.abort?.abort();
     stopPlayer(session);
   }
-  function mount(panel, callbacks={}) {
+  function mount(panel, callbacks={}, readFatiha=false) {
     if (!active) active={view:'choose',callbacks,panel,chapter:null,at:0,turn:false,playingVerse:null};
     active.panel=panel;
     active.callbacks=callbacks;
-    render(active);
+    if(readFatiha && active.view==='choose')begin(active,1);
+    else render(active);
   }
   async function begin(session,id) {
     if (active!==session || !chapters.has(id)) return;

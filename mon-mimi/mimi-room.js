@@ -111,6 +111,9 @@ const MimiRoom = (() => {
       if(section==='home' && view.dataset.intent==='review')KMCompanion.signalReading(get('bird'),MimiCare.state().lastReviewedAt);
     });
   }
+  function showPinnedPhoto() {
+    showSuggestion({to:'photo',icon:'letter',line:'Notre photo est au mur ! Tu veux la regarder ?',action:'Regarder notre photo',bubble:true,pose:'happy'});
+  }
   function enter() {
     completed = false;
     previousHint = '';
@@ -184,7 +187,7 @@ const MimiRoom = (() => {
     pick.onclick=chooseCompanion;
     const cards=make('div',{class:'mimi-needs'});
     cards.append(
-      needCard({id:'mimi-food-need',title:'Petit ventre',action:'Donner un fruit',iconName:'snack',destination:'snack'}),
+      needCard({id:'mimi-food-need',title:'Goûter de Mimi',action:'Nourrir mon compagnon',iconName:'snack',destination:'snack'}),
       needCard({id:'mimi-review-need',title:'Coran',action:'Lire',iconName:'review',destination:'review'})
     );
     const playButton=make('button',{type:'button',id:'mimi-play',class:'mimi-play'});
@@ -347,7 +350,12 @@ const MimiRoom = (() => {
     get('mimi-picnic-later').onclick=()=>{postpone();enter();drawPanel();get('bird').focus({preventScroll:true});};
     get('mimi-mail-envelope').onclick=()=>openSection('letter');
     const action=get('mimi-room-action');
-    action.onclick=()=>act(action.dataset.destination);
+    action.onclick=()=>{
+      if(action.dataset.destination==='review'){
+        KMCompanion.signalReading(get('bird'),MimiCare.state().lastReviewedAt);
+        openSection('fatiha');
+      }else act(action.dataset.destination);
+    };
     window.addEventListener('storage',e=>{
       if(!e.key || mimiLogicalKey(e.key)==='letter.aya.picnic.v1'){
         updateObjects();refreshNeeds({speak:true});
@@ -364,5 +372,5 @@ const MimiRoom = (() => {
     window.addEventListener('pageshow',()=>refreshNeeds({speak:true}));
     setInterval(()=>{if(!document.hidden)refreshNeeds({speak:true})},60000);
   }
-  return {enter,render,leave,bind,updateObjects,act,callToPrayer,resumeLabel,postpone,visitStartedAt:()=>visitBegan};
+  return {enter,showPinnedPhoto,render,leave,bind,updateObjects,act,callToPrayer,resumeLabel,postpone,visitStartedAt:()=>visitBegan};
 })();

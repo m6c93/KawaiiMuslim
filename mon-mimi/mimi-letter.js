@@ -124,6 +124,7 @@
     function focus(target) {host.querySelector(target)?.focus({preventScroll:true});}
     async function perform(id,value,focusAfter) {
       if(busy)return;
+      MimiMailVoice.stop();
       busy=true;message='';host.setAttribute('aria-busy','true');
       let changed=false;
       try {
@@ -208,6 +209,7 @@
   });
   world.MimiLetter=Object.freeze({
     mount,summary:model.summary,sharedFruit:model.sharedFruit,
+    spokenText:()=>Array.from(document.querySelectorAll('.aya-mail .aya-letter-note p, .aya-mail .aya-signature'),node=>node.textContent).join(' '),
     packSnack:snack=>model.change('snack',snack),
     hasNote:model.hasNote, pinned:model.pinned, wallPhoto:()=>photoFigure(model.pinned()),
     memoryPhoto:()=>photoFigure(model.photo(true))

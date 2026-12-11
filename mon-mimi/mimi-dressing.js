@@ -81,6 +81,16 @@ const MimiDressing = (() => {
     panel.append(returnToPicker(),make('h3',{class:'dress-object-title',tabindex:'-1'},dressingSpace==='room'?'Renommer la chambre':'Changer son prénom'),MimiNames.editor(dressingSpace));
   }
   function preview(){
+    const mirror=document.querySelector('.dress-mirror canvas');
+    if(mirror){
+      const sprite=get('sprite');
+      if(sprite.width && sprite.height){
+        const ctx=mirror.getContext('2d');
+        ctx.clearRect(0,0,mirror.width,mirror.height);
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(sprite,0,0,mirror.width,mirror.height);
+      }
+    }
     if(trying()){
       const pic=document.querySelector('.sakura-preview');
       if(!pic)return;
@@ -253,6 +263,11 @@ const MimiDressing = (() => {
     }
   }
   function mount(panel){
+    if(dressingSpace==='mimi' && (subpage==='outfits' || (dressingElement && !trying() && (!subpage || subpage==='gifts')))){
+      const mirror=make('div',{class:'dress-mirror','aria-hidden':'true'});
+      mirror.append(make('canvas',{width:192,height:192}));
+      panel.append(mirror);preview();
+    }
     if(subpage==='companion'){MimiAdopt.mount(panel);return;}
     if(subpage==='lookbook'){MimiLookbook.mount(panel);return;}
     if(subpage==='outfits'){MimiAtelier.showOutfits(panel);return;}

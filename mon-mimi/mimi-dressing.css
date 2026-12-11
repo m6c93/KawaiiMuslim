@@ -45,3 +45,17 @@
 .pet-choice img{width:clamp(44px,12vw,76px);height:auto;image-rendering:pixelated}
 .pet-forms img{width:46px}.adopt-form label{margin-bottom:-8px}.adopt-form input{width:100%;min-height:44px;border:1px solid #cfaebe;border-radius:10px;padding:8px 12px;color:inherit;font:inherit;background:#fff}
 .pet-status{margin:0}.pet-status:empty{display:none}.adopt-entry{width:100%;text-align:left;border:1px solid #d8b8c5;border-radius:12px;background:#fbe9ef;color:#624557;font:inherit;font-weight:850;min-height:44px;margin:0 0 10px;padding:8px 12px}
+
+.dress-mirror{display:none}
+@media(max-width:770px){
+  .right:has(.dress-mirror){overflow:clip}
+  .panel:has(.dress-mirror){--mirror-height:clamp(72px,20vh,146px)}
+  .dress-mirror{
+    display:grid;place-items:center;position:sticky;z-index:2;
+    top:var(--mimi-header-height,env(safe-area-inset-top,0px));height:var(--mirror-height);
+    margin-bottom:8px;border:1px solid #e3c9c4;border-radius:14px;background:#fff3e8;
+  }
+  .dress-mirror canvas{display:block;width:auto;height:100%;max-width:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+  .panel:has(.dress-mirror) :is(button,h3){scroll-margin-top:calc(var(--mirror-height) + env(safe-area-inset-top,0px) + 10px)}
+  .dress-mirror ~ .dress-selection .dress-preview{display:none}
+}

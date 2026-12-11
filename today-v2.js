@@ -1118,7 +1118,7 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        var versions = {"mimi-care":"?v=lecture2","mimi-finishes":"?v=coucou2","mimi-portrait":"?v=atelier1"};
+        var versions = {"mimi-care":"?v=gouter-lecture1","mimi-finishes":"?v=coucou2","mimi-portrait":"?v=atelier1"};
         script.src = name === "km-family-access" ? "/km-family-access.js?v=fatiha1" :
           "/mon-mimi/" + name + ".js" + (versions[name] || "");
         script.async = false; // Preserve dependency order while fetching in parallel.
@@ -1226,7 +1226,7 @@
       requestLink.hash = cue ? "#tapis" : careSpeech.hash;
       var action = cue ? "Ouvrir le tapis de prière" : careSpeech.action;
       requestLink.setAttribute("aria-label", line + " " + action);
-      if (!cue && careSpeech.hash === "#lire" && prayerVisible() &&
+      if (!cue && careSpeech.hash === "#fatiha" && prayerVisible() &&
           (!loading || loading.classList.contains("is-hidden"))) {
         KMCompanion.signalReading(portrait, careSpeech.lastReviewedAt);
       }
@@ -1268,7 +1268,7 @@
         }
         var request = window.MimiCare.needRequest(needs);
         if (request) {
-          var destinations = {review:"#lire", snack:"#gouter", sleep:"#dodo"};
+          var destinations = {review:"#fatiha", snack:"#gouter", sleep:"#dodo"};
           speak(request.line, destinations[request.to], request.action, needs.lastReviewedAt);
           return;
         }
@@ -1289,7 +1289,7 @@
     document.addEventListener("km-app-active", refresh);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
     window.addEventListener("storage", function (event) {
-      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === sleepKey || event.key === prefix + "care.last-wake.v1" || event.key === nameKey || event.key === prefix+"kmw.monmimi.dressing.v1") refresh();
+      if (!event.key || event.key === mealKey || event.key === reviewKey || event.key === prefix + "review.bookmark.v1.1" || event.key === sleepKey || event.key === prefix + "care.last-wake.v1" || event.key === nameKey || event.key === prefix+"kmw.monmimi.dressing.v1") refresh();
     });
   }
 

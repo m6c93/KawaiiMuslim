@@ -231,3 +231,16 @@
   #mimi-room-action { padding-inline:6px;gap:5px;flex-wrap:wrap }
   .mimi-food-basket { grid-template-columns:minmax(0,1fr) }
 }
+
+/* The companion turns toward the object named in the current invitation. */
+.view[data-intent="ayaNote"] #sprite{transform:rotate(-12deg);transform-origin:50% 80%}
+.view[data-intent="photo"] #sprite{transform:scaleX(-1) rotate(-12deg);transform-origin:50% 80%}
+.view[data-intent="ayaNote"] #mimi-mail-envelope,.view[data-intent="photo"] #mimi-wall-photo{
+  background:#fff3c9b8;outline:2px solid #9a6a4b;border-radius:10px
+}
+@media(prefers-reduced-motion:no-preference){
+  .view[data-intent="ayaNote"] #mimi-mail-envelope canvas,.view[data-intent="photo"] #mimi-wall-photo .aya-picnic-photo{
+    animation:mimi-letter-tilt .6s ease-out 2
+  }
+  @keyframes mimi-letter-tilt{0%,100%{rotate:0deg}40%{rotate:-6deg}70%{rotate:4deg}}
+}
