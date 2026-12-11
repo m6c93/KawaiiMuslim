@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const finishes=require('../mon-mimi/mimi-finishes.js');
 const {borders,ornaments}=require('../mon-mimi/mimi-garden.js');
-test('every dressing element has ten immediately usable visual styles in addition to the remove action',()=>{
+test('classic wardrobes keep all ten original styles per group in addition to the remove action',()=>{
   for(const [key,group] of Object.entries(finishes.groups)){
     const ids=group.items.map(([id])=>id);
     assert.equal(new Set(ids).size,ids.length,key);
@@ -12,6 +12,44 @@ test('every dressing element has ten immediately usable visual styles in additio
     for(const [id,,color] of free.filter(row=>row[0].startsWith('pastel-'))){
       assert.equal(finishes.get(id).color,color);
     }
+  }
+});
+test('starter outfits offer three full styles per curated group plus removal and earned gifts',()=>{
+  for(const [key,starters] of Object.entries(finishes.starter)){
+    const regular=finishes.groups[key].items.filter(([id,,,level])=>!level && id!=='aucun');
+    const free=regular.filter(([id])=>!finishes.needsFamily(key,id)).map(([id])=>id);
+    assert.deepEqual(new Set(free),new Set(starters));
+    assert.equal(free.length,3);
+    for(const [id,,,level] of finishes.groups[key].items){
+      const expected=finishes.needsFamily(key,id)?finishes.groups[key].items[0][0]:id;
+      assert.equal(finishes.resolveDressing({[key]:id},level,false)[key],expected);
+      assert.equal(finishes.resolveDressing({[key]:id},level,true)[key],id);
+      if(level)assert.notEqual(finishes.resolveDressing({[key]:id},level-1,false)[key],id);
+    }
+  }
+  assert.ok(finishes.starter.scarf.includes('menthe'));
+  for(const key of ['satchel','ribbons'])assert.equal(finishes.resolveDressing({[key]:'aucun'},0,false)[key],'aucun');
+  for(const key of Object.keys(finishes.groups).filter(key=>!Object.hasOwn(finishes.starter,key))){
+    assert.ok(finishes.groups[key].items.every(([id])=>!finishes.needsFamily(key,id)));
+  }
+});
+test('the first local wardrobe cohort survives restart and later wardrobe writes',()=>{
+  const marker='wardrobe.catalogue.v1';
+  const storage=(entries=[])=>{
+    const data=new Map(entries);
+    return {getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),
+      get length(){return data.size;},key:i=>[...data.keys()][i]};
+  };
+  const fresh=storage([['kmw.monmimi.prayer.v2.fromToday','1']]);
+  assert.equal(finishes.initWardrobe(fresh),false);
+  fresh.setItem('kmw.monmimi.dressing.v1','{"scarf":"pastel-petale"}');
+  assert.equal(finishes.initWardrobe(fresh),false);
+  assert.equal(fresh.getItem(marker),'starter');
+  for(const key of ['care.first-visit.v1','kmw.monmimi.dressing.v1','lookbook.v1.Chat.1','album.moment.v1.snack']){
+    const existing=storage([[key,'{}']]);
+    assert.equal(finishes.initWardrobe(existing),true,key);
+    assert.equal(existing.getItem(marker),'classic');
+    assert.equal(existing.getItem(key),'{}');
   }
 });
 test('existing room selections and the 52 on-time prayer gifts retain their identifiers and milestones',()=>{

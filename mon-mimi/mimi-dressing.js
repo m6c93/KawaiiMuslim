@@ -5,11 +5,13 @@ const MimiDressing = (() => {
     room:['curtain','wall','cushion','windowFrame','floor','sky','frame','garland','shelf','stool','pillow','bookCover','pot','tableware','bubble','paper']
   };
   const firstPieces=[
-    {key:'ribbons',name:'Nœud',styles:['pastel-corail','pastel-petale','pastel-bleu']},
-    {key:'scarf',name:'Foulard',styles:['pastel-corail','pastel-lagon','pastel-tilleul']},
-    {key:'satchel',name:'Sac',styles:['pastel-miel','pastel-caramel','pastel-iris']}
+    {key:'ribbons',name:'Nœud'},
+    {key:'scarf',name:'Foulard'},
+    {key:'satchel',name:'Sac'}
   ];
-  let subpage=null, visit=0;
+  const legacy=()=>mimiLegacyWardrobe;
+  const familyPiece=(key,id)=>!legacy() && MimiFinishes.needsFamily(key,id);
+  let subpage=null,visit=0,selection=0;
   const trying=()=>subpage==='sakura';
   function leave(){subpage=null;MimiAtelier.reset();visit++;}
   const labels={windowFrame:'Fenêtre',bookCover:'Livre',tableware:'Vaisselle',paper:'Album',cushion:'Tapis',pot:'Cachette',bubble:'Bulles'};
@@ -66,9 +68,9 @@ const MimiDressing = (() => {
     heading.lastChild.textContent='Habiller '+MimiNames.bird();
     const host=make('div',{class:'dress-quick'});
     const categories=make('div',{class:'dress-pieces',role:'group','aria-label':'Choisir un accessoire'});
-    for(const {key,name,styles} of firstPieces){
+    for(const {key,name} of firstPieces){
       const group=dressingGroups[key];
-      const [id,,color]=group.items.find(row=>row[0]===styles[0]);
+      const [id,,color]=group.items.find(row=>row[0]===MimiFinishes.starter[key][0]);
       const tile=control('dress-piece','',()=>open('mimi',key,'quick'));
       tile.setAttribute('aria-pressed',String(dressingElement===key));
       tile.append(littleIcon(group.shape,id,color),make('span',{},name));
@@ -79,7 +81,7 @@ const MimiDressing = (() => {
     if(piece){
       const group=dressingGroups[piece.key];
       const styles=make('div',{class:'dress-first-styles',role:'group','aria-label':'Modèles · '+piece.name});
-      for(const id of piece.styles){
+      for(const id of MimiFinishes.starter[piece.key]){
         const row=group.items.find(item=>item[0]===id);
         styles.append(choice(piece.key,row));
       }
@@ -191,8 +193,8 @@ const MimiDressing = (() => {
     document.querySelectorAll('.dress-choice').forEach(button=>{
       const level=Number(button.dataset.level);
       button.setAttribute('aria-pressed',String(button.dataset.value===id));
-      button.disabled=level>count;
-      const hint=button.querySelector('small');
+      button.disabled=level>count || (button.dataset.family==='true' && !MimiFamily.allowed());
+      const hint=button.querySelector('.gift-hint');
       if(hint){
         const left=level-count;
         hint.textContent=left>0?left+(left===1?' prière':' prières'):'Disponible';
@@ -200,8 +202,13 @@ const MimiDressing = (() => {
     });
     preview();
   }
-  function equip(key,id,name,level) {
+  async function equip(key,id,name,level) {
     if(section!=='dress'||key!==dressingElement||!mimiCanStore()||dressingCount()<level)return;
+    const request=++selection,currentVisit=visit;
+    if(familyPiece(key,id)){
+      if(!MimiFamily.allowed() || await MimiFamily.refresh(true)!=='allowed')return;
+      if(request!==selection || currentVisit!==visit || !mimiCanStore() || !MimiFamily.allowed())return;
+    }
     prefs[key]=id;
     const saved=save(key);
     MimiProps.apply(prefs);
@@ -219,7 +226,12 @@ const MimiDressing = (() => {
     const b=control('dress-choice','',()=>equip(key,id,name,level));
     b.dataset.setting=key;b.dataset.value=id;b.dataset.level=level;
     b.append(littleIcon(dressingGroups[key].shape,id,color),make('span',{},name));
-    if(level)b.append(make('small',{}));
+    if(level)b.append(make('small',{class:'gift-hint'}));
+    if(familyPiece(key,id)){
+      b.dataset.family='true';
+      b.setAttribute('aria-label',name+' · Collection Famille');
+      b.append(MimiFamily.lock());
+    }
     return b;
   }
   function editor(panel,key){
@@ -233,17 +245,22 @@ const MimiDressing = (() => {
     const text=make('div',{});
     text.append(title,make('span',{class:'dress-current',role:'status'}));
     hero.append(make('div',{class:'dress-preview','aria-hidden':'true'}),text);
-    const freeCount=group.items.filter(([id,,,level])=>level===0 && id!=='aucun' && id!=='aucune').length;
+    const freeCount=group.items.filter(([id,,,level])=>level===0 && !familyPiece(key,id) && id!=='aucun' && id!=='aucune').length;
     const caption=giftsOnly?label(key):freeCount+' styles gratuits';
     const grid=make('div',{class:'dress-colors',role:'group','aria-label':caption});
+    const familyGrid=make('div',{class:'dress-colors',role:'group','aria-label':'Collection Famille'});
     const none=optional(group)?group.items[0]:null;
     for(const row of group.items){
-      if(row!==none && (row[3]>0)===giftsOnly)grid.append(choice(key,row));
+      if(row!==none && (row[3]>0)===giftsOnly){
+        const destination=familyPiece(key,row[0])?familyGrid:grid;
+        destination.append(choice(key,row));
+      }
     }
     panel.append(back,hero);
     if(!giftsOnly && ['satchel','accessory','pot','cushion','wall'].includes(key)){
       const surprise=control('dress-surprise','Surprends-moi !',()=>{
-        const other=group.items.filter(([id,,,level])=>!level && !['aucun','aucune',visibleStyle(key)].includes(id));
+        const other=group.items.filter(([id,,,level])=>!level && !['aucun','aucune',visibleStyle(key)].includes(id) &&
+          (!familyPiece(key,id) || MimiFamily.allowed()));
         const [id,name,,level]=other[Math.floor(Math.random()*other.length)];
         equip(key,id,name,level);
       });
@@ -253,6 +270,10 @@ const MimiDressing = (() => {
     panel.append(make('p',{class:'dress-grid-caption'},caption),grid);
     if(!giftsOnly){
       if(none){const remove=choice(key,none);remove.classList.add('dress-remove');panel.append(remove);}
+      if(familyGrid.childElementCount){
+        panel.append(make('h4',{class:'dress-family-heading'},'Collection Famille'),familyGrid);
+        if(!MimiFamily.allowed())panel.append(MimiFamily.parentAction());
+      }
       if(Object.hasOwn(MimiFinishes.sakura,key))panel.append(collectionCard());
       panel.append(nextPage('🎁 Cadeaux de prière',()=>open(dressingSpace,key,'gifts')));
     }
@@ -308,7 +329,8 @@ const MimiDressing = (() => {
   }
   function updateAccess(){
     if(subpage==='quick'){sync();return;}
-    if(['name','companion','lookbook','outfits','themes'].includes(subpage))return;
+    if(subpage==='outfits'){MimiAtelier.refresh();return;}
+    if(['name','companion','lookbook','themes'].includes(subpage))return;
     const focus=document.activeElement,wasIn=focus && get('panel').contains(focus);
     drawPanel();
     if(wasIn){
@@ -335,5 +357,5 @@ const MimiDressing = (() => {
     else if(dressingElement)editor(panel,dressingElement);
     else picker(panel);
   }
-  return {mount,open,sync,preview,trying,leave,updateAccess,choosing:()=>subpage==='companion'};
+  return {mount,open,sync,preview,trying,leave,updateAccess,legacy,choosing:()=>subpage==='companion'};
 })();

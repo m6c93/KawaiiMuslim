@@ -2,12 +2,34 @@
 (() => {
   'use strict';
   const base = '/applications/coran/';
-  const chapters = new Map([
-    [1, {name:'Al-Fâtiha', count:7}],
-    [112, {name:'Al-Ikhlâs', count:4}],
-    [113, {name:'Al-Falaq', count:5}],
-    [114, {name:'An-Nâs', count:6}]
-  ]);
+  const fatiha={id:1,name:'Al-Fâtiha',count:7};
+  const familiarNames={1:fatiha.name,112:'Al-Ikhlâs',114:'An-Nâs'};
+  const chapters=new Map([[1,fatiha]]);
+  const perPage=6;
+  let catalogue=null, catalogueReady=false, normalise;
+  function loadCatalogue(){
+    if(!catalogue)catalogue=Promise.all([
+      fetch(base+'data/index.json',{credentials:'same-origin'}).then(response=>{
+        if(!response.ok)throw Error('catalogue unavailable');
+        return response.json();
+      }),
+      import(base+'model.mjs')
+    ]).then(([index,model])=>{
+      if(!Array.isArray(index) || index.length!==114 || !index.every((item,i)=>
+          item?.id===i+1 && Number.isInteger(item.count) && item.count>0 && item.name && item.arabic)){
+        throw Error('invalid catalogue');
+      }
+      normalise=model.normalize;
+      for(const row of index){
+        const name=familiarNames[row.id]||row.name;
+        const arabic=searchTerm(row.arabic);
+        const terms=[searchTerm(row.name),searchTerm(name),arabic,arabic.replace(/^سورة/,'')];
+        chapters.set(row.id,{...row,name,terms});
+      }
+      catalogueReady=true;
+    }).catch(error=>{catalogue=null;throw error;});
+    return catalogue;
+  }
   let active = null;
   let library = null;
 
@@ -29,6 +51,7 @@
       if (saved.round!==round || (!finished && saved.at>=at)) return;
       const next=finished ? {round:round+1,at:0} : {round,at};
       mimiStorage.setItem('review.bookmark.v1.'+id,JSON.stringify(next));
+      mimiStorage.setItem('review.last-chapter.v1',String(id));
     };
     try {
       if (navigator.locks?.request) navigator.locks.request('mon-mimi-bookmark:'+mimiProfile.scope+':'+id,write).catch(()=>{});
@@ -78,8 +101,8 @@
     session.abort?.abort();
     stopPlayer(session);
   }
-  function mount(panel, callbacks={}, readFatiha=false) {
-    if (!active) active={view:'choose',callbacks,panel,chapter:null,at:0,turn:false,playingVerse:null};
+  function mount(panel, callbacks={}, readFatiha=false, listing={scope:'amma',query:'',page:0}) {
+    if (!active) active={view:'choose',callbacks,panel,listing,chapter:null,at:0,turn:false,playingVerse:null};
     active.panel=panel;
     active.callbacks=callbacks;
     if(readFatiha && active.view==='choose')begin(active,1);
@@ -88,7 +111,7 @@
   async function begin(session,id) {
     if (active!==session || !chapters.has(id)) return;
     stopPlayer(session);
-    session.abort?.abort();
+    session.abort?.abort();session.abort=null;session.player=null;session.chapter=null;
     if(id!==1 && !MimiFamily.allowed()){
       session.chapterId=id;session.view='locked';render(session,true);return;
     }
@@ -208,6 +231,129 @@
     foot.append(line);
     return foot;
   }
+  function chapterButton(session,chapter,free=false){
+    const {id,name,count}=chapter, allowed=id===1 || MimiFamily.allowed();
+    const pick=button('', 'pick',()=>begin(session,id));
+    pick.dataset.reviewChapter=String(id);
+    pick.classList.add('rv-chapter');
+    if(free)pick.classList.add('rv-fatiha');
+    const words=element('span',null,'rv-chapter-words');
+    words.append(element('strong',name));
+    if(!free && chapter.arabic){
+      const arabic=element('span',chapter.arabic,'rv-chapter-arabic');
+      arabic.lang='ar';arabic.dir='rtl';words.append(arabic);
+    }
+    const detail=element('span',null,'rv-chapter-detail');
+    const mark=allowed?bookmark(id):null;
+    const hint=mark?.at ? 'Reprendre au verset '+(mark.at+1) : id===1 ? 'Lire gratuitement' : count+' versets';
+    detail.textContent=hint;
+    if(free)detail.classList.add('rv-read');
+    if(!free)pick.append(element('span',String(id),'rv-number'));
+    pick.append(words,detail);
+    if(!allowed){pick.classList.add('rv-locked');pick.append(MimiFamily.lock());}
+    pick.setAttribute('aria-label',(free?'Lire ':'')+name+', '+count+' versets'+
+      (mark?.at?', reprendre au verset '+(mark.at+1):'')+(allowed?(id===1?', gratuit':''):', avec l’abonnement famille'));
+    return pick;
+  }
+
+  function searchTerm(value){
+    const western=String(value).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6f0);
+    return normalise(western.replace(/[ـ]/g,'').replace(/œ/g,'oe'));
+  }
+  function catalogueView(session,group){
+    const listing=session.listing;
+    const shortcuts=element('div',null,'rv-shortcuts');
+    const navigation=element('div',null,'rv-filters');
+    navigation.setAttribute('role','group');navigation.setAttribute('aria-label','Collection de sourates');
+    const options=[['amma','Juz ‘Amma · 37'],['all','Tout le Coran · 114']];
+    const switches=options.map(([scope,label])=>{
+      const control=button(label,'collection',()=>{
+        listing.scope=scope;listing.query='';listing.page=0;search.value='';update();
+      });
+      control.dataset.reviewList=scope;navigation.append(control);return control;
+    });
+    const label=element('label','Rechercher une sourate','rv-search-label');
+    const search=element('input',null,'rv-search');
+    label.htmlFor='mimi-chapter-search';search.id=label.htmlFor;search.type='search';search.dir='auto';
+    search.dataset.reviewSearch='';search.placeholder='Ex. An-Nâs, الناس ou 114';search.value=listing.query;
+    search.addEventListener('input',()=>{listing.query=search.value;listing.page=0;update();});
+    const status=element('p',null,'rv-catalogue-status');
+    status.setAttribute('role','status');
+    const results=element('div',null,'rv-results');
+    const pages=element('div',null,'rv-pages');
+    const previous=button('Précédent','page-prev',()=>{listing.page--;update();});
+    const next=button('Suivant','page-next',()=>{listing.page++;update();});
+    pages.append(previous,next);
+    group.append(shortcuts,navigation,label,search,status,results,pages);
+    let loadError=false, recentId;
+    function lastReading(){
+      if(!MimiFamily.allowed())return null;
+      if(recentId===undefined){
+        try{recentId=Number(mimiStorage.getItem('review.last-chapter.v1'))||0;}catch{recentId=0;}
+        if(!recentId && catalogueReady){
+          // Older releases stored a bookmark per chapter but no last-chapter pointer.
+          recentId=[...chapters.keys()].find(id=>id!==1 && bookmark(id).at>0)||0;
+        }
+      }
+      const chapter=chapters.get(recentId);
+      return chapter && chapter.id!==1 && bookmark(chapter.id).at>0?chapter:null;
+    }
+    function update(){
+      if(active!==session || session.view!=='choose')return;
+      const query=listing.query.trim();
+      shortcuts.replaceChildren();
+      const hasShortcuts=!catalogueReady || (!query && listing.scope==='amma');
+      shortcuts.hidden=!hasShortcuts;
+      if(hasShortcuts){
+        shortcuts.append(chapterButton(session,chapters.get(1),true));
+        const recent=lastReading();
+        if(recent)shortcuts.append(button('Reprendre '+recent.name+' · verset '+(bookmark(recent.id).at+1),'resume',()=>begin(session,recent.id)));
+      }
+      switches.forEach((switcher,i)=>switcher.setAttribute('aria-pressed',String(!query && listing.scope===options[i][0])));
+      results.replaceChildren();pages.hidden=true;
+      if(!catalogueReady){
+        status.textContent=loadError?'Le catalogue ne s’est pas chargé.':'Chargement du catalogue…';
+        if(loadError)results.append(button('Réessayer','catalogue-retry',load));
+        return;
+      }
+      const term=searchTerm(query), digits=/^[0-9]+$/.test(term);
+      let rows=[...chapters.values()].filter(chapter=>{
+        if(!query)return listing.scope==='all' || chapter.id>=78;
+        if(!term)return false;
+        if(digits)return chapter.id===Number(term);
+        return chapter.terms.some(name=>name.includes(term));
+      });
+      if(query && !digits && term){
+        const exact=rows.filter(chapter=>chapter.terms.includes(term));
+        if(exact.length)rows=exact;
+      }
+      if(!query && listing.scope==='amma')rows.reverse();
+      if(!rows.length){
+        status.textContent='Aucune sourate trouvée. Essaie un autre nom ou numéro.';
+        return;
+      }
+      const maxPage=Math.ceil(rows.length/perPage)-1;
+      listing.page=Math.max(0,Math.min(listing.page,maxPage));
+      const first=listing.page*perPage;
+      const slice=rows.slice(first,first+perPage);
+      const range=rows.length>perPage?' · '+(first+1)+' à '+(first+slice.length):'';
+      status.textContent=(query?'Recherche dans tout le Coran · ':'')+rows.length+(rows.length===1?' sourate':' sourates')+range;
+      for(const chapter of slice)results.append(chapterButton(session,chapter));
+      pages.hidden=maxPage===0;
+      previous.disabled=listing.page===0;next.disabled=listing.page===maxPage;
+      if(document.activeElement===previous && previous.disabled)next.focus({preventScroll:true});
+      if(document.activeElement===next && next.disabled)previous.focus({preventScroll:true});
+    }
+    function load(){
+      loadError=false;update();
+      loadCatalogue().then(()=>{
+        recentId=undefined;update();
+      }).catch(()=>{loadError=true;update();});
+    }
+    session.updateCatalogue=update;
+    if(catalogueReady)update();else load();
+  }
+
   function render(session, focusHeading=false) {
     if (active!==session) return;
     const panel=session.panel;
@@ -215,27 +361,7 @@
     if (!group) { group=element('section',null,'mimi-review'); group.dataset.mimiReview=''; panel.append(group); }
     group.replaceChildren();
     if (session.view==='choose') {
-      group.append(element('p','Choisis une sourate à lire avec '+MimiNames.bird()+'.','rv-intro'));
-      for (const [id,chapter] of chapters) {
-        const pick=button('', 'pick',()=>begin(session,id));
-        pick.dataset.reviewChapter=String(id);pick.classList.add('rv-chapter');
-        pick.append(element('strong',chapter.name),element('span',chapter.count+' versets'));
-        const allowed=id===1 || MimiFamily.allowed();
-        const at=allowed ? bookmark(id).at : 0;
-        if(id===1) pick.classList.add('rv-fatiha');
-        if(at>0){
-          pick.append(element('span','Reprendre au verset '+(at+1),'rv-read'));
-          pick.setAttribute('aria-label',chapter.name+' · Reprendre au verset '+(at+1)+' sur '+chapter.count);
-        } else if(id===1){
-          pick.append(element('span','Lire','rv-read'));
-          pick.setAttribute('aria-label','Lire Al-Fâtiha, 7 versets');
-        }
-        if(!allowed){
-          pick.classList.add('rv-locked');pick.append(MimiFamily.lock());
-          pick.setAttribute('aria-label',chapter.name+', '+chapter.count+' versets, verrouillée, avec l’abonnement famille');
-        }
-        group.append(pick);
-      }
+      catalogueView(session,group);
     } else if (session.view==='locked') {
       const title=element('h3',chapters.get(session.chapterId).name,'rv-title');title.tabIndex=-1;
       group.append(title,element('p','Cette lecture avec '+MimiNames.bird()+' fait partie de l’abonnement famille.','rv-intro'),
@@ -254,8 +380,8 @@
       const position=element('span','Verset '+(session.at+1)+' sur '+count,'rv-position');
       position.dataset.reviewStep=String(session.at+1);
       const top=element('div',null,'rv-head');top.append(heading,position);
-      const track=element('div',null,'rv-track');track.setAttribute('aria-hidden','true');
-      for (let i=0;i<count;i++) track.append(element('i',null,i<session.at?'rv-done':i===session.at?'rv-current':''));
+      const track=element('progress',null,'rv-track');
+      track.max=count;track.value=session.at+1;track.setAttribute('aria-label','Position dans la sourate');
       const card=element('div',null,'rv-card');
       const parts=session.helpers.splitBasmala(verse);
       function addArabic(text,cls) {
@@ -290,9 +416,10 @@
     if(['verse','locked','error','finished'].includes(session.view)){
       group.append(button('Choisir une sourate','choose',()=>{
         if(active!==session)return;
-        const {panel,callbacks}=session;
-        leave();mount(panel,callbacks);
-        panel.querySelector('[data-review-chapter="1"]')?.focus({preventScroll:true});
+        const {panel,callbacks,listing,chapterId}=session;
+        leave();mount(panel,callbacks,false,listing);
+        const target=panel.querySelector('[data-review-chapter="'+chapterId+'"]') || panel.querySelector('[data-review-search]');
+        target?.focus({preventScroll:true});
       }));
     }
     group.append(button('Retour à la chambre','exit',()=>{
@@ -303,7 +430,8 @@
   document.addEventListener('km-family-access',()=>{
     const s=active;
     if(!s)return;
-    if(s.view==='choose' || s.view==='locked'){
+    if(s.view==='choose'){s.updateCatalogue?.();return;}
+    if(s.view==='locked'){
       if(s.view==='locked' && MimiFamily.allowed())s.view='choose';
       render(s);return;
     }

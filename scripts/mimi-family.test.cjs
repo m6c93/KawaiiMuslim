@@ -1,6 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const handler=require('../api/mimi-family.js');
+const catalog=require('../applications/coran/data/index.json');
 
 test('Mimi checks the current family before sending a members-only reading',async t=>{
   const id='00000000-0000-0000-0000-000000000001';
@@ -28,6 +29,14 @@ test('Mimi checks the current family before sending a members-only reading',asyn
     subscription={status,current_period_end:new Date(Date.now()+3600000).toISOString()};
     assert.equal((await check(undefined,200)).access,'allowed');
     await check('112',200);await check('113',200);await check('114',200);
+  }
+  assert.equal(catalog.length,114);
+  for(const entry of catalog){
+    if(entry.id===1)continue;
+    const chapter=String(entry.id);
+    await check(chapter,401,false);
+    const body=await check(chapter,200);
+    assert.deepEqual(body.chapter,require('../applications/coran/data/'+chapter+'.json'));
   }
   subscription.current_period_end=new Date(0).toISOString();await check('113',403);
   subscription={status:'canceled'};await check('112',403);
