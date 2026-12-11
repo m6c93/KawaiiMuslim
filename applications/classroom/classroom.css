@@ -489,3 +489,7 @@
 #classroomRoot .cc-task-choice select{box-sizing:border-box;min-height:44px;min-width:0;width:100%;max-width:100%;font-size:1rem;text-overflow:ellipsis}
 #classroomRoot .cc-student-actions{margin-top:.65rem}
 @media(max-width:520px){#classroomRoot .cc-class-tasks>*{flex:1 1 9rem}}
+
+#classroomRoot button.cc-primary:not(:disabled):hover,
+#classroomRoot button.cc-primary:not(:disabled):active{background:#275d49;color:#fff}
+#classroomRoot button.cc-primary:disabled{background:#e5ebe4;color:#405548;opacity:1}

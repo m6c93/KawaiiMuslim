@@ -64,6 +64,16 @@ const assert = require('node:assert/strict');
   await layouts('.cc-teacher-hub button,[data-action=attendance]','professeur');
   await page.getByRole('button',{name:'Donner un passage'}).click();
   await page.getByLabel('Votre consigne').waitFor();
+  const give=page.getByRole('button',{name:'Donner un passage'});await give.hover();
+  const contrast=await give.evaluate(el=>{
+   const luminance=color=>{
+    const linear=color.match(/\d+/g).slice(0,3).map(n=>Number(n)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+    return 0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
+   };
+   const css=getComputedStyle(el),light=luminance(css.color),dark=luminance(css.backgroundColor);
+   return (Math.max(light,dark)+0.05)/(Math.min(light,dark)+0.05);
+  });
+  assert.ok(contrast>=4.5,'Le bouton pour donner un passage doit rester lisible au survol');
   await page.getByRole('button',{name:'Donner un passage'}).click();
   await page.locator('[data-recording="r2"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-submission="r2"] audio')?.currentTime>0);
