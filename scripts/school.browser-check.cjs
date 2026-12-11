@@ -43,6 +43,32 @@ const assert=require('node:assert/strict');
   await p.goto(home);await p.getByRole('button',{name:'Suivi des élèves',exact:true}).click();await p.getByText('Hakim',{exact:true}).waitFor();
   for(const w of [320,390,768]){await p.setViewportSize({width:w,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`overflow ${w}`)}
   assert.equal(await p.getByRole('link',{name:/licence|administration/i}).count(),0);assert.deepEqual(errors,[]);
+  // Exercise the real director controls with an isolated, in-memory school.
+  await p.evaluate(async()=>{
+   const {mountSchool,schoolLive}=await import('/applications/classroom/school.mjs');
+   const main=document.createElement('main');document.body.replaceChildren(main);
+   const record={id:'classe-test',name:'Classe à archiver',teacherId:'t',students:[{id:'p',name:'Élève test'}],revision:3};
+   let classes=[record];window.archiveCalls=0;
+   window.KMAuth={client:()=>({rpc:async(method,{action,payload})=>{
+    if(method!=='quran_school'||payload.organization!=='school-test')throw Error('Établissement inattendu');
+    if(action==='snapshot')return {data:{name:'École test',classes:structuredClone(classes),teachers:[{id:'t',name:'Professeur test'}]}};
+    if(action!=='archive_class'||payload.classId!==record.id||payload.revision!==record.revision)throw Error('Classe inattendue');
+    window.archiveCalls++;classes=[];return {data:{archived:true}};
+   }})};
+   await mountSchool(main,{adapter:schoolLive('school-test'),openClass:()=>'/classe-test'});
+  });
+  await p.getByRole('button',{name:'Classes',exact:true}).click();
+  const remove=p.getByRole('button',{name:'Supprimer la classe',exact:true});
+  await remove.click();
+  const dialog=p.getByRole('dialog',{name:'Supprimer « Classe à archiver » ?'});
+  await dialog.getByText(/1 élève dans cette classe/).waitFor();
+  await dialog.getByRole('button',{name:'Annuler'}).click();
+  assert.equal(await p.evaluate(()=>window.archiveCalls),0);
+  await remove.click();await dialog.getByRole('button',{name:'Supprimer la classe'}).click();
+  await p.getByRole('status').filter({hasText:'La classe « Classe à archiver » a été supprimée.'}).waitFor();
+  assert.equal(await p.evaluate(()=>window.archiveCalls),1);
+  assert.equal(await p.getByRole('heading',{name:'Classe à archiver'}).count(),0);
+  assert.deepEqual(errors,[]);
   console.log('School demo passed: add teacher, create class/student, director totals, transfer, teacher separation, pupil link, responsive, no private admin.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -67,6 +67,11 @@ export function schoolLive(organization){const pending=new Map();return {
  attendance:()=>remoteAttendance({organization}).load(),
  async load(){const {data,error}=await client().rpc('quran_school',{action:'snapshot',payload:{organization}});if(error)throw error;return data},
  async add(name,email){const key=email.trim().toLowerCase();let r=pending.get(key);if(!r){r=await portal('invite',{organization,name,email:key,role:'teacher'});pending.set(key,r)}await sendInvitation(r.token);pending.delete(key);return {url:invitationLink(r.token),sent:true}},
+ async archiveClass(c){
+  const {data,error}=await client().rpc('quran_school',{action:'archive_class',payload:{organization,classId:c.id,revision:c.revision}});
+  if(error)throw error;
+  if(!data?.archived)throw Error('La suppression de la classe n’a pas été confirmée.');
+ },
  async reassign(classId,teacherId){const {error}=await client().rpc('quran_school',{action:'reassign',payload:{organization,classId,teacherId}});if(error)throw error}
 }}
 export async function mountSchool(root,{adapter,demo=false,openClass}){
@@ -77,7 +82,7 @@ export async function mountSchool(root,{adapter,demo=false,openClass}){
  let revision=0, syncRequest, syncFailed=false;
  async function refresh(){data=await adapter.load();syncFailed=false;render()}
  function editing(){
-  return root.querySelector('.school-invite, input:focus, select:focus, textarea:focus') ||
+  return root.querySelector('.school-invite, dialog[open], input:focus, select:focus, textarea:focus') ||
    Array.from(root.querySelectorAll('.school-add input')).some(input=>input.value);
  }
  function syncSchool(){
@@ -129,11 +134,34 @@ export async function mountSchool(root,{adapter,demo=false,openClass}){
   const unavailable=data.teachers.filter(t=>t.shareState);if(unavailable.length){const warning=document.createElement('p');warning.className='school-sync-warning';warning.setAttribute('role','status');warning.textContent=`Suivi partiel : ${unavailable.map(t=>`${t.name} (${t.shareState==='expired'?'essai expiré':'connexion indisponible'})`).join(', ')}. Les autres professeurs restent accessibles.`;content.before(warning)}
   if(tab==='attendance')mountAttendanceSummary(content,data.classes,()=>adapter.attendance());
   if(tab==='teachers')content.innerHTML=`<div class="school-grid">${data.teachers.map(teacherCard).join('')||'<p>Ajoutez votre premier professeur pour commencer.</p>'}</div>${data.invites?.length?`<h3>Invitations en attente</h3>${data.invites.map(i=>`<p>${esc(i.name)} · ${esc(i.email)}</p>`).join('')}`:''}<form class="school-add"><h3>Ajouter un professeur de Coran</h3><p>Il pourra créer ses classes et accompagner ses élèves.</p><label>Nom du professeur<input name="name" required maxlength="80" placeholder="Ex. Mme Fatima"></label>${demo?'':'<label>Son adresse e-mail<input name="email" type="email" required></label>'}<button>Ajouter le professeur</button>${demo?'<small>Ajoutez le professeur, puis cliquez sur Inviter pour lui transmettre son accès de démonstration.</small>':'<small>Son invitation sera envoyée automatiquement par e-mail. Il choisira son mot de passe depuis cet e-mail.</small>'}</form>`;
-  if(tab==='classes')content.innerHTML=`<p>Chaque professeur crée ses classes depuis son espace. Vous retrouvez toute l’école ici.</p><div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${total(c)} élèves · ${esc(assignedTeacherLabel(c))}</p><a class="school-button" href="${esc(link(c.teacherId,c.id))}">Voir la classe →</a><label>Professeur responsable<select data-class="${esc(c.id)}"><option value="">Choisir un professeur</option>${data.teachers.map(t=>`<option value="${esc(t.id)}" ${t.id===c.teacherId?'selected':''}>${esc(teacherLabel(t))}</option>`).join('')}</select></label></article>`).join('')||'<p>Vos professeurs peuvent maintenant créer leur première classe.</p>'}</div>`;
+  if(tab==='classes')content.innerHTML=`<p>Chaque professeur crée ses classes depuis son espace. Vous retrouvez toute l’école ici.</p><div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${total(c)} élèves · ${esc(assignedTeacherLabel(c))}</p><a class="school-button" href="${esc(link(c.teacherId,c.id))}">Voir la classe →</a><label>Professeur responsable<select data-class="${esc(c.id)}"><option value="">Choisir un professeur</option>${data.teachers.map(t=>`<option value="${esc(t.id)}" ${t.id===c.teacherId?'selected':''}>${esc(teacherLabel(t))}</option>`).join('')}</select></label>${adapter.archiveClass?`<button type="button" class="school-remove-class" data-archive="${esc(c.id)}">Supprimer la classe</button>`:''}</article>`).join('')||'<p>Vos professeurs peuvent maintenant créer leur première classe.</p>'}</div>`;
   if(tab==='progress')content.innerHTML=`<div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${esc(assignedTeacherLabel(c))}</p>${(c.students||[]).map(s=>`<div class="school-pupil"><strong>${esc(s.name)}</strong><span>${Object.values(s.trees||{}).filter(t=>t.completedAt).length} sourate(s) validée(s)</span></div>`).join('')||'<p>Aucun élève pour le moment.</p>'}<a class="school-button" href="${esc(link(c.teacherId,c.id))}">Ouvrir les jardins →</a></article>`).join('')||'<p>Le suivi apparaîtra dès l’arrivée des premières classes.</p>'}</div>`;
   root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;notice='';render();void syncSchool()});
   root.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);await run(async()=>{const r=await adapter.add(String(f.get('name')).trim(),String(f.get('email')||''));await refresh();notice=r.sent?'Professeur ajouté. Invitation envoyée au service e-mail.':'Professeur ajouté.';render();if(r.sent)return;const box=document.createElement('div');box.className='school-invite';const a=document.createElement('a');a.href=r.url;a.textContent=demo?'Ouvrir son espace d’essai →':'Ouvrir son invitation →';box.append(a);if(!r.local){const input=document.createElement('input');input.readOnly=true;input.value=r.url;input.setAttribute('aria-label','Lien d’invitation');box.append(input);const copy=document.createElement('button');copy.textContent='Copier le lien';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='Lien copié'}catch{input.select()}};box.append(copy)}root.querySelector('.school-content').prepend(box)})});
   root.querySelectorAll('[data-invite]').forEach(b=>b.onclick=()=>run(async()=>{const r=await adapter.invite(b.dataset.invite);await refresh();const box=document.createElement('section');box.className='school-invite';box.innerHTML='<h3>Son accès professeur est prêt</h3><p>Ce lien ouvre uniquement ses classes, sur un autre appareil. Transmettez-le au professeur concerné.</p>';const input=document.createElement('input');input.readOnly=true;input.value=r.url;input.setAttribute('aria-label','Lien professeur');const copy=document.createElement('button');copy.textContent='Copier le lien professeur';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='Lien copié !'}catch{input.focus();input.select()}};const a=document.createElement('a');a.href=r.url;a.textContent='Ouvrir son espace professeur →';box.append(input,copy,a);root.querySelector('.school-content').prepend(box);box.scrollIntoView({block:'nearest'});}));
+  root.querySelectorAll('[data-archive]').forEach(button=>button.onclick=()=>{
+   const c=data.classes.find(item=>item.id===button.dataset.archive);
+   if(!c||busy)return;
+   const dialog=document.createElement('dialog');
+   dialog.className='school-confirmation';
+   dialog.setAttribute('aria-labelledby','school-archive-title');
+   const count=total(c);
+   dialog.innerHTML=`<h3 id="school-archive-title">Supprimer « ${esc(c.name)} » ?</h3>
+    <p>${count} élève${count>1?'s':''} dans cette classe. La classe sera archivée et son espace sera fermé au professeur et aux élèves. Les progrès seront conservés.</p>
+    <form method="dialog"><button value="cancel" autofocus>Annuler</button><button class="school-remove-class" value="archive">Supprimer la classe</button></form>`;
+   root.append(dialog);
+   dialog.addEventListener('close',async()=>{
+    const confirmed=dialog.returnValue==='archive';
+    dialog.remove();
+    if(!confirmed){button.focus();return}
+    await run(async()=>{
+     await adapter.archiveClass(c);
+     notice=`La classe « ${c.name} » a été supprimée.`;
+     await refresh();
+    });
+   },{once:true});
+   dialog.showModal();
+  });
   root.querySelectorAll('[data-class]').forEach(s=>s.onchange=async()=>{if(!s.value)return;await run(async()=>{await adapter.reassign(s.dataset.class,s.value);notice='La classe a été confiée au professeur choisi.';await refresh()})});
  }
  async function run(fn){if(busy)return;revision++;busy=true;root.querySelectorAll('button,select').forEach(e=>e.disabled=true);try{await fn()}catch(e){notice=e.message;render()}finally{busy=false;root.querySelectorAll('button,select').forEach(e=>e.disabled=false)}}

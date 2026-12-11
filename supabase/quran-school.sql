@@ -3,6 +3,7 @@ begin;
 create or replace function public.quran_school(action text,payload jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare org uuid := (payload->>'organization')::uuid; target uuid; cls uuid;
+ current_class public.quran_platform_classes%rowtype;
 begin
  if auth.uid() is null or not public.quran_user_active() or not public.quran_manage(org) then
   raise exception 'Accès direction requis.' using errcode='42501';
@@ -29,6 +30,24 @@ begin
     from public.quran_platform_classes c where c.organization_id=org and c.is_active),'[]'::jsonb),
    'invites',coalesce((select jsonb_agg(jsonb_build_object('name',display_name,'email',email))
     from public.quran_access_invitations where organization_id=org and role='teacher' and status='pending' and expires_at>now()),'[]'::jsonb));
+ elsif action='archive_class' then
+  cls := (payload->>'classId')::uuid;
+  select * into current_class from public.quran_platform_classes
+   where id=cls and organization_id=org for update;
+  if not found then raise exception 'Classe inaccessible.' using errcode='42501'; end if;
+  if not current_class.is_active then return jsonb_build_object('archived',true); end if;
+  if current_class.revision is distinct from (payload->>'revision')::bigint then
+   raise exception 'Cette classe a changé. Actualisez la liste et confirmez à nouveau.' using errcode='40001';
+  end if;
+  update public.quran_access_invitations i set status='revoked'
+   where i.organization_id=org and i.role='student' and i.status='pending' and exists (
+    select 1 from public.quran_platform_students s where s.id=i.student_id and s.class_id=cls and s.organization_id=org);
+  update public.quran_platform_students set is_active=false
+   where class_id=cls and organization_id=org and is_active;
+  update public.quran_platform_classes set is_active=false,revision=revision+1 where id=cls and organization_id=org;
+  insert into public.quran_audit(organization_id,actor_id,action,detail)
+   values(org,auth.uid(),'archive_class',jsonb_build_object('class',cls));
+  return jsonb_build_object('archived',true);
  elsif action='reassign' then
   target:=(payload->>'teacherId')::uuid;cls:=(payload->>'classId')::uuid;
   perform 1 from public.quran_organization_members where organization_id=org and profile_id=target and role='teacher' and is_active for update;
