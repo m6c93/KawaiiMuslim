@@ -8,12 +8,12 @@ const MimiMailVoice = (() => {
     utterance=null;
     try{speech?.cancel();}catch{}
   }
-  function play(){
+  function play(body=''){
     stop();
     if(!prefs.sound || !window.speechSynthesis || !window.SpeechSynthesisUtterance)return;
     try{
       const speech=window.speechSynthesis;
-      const voice=new SpeechSynthesisUtterance(line);
+      const voice=new SpeechSynthesisUtterance(body ? line+' '+body : line);
       const voices=speech.getVoices();
       const french=voices.find(v=>v.lang.toLowerCase()==='fr-fr') || voices.find(v=>/^fr\b/i.test(v.lang));
       if(french)voice.voice=french;

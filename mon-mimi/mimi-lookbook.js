@@ -151,7 +151,7 @@
       const article = make('article', {class:'looks-card' + (slot ? '' : ' is-empty'), 'aria-labelledby':headingId});
       const heading = make('h4', {id:headingId, tabindex:'-1'}, slot?.look.name || 'Tenue ' + (index + 1));
       if (!slot) {
-        const save = button('', 'looks-empty', () => edit(index));
+        const save = button('', 'looks-empty', () => change('save', index, state));
         save.setAttribute('aria-label', 'Garder la tenue portée dans l’emplacement ' + (index + 1));
         save.append(make('span', {class:'looks-plus', 'aria-hidden':'true'}, '+'), make('span', {}, 'Garder ici'));
         article.append(heading, save);
@@ -171,7 +171,9 @@
       const apply = button(worn ? 'Portée ✓' : allowed ? 'Enfiler' : 'Indisponible', 'looks-action', () => change('apply', index, state));
       apply.disabled = worn || !allowed;
       apply.setAttribute('aria-label', apply.textContent + ' · ' + slot.look.name);
-      article.append(heading, preview, apply);
+      apply.classList.add('looks-wear');
+      apply.prepend(preview);
+      article.append(heading, apply);
       const editLook = button(worn ? 'Renommer' : 'Remplacer', 'looks-link', () => edit(index, worn));
       editLook.setAttribute('aria-describedby', headingId);
       article.append(editLook);

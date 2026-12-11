@@ -21,3 +21,6 @@
 .looks-form input { min-width: 0; width: 100%; min-height: 44px; padding: 6px 9px; border: 1px solid #bf9fa9; border-radius: 8px; background: #fffdfa; color: #553b4b; font: inherit }
 .looks-status { margin: 8px 0 0; color: #694c60; font-size: .86rem }
 .looks-status:empty { margin: 0 }
+
+.looks-panel .looks-wear{display:grid;justify-items:center;gap:4px;padding-top:0}
+.looks-wear .looks-portrait{height:auto}

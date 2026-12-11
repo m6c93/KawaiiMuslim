@@ -59,3 +59,20 @@ test('Aya leaves one follow-up on a later visit, based on the first shared fruit
   assert.equal(await letter.change('readNote'),true);
   assert.equal(createLetter({storage:saved}).hasNote(400),false);
 });
+
+test('dhikr satisfies hunger once per turn and preserves a real picnic snack from an older save', async()=>{
+  const saved=storage();
+  saved.setItem('care.appetite.v1',JSON.stringify({turn:3,hunger:80,at:95,fruit:'poire',companion:'chien-beagle'}));
+  const options={storage:saved,now:()=>100};
+  const care=createMimiCare(options);
+  const oldSnack=care.lastSnack();
+  assert.equal((await care.shareDhikr('inconnu',3)).status,'unavailable');
+  const results=await Promise.all([care.shareDhikr('bismillah',3),care.shareDhikr('alhamdoulillah',3)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),['changed','fed']);
+  assert.ok(care.state().fullness>20);
+  assert.equal((await care.shareDhikr('alhamdoulillah',4)).status,'fed');
+  assert.equal((await care.shareDhikr('subhanallah',5)).status,'full');
+  assert.equal(care.state().mealTurn,5);
+  assert.deepEqual(createMimiCare(options).lastSnack(),oldSnack);
+  assert.equal(care.state().lastReviewedAt,null);
+});
