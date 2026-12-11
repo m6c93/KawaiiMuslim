@@ -517,3 +517,7 @@
  #classroomRoot .cc-feedback button,#classroomRoot .cc-recording-history button,#classroomRoot .cc-review-actions button{width:100%}
  #classroomRoot .cc-review-actions{grid-template-columns:minmax(0,1fr)}
 }
+
+#classroomRoot .cc-submission:has(.cc-submission-audio audio) .cc-listen-start{display:none}
+#classroomRoot .cc-submission-tools{margin-top:10px}
+#classroomRoot .cc-listen-start button{min-height:44px}
