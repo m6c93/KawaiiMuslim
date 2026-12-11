@@ -69,7 +69,7 @@ try{
    token=new URL(link.url).hash.slice(6);context=await demoRequest('context',{},token);
    cloud=createSharedDemo(token,context,{onExpired:showExpired});history.replaceState(null,'',link.url);
   }
-  if(!context.studentId){localStorage.setItem(DEMO_KEY,JSON.stringify({token,expiresAt:context.expiresAt}));if(fragment.has('demo')){const query=new URLSearchParams({view:'teacher'});if(params.has('class-id'))query.set('class-id',params.get('class-id'));history.replaceState(null,'','?'+query)}}
+  if(!context.studentId){localStorage.setItem(DEMO_KEY,JSON.stringify({token,expiresAt:context.expiresAt}));if(fragment.has('demo')){const query=new URLSearchParams({view:'teacher'});for(const key of ['class-id','roster-student'])if(params.has(key))query.set(key,params.get(key));history.replaceState(null,'','?'+query)}}
   note.textContent=context.studentId?`Compte d’essai · Suppression automatique le ${expiryDate(context.expiresAt)} · Jardin, messages et enregistrements inclus.`:'Démo partagée · Chaque nouveau compte élève dure 48 heures, puis son jardin, ses messages et ses enregistrements sont supprimés. Vos classes restent disponibles.';
   if(!context.studentId){const btn=document.createElement('button');btn.className='demo-owner-link';btn.textContent='Retrouver mon espace professeur';btn.onclick=()=>linkDialog({url:demoLink(token),expiresAt:context.expiresAt},'',true);note.after(btn)}
  }
@@ -83,13 +83,13 @@ try{
   const adapter=await schoolDemo(),school=await adapter.load(),teacher=school.teachers.find(t=>t.id===params.get('school-teacher'));
   if(!teacher)throw Error('Professeur introuvable. Revenez côté école.');
   if(teacher.shareState==='expired')throw Error('Cet espace professeur d’essai a expiré. Revenez côté école pour créer un nouvel essai.');
-  if(teacher.shareExpiresAt){const target=new URL(demoLink(teacher.shareToken));for(const key of ['class-id','student-id'])if(params.has(key))target.searchParams.set(key,params.get(key));location.replace(target.href);throw Error('Ouverture de son espace partagé…')}
+  if(teacher.shareExpiresAt){const target=new URL(demoLink(teacher.shareToken));for(const key of ['class-id','student-id','roster-student'])if(params.has(key))target.searchParams.set(key,params.get(key));location.replace(target.href);throw Error('Ouverture de son espace partagé…')}
   note.textContent='Professeur de l’école · Essai sur cet appareil.';
   const back=document.createElement('a');back.href='?local=1&view=school';back.className='school-button';back.textContent='← Revenir à mon école';root.before(back);
-  await mountClassroom(root,{id:'school-demo-'+teacher.id,role:'admin',full_name:teacher.name},{classId:params.get('class-id'),studentId:params.get('student-id'),previewPath:location.pathname,previewParams:{local:'1','school-teacher':teacher.id},onViewChange:updatePresentation});
+  await mountClassroom(root,{id:'school-demo-'+teacher.id,role:'admin',full_name:teacher.name},{classId:params.get('class-id'),studentId:params.get('student-id'),previewPath:location.pathname,previewParams:{local:'1','school-teacher':teacher.id},rosterStudentId:params.get('roster-student'),onViewChange:updatePresentation});
  }else{
  await mountClassroom(root,{id:'standalone-presentation-demo-v1',role:'admin',full_name:'Professeur · Démonstration'},{
-  cloud,studentName:cloud?null:params.get('student'),className:'Les oliviers',studentId:context?.studentId||(cloud?null:params.get('student-id')),classId:context?.classId||params.get('class-id'),previewPath:location.pathname,onViewChange:updatePresentation,shareDemo:true,showDemoLink
+  cloud,rosterStudentId:!context?.studentId?params.get('roster-student'):null,studentName:cloud?null:params.get('student'),className:'Les oliviers',studentId:context?.studentId||(cloud?null:params.get('student-id')),classId:context?.classId||params.get('class-id'),previewPath:location.pathname,onViewChange:updatePresentation,shareDemo:true,showDemoLink
  });
  const studentLink=document.querySelector('[data-space="student"]');
  if(cloud&&!context.studentId)studentLink.onclick=async e=>{e.preventDefault();try{const db=await cloud.check(),c=db.classes.find(c=>c.id===currentView.classId)||db.classes[0],s=c?.students.find(s=>s.id===currentView.studentId)||c?.students[0];if(!s){note.textContent='Ajoutez un élève dans cette classe pour essayer son compte.';return}const link=await cloud.share(c.id,s.id);const target=new URL(link.url);if(location.search===target.search){location.hash=target.hash;location.reload()}else location.assign(link.url)}catch(error){note.textContent=error.message}};
