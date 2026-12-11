@@ -44,8 +44,8 @@ const authStub=`window.KMAuth={friendlyError:e=>e.message,client:()=>({
  }
  const teacher=await open('teacher','organization=org&class-id='+cid);
  await teacher.locator('.cc-teacher-hub').waitFor();assert.equal(await teacher.locator('#classes-list').count(),0);
- await teacher.locator('.cc-work-details>summary').click();
- const group=teacher.locator('[data-form="group-review"]');await group.locator('[name="surah"]').selectOption('114');await group.locator('[name="from"]').fill('5');await group.locator('[name="to"]').fill('6');await group.locator('[name="note"]').fill('Reprends tranquillement les versets 5 et 6.');await group.locator('button').click();
+ await teacher.getByRole('button',{name:'Donner un passage'}).click();
+  const group=teacher.locator('[data-form="group-review"]');await group.locator('[name="surah"]').selectOption('114');await group.locator('[name="from"]').fill('5');await group.locator('[name="to"]').fill('6');await group.locator('[name="note"]').fill('Reprends tranquillement les versets 5 et 6.');await group.locator('button').click();
  await teacher.waitForFunction(()=>document.querySelector('.cc-status')?.textContent.includes('2 élève'));
  assert.ok(state.classes[0].students.every(s=>s.trees[114].assignment.from===5));
  await teacher.screenshot({path:path.join(out,'professeur-classe.png'),fullPage:true});

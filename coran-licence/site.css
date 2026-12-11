@@ -438,8 +438,8 @@ footer > a { font-weight: 900; text-decoration: none; }
 
 @media (max-width: 640px) {
   .header-actions .login-link { display: none; }
-  .header-actions .button { font-size: 0px; min-width: 45px; padding: 10px; }
-  .header-actions .button::after { content: "Accès"; font-size: 12px; }
+  .header-actions .button { font-size: 14px; min-height: 44px; padding: 10px 14px; }
+
 }
 
 .garden::after { z-index: 8; }

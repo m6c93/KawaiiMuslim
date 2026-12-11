@@ -12,7 +12,7 @@ const origin=process.env.PREVIEW_ORIGIN||'http://127.0.0.1:4321';
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/presentation-coran/?local=1&student=Maryam');
   await page.locator('[data-action="tab-recite"]').click();await page.locator('[data-rec="start"]').click();
-  await page.getByText('Micro refusé. Autorise-le dans Chrome pour enregistrer.',{exact:true}).waitFor();
+  await page.getByText(/Ouvre les réglages du site dans ton navigateur/).waitFor();
   assert.ok(await page.locator('[data-rec="start"]').isEnabled());assert.equal(await page.locator('[data-rec="send"]').count(),0);
   console.log('PASS: denied microphone explains permission and keeps retry available');
   await context.grantPermissions(['microphone'],{origin});

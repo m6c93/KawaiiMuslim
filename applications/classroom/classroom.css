@@ -481,3 +481,11 @@
  #classroomRoot .cc-reader .cc-practice-next{display:flex;flex-wrap:wrap}#classroomRoot .cc-practice-next button{width:auto;flex:1 1 11rem}
  #classroomRoot .cc-class-inbox{max-width:100%}#classroomRoot .cc-hero>div{min-width:0;overflow-wrap:anywhere}
 }
+
+#classroomRoot .cc-class-tasks{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#classroomRoot .cc-class-tasks button{min-height:44px}
+#classroomRoot #cc-give-panel[hidden]{display:none}
+#classroomRoot .cc-task-choice{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:4px;margin:.7rem 0;font-weight:700}
+#classroomRoot .cc-task-choice select{box-sizing:border-box;min-height:44px;min-width:0;width:100%;max-width:100%;font-size:1rem;text-overflow:ellipsis}
+#classroomRoot .cc-student-actions{margin-top:.65rem}
+@media(max-width:520px){#classroomRoot .cc-class-tasks>*{flex:1 1 9rem}}
