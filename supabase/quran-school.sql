@@ -4,6 +4,7 @@ create or replace function public.quran_school(action text,payload jsonb default
 language plpgsql security definer set search_path='' as $$
 declare org uuid := (payload->>'organization')::uuid; target uuid; cls uuid;
  current_class public.quran_platform_classes%rowtype;
+ new_name text; previous_name text;
 begin
  if auth.uid() is null or not public.quran_user_active() or not public.quran_manage(org) then
   raise exception 'Accès direction requis.' using errcode='42501';
@@ -30,6 +31,29 @@ begin
     from public.quran_platform_classes c where c.organization_id=org and c.is_active),'[]'::jsonb),
    'invites',coalesce((select jsonb_agg(jsonb_build_object('name',display_name,'email',email))
     from public.quran_access_invitations where organization_id=org and role='teacher' and status='pending' and expires_at>now()),'[]'::jsonb));
+ elsif action='rename_student' then
+  cls := (payload->>'classId')::uuid;
+  target := (payload->>'studentId')::uuid;
+  new_name := regexp_replace(payload->>'name','^[[:space:] ]+|[[:space:] ]+$','','g');
+  if jsonb_typeof(payload->'name') is distinct from 'string' or
+     char_length(new_name) not between 1 and 60 or new_name ~ '[[:cntrl:]]' then
+   raise exception 'Saisissez un prénom de 1 à 60 caractères.' using errcode='22023';
+  end if;
+  perform 1 from public.quran_platform_classes where id=cls and organization_id=org and is_active for update;
+  if not found then raise exception 'Classe inaccessible.' using errcode='42501'; end if;
+  select display_name into previous_name from public.quran_platform_students
+   where id=target and class_id=cls and organization_id=org and is_active for update;
+  if not found then raise exception 'Élève inaccessible.' using errcode='42501'; end if;
+  if previous_name is distinct from new_name then
+   if previous_name is distinct from (payload->>'previousName') then
+    raise exception 'Le prénom a déjà changé. Fermez cette fenêtre et actualisez la fiche.' using errcode='40001';
+   end if;
+   update public.quran_platform_students set display_name=new_name where id=target;
+   update public.quran_platform_classes set revision=revision+1 where id=cls;
+   insert into public.quran_audit(organization_id,actor_id,action,detail)
+    values(org,auth.uid(),'rename_student',jsonb_build_object('class',cls,'student',target));
+  end if;
+  return jsonb_build_object('name',new_name,'class',public.quran_class_document(cls));
  elsif action='archive_class' then
   cls := (payload->>'classId')::uuid;
   select * into current_class from public.quran_platform_classes

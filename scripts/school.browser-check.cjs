@@ -52,11 +52,30 @@ const assert=require('node:assert/strict');
    window.KMAuth={client:()=>({rpc:async(method,{action,payload})=>{
     if(method!=='quran_school'||payload.organization!=='school-test')throw Error('Établissement inattendu');
     if(action==='snapshot')return {data:{name:'École test',classes:structuredClone(classes),teachers:[{id:'t',name:'Professeur test'}]}};
+    if(action==='rename_student'){
+     const student=record.students.find(s=>s.id===payload.studentId);
+     if(payload.classId!==record.id||student?.name!==payload.previousName)throw Error('Élève inattendu');
+     student.name=payload.name;record.revision++;
+     return {data:{class:structuredClone(record),name:student.name}};
+    }
     if(action!=='archive_class'||payload.classId!==record.id||payload.revision!==record.revision)throw Error('Classe inattendue');
     window.archiveCalls++;classes=[];return {data:{archived:true}};
    }})};
    await mountSchool(main,{adapter:schoolLive('school-test'),openClass:()=>'/classe-test'});
   });
+  await p.getByRole('button',{name:'Classes',exact:true}).click();
+  await p.getByRole('button',{name:'Suivi des élèves'}).click();
+  await p.getByRole('button',{name:'Renommer Élève test'}).click();
+  const rename=p.getByRole('dialog',{name:'Renommer l’élève'});
+  await rename.getByLabel('Prénom de l’élève').fill('Annulé');
+  await rename.getByRole('button',{name:'Annuler'}).click();
+  await p.getByRole('button',{name:'Professeurs',exact:true}).click();
+  await p.getByRole('button',{name:'Renommer Élève test'}).click();
+  await rename.getByLabel('Prénom de l’élève').fill('  Nour-Élise  ');
+  await rename.getByRole('button',{name:'Enregistrer'}).click();
+  await p.getByRole('button',{name:'Renommer Nour-Élise'}).waitFor();
+  await p.getByRole('button',{name:'Suivi des élèves'}).click();
+  await p.getByText('Nour-Élise',{exact:true}).waitFor();
   await p.getByRole('button',{name:'Classes',exact:true}).click();
   const remove=p.getByRole('button',{name:'Supprimer la classe',exact:true});
   await remove.click();
@@ -68,6 +87,30 @@ const assert=require('node:assert/strict');
   await p.getByRole('status').filter({hasText:'La classe « Classe à archiver » a été supprimée.'}).waitFor();
   assert.equal(await p.evaluate(()=>window.archiveCalls),1);
   assert.equal(await p.getByRole('heading',{name:'Classe à archiver'}).count(),0);
+  assert.deepEqual(errors,[]);
+  await p.evaluate(async()=>{
+   const {mountClassroom}=await import('/applications/classroom/classroom.mjs');
+   const main=document.createElement('main');document.body.replaceChildren(main);
+   const record={id:'classe-test',name:'Classe de test',surahs:[1],juz:[],students:[{id:'p',name:'Prénom initial',trees:{},submissions:[]}],revision:0};
+   const snapshot=()=>structuredClone({classes:[record]});
+   const cloud={load:async()=>snapshot(),check:async()=>snapshot(),accept:()=>{},message:async()=>({settings:{},unread:{}})};
+   const renameStudent=async(c,student,name)=>{
+    if(c.id!==record.id||student.id!=='p')throw Error('Élève inattendu');
+    record.students[0].name=name;record.revision++;
+    return {class:structuredClone(record),name};
+   };
+   await mountClassroom(main,{role:'admin',id:'direction-test',full_name:'Direction'},{classId:record.id,cloud,renameStudent});
+  });
+  await p.getByRole('button',{name:'Renommer',exact:true}).click();
+  await rename.getByLabel('Prénom de l’élève').fill('Nom corrigé');
+  await rename.getByRole('button',{name:'Enregistrer'}).click();
+  await p.getByRole('heading',{name:'Nom corrigé',exact:true}).waitFor();
+  await p.getByRole('button',{name:'Voir son jardin'}).click();
+  await p.getByRole('button',{name:'Renommer l’élève'}).click();
+  assert.equal(await rename.getByLabel('Prénom de l’élève').inputValue(),'Nom corrigé');
+  await rename.getByLabel('Prénom de l’élève').fill('Nom définitif');
+  await rename.getByRole('button',{name:'Enregistrer'}).click();
+  await p.getByRole('heading',{name:'Le jardin de Nom définitif'}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('School demo passed: add teacher, create class/student, director totals, transfer, teacher separation, pupil link, responsive, no private admin.');
  }finally{await browser.close()}
