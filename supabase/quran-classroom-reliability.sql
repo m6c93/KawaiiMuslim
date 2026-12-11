@@ -84,7 +84,9 @@ begin
  end if;
  if action='invite' then
   sid:=nullif(payload->>'student','')::uuid;
-  if sid is not null then select * into s from public.quran_platform_students where id=sid and organization_id=org; if not found or not public.quran_teach(s.class_id) then raise exception 'Élève inaccessible.' using errcode='42501'; end if;
+  if sid is not null then select pupil_row.* into s from public.quran_platform_students pupil_row
+   join public.quran_platform_classes class_row on class_row.id=pupil_row.class_id and class_row.organization_id=pupil_row.organization_id
+   where pupil_row.id=sid and pupil_row.organization_id=org and pupil_row.is_active and class_row.is_active for share of class_row; if not found or not public.quran_teach(s.class_id) then raise exception 'Élève inaccessible.' using errcode='42501'; end if;
   elsif not public.quran_manage(org) then raise exception 'Accès responsable requis.' using errcode='42501'; end if;
   member_role:=case when sid is not null then 'student' else payload->>'role' end;
   if member_role not in ('owner','manager','teacher','student') or (member_role='student' and sid is null) then raise exception 'Choisissez un destinataire valide.'; end if;
