@@ -1,0 +1,11 @@
+/* A need starts from the room's resting position. The destination follows its furniture. */
+.view:is([data-intent="sleep"],[data-intent="snack"]) > #bird:not([data-travel-to]){
+  left:30%;bottom:15%;transition:none;
+}
+.view #bird[data-travel-to]{
+  left:var(--mimi-travel-left,30%);bottom:var(--mimi-travel-bottom,15%);transition:none;
+}
+.view #bird[data-travel-to="sleep"]:not([data-travel-resting]) #sprite{transform:scaleX(-1)}
+/* Mimi's sleeping illustration includes the cushion. The wake button takes its place. */
+.view #bird[data-travel-resting]{width:33%;height:50%}
+.view:has(#bird[data-travel-resting]) .room-pillow{visibility:hidden}

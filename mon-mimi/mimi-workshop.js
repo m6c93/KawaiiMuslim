@@ -56,6 +56,27 @@ const MimiWorkshop = (() => {
     if(!bookColors[style] && !MimiFinishes.get(style)) {image.src='room-book.webp';return;}
     recolorBook(style).then(src=>{if(image.dataset.cover===style)image.src=src;});
   }
+  function paintSnackBasket(canvas){
+    const ctx=canvas.getContext('2d');
+    const [,wicker]=MimiFinishes.modelArt('satchel','pastel-miel');
+    ctx.imageSmoothingEnabled=false;
+    ctx.beginPath();ctx.moveTo(6,25);ctx.bezierCurveTo(7,-3,40,-3,42,25);
+    ctx.strokeStyle=wicker.e;ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle=wicker.l;ctx.lineWidth=1.5;ctx.stroke();
+    const fruit=make('canvas');
+    for(const [id,x,y,size] of [['poire',17,8,20],['myrtilles',26,12,16],['fraise',5,9,21]]){
+      MimiFoodArt.draw(fruit,id);
+      ctx.drawImage(fruit,x,y,size,size);
+    }
+    const front=[
+      '.eeeeeeeeeeeeeeeeeeee.', 'ellwllwllwllwllwllwlle',
+      '.edddddddddddddddddde.', '.elccllcllccllcllccee.',
+      '..eclldclldclldcllde..', '..elldclldclldclldde..',
+      '...eccdlccdlccdlcde...', '....edddddddddddde....',
+      '.....eeeeeeeeeeee.....'
+    ];
+    MimiPortrait.drawStylePixels(ctx,[front,wicker],2,22,2);
+  }
   function select(key){
     if (dressingGroups[key]) MimiDressing.open(dressingGroups[key].space,key);
   }
@@ -67,8 +88,12 @@ const MimiWorkshop = (() => {
     view.querySelectorAll('.dress-zone').forEach(button=>button.hidden=!editing);
     view.querySelectorAll('.mimi-room-object').forEach(button=>{
       if(section==='dress') button.hidden=!editing;
-      const key=propKeys[button.dataset.destination];
-      button.setAttribute('aria-label', editing?'Personnaliser · '+dressingGroups[key].label:button.dataset.actionLabel);
+      const destination=button.dataset.destination;
+      const waking=destination==='sleep' && section==='home' && MimiBedtime.asleep();
+      let action=button.dataset.actionLabel;
+      if(editing)action='Personnaliser · '+dressingGroups[propKeys[destination]].label;
+      else if(waking)action='Réveiller doucement '+MimiNames.bird();
+      button.setAttribute('aria-label',action);
     });
     const pillow=view.querySelector('.room-pillow');
     if(pillow.dataset.style!==prefs.pillow){
@@ -80,6 +105,8 @@ const MimiWorkshop = (() => {
   }
   function bind(){
     const view=document.querySelector('.view');
+    const basket=view.querySelector('.room-fruit-basket');
+    if(basket)paintSnackBasket(basket);
     get('mimi-decorate').onclick=()=>MimiDressing.open('room');
     for(const [key,x,y,w,h] of zones){
       const b=make('button',{type:'button',class:'dress-zone','aria-label':'Personnaliser · '+dressingGroups[key].label});

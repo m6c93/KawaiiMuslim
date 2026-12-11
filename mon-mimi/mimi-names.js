@@ -47,9 +47,15 @@ const MimiNames = (() => {
     if (plaque) plaque.textContent = room || defaults.room;
     if (speaker) speaker.textContent = birdName;
     get('activities')?.setAttribute('aria-label','Activités de '+birdName);
-    for(const [key,line] of [['snack','Préparer le goûter de '],['sleep','Coucher ']]){
+    for(const [key,line] of [['snack','Ouvrir le panier à goûter de '],['sleep','Coucher ']]){
       const b=document.querySelector('[data-destination="'+key+'"].mimi-room-object');
-      if(b){b.dataset.actionLabel=line+birdName;if(section!=='dress')b.setAttribute('aria-label',b.dataset.actionLabel);}
+      if(b){
+        b.dataset.actionLabel=line+birdName;
+        if(section!=='dress'){
+          const waking=key==='sleep' && section==='home' && MimiBedtime.asleep();
+          b.setAttribute('aria-label',waking?'Réveiller doucement '+birdName:b.dataset.actionLabel);
+        }
+      }
     }
     if(section==='home'){const h=get('panel')?.querySelector('h2');if(h?.lastChild?.nodeType===3)h.lastChild.textContent='Avec '+birdName;}
     if (typeof MimiBedtime !== 'undefined') MimiBedtime.syncBird();

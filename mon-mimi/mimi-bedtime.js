@@ -8,9 +8,7 @@ const MimiBedtime = (() => {
   }
   function set(value) {
     if (mimiProfile && !mimiProfile.isCurrent()) return false;
-    if (resting && !value) {
-      try { mimiStorage.setItem('care.last-wake.v1', String(Date.now())); } catch {}
-    }
+    if (resting && !value) MimiCare.recordWake();
     resting = value;
     try { mimiStorage.setItem(key, value ? '1' : '0'); } catch {}
     return true;
@@ -42,6 +40,15 @@ const MimiBedtime = (() => {
     syncBird();
     step('asleep', night() ? 'Bonne nuit… À demain, incha Allah.' : 'Les rideaux sont tirés… À tout à l’heure !', 'sleepy', [523,392]);
     get('panel').querySelector('.choice')?.focus({preventScroll:true});
+  }
+  function beginAutoNap(readingLater = false) {
+    if (resting || section !== 'home' || document.hidden ||
+        MimiRoomPrayer.visible() || document.querySelector('.view.is-playing')) return false;
+    const needs = MimiCare.peekState();
+    const request = MimiCare.needRequest(readingLater ? {...needs, wantsQuran: false} : needs);
+    if (request?.to !== 'sleep' || !set(true)) return false;
+    syncBird();
+    return true;
   }
   function wake() {
     if (!resting || !set(false)) return;
@@ -77,5 +84,5 @@ const MimiBedtime = (() => {
     resting = next;
     if (section === 'home' || section === 'sleep') openSection(section);
   });
-  return {asleep: () => resting, restingMessage, begin, prepare, select, wake, wakeButton, sleepPanel, syncBird};
+  return {asleep: () => resting, restingMessage, begin, beginAutoNap, prepare, select, wake, wakeButton, sleepPanel, syncBird};
 })();

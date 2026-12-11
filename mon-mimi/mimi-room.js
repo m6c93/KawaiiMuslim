@@ -46,7 +46,8 @@ const MimiRoom = (() => {
       delete bird.dataset.roomLife;
     }
     function available() {
-      return section==='home' && !round && onScreen && !document.hidden && !reduced.matches;
+      return section==='home' && !round && onScreen && !document.hidden && !reduced.matches &&
+        bird.dataset.travelPhase!=='moving';
     }
     async function move() {
       if(!available())return;
@@ -141,6 +142,8 @@ const MimiRoom = (() => {
       const line={poire:'Tu te souviens de la poire ? On en apporte une à Aya ?',fraise:'Tu te souviens de la fraise ? On en apporte une à Aya ?',myrtilles:'Tu te souviens des myrtilles ? On en apporte à Aya ?'}[snack.fruit];
       return {to:'picnic',icon:'letter',line,action:'Préparer le panier',bubble:true,pose:'happy'};
     }
+    if(need?.to==='snack')return {...need,line:'J’ai faim ! On choisit un fruit dans mon panier ?'};
+    if(need?.to==='sleep')return {...need,line:'Je bâille… Je vais sur mon coussin.',pose:'gentle'};
     return need || {to:'peek',line:'Je me cache et tu me cherches ?',action:'Jouer à coucou-caché'};
   }
   function act(destination) {
@@ -157,7 +160,7 @@ const MimiRoom = (() => {
     if (destination === 'picnic') { pack(); return; }
     if (destination === 'pray') { openPrayerMat(); return; }
     if (destination === 'peek') { startPeek(); return; }
-    if (destination === 'wake') { MimiBedtime.wake(); return; }
+    if (destination === 'wake' || (destination === 'sleep' && MimiBedtime.asleep())) { MimiBedtime.wake(); return; }
     if (destination === 'play') { startPlay(); return; }
     openSection(destination);
     if (destination === 'sleep' && !MimiBedtime.asleep()) MimiBedtime.begin();
@@ -420,8 +423,39 @@ const MimiRoom = (() => {
     document.querySelector('.view').classList.remove('is-playing');
     updateObjects();
   }
+  async function settleOnPillow(){
+    // A prayer reminder or a new activity may have taken priority during the walk.
+    await MimiRoomPrayer.check();
+    const bird=get('bird');
+    if(section!=='home' || round || document.hidden || MimiRoomPrayer.visible() ||
+        bird.dataset.travelTo!=='sleep' || bird.dataset.travelPhase!=='arrived' ||
+        document.querySelector('.view').dataset.intent!=='sleep')return;
+    if(MimiBedtime.beginAutoNap(readingLater)){
+      enter();
+      MimiWorkshop.update();
+    }else refreshNeeds({speak:true});
+  }
+  function syncTravel(){
+    const view=document.querySelector('.view');
+    const moving=get('bird').dataset.travelPhase==='moving';
+    if(!round && !document.hidden && (section==='home' || section==='sleep') && MimiBedtime.asleep()){
+      MimiRoomTravel.rest();return;
+    }
+    if(section==='home' && !round && !document.hidden && !MimiRoomPrayer.visible()){
+      const intent=view.dataset.intent;
+      if(intent==='snack' || intent==='sleep'){
+        const target=view.querySelector(intent==='snack'?'.room-snack':'.room-pillow');
+        if(!target.hidden){
+          MimiRoomTravel.go(intent,intent==='sleep'?settleOnPillow:syncMotion);
+          if(!moving && get('bird').dataset.travelPhase==='moving')syncMotion();
+          return;
+        }
+      }
+    }
+    MimiRoomTravel.clear();
+    if(moving)syncMotion();
+  }
   function updateObjects() {
-    syncMotion();
     const shown=section==='home' && !round;
     bedsideFlower();
     get('mimi-mail-envelope').hidden=!shown;
@@ -434,10 +468,16 @@ const MimiRoom = (() => {
       frame.hidden=!pinned;frame.disabled=!shown;
     }else frame.hidden=true;
     document.querySelectorAll('.mimi-room-object').forEach(b=>b.hidden=!shown);
+    syncTravel();
+    syncMotion();
   }
-  function leave() { if(round)stopPlay();completed=false; }
+  function leave() { if(round)stopPlay();MimiRoomTravel.clear();completed=false; }
   function bind() {
     syncMotion=bindRoomMotion();
+    // Read the final intent after the speech and furniture have both been updated.
+    new MutationObserver(syncTravel).observe(document.querySelector('.view'),{
+      attributes:true,attributeFilter:['data-intent']
+    });
     get('mimi-wall-photo').onclick=()=>openSection('photo');
     const basket=dressingGroups.satchel.items.find(([id])=>MimiFinishes.modelType('satchel',id)==='basket');
     get('mimi-picnic-basket').append(littleIcon('satchel',basket[0],basket[2]));
@@ -458,11 +498,11 @@ const MimiRoom = (() => {
     });
     document.addEventListener('mimi-care-change',()=>refreshNeeds({speak:true}));
     document.addEventListener('visibilitychange',()=>{
-      if(document.hidden){hiddenAt=Date.now();return;}
+      if(document.hidden){hiddenAt=Date.now();MimiRoomTravel.clear();return;}
       if(hiddenAt && (Date.now()-hiddenAt>=1800000 || new Date(hiddenAt).toDateString()!==new Date().toDateString())){
         visitBegan=Date.now();laterTurn=0;noteLater=false;readingLater=false;
       }
-      hiddenAt=null;refreshNeeds({speak:true});
+      hiddenAt=null;refreshNeeds({speak:true});syncTravel();
     });
     window.addEventListener('pageshow',()=>refreshNeeds({speak:true}));
     setInterval(()=>{if(!document.hidden)refreshNeeds({speak:true})},60000);
