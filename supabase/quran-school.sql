@@ -16,7 +16,13 @@ begin
  if action='snapshot' then
   return jsonb_build_object(
    'name',(select name from public.quran_organizations where id=org),
-   'teachers',coalesce((select jsonb_agg(jsonb_build_object('id',m.profile_id,'name',p.full_name,'email',p.email))
+   'teachers',coalesce((select jsonb_agg(jsonb_build_object('id',m.profile_id,'name',coalesce(
+     nullif(btrim(p.full_name),''),
+     (select btrim(i.display_name) from public.quran_access_invitations i
+      where i.organization_id=m.organization_id and i.role='teacher' and i.status='accepted'
+       and lower(i.email)=lower(p.email) and nullif(btrim(i.display_name),'') is not null
+      order by i.accepted_at desc nulls last,i.id desc limit 1),
+     nullif(btrim(p.email),'')),'email',p.email))
     from public.quran_organization_members m join public.profiles p on p.id=m.profile_id
     where m.organization_id=org and m.role='teacher' and m.is_active),'[]'::jsonb),
    'classes',coalesce((select jsonb_agg(public.quran_class_document(c.id)||jsonb_build_object('teacherId',c.teacher_id))
