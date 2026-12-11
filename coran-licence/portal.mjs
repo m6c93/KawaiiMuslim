@@ -28,7 +28,8 @@ async function start(){
   }
   home.innerHTML=`<div class="portal-topline"><span><strong>${esc(membership?.name||'Espace professeur')}</strong> · Votre espace en ligne</span><span>Classes · Jardins · Récitations</span></div>${school?`<a class="qa-button secondary" href="${page('interface.html?organization='+chosenOrg)}">← Revenir à mon école</a>`:''}`;
   const cloud=createCloudClassroom(chosenOrg);
-  const {mountClassroom}=await import('../applications/classroom/classroom.mjs?v=invitation-v1');await mountClassroom(document.querySelector('#classroomRoot'),{id:context.profile.id,role:'admin',full_name:context.profile.name},{cloud,classId:params.get('class-id')||undefined});status.textContent='';return;
+  const renameStudent=school?(await import('../applications/classroom/school.mjs?v=invitation-v1')).schoolLive(chosenOrg).renameStudent:undefined;
+  const {mountClassroom}=await import('../applications/classroom/classroom.mjs?v=invitation-v1');await mountClassroom(document.querySelector('#classroomRoot'),{id:context.profile.id,role:'admin',full_name:context.profile.name},{cloud,renameStudent,classId:params.get('class-id')||undefined});status.textContent='';return;
  }
  home.innerHTML=`<div class="portal-grid">${context.organizations.map(o=>`<article class="portal-card"><h2>${esc(o.name)}</h2><p>${o.enabled?'Licence active':'Licence à activer'} · ${o.student_limit} places</p><a class="qa-button" href="${page('interface.html?organization='+o.id)}">Ouvrir mes classes</a></article>`).join('')}${context.students.map(s=>`<article class="portal-card"><h2>Le jardin de ${esc(s.name)}</h2><p>${esc(s.className)}</p><a class="qa-button" href="${page('interface.html?student-id='+s.id)}">Ouvrir mon jardin</a></article>`).join('')}</div>`;status.textContent='';
 }
