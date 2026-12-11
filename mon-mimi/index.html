@@ -20,8 +20,8 @@ html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0
   position:sticky;top:0;z-index:20;height:var(--mimi-header-height);background:var(--paper);
 }
 </style>
-<link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=chambre-vivante1"><link rel="stylesheet" href="mimi-atelier.css?v=1"><link rel="stylesheet" href="mimi-lookbook.css?v=partage1">
-<link rel="stylesheet" href="mimi-food.css?v=partage1"><link rel="stylesheet" href="mimi-review.css?v=atelier1"><link rel="stylesheet" href="mimi-album.css?v=amis1"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=trajets1"><link rel="stylesheet" href="mimi-room-travel.css?v=1"><link rel="stylesheet" href="mimi-letter.css?v=amis1"><script defer src="/km-native-back.js?v=header2"></script>
+<link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=coran-dressing1"><link rel="stylesheet" href="mimi-atelier.css?v=1"><link rel="stylesheet" href="mimi-lookbook.css?v=partage1">
+<link rel="stylesheet" href="mimi-food.css?v=partage1"><link rel="stylesheet" href="mimi-review.css?v=coran-dressing1"><link rel="stylesheet" href="mimi-album.css?v=amis1"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=trajets1"><link rel="stylesheet" href="mimi-room-travel.css?v=1"><link rel="stylesheet" href="mimi-letter.css?v=amis1"><script defer src="/km-native-back.js?v=header2"></script>
 </head>
 <body><main id="app">
 <header class="top"><a class="brand" id="kmHome" data-km-native-back href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
@@ -45,7 +45,7 @@ html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0
 <script src="/km-companion.js?v=3"></script>
 <script src="mimi-progress.js"></script>
 <script src="mimi-state.js"></script>
-<script src="mimi-finishes.js?v=coucou2"></script>
+<script src="mimi-finishes.js?v=coran-dressing1"></script>
 <script src="mimi-fabric.js?v=1"></script><script src="mimi-room-themes.js?v=1"></script>
 <script src="mimi-portrait.js?v=chambre-vivante1"></script>
 <script src="mimi-clock.js"></script>
@@ -98,6 +98,7 @@ function visibleStyle(key){
     (MimiFamily.allowed() && wornSakura.has(key))) ? MimiFinishes.sakuraId : prefs[key];
 }
 const dressingStorage='kmw.monmimi.dressing.v1';
+const mimiLegacyWardrobe=MimiFinishes.initWardrobe(mimiStorage);
 let dressingSpace='mimi';
 let dressingElement=null;
 function dressingCount(){
@@ -107,13 +108,13 @@ function restoreDressing(){
   let stored={};
   try {stored=JSON.parse(mimiStorage.getItem(dressingStorage)||'null')||{}} catch {}
   wornSakura=new Set(Array.isArray(stored.sakura)?stored.sakura.filter(key=>Object.hasOwn(MimiFinishes.sakura,key)):[]);
-  Object.assign(prefs,MimiFinishes.resolveDressing(stored,dressingCount()));
+  Object.assign(prefs,MimiFinishes.resolveDressing(stored,dressingCount(),mimiLegacyWardrobe || MimiFamily.allowed()));
   prefs.companion=KMCompanion.id(stored.companion);
   prefs.roomTheme=MimiRoomThemes.resolve(stored.roomTheme);
   prefs.sound=stored.sound===true;
   MimiProps.apply(prefs);
 }
-const miniArtVersion=1;
+const miniArtVersion=2;
 let miniRevision=0;
 async function rememberPortrait(){
   const ticket=++miniRevision;
@@ -121,7 +122,7 @@ async function rememberPortrait(){
   try{
     const saved=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}')||{};
     const signature=KMCompanion.signature(saved);
-    const outfit={...MimiFinishes.resolveDressing(saved,dressingCount()),companion:KMCompanion.id(saved.companion)};
+    const outfit={...MimiFinishes.resolveDressing(saved,dressingCount(),mimiLegacyWardrobe),companion:KMCompanion.id(saved.companion)};
     const active=()=>ticket===miniRevision && mimiCanStore();
     // Portable previews use the child's ordinary wardrobe. The main portrait also checks family collection access.
     const art=make('canvas');await MimiPortrait.paint(art,'welcome',outfit,active);
@@ -141,6 +142,7 @@ function refreshSavedPortrait(){
 }
 function chooseCompanion(){MimiDressing.open('mimi',null,'companion');}
 function save(key){
+  if(MimiFinishes.needsFamily(key,prefs[key]) && !mimiLegacyWardrobe && !MimiFamily.allowed())return false;
   try{
     const previous=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}');
     if(Object.hasOwn(MimiFinishes.sakura,key) && Array.isArray(previous.sakura)){
@@ -725,7 +727,7 @@ function step(next,msg,sprite,notes){
 </script>
 <script src="mimi-bedtime.js?v=trajets1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=atelier1"></script><script src="mimi-prayer-reminders.js?v=amis1"></script><script src="mimi-prayer-ui.js?v=amis1"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=trajets1"></script><script src="mimi-food.js?v=partage1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=partage1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=partage1"></script><script src="mimi-mail-voice.js?v=partage1"></script><script src="mimi-album.js?v=histoires1"></script><script src="mimi-names.js?v=trajets1"></script><script src="mimi-adopt.js?v=2"></script><script src="mimi-lookbook.js?v=chambre-vivante1"></script><script src="mimi-atelier.js?v=partage1"></script><script src="mimi-dressing.js?v=chambre-vivante1"></script><script src="mimi-workshop.js?v=trajets1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=1"></script><script src="mimi-room-travel.js?v=1"></script><script src="mimi-room.js?v=trajets1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=coran-dressing1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=partage1"></script><script src="mimi-mail-voice.js?v=partage1"></script><script src="mimi-album.js?v=histoires1"></script><script src="mimi-names.js?v=trajets1"></script><script src="mimi-adopt.js?v=2"></script><script src="mimi-lookbook.js?v=coran-dressing1"></script><script src="mimi-atelier.js?v=coran-dressing1"></script><script src="mimi-dressing.js?v=coran-dressing1"></script><script src="mimi-workshop.js?v=trajets1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=1"></script><script src="mimi-room-travel.js?v=1"></script><script src="mimi-room.js?v=trajets1"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
   openSection('pray',true);
@@ -747,7 +749,7 @@ openRoomLink();refreshSavedPortrait();
 window.addEventListener('hashchange',openRoomLink);
 MimiPrayerReminders.start();
 document.addEventListener('km-family-access',()=>{
-  drawSprite();drawRoom();
+  restoreDressing();drawSprite();drawRoom();
   if(section==='dress')MimiDressing.updateAccess();
 });
 window.addEventListener('storage',event=>{

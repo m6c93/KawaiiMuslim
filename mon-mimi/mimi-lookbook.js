@@ -6,18 +6,22 @@
   const slotNumbers = [0, 1, 2];
   const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
-  function createLookbook({storage, scope, current, finishes, companions, count, family, locks}) {
+  function createLookbook({storage, scope, current, finishes, companions, count, family, locks, legacy = () => true}) {
     const parts = Object.keys(finishes.groups).filter(key => finishes.groups[key].space === 'mimi' && key !== 'caress');
     const flowers = parts.filter(key => Object.hasOwn(finishes.sakura, key));
     const keyFor = (species, index) => prefix + species + '.' + index;
-    function wear(saved, allowFlowers) {
-      const resolved = finishes.resolveDressing(saved, count());
+    function wear(saved, allowFlowers, extended = legacy() || allowFlowers) {
+      const resolved = finishes.resolveDressing(saved, count(), extended);
       const result = Object.fromEntries(parts.map(key => [key, resolved[key]]));
       result.sakura = allowFlowers && Array.isArray(saved.sakura) ? flowers.filter(key => saved.sakura.includes(key)) : [];
       return result;
     }
     function titleFor(name, index) {
       return Array.from(name.trim()).slice(0, 24).join('') || 'Tenue ' + (index + 1);
+    }
+    function familyLook(look) {
+      return Boolean(look.wear.sakura?.length) || (!legacy() &&
+        parts.some(key => finishes.needsFamily(key, look.wear[key])));
     }
     function available(look) {
       const resolved = wear(look.wear, family.allowed());
@@ -40,7 +44,7 @@
       return {form, species, wear:wear(saved, family.allowed()), slots:slotNumbers.map(index => pocket(species, index))};
     }
     function outfit(form, look) {
-      const ordinary = wear(look.wear, family.allowed());
+      const ordinary = wear(look.wear, family.allowed(), true);
       for (const key of ordinary.sakura) ordinary[key] = finishes.sakuraId;
       return {...ordinary, companion:form};
     }
@@ -48,7 +52,7 @@
       if (!slotNumbers.includes(index)) return 'stale';
       if (!current() || !active()) return 'profile';
       const previous = previousView.slots[index];
-      if (action === 'apply' && previous?.look.wear.sakura?.length) await family.refresh(true);
+      if (action === 'apply' && previous && familyLook(previous.look)) await family.refresh(true);
       function commit() {
         if (!current() || !active()) return 'profile';
         const saved = wardrobe();
@@ -75,7 +79,7 @@
       const lockKey = prefix + scope + '.' + previousView.species + '.' + index;
       return locks?.request ? locks.request(lockKey, commit) : commit();
     }
-    return {view, change, outfit, available};
+    return {view, change, outfit, available, familyLook};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {createLookbook};
   if (!world?.document) return;
@@ -88,7 +92,7 @@
   }
   function currentBook() {
     return book ||= createLookbook({storage:mimiStorage, scope:mimiProfile?.scope, current:mimiCanStore,
-      finishes:MimiFinishes, companions:KMCompanion, count:dressingCount, family:MimiFamily, locks:navigator.locks});
+      finishes:MimiFinishes, companions:KMCompanion, count:dressingCount, family:MimiFamily, locks:navigator.locks, legacy:() => MimiDressing.legacy()});
   }
   function addCover(button) {
     let view;
@@ -181,7 +185,8 @@
       const preview = make('canvas', {class:'looks-portrait', width:'128', height:'128', role:'img',
         'aria-label':[MimiNames.bird(), ...pieces].join(', ')});
       const worn = same(slot.look.wear, state.wear), allowed = book.available(slot.look);
-      const apply = button(worn ? 'Portée ✓' : allowed ? 'Enfiler' : 'Indisponible', 'looks-action', () => change('apply', index, state));
+      const lockedLabel = book.familyLook(slot.look) && !MimiFamily.allowed() ? 'Famille 🔒' : 'Indisponible';
+      const apply = button(worn ? 'Portée ✓' : allowed ? 'Enfiler' : lockedLabel, 'looks-action', () => change('apply', index, state));
       apply.disabled = worn || !allowed;
       apply.setAttribute('aria-label', apply.textContent + ' · ' + slot.look.name);
       apply.classList.add('looks-wear');

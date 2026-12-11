@@ -134,14 +134,40 @@ const MimiFinishes = (() => {
   const color='#df95ac';
   byId.set(sakuraId,{color,shade:'#b86e86',edge:'#95516d',soft:'#f2bac8',light:'#ffe3dd',paper:'#fff4e9',
     ramp:['#67394d','#a05d75',color,'#f4c2cf','#ffe9df'].map(rgb)});
-  function resolveDressing(saved,count){
+  const starter={
+    scarf:['menthe','pastel-corail','pastel-lagon'],
+    ribbons:['pastel-corail','pastel-petale','pastel-bleu'],
+    satchel:['pastel-miel','pastel-caramel','pastel-iris']
+  };
+  function needsFamily(key,id){
+    return Object.hasOwn(starter,key) && byId.has(id) && id!==sakuraId && !starter[key].includes(id);
+  }
+  function initWardrobe(storage){
+    const marker='wardrobe.catalogue.v1';
+    let classic=false;
+    try{
+      const saved=storage.getItem(marker);
+      if(saved!==null)return saved==='classic';
+      classic=['kmw.monmimi.dressing.v1','care.room-visit.v1','care.first-visit.v1','care.appetite.v1',
+        'names.bird.v1','names.room.v1','letter.aya.picnic.v1'].some(key=>storage.getItem(key)!==null);
+      // Older versions could create a keepsake or a saved outfit before the first meal.
+      for(let i=0;!classic && i<storage.length;i++){
+        classic=/^(?:lookbook\.v1\.|album\.moment\.v1\.|garden\.pot\.v1\.|review\.bookmark\.v1\.)/.test(storage.key(i)||'');
+      }
+      const concurrent=storage.getItem(marker);
+      if(concurrent!==null)return concurrent==='classic';
+      storage.setItem(marker,classic?'classic':'starter');
+    }catch{}
+    return classic;
+  }
+  function resolveDressing(saved,count,extended=true){
     const outfit={};
     for(const [key,group] of Object.entries(groups)){
-      const selected=group.items.find(([id,,,level])=>id===saved[key] && level<=count);
+      const selected=group.items.find(([id,,,level])=>id===saved[key] && level<=count && (extended || !needsFamily(key,id)));
       outfit[key]=(selected || group.items[0])[0];
     }
     return outfit;
   }
-  return {modelType,modelArt,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  return {modelType,modelArt,starter,needsFamily,initWardrobe,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;

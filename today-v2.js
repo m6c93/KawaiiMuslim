@@ -1118,7 +1118,7 @@
     if (!mimiRewardScripts.has(name)) {
       var pending = new Promise(function (resolve, reject) {
         var script = document.createElement("script");
-        var versions = {"mimi-care":"?v=gouter-lecture1","mimi-finishes":"?v=coucou2","mimi-portrait":"?v=chambre-vivante1"};
+        var versions = {"mimi-care":"?v=gouter-lecture1","mimi-finishes":"?v=coran-dressing1","mimi-portrait":"?v=chambre-vivante1"};
         script.src = name === "km-family-access" ? "/km-family-access.js?v=fatiha1" :
           "/mon-mimi/" + name + ".js" + (versions[name] || "");
         script.async = false; // Preserve dependency order while fetching in parallel.
@@ -1162,12 +1162,21 @@
         });
         await Promise.all([
           loadMimiRewardScript("mimi-progress").then(function () { return loadMimiRewardScript("mimi-state"); }),
-          loadMimiRewardScript("mimi-finishes"), loadMimiRewardScript("mimi-portrait"),
-          sakura.length && loadMimiRewardScript("km-family-access").then(function () { return KMFamilyAccess.refresh(); })
+          loadMimiRewardScript("mimi-finishes"), loadMimiRewardScript("mimi-portrait")
         ]);
         if (!current()) return;
-        var style = MimiFinishes.resolveDressing(saved, getOnTimePrayerCount());
-        if (sakura.length && KMFamilyAccess.allowed()) {
+        var legacy = MimiFinishes.initWardrobe(mimiStorage);
+        var needsAccess = sakura.length > 0 || (!legacy && ["scarf","ribbons","satchel"].some(function (key) {
+          return MimiFinishes.needsFamily(key, saved[key]);
+        }));
+        if (needsAccess) {
+          await loadMimiRewardScript("km-family-access");
+          await KMFamilyAccess.refresh();
+          if (!current()) return;
+        }
+        var family = needsAccess && KMFamilyAccess.allowed();
+        var style = MimiFinishes.resolveDressing(saved, getOnTimePrayerCount(), legacy || family);
+        if (sakura.length && family) {
           sakura.forEach(function (part) { style[part] = MimiFinishes.sakuraId; });
         }
         var birdKeys = ["scarf","crest","plumage","satchel","ribbons","accessory"];

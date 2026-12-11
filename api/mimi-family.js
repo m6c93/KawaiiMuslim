@@ -4,13 +4,17 @@ const project = 'https://pasgxojzybmvbjhuokkk.supabase.co';
 const publicKey = 'sb_publishable_JfiHxlqfI8pXr4Emho4vOw_QBePfSHm';
 const {readFile}=require('node:fs/promises');
 const {join}=require('node:path');
+// Al-Fâtiha uses the free reader. Every other entry in the shared catalogue uses this endpoint.
+const familyChapters = new Set(require('../applications/coran/data/index.json')
+  .filter(chapter => chapter.id !== 1)
+  .map(chapter => String(chapter.id)));
 module.exports = async function mimiFamily(req,res) {
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('Vary','Authorization');
   const reply=(status,access)=>res.status(status).json({access});
   if(req.method!=='GET') return reply(405,'unavailable');
   const chapter=req.query?.chapter;
-  if(chapter!==undefined && (typeof chapter!=='string' || !/^[1-9]\d{0,2}$/.test(chapter) || Number(chapter)<2 || Number(chapter)>114)) return reply(404,'unavailable');
+  if(chapter!==undefined && !familyChapters.has(chapter)) return reply(404,'unavailable');
   const token=req.headers.authorization;
   if(typeof token!=='string' || !/^Bearer [\w.-]{1,8192}$/.test(token)) return reply(401,'signin');
   try {

@@ -7,7 +7,7 @@ const wardrobeKey = 'kmw.monmimi.dressing.v1';
 const forms = {mimi:{species:'Oiseau'}, chat:{species:'Chat'}, lilas:{species:'Chat'}, chien:{species:'Chien'}};
 const companions = {forms, id:key => Object.hasOwn(forms, key) ? key : 'mimi'};
 
-function harness(initial = {}, refresh) {
+function harness(initial = {}, refresh, legacy = true) {
   const values = new Map(), env = {scope:'A', count:0, allowed:false, current:true};
   let checks = 0;
   const lockNames = [];
@@ -16,7 +16,7 @@ function harness(initial = {}, refresh) {
     setItem:(key, value) => values.set(env.scope + '.' + key, value)
   };
   const book = createLookbook({storage, scope:'A', current:() => env.current, count:() => env.count,
-    finishes, companions, locks:{request:(name, fn) => {lockNames.push(name); return fn();}},
+    finishes, companions, legacy:() => legacy, locks:{request:(name, fn) => {lockNames.push(name); return fn();}},
     family:{allowed:() => env.allowed, refresh:async() => {checks++; if (refresh) await refresh(env);}}});
   function saveWardrobe(data) { storage.setItem(wardrobeKey, JSON.stringify(data)); }
   const wardrobe = () => JSON.parse(storage.getItem(wardrobeKey) || '{}');
@@ -118,4 +118,34 @@ test('renaming a worn look preserves the clothes and prior pocket without touchi
   await book.change('rename',book.view(),0,'Mes fleurs');
   assert.deepEqual(book.view().slots[0], {...before, look:{...before.look, name:'Mes fleurs'}});
   assert.deepEqual(wardrobe(), clothes);
+});
+
+test('family clothes in saved looks stay previewable and are rechecked before a new profile can wear them', async () => {
+  let subscribed = true;
+  const {book, env, checks, wardrobe, saveWardrobe} = harness({satchel:'pastel-lagon'}, e => {e.allowed = subscribed;}, false);
+  env.allowed = true;
+  await book.change('save',book.view(),0,'Coquillage');
+  const look = book.view().slots[0].look;
+  saveWardrobe({satchel:'pastel-miel'});
+  subscribed = false;
+  assert.equal(await book.change('apply',book.view(),0),'locked');
+  assert.equal(checks(),1);
+  assert.equal(book.available(look),false);
+  assert.equal(book.outfit('mimi',look).satchel,'pastel-lagon');
+  assert.deepEqual(wardrobe(),{satchel:'pastel-miel'});
+  assert.equal(book.view().slots[0].look.name,'Coquillage');
+  subscribed = true;
+  assert.equal(await book.change('apply',book.view(),0),'ok');
+  assert.equal(wardrobe().satchel,'pastel-lagon');
+});
+
+test('starter and grandfathered clothes can be put on without a subscription', async () => {
+  for (const [legacy, satchel] of [[false,'pastel-miel'], [true,'pastel-lagon']]) {
+    const {book, checks, wardrobe, saveWardrobe} = harness({satchel}, undefined, legacy);
+    await book.change('save',book.view(),0);
+    saveWardrobe({});
+    assert.equal(await book.change('apply',book.view(),0),'ok');
+    assert.equal(wardrobe().satchel,satchel);
+    assert.equal(checks(),0);
+  }
 });
