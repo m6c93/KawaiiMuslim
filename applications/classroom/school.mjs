@@ -77,7 +77,7 @@ export function schoolLive(organization){const pending=new Map();return {
  async archiveClass(c){
   const {data,error}=await client().rpc('quran_school',{action:'archive_class',payload:{organization,classId:c.id,revision:c.revision}});
   if(error)throw error;
-  if(!data?.archived)throw Error('La suppression de la classe n’a pas été confirmée.');
+  if(!data?.archived)throw Error('L’archivage de la classe n’a pas été confirmé.');
  },
  async reassign(classId,teacherId){const {error}=await client().rpc('quran_school',{action:'reassign',payload:{organization,classId,teacherId}});if(error)throw error}
 }}
@@ -89,6 +89,31 @@ export async function mountSchool(root,{adapter,demo=false,openClass,initialTab=
   const u=new URL(link(c.teacherId,c.id),location.href);
   u.searchParams.set('roster-student',student.id);
   return `<a class="school-open-pupil" href="${esc(u.href)}" aria-label="Voir la fiche de ${esc(student.name)}"><strong>${esc(student.name)}</strong><span>Voir la fiche →</span></a>`;
+ }
+ let searchTerm='';
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('fr');
+ function showSearch(){
+  const area=root.querySelector('.school-search-results'),content=root.querySelector('.school-content');
+  const q=normalize(searchTerm);
+  area.hidden=!q;content.hidden=Boolean(q);if(!q){area.replaceChildren();return}
+  const rows=[];
+  for(const c of data.classes){
+   const teacher=assignedTeacherLabel(c);
+   for(const student of c.students||[]){
+    if(normalize(student.name).includes(q))rows.push('<li>'+pupilLink(c,student)+'<small>'+esc(c.name)+' · '+esc(teacher)+'</small></li>');
+   }
+   if(normalize(c.name).includes(q)||normalize(teacher).includes(q)){
+    rows.push('<li><a href="'+esc(link(c.teacherId,c.id))+'">'+esc(c.name)+'</a><small>Professeur · '+esc(teacher)+'</small></li>');
+   }
+  }
+  for(const t of data.teachers){
+   if(normalize(teacherLabel(t)).includes(q)&&!data.classes.some(c=>c.teacherId===t.id))rows.push('<li><strong>'+esc(teacherLabel(t))+'</strong><small>Professeur · Aucune classe rattachée</small></li>');
+  }
+  for(const invite of data.invites||[]){
+   if(normalize(invite.name).includes(q)||normalize(invite.email).includes(q))rows.push('<li><strong>'+esc(invite.name||invite.email)+'</strong><small>Invitation en attente</small></li>');
+  }
+  area.innerHTML='<p role="status">'+(rows.length?rows.length+' résultat'+(rows.length>1?'s':''):'Aucun résultat. Vérifiez le prénom ou le nom du professeur.')+'</p><ul>'+rows.join('')+'</ul><button type="button" data-clear>Effacer la recherche</button>';
+  area.querySelector('[data-clear]').onclick=()=>{searchTerm='';const input=root.querySelector('#school-search');input.value='';showSearch();input.focus()};
  }
  const total=c=>c.students?.length||0;
  let revision=0, syncRequest, syncFailed=false;
@@ -150,16 +175,18 @@ export async function mountSchool(root,{adapter,demo=false,openClass,initialTab=
   const activeTab=root.contains(document.activeElement)?document.activeElement?.dataset.tab:null;
   const openSettings=new Set(Array.from(root.querySelectorAll('details.school-settings[open]'),el=>el.dataset.settings));
   const students=data.classes.flatMap(c=>c.students||[]),validated=students.reduce((n,s)=>n+Object.values(s.trees||{}).filter(t=>t.completedAt).length,0);
-  root.innerHTML=`<section class="school-hero"><span>🏫 ESPACE DIRECTION${demo?' · DÉMONSTRATION':''}</span><h2>${esc(data.name)}</h2><div class="school-stats">${[[data.teachers.length,'professeur','professeurs'],[data.classes.length,'classe','classes'],[students.length,'élève','élèves'],[validated,'sourate validée','sourates validées']].map(([n,one,many])=>`<div><strong>${n}</strong><span>${n>1?many:one}</span></div>`).join('')}</div></section><nav class="school-tabs" aria-label="Votre école">${[['teachers','Professeurs'],['classes','Classes'],['progress','Suivi des élèves'],['attendance','Présences']].map(([id,label])=>`<button data-tab="${id}" aria-current="${tab===id?'page':'false'}">${label}</button>`).join('')}</nav><p role="status">${esc(notice)}</p><div class="school-content"></div>`;
+  root.innerHTML=`<section class="school-hero"><span>🏫 ESPACE DIRECTION${demo?' · DÉMONSTRATION':''}</span><h2>${esc(data.name)}</h2><div class="school-stats">${[[data.teachers.length,'professeur','professeurs'],[data.classes.length,'classe','classes'],[students.length,'élève','élèves'],[validated,'sourate validée','sourates validées']].map(([n,one,many])=>`<div><strong>${n}</strong><span>${n>1?many:one}</span></div>`).join('')}</div></section><label class="school-search" for="school-search">Rechercher un élève ou un professeur<input type="search" id="school-search" placeholder="Prénom, professeur ou classe" value="${esc(searchTerm)}"></label><nav class="school-tabs" aria-label="Votre école">${[['teachers','Professeurs'],['classes','Classes'],['progress','Suivi des élèves'],['attendance','Présences']].map(([id,label])=>`<button data-tab="${id}" aria-current="${tab===id?'page':'false'}">${label}</button>`).join('')}</nav><p role="status">${esc(notice)}</p><section class="school-search-results" aria-label="Résultats de recherche" hidden></section><div class="school-content"></div>`;
   const content=root.querySelector('.school-content');
   const unavailable=data.teachers.filter(t=>t.shareState);if(unavailable.length){const warning=document.createElement('p');warning.className='school-sync-warning';warning.setAttribute('role','status');warning.textContent=`Suivi partiel : ${unavailable.map(t=>`${t.name} (${t.shareState==='expired'?'essai expiré':'connexion indisponible'})`).join(', ')}. Les autres professeurs restent accessibles.`;content.before(warning)}
   if(tab==='attendance')mountAttendanceSummary(content,data.classes,()=>adapter.attendance());
-  if(tab==='teachers')content.innerHTML=`<div class="school-grid">${data.teachers.map(teacherCard).join('')||'<p>Ajoutez votre premier professeur pour commencer.</p>'}</div>${data.invites?.length?`<h3>Invitations en attente</h3>${data.invites.map(i=>`<p>${esc(i.name)} · ${esc(i.email)}</p>`).join('')}`:''}<form class="school-add"><h3>Inviter un professeur</h3><label>Nom du professeur<input name="name" required maxlength="80" placeholder="Ex. Mme Fatima"></label>${demo?'':'<label>Son adresse e-mail<input name="email" type="email" required></label>'}<button>Ajouter le professeur</button>${demo?'<small>Ajoutez le professeur, puis cliquez sur Inviter pour lui transmettre son accès de démonstration.</small>':'<small>Son invitation sera envoyée automatiquement par e-mail. Il choisira son mot de passe depuis cet e-mail.</small>'}</form>`;
-  if(tab==='classes')content.innerHTML=`<div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${total(c)} élève${total(c)>1?'s':''} · ${esc(assignedTeacherLabel(c))}</p><a class="school-button" href="${esc(link(c.teacherId,c.id))}">Voir la classe →</a><details class="school-settings" data-settings="${esc(c.id)}" ${openSettings.has(c.id)?'open':''}><summary>Gérer la classe</summary><label>Professeur responsable<select data-class="${esc(c.id)}"><option value="">Choisir un professeur</option>${data.teachers.map(t=>`<option value="${esc(t.id)}" ${t.id===c.teacherId?'selected':''}>${esc(teacherLabel(t))}</option>`).join('')}</select></label>${adapter.archiveClass?`<button type="button" class="school-remove-class" data-archive="${esc(c.id)}">Supprimer la classe</button>`:''}</details></article>`).join('')||'<p>Vos professeurs peuvent maintenant créer leur première classe.</p>'}</div>`;
+  if(tab==='teachers')content.innerHTML=`<div class="school-grid">${data.teachers.map(teacherCard).join('')||'<p>Ajoutez votre premier professeur pour commencer.</p>'}</div>${data.invites?.length?`<h3>Invitations en attente</h3>${data.invites.map(i=>`<p><strong>${esc(i.name)}</strong> · ${esc(i.email)} · Invitation en attente</p>`).join('')}`:''}<form class="school-add"><h3>Inviter un professeur</h3><label>Nom du professeur<input name="name" required maxlength="80" placeholder="Ex. Mme Fatima"></label>${demo?'':'<label>Son adresse e-mail<input name="email" type="email" required></label>'}<button>Ajouter le professeur</button>${demo?'<small>Ajoutez le professeur, puis cliquez sur Inviter pour lui transmettre son accès de démonstration.</small>':'<small>Son invitation sera envoyée automatiquement par e-mail. Il choisira son mot de passe depuis cet e-mail.</small>'}</form>`;
+  if(tab==='classes')content.innerHTML=`<div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${total(c)} élève${total(c)>1?'s':''} · ${esc(assignedTeacherLabel(c))}</p><a class="school-button" href="${esc(link(c.teacherId,c.id))}">Voir la classe →</a><details class="school-settings" data-settings="${esc(c.id)}" ${openSettings.has(c.id)?'open':''}><summary>Gérer la classe</summary><label>Professeur responsable<select data-class="${esc(c.id)}"><option value="">Choisir un professeur</option>${data.teachers.map(t=>`<option value="${esc(t.id)}" ${t.id===c.teacherId?'selected':''}>${esc(teacherLabel(t))}</option>`).join('')}</select></label>${adapter.archiveClass?`<button type="button" class="school-remove-class" data-archive="${esc(c.id)}">Archiver la classe</button>`:''}</details></article>`).join('')||'<p>Vos professeurs peuvent maintenant créer leur première classe.</p>'}</div>`;
   if(tab==='progress')content.innerHTML=`<div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${esc(assignedTeacherLabel(c))}</p>${(c.students||[]).map(s=>`<div class="school-pupil">${pupilLink(c,s)}<span>${validatedLabel(s)}</span>${renameButton(c,s)}</div>`).join('')||'<p>Aucun élève pour le moment.</p>'}</article>`).join('')||'<p>Le suivi apparaîtra dès l’arrivée des premières classes.</p>'}</div>`;
+  root.querySelector('#school-search').oninput=e=>{searchTerm=e.target.value;showSearch()};
+  showSearch();
   if(activeTab)root.querySelector(`[data-tab="${CSS.escape(activeTab)}"]`)?.focus({preventScroll:true});
-  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;notice='';render();void syncSchool()});
-  root.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);await run(async()=>{const r=await adapter.add(String(f.get('name')).trim(),String(f.get('email')||''));await refresh();notice=r.sent?'Professeur ajouté. Invitation envoyée au service e-mail.':'Professeur ajouté.';render();if(r.sent)return;const box=document.createElement('div');box.className='school-invite';const a=document.createElement('a');a.href=r.url;a.textContent=demo?'Ouvrir son espace d’essai →':'Ouvrir son invitation →';box.append(a);if(!r.local){const input=document.createElement('input');input.readOnly=true;input.value=r.url;input.setAttribute('aria-label','Lien d’invitation');box.append(input);const copy=document.createElement('button');copy.textContent='Copier le lien';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='Lien copié'}catch{input.select()}};box.append(copy)}root.querySelector('.school-content').prepend(box)})});
+  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;searchTerm='';notice='';render();void syncSchool()});
+  root.querySelector('form.school-add')?.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);await run(async()=>{const r=await adapter.add(String(f.get('name')).trim(),String(f.get('email')||''));await refresh();notice=r.sent?'Professeur ajouté. Invitation envoyée au service e-mail.':'Professeur ajouté.';render();if(r.sent)return;const box=document.createElement('div');box.className='school-invite';const a=document.createElement('a');a.href=r.url;a.textContent=demo?'Ouvrir son espace d’essai →':'Ouvrir son invitation →';box.append(a);if(!r.local){const input=document.createElement('input');input.readOnly=true;input.value=r.url;input.setAttribute('aria-label','Lien d’invitation');box.append(input);const copy=document.createElement('button');copy.textContent='Copier le lien';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='Lien copié'}catch{input.select()}};box.append(copy)}root.querySelector('.school-content').prepend(box)})});
   root.querySelectorAll('[data-invite]').forEach(b=>b.onclick=()=>run(async()=>{const r=await adapter.invite(b.dataset.invite);await refresh();const box=document.createElement('section');box.className='school-invite';box.innerHTML='<h3>Son accès professeur est prêt</h3><p>Ce lien ouvre uniquement ses classes, sur un autre appareil. Transmettez-le au professeur concerné.</p>';const input=document.createElement('input');input.readOnly=true;input.value=r.url;input.setAttribute('aria-label','Lien professeur');const copy=document.createElement('button');copy.textContent='Copier le lien professeur';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='Lien copié !'}catch{input.focus();input.select()}};const a=document.createElement('a');a.href=r.url;a.textContent='Ouvrir son espace professeur →';box.append(input,copy,a);root.querySelector('.school-content').prepend(box);box.scrollIntoView({block:'nearest'});}));
   root.querySelectorAll('[data-rename]').forEach(button=>button.onclick=()=>run(async()=>{
    const c=data.classes.find(item=>item.id===button.dataset.roster);
@@ -176,9 +203,9 @@ export async function mountSchool(root,{adapter,demo=false,openClass,initialTab=
    dialog.className='school-confirmation';
    dialog.setAttribute('aria-labelledby','school-archive-title');
    const count=total(c);
-   dialog.innerHTML=`<h3 id="school-archive-title">Supprimer « ${esc(c.name)} » ?</h3>
+   dialog.innerHTML=`<h3 id="school-archive-title">Archiver « ${esc(c.name)} » ?</h3>
     <p>${count} élève${count>1?'s':''} dans cette classe. La classe sera archivée et son espace sera fermé au professeur et aux élèves. Les progrès seront conservés.</p>
-    <form method="dialog"><button value="cancel" autofocus>Annuler</button><button class="school-remove-class" value="archive">Supprimer la classe</button></form>`;
+    <form method="dialog"><button value="cancel" autofocus>Annuler</button><button class="school-remove-class" value="archive">Archiver la classe</button></form>`;
    root.append(dialog);
    dialog.addEventListener('close',async()=>{
     const confirmed=dialog.returnValue==='archive';
@@ -186,13 +213,28 @@ export async function mountSchool(root,{adapter,demo=false,openClass,initialTab=
     if(!confirmed){button.focus();return}
     await run(async()=>{
      await adapter.archiveClass(c);
-     notice=`La classe « ${c.name} » a été supprimée.`;
+     notice=`La classe « ${c.name} » a été archivée.`;
      await refresh();
     });
    },{once:true});
    dialog.showModal();
   });
-  root.querySelectorAll('[data-class]').forEach(s=>s.onchange=async()=>{if(!s.value)return;await run(async()=>{await adapter.reassign(s.dataset.class,s.value);notice='La classe a été confiée au professeur choisi.';await refresh()})});
+  root.querySelectorAll('[data-class]').forEach(select=>select.onchange=()=>{
+   const c=data.classes.find(row=>row.id===select.dataset.class);
+   const teacher=data.teachers.find(row=>row.id===select.value);
+   select.value=c?.teacherId||'';
+   if(!c||!teacher||teacher.id===c.teacherId||busy)return;
+   const d=document.createElement('dialog');
+   d.className='school-confirmation';d.setAttribute('aria-labelledby','school-transfer-title');
+   d.innerHTML='<h3 id="school-transfer-title">Changer de professeur ?</h3><p><strong>'+esc(c.name)+'</strong></p><p>Responsable actuel · '+esc(assignedTeacherLabel(c))+'<br>Nouveau responsable · '+esc(teacherLabel(teacher))+'</p><form method="dialog"><button value="cancel" autofocus>Annuler</button><button value="confirm">Confirmer le changement</button></form>';
+   root.append(d);
+   d.addEventListener('close',async()=>{
+    const confirmed=d.returnValue==='confirm';d.remove();
+    if(confirmed)await run(async()=>{await adapter.reassign(c.id,teacher.id);notice='La classe a été confiée à '+teacherLabel(teacher)+'.';await refresh()});
+    root.querySelector('[data-class="'+CSS.escape(c.id)+'"]')?.focus({preventScroll:true});
+   },{once:true});
+   d.showModal();
+  });
  }
  async function run(fn){if(busy)return;revision++;busy=true;root.querySelectorAll('button,select').forEach(e=>e.disabled=true);try{await fn()}catch(e){notice=e.message;render()}finally{busy=false;root.querySelectorAll('button,select').forEach(e=>e.disabled=false)}}
  await refresh();

@@ -5,3 +5,15 @@
 @media(max-width:900px){.signup-shell{grid-template-columns:1fr;gap:35px}.signup-story{text-align:center}.signup-story>p{margin-inline:auto}.story-garden{max-width:600px;margin-inline:auto}.dashboard-shell{grid-template-columns:1fr}.sidebar{display:none}.onboarding{grid-template-columns:1fr}.dashboard-main{padding-inline:18px}}
 @media(max-width:600px){.account-header{height:68px;padding-inline:14px}.header-note{display:none}.signup-shell{padding:35px 0}.signup-story h1{font-size:42px}.story-garden{height:245px}.story-garden img{width:78px;height:110px}.story-garden img:nth-child(2){width:92px}.auth-card{padding:21px}.field-row,.class-form{grid-template-columns:1fr}.dashboard-main{padding-top:24px}.dashboard-head{align-items:stretch;flex-direction:column}.dashboard-head .button{width:100%}.welcome-card{padding:24px;min-height:310px}.welcome-card h2{font-size:29px;position:relative;z-index:2}.welcome-card p,.welcome-card button{position:relative;z-index:2}.welcome-tree{opacity:.36}.stats{grid-template-columns:1fr}.toast{left:14px;right:14px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.login-shell .auth-card{align-self:start;min-width:0}
+.login-shell .auth-form h1,.login-shell .signup-story h2{font:800 clamp(1.65rem,4vw,2.4rem)/1.15 "Baloo 2",sans-serif;margin:.2rem 0 1rem}
+.login-shell .auth-form fieldset{display:grid;gap:.8rem;margin:0;padding:0;border:0;min-width:0}
+.login-shell .auth-form input{font-size:1rem}
+.login-shell .auth-form button,.login-shell summary{min-height:44px;font:inherit;font-weight:800;cursor:pointer}
+.login-shell .auth-form button[type=button]{border:0;background:transparent;color:#225c49;text-decoration:underline;text-align:left;padding:.4rem 0}
+.login-shell summary{padding:1rem 0;color:#255a48}
+.login-shell :focus-visible{outline:3px solid #86551c;outline-offset:3px}
+.login-shell #authStatus:not(:empty){border-left:3px solid #34755b;background:#f1f5ec;padding:.75rem}
+@media(min-width:901px){.login-shell{grid-template-columns:minmax(320px,470px) minmax(0,1fr)}}
+@media(max-width:900px){.login-shell{gap:1rem}.login-shell .story-garden{display:none}.login-shell .signup-story{font-size:.95rem}}
