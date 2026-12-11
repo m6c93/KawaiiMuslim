@@ -3,6 +3,7 @@ import {esc,portal,client,invitationLink,sendInvitation} from './live-client.mjs
 import {demoClasses} from './demo.mjs';
 import {shareSchoolTeacher,sharedTeacherClasses} from './school-sharing.mjs';
 import {demoLink} from '../../presentation-coran/shared-demo.mjs';
+import {startLiveRefresh} from './live-refresh.mjs';
 const KEY='km-school-demo-v1';
 export const schoolTeacherKey=id=>`km-classroom-preview-v1:school-demo-${id}`;
 const read=(key,fallback)=>{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback};
@@ -72,7 +73,34 @@ export async function mountSchool(root,{adapter,demo=false,openClass}){
  root.classList.add('school-space');let data,busy=false,tab='teachers',notice='';
  const link=(t,c)=>{const teacher=data?.teachers.find(x=>x.id===t);if(demo&&teacher?.shareExpiresAt){const u=new URL(demoLink(teacher.shareToken));if(c)u.searchParams.set('class-id',c);return u.href}return demo?schoolTeacherUrl(t,c):openClass(c)};
  const total=c=>c.students?.length||0;
- async function refresh(){data=await adapter.load();render()}
+ let revision=0, syncRequest, syncFailed=false;
+ async function refresh(){data=await adapter.load();syncFailed=false;render()}
+ function editing(){
+  return root.querySelector('.school-invite, input:focus, select:focus, textarea:focus') ||
+   Array.from(root.querySelectorAll('.school-add input')).some(input=>input.value);
+ }
+ function syncSchool(){
+  if(busy||editing())return;
+  if(syncRequest)return syncRequest;
+  const before=revision;
+  syncRequest=(async()=>{
+   try{
+    const next=await adapter.load();
+    if(before!==revision||busy||editing())return;
+    const changed=JSON.stringify(next)!==JSON.stringify(data);
+    data=next;
+    if(changed||syncFailed){syncFailed=false;render()}
+    return true;
+   }catch{
+    if(before===revision&&!busy){
+     syncFailed=true;
+     root.querySelector('[role="status"]').textContent='Actualisation impossible. Vérifiez votre connexion, puis rouvrez cet onglet.';
+    }
+    return false;
+   }
+  })().finally(()=>{syncRequest=null});
+  return syncRequest;
+ }
  function render(){
   const students=data.classes.flatMap(c=>c.students||[]),validated=students.reduce((n,s)=>n+Object.values(s.trees||{}).filter(t=>t.completedAt).length,0);
   root.innerHTML=`<section class="school-hero"><span>🏫 ESPACE DIRECTION${demo?' · DÉMONSTRATION':''}</span><h2>${esc(data.name)}</h2><p>Vous réunissez l’équipe. Vos professeurs font grandir leurs classes.</p></section><div class="school-stats">${[[data.teachers.length,'professeurs'],[data.classes.length,'classes'],[students.length,'élèves'],[validated,'sourates validées']].map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span></div>`).join('')}</div><nav class="school-tabs" aria-label="Votre école">${[['teachers','Professeurs'],['classes','Classes'],['progress','Suivi des élèves'],['attendance','Présences']].map(([id,label])=>`<button data-tab="${id}" aria-current="${tab===id?'page':'false'}">${label}</button>`).join('')}</nav><p role="status">${esc(notice)}</p><div class="school-content"></div>`;
@@ -82,11 +110,15 @@ export async function mountSchool(root,{adapter,demo=false,openClass}){
   if(tab==='teachers')content.innerHTML=`<form class="school-add"><h3>Ajouter un professeur de Coran</h3><p>Il pourra créer ses classes et accompagner ses élèves.</p><label>Nom du professeur<input name="name" required maxlength="80" placeholder="Ex. Mme Fatima"></label>${demo?'':'<label>Son adresse e-mail<input name="email" type="email" required></label>'}<button>Ajouter le professeur</button>${demo?'<small>Ajoutez le professeur, puis cliquez sur Inviter pour lui transmettre son accès de démonstration.</small>':'<small>Son invitation sera envoyée automatiquement par e-mail. Il choisira son mot de passe depuis cet e-mail.</small>'}</form><div class="school-grid">${data.teachers.map(t=>`<article><h3><span aria-hidden="true">📏</span> ${esc(t.name)}</h3><p>${data.classes.filter(c=>c.teacherId===t.id).length} classe(s) · ${data.classes.filter(c=>c.teacherId===t.id).reduce((n,c)=>n+total(c),0)} élèves</p>${demo?`${t.shareState==='expired'?'<p>Essai expiré. Ajoutez un nouveau professeur d’essai.</p>':`<a class="school-button" href="${esc(link(t.id))}">Ouvrir son espace professeur →</a><button type="button" data-invite="${esc(t.id)}">Inviter · Copier son lien</button>`}`:''}</article>`).join('')||'<p>Ajoutez votre premier professeur pour commencer.</p>'}</div>${data.invites?.length?`<h3>Invitations en attente</h3>${data.invites.map(i=>`<p>${esc(i.name)} · ${esc(i.email)}</p>`).join('')}`:''}`;
   if(tab==='classes')content.innerHTML=`<p>Chaque professeur crée ses classes depuis son espace. Vous retrouvez toute l’école ici.</p><div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${total(c)} élèves · ${esc(data.teachers.find(t=>t.id===c.teacherId)?.name||'À attribuer')}</p><a class="school-button" href="${esc(link(c.teacherId,c.id))}">Voir la classe →</a><label>Professeur responsable<select data-class="${esc(c.id)}"><option value="">Choisir un professeur</option>${data.teachers.map(t=>`<option value="${esc(t.id)}" ${t.id===c.teacherId?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label></article>`).join('')||'<p>Vos professeurs peuvent maintenant créer leur première classe.</p>'}</div>`;
   if(tab==='progress')content.innerHTML=`<div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3>${(c.students||[]).map(s=>`<div class="school-pupil"><strong>${esc(s.name)}</strong><span>${Object.values(s.trees||{}).filter(t=>t.completedAt).length} sourate(s) validée(s)</span></div>`).join('')||'<p>Aucun élève pour le moment.</p>'}<a class="school-button" href="${esc(link(c.teacherId,c.id))}">Ouvrir les jardins →</a></article>`).join('')||'<p>Le suivi apparaîtra dès l’arrivée des premières classes.</p>'}</div>`;
-  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;notice='';render()});
+  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;notice='';render();void syncSchool()});
   root.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);await run(async()=>{const r=await adapter.add(String(f.get('name')).trim(),String(f.get('email')||''));await refresh();notice=r.sent?'Professeur ajouté. Invitation envoyée au service e-mail.':'Professeur ajouté.';render();if(r.sent)return;const box=document.createElement('div');box.className='school-invite';const a=document.createElement('a');a.href=r.url;a.textContent=demo?'Ouvrir son espace d’essai →':'Ouvrir son invitation →';box.append(a);if(!r.local){const input=document.createElement('input');input.readOnly=true;input.value=r.url;input.setAttribute('aria-label','Lien d’invitation');box.append(input);const copy=document.createElement('button');copy.textContent='Copier le lien';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='Lien copié'}catch{input.select()}};box.append(copy)}root.querySelector('.school-content').prepend(box)})});
   root.querySelectorAll('[data-invite]').forEach(b=>b.onclick=()=>run(async()=>{const r=await adapter.invite(b.dataset.invite);await refresh();const box=document.createElement('section');box.className='school-invite';box.innerHTML='<h3>Son accès professeur est prêt</h3><p>Ce lien ouvre uniquement ses classes, sur un autre appareil. Transmettez-le au professeur concerné.</p>';const input=document.createElement('input');input.readOnly=true;input.value=r.url;input.setAttribute('aria-label','Lien professeur');const copy=document.createElement('button');copy.textContent='Copier le lien professeur';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='Lien copié !'}catch{input.focus();input.select()}};const a=document.createElement('a');a.href=r.url;a.textContent='Ouvrir son espace professeur →';box.append(input,copy,a);root.querySelector('.school-content').prepend(box);box.scrollIntoView({block:'nearest'});}));
   root.querySelectorAll('[data-class]').forEach(s=>s.onchange=async()=>{if(!s.value)return;await run(async()=>{await adapter.reassign(s.dataset.class,s.value);notice='La classe a été confiée au professeur choisi.';await refresh()})});
  }
- async function run(fn){if(busy)return;busy=true;root.querySelectorAll('button,select').forEach(e=>e.disabled=true);try{await fn()}catch(e){notice=e.message;render()}finally{busy=false;root.querySelectorAll('button,select').forEach(e=>e.disabled=false)}}
+ async function run(fn){if(busy)return;revision++;busy=true;root.querySelectorAll('button,select').forEach(e=>e.disabled=true);try{await fn()}catch(e){notice=e.message;render()}finally{busy=false;root.querySelectorAll('button,select').forEach(e=>e.disabled=false)}}
  await refresh();
+ const stop=startLiveRefresh(()=>{
+  if(!root.isConnected||!root.querySelector('.school-tabs')){stop();return}
+  return syncSchool();
+ },{interval:60000});
 }
