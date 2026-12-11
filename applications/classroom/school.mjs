@@ -107,7 +107,7 @@ export async function mountSchool(root,{adapter,demo=false,openClass,initialTab=
    }
   }
   for(const t of data.teachers){
-   if(normalize(teacherLabel(t)).includes(q)&&!data.classes.some(c=>c.teacherId===t.id))rows.push('<li><strong>'+esc(teacherLabel(t))+'</strong><small>Professeur · Aucune classe rattachée</small></li>');
+   if(normalize(teacherLabel(t)).includes(q)&&!data.classes.some(c=>c.teacherId===t.id))rows.push('<li><strong>'+esc(teacherLabel(t))+'</strong><small>'+esc(teacherStatus(t,0,0))+'</small></li>');
   }
   for(const invite of data.invites||[]){
    if(normalize(invite.name).includes(q)||normalize(invite.email).includes(q))rows.push('<li><strong>'+esc(invite.name||invite.email)+'</strong><small>Invitation en attente</small></li>');
@@ -155,6 +155,12 @@ export async function mountSchool(root,{adapter,demo=false,openClass,initialTab=
   const n=Object.values(student.trees||{}).filter(t=>t.completedAt).length;
   return `${n} ${n>1?'sourates validées':'sourate validée'}`;
  }
+ function teacherStatus(teacher,classes,count){
+  if(teacher.shareState==='expired')return 'Accès d’essai expiré';
+  if(teacher.shareState==='unavailable')return 'Suivi temporairement indisponible';
+  const prefix=demo?'Compte de démonstration':'Compte activé';
+  return prefix+' · '+(classes?classes+' classe'+(classes>1?'s':'')+' · '+count+' élève'+(count>1?'s':''):'Aucune classe dans cet établissement');
+ }
  function teacherCard(teacher){
   const classes=data.classes.filter(c=>c.teacherId===teacher.id);
   const count=classes.reduce((n,c)=>n+total(c),0);
@@ -168,7 +174,7 @@ export async function mountSchool(root,{adapter,demo=false,openClass,initialTab=
     `<a class="school-button" href="${esc(link(teacher.id))}">Ouvrir son espace professeur →</a><button type="button" data-invite="${esc(teacher.id)}">Inviter · Copier son lien</button>`;
   }
   return `<article><h3>${esc(teacherLabel(teacher))}</h3>
-   <p>${classes.length} classe${classes.length>1?'s':''} · ${count} élève${count>1?'s':''}</p>
+   <p class="school-account-state">${esc(teacherStatus(teacher,classes.length,count))}</p>
    ${classRows?`<ul class="school-roster">${classRows}</ul>`:''}${demoActions}</article>`;
  }
  function render(){
@@ -179,7 +185,7 @@ export async function mountSchool(root,{adapter,demo=false,openClass,initialTab=
   const content=root.querySelector('.school-content');
   const unavailable=data.teachers.filter(t=>t.shareState);if(unavailable.length){const warning=document.createElement('p');warning.className='school-sync-warning';warning.setAttribute('role','status');warning.textContent=`Suivi partiel : ${unavailable.map(t=>`${t.name} (${t.shareState==='expired'?'essai expiré':'connexion indisponible'})`).join(', ')}. Les autres professeurs restent accessibles.`;content.before(warning)}
   if(tab==='attendance')mountAttendanceSummary(content,data.classes,()=>adapter.attendance());
-  if(tab==='teachers')content.innerHTML=`<div class="school-grid">${data.teachers.map(teacherCard).join('')||'<p>Ajoutez votre premier professeur pour commencer.</p>'}</div>${data.invites?.length?`<h3>Invitations en attente</h3>${data.invites.map(i=>`<p><strong>${esc(i.name)}</strong> · ${esc(i.email)} · Invitation en attente</p>`).join('')}`:''}<form class="school-add"><h3>Inviter un professeur</h3><label>Nom du professeur<input name="name" required maxlength="80" placeholder="Ex. Mme Fatima"></label>${demo?'':'<label>Son adresse e-mail<input name="email" type="email" required></label>'}<button>Ajouter le professeur</button>${demo?'<small>Ajoutez le professeur, puis cliquez sur Inviter pour lui transmettre son accès de démonstration.</small>':'<small>Son invitation sera envoyée automatiquement par e-mail. Il choisira son mot de passe depuis cet e-mail.</small>'}</form>`;
+  if(tab==='teachers')content.innerHTML=`<div class="school-grid">${(data.invites||[]).map(i=>`<article class="school-pending"><h3>${esc(i.name||i.email)}</h3><p class="school-account-state">Invitation en attente</p><p>${esc(i.email)}</p><small>Le professeur doit ouvrir l’invitation reçue à cette adresse.</small></article>`).join('')}${data.teachers.map(teacherCard).join('')||(!data.invites?.length?'<p>Ajoutez votre premier professeur pour commencer.</p>':'')}</div><form class="school-add"><h3>Inviter un professeur</h3><label>Nom du professeur<input name="name" required maxlength="80" placeholder="Ex. Mme Fatima"></label>${demo?'':'<label>Son adresse e-mail<input name="email" type="email" required></label>'}<button>Ajouter le professeur</button>${demo?'<small>Ajoutez le professeur, puis cliquez sur Inviter pour lui transmettre son accès de démonstration.</small>':'<small>Son invitation sera envoyée automatiquement par e-mail. Il choisira son mot de passe depuis cet e-mail.</small>'}</form>`;
   if(tab==='classes')content.innerHTML=`<div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${total(c)} élève${total(c)>1?'s':''} · ${esc(assignedTeacherLabel(c))}</p><a class="school-button" href="${esc(link(c.teacherId,c.id))}">Voir la classe →</a><details class="school-settings" data-settings="${esc(c.id)}" ${openSettings.has(c.id)?'open':''}><summary>Gérer la classe</summary><label>Professeur responsable<select data-class="${esc(c.id)}"><option value="">Choisir un professeur</option>${data.teachers.map(t=>`<option value="${esc(t.id)}" ${t.id===c.teacherId?'selected':''}>${esc(teacherLabel(t))}</option>`).join('')}</select></label>${adapter.archiveClass?`<button type="button" class="school-remove-class" data-archive="${esc(c.id)}">Archiver la classe</button>`:''}</details></article>`).join('')||'<p>Vos professeurs peuvent maintenant créer leur première classe.</p>'}</div>`;
   if(tab==='progress')content.innerHTML=`<div class="school-grid">${data.classes.map(c=>`<article><h3>${esc(c.name)}</h3><p>${esc(assignedTeacherLabel(c))}</p>${(c.students||[]).map(s=>`<div class="school-pupil">${pupilLink(c,s)}<span>${validatedLabel(s)}</span>${renameButton(c,s)}</div>`).join('')||'<p>Aucun élève pour le moment.</p>'}</article>`).join('')||'<p>Le suivi apparaîtra dès l’arrivée des premières classes.</p>'}</div>`;
   root.querySelector('#school-search').oninput=e=>{searchTerm=e.target.value;showSearch()};

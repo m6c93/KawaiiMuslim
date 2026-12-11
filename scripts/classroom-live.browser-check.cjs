@@ -69,13 +69,13 @@ const authStub=`window.KMAuth={friendlyError:e=>e.message,client:()=>({
  assert.equal(await pupil.locator('.cc-status').innerText(),'','successful retry clears an obsolete navigation warning');
  assert.equal(state.classes[0].students[0].submissions.length,1);assert.equal(audio.size,1,'retry reuses uploaded audio');
  await teacher.reload();await teacher.locator('[data-action="inbox-student"]').first().click();
- await teacher.locator('[data-action="play-submission"]').click();await teacher.locator('.cc-submission-audio audio').waitFor();
+ await teacher.locator('.cc-submission-audio audio').waitFor();
  await teacher.waitForFunction(()=>document.querySelector('.cc-submission-audio audio')?.currentTime>0.2);
- await teacher.locator('[data-action="tree"][data-id="114"]').first().click();
+ await teacher.getByRole('button',{name:'Ouvrir son arbre'}).click();
  const note=teacher.locator('[data-form="verse-comment"]');await note.locator('[name="verse"]').fill('5');await note.locator('[name="message"]').fill('Bravo, écoute ce conseil pour le verset 5.');
  await note.locator('input[type="file"]').setInputFiles({name:'conseil.webm',mimeType:'audio/webm',buffer:[...audio.values()][0]});await note.locator('button[type="submit"],button:not([type])').last().click();
  await teacher.waitForFunction(()=>document.querySelector('.cc-status')?.textContent.includes('Commentaire ajouté'));
- await pupil.reload();await pupil.locator('[data-action="tree"][data-id="114"]').first().click();await pupil.locator('[data-action="practice-assigned"]').click();await pupil.locator('[data-action="play-verse-comment"]').first().click();await pupil.locator('.cc-verse-comment-audio audio').waitFor();
+ await pupil.reload();await pupil.locator('.cc-garden-filters summary').click();await pupil.getByLabel('Choisir un arbre').selectOption('114');await pupil.locator('[data-action="practice-assigned"]').click();await pupil.locator('[data-action="play-verse-comment"]').first().click();await pupil.locator('.cc-verse-comment-audio audio').waitFor();
  assert.equal(audio.size,2);assert.ok(!calls.some(c=>c.role==='student'&&c.action==='save_class'));
  await pupil.locator('[data-action="close"]').click();
  for(const width of [360,820]){await pupil.setViewportSize({width,height:900});await pupil.waitForTimeout(650);await pupil.screenshot({path:path.join(out,'eleve-'+width+'.png'),fullPage:true});assert.ok(await pupil.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}

@@ -493,3 +493,31 @@
 #classroomRoot button.cc-primary:not(:disabled):hover,
 #classroomRoot button.cc-primary:not(:disabled):active{background:#275d49;color:#fff}
 #classroomRoot button.cc-primary:disabled{background:#e5ebe4;color:#405548;opacity:1}
+
+#classroomRoot .cc-recording-state{align-items:flex-start}
+#classroomRoot .cc-recording-state>div,#classroomRoot .cc-submission,#classroomRoot .cc-feedback,#classroomRoot .cc-review-form{min-width:0;overflow-wrap:anywhere}
+#classroomRoot .cc-feedback,#classroomRoot .cc-review-receipt{padding:14px;background:#edf5e9;border:1px solid #cadccb;border-radius:14px;margin:10px 0}
+#classroomRoot .cc-feedback small,#classroomRoot .cc-recording-history small{display:block;color:#465e51;margin:.3rem 0}
+#classroomRoot .cc-feedback p{white-space:pre-wrap}
+#classroomRoot .cc-review-form{border-top:1px solid #cbd9ce;margin-top:12px;padding-top:12px}
+#classroomRoot .cc-review-form h4{margin:0 0 .45rem}
+#classroomRoot .cc-review-form details{margin:0 0 10px}
+#classroomRoot .cc-review-form summary{display:list-item;padding:10px 0;min-height:44px;cursor:pointer}
+#classroomRoot .cc-review-form label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:8px 0}
+#classroomRoot .cc-review-form :is(textarea,input){width:100%;min-width:0;box-sizing:border-box;font:inherit}
+#classroomRoot .cc-review-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+#classroomRoot .cc-review-actions button,#classroomRoot .cc-review-receipt button,#classroomRoot .cc-recording-state button{min-height:44px;white-space:normal}
+#classroomRoot .cc-review-status:empty{display:none}
+#classroomRoot .cc-review-receipt{display:grid;gap:8px}#classroomRoot .cc-review-receipt p{margin:0}
+#classroomRoot .cc-submission-audio audio,#classroomRoot .cc-verse-comment-audio audio{width:100%;max-width:100%;min-width:0}
+#classroomRoot .cc-recording-history article{padding:10px 0;border-top:1px solid #d5dfd4}
+@media(max-width:600px){
+ #classroomRoot .cc-recording-state{display:block}
+ #classroomRoot .cc-recording-state .cc-today-icon{display:none}
+ #classroomRoot .cc-feedback button,#classroomRoot .cc-recording-history button,#classroomRoot .cc-review-actions button{width:100%}
+ #classroomRoot .cc-review-actions{grid-template-columns:minmax(0,1fr)}
+}
+
+#classroomRoot .cc-submission:has(.cc-submission-audio audio) .cc-listen-start{display:none}
+#classroomRoot .cc-submission-tools{margin-top:10px}
+#classroomRoot .cc-listen-start button{min-height:44px}
