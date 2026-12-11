@@ -6,6 +6,98 @@ const MimiRoom = (() => {
   let completed = false;
   let previousHint = '';
 
+  // Keep the touch target still. Only its illustrated contents breathe and move.
+  function bindRoomMotion() {
+    const bird=get('bird'), sprite=get('sprite'), view=bird.closest('.view');
+    const portrait=make('span',{class:'mimi-room-portrait','aria-hidden':'true'});
+    const gesture=make('canvas',{id:'mimi-room-gesture','aria-hidden':'true',hidden:''});
+    bird.insertBefore(portrait,sprite);
+    portrait.append(sprite,gesture);
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let onScreen=true, timer, generation=0, painted=-1;
+
+    // Flex the tips of the open-wing drawing. Both hinges are inside the plumage;
+    // the face, flower and feet remain on the stationary part of this 512 px pose.
+    const leftWing=new Path2D();
+    leftWing.rect(0,0,136,303);
+    const rightWing=new Path2D('M390 219 L400 213 L410 204 L420 200 L428 197 L432 184 L437 162 H512 V365 H390 Z');
+    function wingbeat(ctx,body,progress){
+      ctx.drawImage(body,0,0);
+      if(progress>=1)return;
+      const bend=.4*Math.sin(progress*Math.PI*2)**2;
+      for(const [outline,hinge,slope] of [[leftWing,136,-bend],[rightWing,390,bend]]){
+        ctx.save();
+        ctx.clip(outline);
+        ctx.clearRect(0,0,body.width,body.height);
+        ctx.restore();
+        ctx.save();
+        ctx.transform(1,slope,0,1,0,-slope*hinge);
+        ctx.clip(outline);
+        ctx.drawImage(body,0,0);
+        ctx.restore();
+      }
+    }
+
+    function clear() {
+      generation++;
+      clearTimeout(timer);
+      gesture.hidden=true;
+      delete bird.dataset.roomGesture;
+      delete bird.dataset.roomLife;
+    }
+    function available() {
+      return section==='home' && !round && onScreen && !document.hidden && !reduced.matches;
+    }
+    async function move() {
+      if(!available())return;
+      const run=generation, ticket=repaintId;
+      const species=KMCompanion.forms[prefs.companion]?.species || 'Oiseau';
+      const framePose=species==='Oiseau' ? 'happy' :
+        (pose==='gentle'?'welcome':'gentle');
+      if(painted!==ticket){
+        try {
+          await paintDressedBird(gesture,framePose,()=>run===generation && ticket===repaintId);
+        } catch {
+          if(run===generation)timer=setTimeout(move,10000);
+          return;
+        }
+        if(run!==generation)return;
+        if(ticket!==repaintId){sync();return;}
+        painted=ticket;
+      }
+      if(!available())return;
+      // Preserve the direction Mimi is looking (book on the right, basket on the left).
+      const base=getComputedStyle(sprite);
+      gesture.style.transform=base.transform;
+      gesture.style.transformOrigin=base.transformOrigin;
+      bird.dataset.roomGesture=species==='Oiseau'?'flutter':species==='Chat'?'stretch':'nod';
+      gesture.hidden=false;
+      MimiPortrait.animateWearables(gesture,'hop',species==='Oiseau' ? wingbeat : undefined);
+      timer=setTimeout(()=>{
+        gesture.hidden=true;
+        delete bird.dataset.roomGesture;
+        timer=setTimeout(move,8200);
+      },1050);
+    }
+    function sync(){
+      clear();
+      if(!available())return;
+      const resting=MimiBedtime.asleep() || pose==='sleepy';
+      bird.dataset.roomLife=resting?'rest':'awake';
+      if(!resting && !MimiRoomPrayer.visible())timer=setTimeout(move,1400);
+    }
+    // When the child takes over, give their own animation time to finish.
+    bird.addEventListener('pointerdown',sync);
+    bird.addEventListener('click',sync);
+    reduced.addEventListener('change',sync);
+    document.addEventListener('visibilitychange',sync);
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;sync();}).observe(view);
+    }
+    return sync;
+  }
+  let syncMotion=()=>{};
+
   let pausedPeek=null;
   let visitBegan=Date.now();
   let hiddenAt=null;
@@ -107,6 +199,7 @@ const MimiRoom = (() => {
     action.hidden = false;
     view.dataset.intent = next.to;
     previousHint = next.line;
+    syncMotion();
     if(next.to==='review')requestAnimationFrame(()=>{
       if(section==='home' && view.dataset.intent==='review')KMCompanion.signalReading(get('bird'),MimiCare.state().lastReviewedAt);
     });
@@ -328,6 +421,7 @@ const MimiRoom = (() => {
     updateObjects();
   }
   function updateObjects() {
+    syncMotion();
     const shown=section==='home' && !round;
     bedsideFlower();
     get('mimi-mail-envelope').hidden=!shown;
@@ -343,6 +437,7 @@ const MimiRoom = (() => {
   }
   function leave() { if(round)stopPlay();completed=false; }
   function bind() {
+    syncMotion=bindRoomMotion();
     get('mimi-wall-photo').onclick=()=>openSection('photo');
     const basket=dressingGroups.satchel.items.find(([id])=>MimiFinishes.modelType('satchel',id)==='basket');
     get('mimi-picnic-basket').append(littleIcon('satchel',basket[0],basket[2]));

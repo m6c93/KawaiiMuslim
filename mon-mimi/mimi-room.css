@@ -244,3 +244,26 @@
   }
   @keyframes mimi-letter-tilt{0%,100%{rotate:0deg}40%{rotate:-6deg}70%{rotate:4deg}}
 }
+
+.mimi-room-portrait{display:block;position:relative;width:100%;height:100%;transform-origin:50% 91%;pointer-events:none}
+#mimi-room-gesture{position:absolute;inset:0}
+#mimi-room-gesture[hidden]{display:none}
+#bird[data-room-gesture] #sprite{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  #bird[data-room-life] .mimi-room-portrait{animation:mimi-room-breathe 3.2s ease-in-out infinite}
+  #bird[data-room-life="rest"] .mimi-room-portrait{animation-duration:4.8s}
+  #bird[data-room-gesture="flutter"] #mimi-room-gesture{animation:mimi-room-flutter 1.05s both}
+  #bird[data-room-gesture="stretch"] #mimi-room-gesture{animation:mimi-room-stretch 1.05s ease-in-out both}
+  #bird[data-room-gesture="nod"] #mimi-room-gesture{animation:mimi-room-nod 1.05s ease-in-out both}
+  @keyframes mimi-room-breathe{0%,100%{scale:1}50%{scale:1.014 1.034}}
+  @keyframes mimi-room-flutter{
+    0%{translate:0 0;scale:1;animation-timing-function:ease-out}
+    13%{translate:0 1%;scale:1.025 .97;animation-timing-function:ease-out}
+    41%{translate:0 -9%;scale:.985 1.025;animation-timing-function:ease-in}
+    69%{translate:0 -6%;scale:1;animation-timing-function:ease-in}
+    85%{translate:0 0;scale:1.025 .98;animation-timing-function:ease-out}
+    100%{translate:0 0;scale:1}
+  }
+  @keyframes mimi-room-stretch{0%,100%{scale:1;rotate:0deg}44%,58%{scale:1.045 .96;rotate:-3deg}}
+  @keyframes mimi-room-nod{0%,100%{rotate:0deg}32%{rotate:-4deg}66%{rotate:2.5deg}}
+}
