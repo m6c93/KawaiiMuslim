@@ -13,7 +13,6 @@ const MimiAdopt=(()=>{
     if(input.value==='Mimi' && !KMCompanion.read().custom)input.value='';
     const status=make('p',{class:'pet-status',role:'status'});
     const submit=make('button',{class:'choice primary',type:'submit'},'C’est mon compagnon !');
-    const back=choose('Retour à la chambre',()=>openSection('home'));
     function choices(container,options,match,select){
       container.replaceChildren();
       for(const [key,text] of options){
@@ -46,7 +45,7 @@ const MimiAdopt=(()=>{
       openSection('home');
       if(!MimiRoomPrayer.visible() && !MimiBedtime.asleep())say('Salam ! C’est moi, '+name+' !','happy');
     };
-    draw();form.append(title,kinds,coats,label,input,submit,status,back);panel.append(form);
+    draw();form.append(title,kinds,coats,label,input,submit,status);panel.append(form);
   }
   return {mount,preview:()=>previewKey};
 })();

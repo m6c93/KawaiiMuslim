@@ -1,15 +1,49 @@
-.prayer-explain,.prayer-message{font-size:15px;line-height:1.55;margin:5px 0 10px}
-.prayer-message{background:#e8f4e9;color:#375a48;border-radius:12px;padding:12px}
-.prayer-city,.prayer-window{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.prayer-city{padding:0 0 12px;border-bottom:1px dashed #e2d3cc;margin-bottom:12px}
-.prayer-city b{overflow-wrap:anywhere}
-.prayer-city .choice{margin:0;min-height:34px;padding:5px 10px;font-size:13px;width:auto}
-.prayer-window{background:#f6ece5;padding:11px 13px;border-radius:12px;color:#614854}
-.prayer-window strong{font-size:20px}.prayer-window span{font-variant-numeric:tabular-nums}
-.prayer-source{color:#705f67;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-.mimi-field{display:grid;gap:6px;margin:12px 0;font-weight:800}
-.mimi-field input,.city-more input{width:100%;padding:11px 12px;border:1px solid #d6bdc2;border-radius:10px;font:inherit;color:#473646;background:#fffefa}
-.place-results{display:grid;gap:5px;max-height:230px;overflow:auto;color:#65505d}
-.place-results .choice{width:100%;text-align:left}
-.city-more{margin:12px 0;font-size:14px}.city-more summary{cursor:pointer;padding:7px 0}
-.city-more input{margin:9px 0}
+.prayer-explain,.prayer-message{font-size:15px;line-height:1.45;margin:3px 0}
+.prayer-message{background:#e8f4e9;color:#375a48;border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.prayer-actions .choice,.place-results .choice,.city-more .choice{min-height:46px;line-height:1.3}
+.prayer-actions > .choice{justify-content:center;text-align:center;min-height:49px}
+.prayer-actions > .choice.primary:after{content:none}
+.prayer-actions .choice .pixel{width:24px;height:24px}
+.prayer-actions .prayer-yes{background:#34725f;border-color:#2d6553;box-shadow:0 2px 0 #245244;color:white}
+.prayer-check{flex:none;width:17px;height:10px;border:solid currentColor;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.prayer-clock{flex:none;position:relative;width:19px;height:19px;border:2px solid currentColor;border-radius:50%}
+.prayer-clock:before{content:'';position:absolute;top:2px;left:6px;width:4px;height:5px;border:solid currentColor;border-width:0 0 2px 2px}
+.prayer-window{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 12px;border-radius:14px;background:#fff0d3;color:#664535
+}
+.prayer-window.prayer-night{background:#eeebff;color:#4f446d}
+.prayer-window .pixel{width:32px;height:32px}
+.prayer-window div{font-weight:850;font-size:13px;line-height:1.25}
+.prayer-window strong{display:block;font-size:22px;font-weight:950}
+.prayer-time{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums;font-weight:850}
+.prayer-city{border-top:1px dashed #e2d3cc;margin-top:3px;color:#664f5e}
+.prayer-city summary,.city-more summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:14px}
+.prayer-city summary{display:flex;align-items:center;gap:8px;list-style:none}
+.prayer-city summary::-webkit-details-marker{display:none}
+.prayer-city summary b{overflow-wrap:anywhere}
+.prayer-city summary span{margin-left:auto;font-weight:850}
+.prayer-city summary:after{
+  content:'';flex:none;width:7px;height:7px;margin:0 3px 3px 1px;
+  transform:rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0
+}
+.prayer-city[open] summary:after{transform:rotate(225deg);margin:3px 3px 0 1px}
+.prayer-city .choices:not(:empty){margin-top:8px}
+.prayer-city .choice{font-size:15px}
+.prayer-source{display:block;font-size:13px;line-height:1.45;margin-top:9px;overflow-wrap:anywhere}
+.mimi-field{display:grid;gap:6px;margin:8px 0;font-weight:800}
+.mimi-field input,.city-more input{
+  width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid #bd9ca5;
+  border-radius:10px;font:inherit;font-size:16px;color:#473646;background:#fffefa
+}
+.mimi-field input:focus-visible,.city-more input:focus-visible,.prayer-city summary:focus-visible,.city-more summary:focus-visible{outline:3px solid #337991;outline-offset:2px}
+.place-results{display:grid;gap:6px;max-height:230px;overflow:auto;color:#65505d}
+.place-results .choice{width:100%;text-align:left;overflow-wrap:anywhere}
+.city-more{margin:4px 0;font-size:14px}
+.city-more input{margin-bottom:8px}
+@media(max-width:360px){
+  .prayer-window{gap:7px;padding:9px}
+  .prayer-window .pixel{width:26px;height:26px}
+  .prayer-window strong{font-size:20px}
+  .prayer-time{font-size:14px}
+}

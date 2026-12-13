@@ -1,4 +1,4 @@
-/* The envelope uses the existing sound preference. Its line is always visible in the scene. */
+/* French guidance follows the room’s sound switch. Recitation uses its own audio player. */
 const MimiMailVoice = (() => {
   const line = 'Oh ! Aya nous a écrit !';
   let utterance = null;
@@ -8,12 +8,12 @@ const MimiMailVoice = (() => {
     utterance=null;
     try{speech?.cancel();}catch{}
   }
-  function play(body=''){
+  function speak(text){
     stop();
-    if(!prefs.sound || !window.speechSynthesis || !window.SpeechSynthesisUtterance)return;
+    if(!text || document.hidden || !prefs.sound || !window.speechSynthesis || !window.SpeechSynthesisUtterance)return;
     try{
       const speech=window.speechSynthesis;
-      const voice=new SpeechSynthesisUtterance(body ? line+' '+body : line);
+      const voice=new SpeechSynthesisUtterance(text);
       const voices=speech.getVoices();
       const french=voices.find(v=>v.lang.toLowerCase()==='fr-fr') || voices.find(v=>/^fr\b/i.test(v.lang));
       if(french)voice.voice=french;
@@ -24,5 +24,7 @@ const MimiMailVoice = (() => {
     }catch{utterance=null;}
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-  return {line,play,stop};
+  window.addEventListener('pagehide',stop);
+  function play(body=''){speak(body ? line+' '+body : line);}
+  return {line,play,speak,stop};
 })();

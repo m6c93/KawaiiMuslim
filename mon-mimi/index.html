@@ -2,31 +2,29 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><base href="/mon-mimi/"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" as="font" href="nunito-latin.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="welcome.webp" fetchpriority="high"><meta name="theme-color" content="#fcf5ee"><title>Mon Mimi · Kawaii Muslim World</title>
 <style>
-@font-face{font-family:Nunito;src:url(/fonts/nunito.ttf) format('truetype');font-style:normal;font-weight:200 1000;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin.woff2) format('woff2');font-style:normal;font-weight:200 1000;font-display:swap}
 :root{color-scheme:light;--ink:#46354b;--quiet:#755e6c;--paper:#fffaf4;--line:#e6d3cd;--rose:#ad365e;--shadow:#dbc1c4;--sea:#377565}
-*{box-sizing:border-box}body{margin:0;background:#fcf6f0;color:var(--ink);font:650 16px/1.45 Nunito,"Trebuchet MS",sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,select:focus-visible{outline:3px solid #337991;outline-offset:3px}button:disabled{cursor:default}#app{max-width:1076px;margin:auto;padding:0 36px 36px}.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;letter-spacing:-.6px}.brand .pixel{width:26px;height:26px}.sound{border:1px solid var(--line);border-radius:100px;background:#fffaf7;display:flex;align-items:center;gap:7px;padding:8px 13px;font-size:13px;font-weight:850;box-shadow:0 2px 0 #f0dfda}.sound .pixel{width:17px;height:17px}.title{margin:27px 0 18px;font-size:clamp(39px,5vw,58px);letter-spacing:-.065em;font-weight:1000;line-height:1.04}.layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(320px,1fr);gap:22px;align-items:start}.left,.right{min-width:0}.scene-card{overflow:hidden;border:2px solid #805865;border-radius:22px;background:#f9e3da;box-shadow:0 5px 0 #e7c7bf}.scene-head{height:46px;display:flex;align-items:center;gap:9px;padding:0 17px;border-bottom:2px solid #956c74;background:repeating-linear-gradient(90deg,transparent 0 11px,#f6d2d3 11px 22px),#fbe5da;font-weight:950;letter-spacing:-.3px}.plaque{display:flex;align-items:center;gap:7px;background:#fff5e8;border:1px solid #ac8090;border-radius:10px;padding:2px 10px 3px;font-size:14px}.plaque .pixel{width:17px;height:17px}.scene-head .dots{margin-left:auto;display:flex;gap:5px}.dots i{display:block;width:6px;height:6px;background:#ac7885;border-radius:2px}.view{width:100%;aspect-ratio:320/206;position:relative;overflow:hidden;background:#f7d8c8;isolation:isolate}.room{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.bird{position:absolute;bottom:15%;left:30%;width:40%;height:63%;background:none;border:0;padding:0;display:grid;place-items:end center;transform-origin:50% 94%;border-radius:45%}.bird canvas{width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #987e7b20);transition:opacity .15s}.bird:focus-visible{outline-offset:0}.bird.bounce{animation:bounce .62s cubic-bezier(.3,.4,.32,1)}@keyframes bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-13%) rotate(-5deg)}65%{transform:translateY(-3%) rotate(3deg)}}.effect{position:absolute;left:63%;top:32%;visibility:hidden;font-size:20px;pointer-events:none;color:#b33a6b}.effect.on{visibility:visible;animation:float 1.2s ease-out both}@keyframes float{from{transform:translateY(7px);opacity:0}20%{opacity:1}to{transform:translateY(-12px);opacity:0}}.bubble-wrap{padding:10px;background:#fbe2d9;border-top:2px solid #b88e90}.speech{position:relative;display:grid;grid-template-columns:52px 1fr;align-items:center;gap:13px;padding:11px 13px;background:#fffcf4;border:1.5px solid #c09a9c;border-radius:13px;min-height:77px}.avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#fde4e4;border:1px solid #dfb1b8;overflow:hidden}.avatar .pixel{width:30px;height:30px}.speaker{color:var(--rose);font-size:12px;font-weight:950;letter-spacing:.045em}.say{margin:1px 0 0;font-weight:800;line-height:1.28;font-size:16px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.tab{border:1.5px solid var(--line);border-radius:13px;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--paper);font-weight:850;font-size:12px;line-height:1.25;box-shadow:0 3px 0 #ecded6}.tab .pixel{width:22px;height:22px}.tab[aria-pressed=true]{border-color:#b97183;color:#953c5a;background:#ffe8e5;box-shadow:0 3px 0 #d9a8b2}.tab:active,.choice:active,.swatch:active,.sound:active{transform:translateY(1px)}.pixel{display:inline-block;image-rendering:pixelated;flex:none}.right{background:#fffcf7;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 0 #efdfd6}.panel{padding:21px 22px 23px}.panel-heading{display:flex;align-items:center;gap:11px;margin:0 0 19px;font-size:clamp(23px,2.4vw,30px);letter-spacing:-.055em;font-weight:1000;line-height:1.15}.panel-heading .pixel{width:30px;height:30px}.panel h3,.panel legend{font-size:15px;letter-spacing:-.25px;font-weight:900;margin:0 0 9px;padding:0}.panel fieldset{margin:0;padding:0;border:0}.panel fieldset+fieldset{margin-top:19px;border-top:1px dashed #e0cfc8;padding-top:16px}.panel fieldset+fieldset legend{float:left;width:100%;margin-bottom:8px}.swatch-row{display:flex;gap:7px;clear:both}.swatch{flex:1;min-width:0;min-height:37px;padding:6px 5px;display:flex;gap:6px;align-items:center;justify-content:center;line-height:1.1;background:#fffaf5;border:1px solid #e1d0ca;border-radius:9px;font-size:13px;font-weight:800}.swatch[aria-pressed=true]{background:#f8eae9;border-color:#a87282;box-shadow:inset 0 0 0 1px #a87282}.chip{width:17px;height:17px;flex:none;border-radius:6px;background:var(--sw);box-shadow:inset -2px -2px 0 #0001,inset 2px 2px 0 #fff6;border:1px solid #5b3e5026}.check{margin-left:auto;color:var(--sea);font-size:12px}.description{color:var(--quiet);margin:-7px 0 16px;font-size:14px;line-height:1.45}.choices{display:grid;gap:9px}.choice{width:100%;border:1px solid #d6bdc2;border-radius:11px;background:#fff9f4;text-align:left;min-height:43px;padding:9px 13px;font-weight:850;display:flex;align-items:center;justify-content:space-between;gap:10px}.choice.primary{background:#914767;color:#fff9f6;border-color:#80415b;box-shadow:0 2px 0 #6d384d}.choice.primary:after{content:'›';font-size:20px;line-height:1}.choice:disabled{opacity:.55}.field{display:block;font-weight:900;font-size:14px;margin-bottom:12px}.field select{display:block;width:100%;margin-top:5px;border:1px solid var(--line);background:#fffaf2;border-radius:9px;padding:10px 12px}.note{font-size:12px;color:var(--quiet);margin:11px 0 0}.shelf{display:none}.right:after{content:'';display:block;height:8px;background:repeating-linear-gradient(90deg,#f3d9d4 0 9px,#f9e9df 9px 18px);border-top:1px solid #eddbd1}
-@media(min-width:1050px){#app{padding-top:10px}.top{height:75px}.title{margin:31px 0 22px}.scene-head{height:47px}.layout{gap:26px}.panel{padding:25px}.tabs{gap:9px}.tab{flex-direction:row;justify-content:center;min-height:48px;gap:7px}}
-@media(max-width:770px){#app{padding:0 16px 27px;max-width:580px}.top{height:56px}.title{font-size:38px;margin:17px 0 13px}.layout{display:flex;flex-direction:column;gap:0}.left,.right{width:100%}.scene-head{height:33px;padding:0 10px}.plaque{padding:0 8px;font-size:12px}.scene-card{border-radius:16px}.view{aspect-ratio:320/187}.bubble-wrap{padding:6px}.speech{grid-template-columns:35px 1fr;gap:8px;min-height:60px;padding:6px 9px}.avatar{width:33px;height:33px;border-radius:9px}.avatar .pixel{width:23px;height:23px}.say{font-size:14px}.speaker{font-size:10px}.panel{padding:16px}.panel-heading{font-size:23px;margin-bottom:12px}.panel-heading .pixel{width:25px;height:25px}.right{border-radius:15px}.panel fieldset+fieldset{margin-top:13px;padding-top:12px}.brand{font-size:15px}.sound{font-size:12px;padding:6px 9px}.tabs{margin:9px 0 12px;gap:5px}.tab{padding:7px 2px;font-size:11px;gap:1px}}
+*{box-sizing:border-box}body{margin:0;background:#fcf6f0;color:var(--ink);font:650 16px/1.45 Nunito,"Trebuchet MS",sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,select:focus-visible{outline:3px solid #337991;outline-offset:3px}button:disabled{cursor:default}.layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(320px,1fr);gap:22px;align-items:start}.left,.right{min-width:0}.scene-card{overflow:hidden;border:2px solid #805865;border-radius:22px;background:#f9e3da;box-shadow:0 5px 0 #e7c7bf}.scene-head{height:46px;display:flex;align-items:center;gap:9px;padding:0 17px;border-bottom:2px solid #956c74;background:repeating-linear-gradient(90deg,transparent 0 11px,#f6d2d3 11px 22px),#fbe5da;font-weight:950;letter-spacing:-.3px}.plaque{display:flex;align-items:center;gap:7px;background:#fff5e8;border:1px solid #ac8090;border-radius:10px;padding:2px 10px 3px;font-size:14px}.plaque .pixel{width:17px;height:17px}.view{width:100%;aspect-ratio:320/206;position:relative;overflow:hidden;background:#f7d8c8;isolation:isolate}.room{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.bird{position:absolute;bottom:15%;left:30%;width:40%;height:63%;background:none;border:0;padding:0;display:grid;place-items:end center;transform-origin:50% 94%;border-radius:45%}.bird canvas{width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #987e7b20);transition:opacity .15s}.bird:focus-visible{outline-offset:0}.bird.bounce{animation:bounce .62s cubic-bezier(.3,.4,.32,1)}@keyframes bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-13%) rotate(-5deg)}65%{transform:translateY(-3%) rotate(3deg)}}.effect{position:absolute;left:63%;top:32%;visibility:hidden;font-size:20px;pointer-events:none;color:#b33a6b}.effect.on{visibility:visible;animation:float 1.2s ease-out both}@keyframes float{from{transform:translateY(7px);opacity:0}20%{opacity:1}to{transform:translateY(-12px);opacity:0}}.bubble-wrap{padding:10px;background:#fbe2d9;border-top:2px solid #b88e90}.speech{position:relative;display:grid;grid-template-columns:52px 1fr;align-items:center;gap:13px;padding:11px 13px;background:#fffcf4;border:1.5px solid #c09a9c;border-radius:13px;min-height:77px}.speaker{color:var(--rose);font-size:12px;font-weight:950;letter-spacing:.045em}.say{margin:1px 0 0;font-weight:800;line-height:1.28;font-size:16px}.choice:active,.swatch:active,.sound:active{transform:translateY(1px)}.pixel{display:inline-block;image-rendering:pixelated;flex:none}.right{background:#fffcf7;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 0 #efdfd6}.panel{padding:21px 22px 23px}.panel-heading{display:flex;align-items:center;gap:11px;margin:0 0 19px;font-size:clamp(23px,2.4vw,30px);letter-spacing:-.055em;font-weight:1000;line-height:1.15}.panel-heading .pixel{width:30px;height:30px}.panel h3,.panel legend{font-size:15px;letter-spacing:-.25px;font-weight:900;margin:0 0 9px;padding:0}.panel fieldset{margin:0;padding:0;border:0}.panel fieldset+fieldset{margin-top:19px;border-top:1px dashed #e0cfc8;padding-top:16px}.panel fieldset+fieldset legend{float:left;width:100%;margin-bottom:8px}.swatch-row{display:flex;gap:7px;clear:both}.swatch{flex:1;min-width:0;min-height:37px;padding:6px 5px;display:flex;gap:6px;align-items:center;justify-content:center;line-height:1.1;background:#fffaf5;border:1px solid #e1d0ca;border-radius:9px;font-size:13px;font-weight:800}.swatch[aria-pressed=true]{background:#f8eae9;border-color:#a87282;box-shadow:inset 0 0 0 1px #a87282}.chip{width:17px;height:17px;flex:none;border-radius:6px;background:var(--sw);box-shadow:inset -2px -2px 0 #0001,inset 2px 2px 0 #fff6;border:1px solid #5b3e5026}.check{margin-left:auto;color:var(--sea);font-size:12px}.description{color:var(--quiet);margin:-7px 0 16px;font-size:14px;line-height:1.45}.choices{display:grid;gap:9px}.choice{width:100%;border:1px solid #d6bdc2;border-radius:11px;background:#fff9f4;text-align:left;min-height:43px;padding:9px 13px;font-weight:850;display:flex;align-items:center;justify-content:space-between;gap:10px}.choice.primary{background:#914767;color:#fff9f6;border-color:#80415b;box-shadow:0 2px 0 #6d384d}.choice.primary:after{content:'›';font-size:20px;line-height:1}.choice:disabled{opacity:.55}.field{display:block;font-weight:900;font-size:14px;margin-bottom:12px}.field select{display:block;width:100%;margin-top:5px;border:1px solid var(--line);background:#fffaf2;border-radius:9px;padding:10px 12px}.note{font-size:12px;color:var(--quiet);margin:11px 0 0}.shelf{display:none}.right:after{content:'';display:block;height:8px;background:repeating-linear-gradient(90deg,#f3d9d4 0 9px,#f9e9df 9px 18px);border-top:1px solid #eddbd1}
+@media(min-width:1050px){#app{padding-top:10px}.scene-head{height:47px}.layout{gap:26px}.panel{padding:25px}}
+@media(max-width:770px){#app{padding:0 16px 27px;max-width:580px}.layout{display:flex;flex-direction:column;gap:0}.left,.right{width:100%}.scene-head{height:33px;padding:0 10px}.plaque{padding:0 8px;font-size:12px}.scene-card{border-radius:16px}.view{aspect-ratio:320/187}.bubble-wrap{padding:6px}.speech{grid-template-columns:35px 1fr;gap:8px;min-height:60px;padding:6px 9px}.say{font-size:14px}.speaker{font-size:10px}.panel{padding:16px}.panel-heading{font-size:23px;margin-bottom:12px}.panel-heading .pixel{width:25px;height:25px}.right{border-radius:15px}.panel fieldset+fieldset{margin-top:13px;padding-top:12px}}
 @media(max-width:360px){#app{padding:0 10px 18px}.swatch{font-size:11px;gap:4px}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition:none!important}}
-.tabs [data-section="dress"]{background:#ffedf1;border-color:#ce91a4;color:#743851}
-.tabs [data-section="dress"] span{min-width:0;overflow-wrap:anywhere}
-.brand{text-decoration:none;color:var(--ink);min-height:44px}.brand:hover,.brand:focus-visible{color:var(--rose)}.brand:focus-visible{outline:3px solid #337991;outline-offset:3px}.return-glyph{font:800 26px/1 Nunito,sans-serif}.top{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}.mimi-wake{margin-bottom:10px}
-/* The native back button stays at the top even as the album scrolls. */
-html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0px)); scroll-padding-top:var(--mimi-header-height) }
-.km-iphone-back #app > .top {
-  position:sticky;top:0;z-index:20;height:var(--mimi-header-height);background:var(--paper);
-}
 </style>
-<link rel="stylesheet" href="mimi-prayer.css"><link rel="stylesheet" href="mimi-dressing.css?v=coran-dressing1"><link rel="stylesheet" href="mimi-atelier.css?v=1"><link rel="stylesheet" href="mimi-lookbook.css?v=partage1">
-<link rel="stylesheet" href="mimi-food.css?v=partage1"><link rel="stylesheet" href="mimi-review.css?v=coran-dressing1"><link rel="stylesheet" href="mimi-album.css?v=amis1"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=trajets1"><link rel="stylesheet" href="mimi-room-travel.css?v=1"><link rel="stylesheet" href="mimi-letter.css?v=amis1"><script defer src="/km-native-back.js?v=header2"></script>
+<link rel="stylesheet" href="mimi-prayer.css?v=chambre3"><link rel="stylesheet" href="mimi-dressing.css?v=chambre3"><link rel="stylesheet" href="mimi-atelier.css?v=chambre3"><link rel="stylesheet" href="mimi-lookbook.css?v=partage1">
+<link rel="stylesheet" href="mimi-food.css?v=chambre3"><link rel="stylesheet" href="mimi-review.css?v=chambre3"><link rel="stylesheet" href="mimi-album.css?v=amis1"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=chambre3"><link rel="stylesheet" href="mimi-room-travel.css?v=1"><link rel="stylesheet" href="mimi-letter.css?v=amis1"><script defer src="/km-native-back.js?v=header2"></script>
+<link rel="stylesheet" href="mimi-navigation.css?v=chambre3">
 </head>
 <body><main id="app">
-<header class="top"><a class="brand" id="kmHome" data-km-native-back href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas>Retour à l’accueil</a><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button></header>
-<h1 class="title">Mon Mimi</h1>
-<div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="scene-head"><span class="plaque"><canvas class="pixel" data-icon="home" width="16" height="16" aria-hidden="true"></canvas><span id="mimi-room-name">Sa chambre</span></span><button type="button" id="mimi-picnic-later">Une autre fois</button><button type="button" class="mimi-decorate" id="mimi-decorate">Décorer</button><button type="button" class="mimi-decorate" id="mimi-prayer-later" hidden>Plus tard</button></div>
+<header class="top">
+  <a class="brand" id="kmHome" data-km-native-back href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span>Accueil</a>
+  <button type="button" class="brand" id="room-back" aria-label="Retour à la chambre" hidden><span class="return-glyph" aria-hidden="true">‹</span><canvas class="pixel" data-icon="home" width="16" height="16" aria-hidden="true"></canvas>Chambre</button>
+  <h1 class="title">Mon Mimi<canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas></h1>
+  <button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button>
+</header>
+<div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="scene-head"><span class="plaque"><canvas class="pixel" data-icon="home" width="16" height="16" aria-hidden="true"></canvas><span id="mimi-room-name">Sa chambre</span></span><button type="button" class="mimi-decorate" id="mimi-decorate"><canvas class="pixel" data-icon="brush" width="16" height="16" aria-hidden="true"></canvas>Décorer</button></div>
 <div class="view"><canvas class="room" id="room" width="320" height="206" aria-hidden="true"></canvas><button type="button" class="bird" id="bird" aria-label="Caresser Mimi"><canvas id="sprite" width="320" height="320"></canvas></button><span class="effect" aria-hidden="true">♥</span>
 <button type="button" id="mimi-mail-envelope" aria-label="Ouvrir le courrier d’Aya" hidden><canvas class="pixel" data-icon="letter" width="16" height="16" aria-hidden="true"></canvas></button>
 <button type="button" id="mimi-wall-photo" aria-label="Regarder la photo du pique-nique au mur" hidden></button>
@@ -36,8 +34,16 @@ html.km-iphone-back { --mimi-header-height:calc(56px + env(safe-area-inset-top,0
 <button type="button" class="mimi-room-object room-snack" data-destination="snack" aria-label="Ouvrir le panier à goûter de Mimi" hidden><img src="room-snack.webp" alt="" width="200" height="135"><canvas class="room-fruit-basket" width="48" height="42" aria-hidden="true"></canvas></button>
 <button type="button" class="mimi-room-object room-book" data-destination="review" aria-label="Ouvrir le livre de sourates" hidden><img src="room-book.webp" alt="" width="179" height="180"></button>
 <button type="button" class="mimi-room-object room-pillow" data-destination="sleep" aria-label="Coucher Mimi sur son coussin" hidden></button></div>
-<div class="bubble-wrap"><div class="speech"><span class="avatar"><canvas class="pixel" data-icon="heart" width="16" height="16" aria-hidden="true"></canvas></span><div><span class="speaker">Mimi</span><p class="say" id="say" aria-live="polite"></p><button id="mimi-room-action" type="button" class="choice primary" hidden></button></div></div></div></section>
-<nav class="tabs" aria-label="Activités de Mimi" id="activities"></nav></div>
+<div class="bubble-wrap">
+  <div class="speech">
+    <div class="words"><span class="speaker">Mimi</span><p class="say" id="say" aria-live="polite"></p></div>
+    <div class="speech-actions">
+      <button id="mimi-room-action" type="button" class="choice primary" hidden></button>
+      <button type="button" id="mimi-picnic-later">Plus tard</button>
+      <button type="button" id="mimi-prayer-later" hidden>Plus tard</button>
+    </div>
+  </div>
+</div></section></div>
 <section class="right" aria-label="Activité choisie"><div class="panel" id="panel"></div></section></div></main>
 <script defer src="/km-config.js"></script><script defer src="/km-auth.js?v=parent-access-2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('km-family-auth-ready'))"></script>
@@ -63,12 +69,14 @@ for(const key of ['guest','preview','theme']){
   if(value && /^[a-z0-9_-]{1,32}$/i.test(value))returnUrl.searchParams.set(key,value);
 }
 if(launchedFromApps){
-  homeLink.lastChild.textContent='Retour aux applications';
+  homeLink.lastChild.textContent='Applis';
   homeLink.setAttribute('aria-label','Retour aux applications de Kawaii Muslim World');
 }
 homeLink.href=returnUrl.href;
 const {broochFor,drawnAccessory,drawStylePixels,mimiCrestAreas}=MimiPortrait;
 const icons={
+brush:['................','...........ooo..','..........oyyyo.','.........oyyyyo.','........oyyyyo..','.......oyyyyo...','......owoyyo....','.....owwwoo.....','....oowwwo......','...oppowo.......','..opppoo........','..oppdo.........','.opddo..........','ooooo...........','................','................'],
+album:['................','..oooooooooooo..','.owwwwwwwwwwooo.','.owoooooooooopoo','.owoppppppppopo.','.oooopwwpwwpooo.','.owopwwwwwwpopo.','.owopwwwwwwpopo.','.ooooppwwppoopo.','.owopppwwpppopo.','.owoppppppppopo.','.oooooooooooopoo','.owwwwwwwwwwwo..','..ooooooooooo...','................','................'],
 letter:['................','................','.oooooooooooooo.','owwwwwwwwwwwwwwo','opdwwwwwwwwwwdpo','owpdwwwwwwwwdpwo','owwpdwwwwwwdpwwo','owwwddpwwpddwwwo','owwwwppppppwwwwo','owwwdwdppdwdwwwo','owwdwwwddwwwdwwo','owdwwwwwwwwwwdwo','oppppppppppppppo','.oooooooooooooo.','................','................'],
 garden:['................','.......yy.......','......yppy......','.....ypwwpy.....','......yppy......','.......yy.......','.......gg..gg...','....gg.gg.gg....','.....gggggg.....','.......gg.......','....dddddddd....','.....oppppo.....','.....oppppo.....','......oooo......'],
 review:['................','................','..ooooo.ooooo...','.owwwwwooooooo..','.owwwwwoggggoo..','.opp.pwogwwgoo..','.owwwwwoogogoo..','.opp.pwogwwgoo..','.owwwwwoogogoo..','.oooooooggggoo..','..ooooooogoooo..','.......ooo......'],
@@ -158,12 +166,27 @@ function save(key){
 const get=id=>document.getElementById(id);
 let section='home',phase='start',pose='welcome',repaintId=0,audio;
 
-const sections=[['home','Chambre'],['dress','Habiller Mimi'],['pray','Prière'],['sleep','Dodo']];
+
 function make(tag,attributes={},txt){const el=document.createElement(tag);Object.entries(attributes).forEach(([k,v])=>el.setAttribute(k,v));if(txt!==undefined)el.textContent=txt;return el}
 function icon(name){return make('canvas',{class:'pixel','data-icon':name,width:16,height:16,'aria-hidden':true})}
 function chime(notes=[659,831]){if(!prefs.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});notes.forEach((freq,i)=>{const t=audio.currentTime+i*.1,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.07,t+.014);gain.gain.exponentialRampToValueAtTime(.0001,t+.22);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.23)})}catch{}}
-function soundUI(){get('sound').setAttribute('aria-pressed',String(prefs.sound));get('sound').querySelector('span').textContent=prefs.sound?'Son activé':'Son coupé'}
-get('sound').onclick=()=>{prefs.sound=!prefs.sound;save('sound');soundUI();if(!prefs.sound)MimiMailVoice.stop();else if(section==='letter' && get('say').textContent===MimiMailVoice.line)MimiMailVoice.play(MimiLetter.spokenText());else chime()};
+function soundUI(){
+  const button=get('sound');
+  button.setAttribute('aria-pressed',String(prefs.sound));
+  button.setAttribute('aria-label',prefs.sound?'Couper le son':'Activer le son');
+  button.querySelector('span').textContent=prefs.sound?'Son activé':'Son coupé';
+}
+get('sound').onclick=()=>{
+  prefs.sound=!prefs.sound;
+  save('sound');
+  soundUI();
+  if(!prefs.sound)MimiMailVoice.stop();
+  else if(section==='letter' && get('say').textContent===MimiMailVoice.line)MimiMailVoice.play(MimiLetter.spokenText());
+  else {
+    chime();
+    if(section!=='review')MimiMailVoice.speak(get('say').textContent);
+  }
+};
 function bounce(){const el=get('bird');el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce')}
 function say(msg,sprite,play=true){
   const view=document.querySelector('.view');
@@ -171,6 +194,7 @@ function say(msg,sprite,play=true){
   delete get('bird').dataset.nestle;
   get('mimi-room-action').hidden=true;
   get('say').textContent=msg;
+  if(section!=='letter' && section!=='review' && prefs.sound)MimiMailVoice.speak(msg);
   pose=sprite||'welcome';drawSprite();if(play)bounce();drawRoom();
 }
 function sparkle(caress=false){const el=document.querySelector('.effect');
@@ -423,84 +447,79 @@ if(prefs.cushion==='sakura'){
 }
 
 }
-function drawTabs(){
-  const nav=get('activities');
-  if(!nav.children.length){
-    for(const [key,label] of sections){
-      const button=make('button',{class:'tab',type:'button','data-section':key});
-      button.append(icon(key),make('span',{},label));
-      button.onclick=()=>key==='dress'?MimiDressing.open('mimi'):openSection(key);
-      nav.append(button);
-    }
-    paintIcons(nav);
-  }
-  nav.querySelector('[data-section="dress"] span').textContent='Habiller '+MimiNames.bird();
-  nav.querySelectorAll('button').forEach(button=>{
-    const active=section===button.dataset.section && (section!=='dress' || dressingSpace==='mimi');
-    button.setAttribute('aria-pressed',String(active));
-  });
+function updateNavigation(){
+  const game=document.querySelector('.view').classList.contains('is-playing');
+  const atHome=section==='home' && !game;
+  get('app').dataset.activity=game?'game':section;
+  homeLink.hidden=!atHome;
+  get('room-back').hidden=atHome;
 }
+function returnToRoom(){
+  if(!get('room-back').hidden)openSection('home');
+}
+get('room-back').onclick=returnToRoom;
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape' || event.defaultPrevented || event.target.matches('input,select,textarea'))return;
+  returnToRoom();
+});
 function openSection(key, fromMat=false){
   const readFatiha=key==='fatiha';
   if(readFatiha)key='review';
   const previous=section;
+  const wasPlaying=get('app').dataset.activity==='game';
   if(previous==='home' && key!=='home' && key!=='letter' && ['picnic','ayaNote'].includes(document.querySelector('.view').dataset.intent))MimiRoom.postpone();
   if(previous==='scarf')MimiScarf.leave();
   const afterReading=previous==='review' && key==='home' && get('bird').hasAttribute('data-nestle');
   if(section==='home') MimiRoomPrayer.clear();
   if(section==='dress' && key!=='dress'){MimiDressing.leave();dressingElement=null;}
   if(section==='review') MimiReview.leave();
-  if(section==='letter' && key!=='letter') MimiMailVoice.stop();
+  MimiMailVoice.stop();
   if(section==='snack') MimiFood.leave();
   if(section==='home') MimiRoom.leave();
   resetPrayerView();section=key;phase='start';
+  updateNavigation();
+  if(key==='home' && (previous!=='home' || wasPlaying) && location.hash)history.replaceState(history.state,'',location.pathname+location.search);
   meeting.fromMat=key==='pray' && fromMat;
   MimiBedtime.select(key);MimiBedtime.syncBird();
   switch(key){
     case 'home': MimiRoom.enter();break;
-    case 'letter':say(MimiMailVoice.line,'happy');break;
+    case 'letter':{
+      const stage=MimiLetter.summary().stage;
+      const reading=stage==='sealed' || MimiLetter.hasNote(MimiRoom.visitStartedAt());
+      const prompt=stage==='packing'?'On prépare le panier pour Aya ?':'On regarde notre pique-nique ?';
+      say(reading?MimiMailVoice.line:prompt,'happy');
+      break;
+    }
     case 'photo':{
       const saved=MimiLetter.pinned();
       const together=!saved?.name || (saved.name===MimiNames.bird() && saved.companion===prefs.companion);
       say(together?'Regarde, c’est nous avec Aya !':'Regarde, c’est '+saved.name+' avec Aya !','happy',false);break;
     }
     case 'scarf':MimiScarf.enter();break;
-    case 'album':say('On feuillette notre album ensemble ?','happy',false);break;
+    case 'album':say('On regarde nos souvenirs ?','happy',false);break;
     case 'dress':say(dressingSpace==='room'?'Que veux-tu décorer dans ma chambre ?':'Que veux-tu changer sur moi ?',dressingPose(dressingElement),false);break;
     case 'snack':MimiFood.open();break;
     case 'review':say(readFatiha?'On ouvre Al-Fâtiha ensemble ?':'Quelle sourate veux-tu lire avec moi ?','gentle',false);break;
-    case 'pray':say(meeting.place?'On regarde le créneau de ta prière ?':'Dans quelle ville es-tu ?','welcome',false);break;
+    case 'pray':say(meeting.place?'Je regarde les horaires…':'Choisis ta ville avec un grand.','welcome',false);break;
     case 'sleep':MimiBedtime.prepare();break;
   }
   MimiRoom.updateObjects();drawPanel(readFatiha);
   if(afterReading)get('bird').dataset.nestle='home';
   if(key==='letter'){
-    MimiMailVoice.play(MimiLetter.spokenText());
-    const title=document.querySelector('.aya-letter-title');
-    title?.focus({preventScroll:true});
-    const speechTop=get('say').getBoundingClientRect().top;
-    const letterBottom=title?.getBoundingClientRect().bottom || 0;
-    if(speechTop<8) window.scrollBy(0,speechTop-12);
-    else if(letterBottom>innerHeight-12) window.scrollBy(0,Math.min(letterBottom-innerHeight+18,speechTop-12));
+    const text=MimiLetter.spokenText();
+    if(text)MimiMailVoice.play(text);
+    else MimiMailVoice.speak(get('say').textContent);
   }
-  if(['album','review','snack','sleep','pray','photo'].includes(key)){
-    const title=get('panel').querySelector('.panel-heading');
-    title.tabIndex=-1;
-    title.focus({preventScroll:true});
-    const bounds=title.getBoundingClientRect();
-    const visibleTop=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    if(bounds.top<visibleTop || bounds.bottom>innerHeight) title.scrollIntoView({block:'start'});
+  if(key==='home')MimiRoomPrayer.check();
+  if(key==='home' && (previous!=='home' || wasPlaying)){
+    const target=get('mimi-room-action').hidden?get('bird'):get('mimi-room-action');
+    target.focus({preventScroll:true});
+  }else if(key!=='home' && key!=='scarf'){
+    const heading=get('panel').querySelector('.panel-heading');
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
   }
-  if(key==='home'){
-    MimiRoomPrayer.check();
-    if(previous!=='home'){
-      const target=get('mimi-room-action').hidden ? get('bird') : get('mimi-room-action');
-      target.focus({preventScroll:true});
-      const bounds=target.getBoundingClientRect();
-      const top=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      if(bounds.top<top || bounds.bottom>innerHeight) target.scrollIntoView({block:'center'});
-    }
-  }
+  window.scrollTo(0,0);
   if(key==='pray' && meeting.place) refreshPrayerTimetable(true);
 }
 
@@ -678,31 +697,37 @@ function dressingMessage(key,id,name){
 }
 
 function drawPanel(readFatiha=false){
-  drawTabs();
+  updateNavigation();
   MimiProps.apply(prefs);
   const panel=get('panel');panel.replaceChildren();
   const titles={scarf:'Le jeu du foulard',photo:'Notre photo au mur',home:'Avec '+MimiNames.bird(),album:'Nos souvenirs',letter:'Le courrier d’Aya',dress:'Personnaliser',snack:'À table',review:'Lire le Coran',pray:'La prière',sleep:'Au dodo'};
   const heading=make('h2',{class:'panel-heading'});
-  heading.append(section==='scarf'?MimiScarf.art():icon(({album:'review',photo:'letter'})[section] || section),document.createTextNode(titles[section]));panel.append(heading);
+  let symbol;
+  if(section==='scarf')symbol=MimiScarf.art();
+  else if(section==='snack' || section==='review')symbol=MimiRoom.prop(section);
+  else symbol=icon(section==='photo'?'letter':section);
+  heading.append(symbol,document.createTextNode(titles[section]));
+  panel.append(heading);
   if(section==='home') MimiRoom.render(panel);
   if(section==='scarf')MimiScarf.panel(panel);
   if(section==='photo'){
     const picture=MimiLetter.wallPhoto();
     if(picture)panel.append(picture);
-    panel.append(choose('Retour à la chambre',()=>openSection('home')));
+
   }
   if(section==='album') MimiAlbum.mount(panel);
   if(section==='letter') MimiLetter.mount(panel,{
     captureMimi:capturePicnicMimi,
     onAlbum:()=>openSection('album'),
     onFrame:()=>{openSection('home');get('mimi-wall-photo').focus({preventScroll:true});if(!MimiRoomPrayer.visible())MimiRoom.showPinnedPhoto();},
-    onMood:(message,sprite)=>say(message,sprite,false),
-    onExit:()=>openSection('home')
+    onMood:(message,sprite)=>{
+      say(message,sprite,false);
+      MimiMailVoice.speak(message);
+    }
   });
   if(section==='dress') MimiDressing.mount(panel);
   if(section==='review') MimiReview.mount(panel,{
     onComplete:({chapterId})=>MimiCare.completeReview(chapterId),
-    onExit:()=>openSection('home'),
     onMood:(message,sprite)=>say(message,sprite,false)
   },readFatiha===true);
   if(['pray','sleep','snack'].includes(section)){
@@ -725,9 +750,9 @@ function step(next,msg,sprite,notes){
 }
 
 </script>
-<script src="mimi-bedtime.js?v=trajets1"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=atelier1"></script><script src="mimi-prayer-reminders.js?v=amis1"></script><script src="mimi-prayer-ui.js?v=amis1"></script>
-<script src="food-pixels.js"></script><script src="mimi-care.js?v=trajets1"></script><script src="mimi-food.js?v=partage1"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=coran-dressing1"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=partage1"></script><script src="mimi-mail-voice.js?v=partage1"></script><script src="mimi-album.js?v=histoires1"></script><script src="mimi-names.js?v=trajets1"></script><script src="mimi-adopt.js?v=2"></script><script src="mimi-lookbook.js?v=coran-dressing1"></script><script src="mimi-atelier.js?v=coran-dressing1"></script><script src="mimi-dressing.js?v=coran-dressing1"></script><script src="mimi-workshop.js?v=trajets1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=1"></script><script src="mimi-room-travel.js?v=1"></script><script src="mimi-room.js?v=trajets1"></script>
+<script src="mimi-bedtime.js?v=chambre3"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=atelier1"></script><script src="mimi-prayer-reminders.js?v=amis1"></script><script src="mimi-prayer-ui.js?v=chambre3"></script>
+<script src="food-pixels.js"></script><script src="mimi-care.js?v=trajets1"></script><script src="mimi-food.js?v=chambre3"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=chambre3"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=chambre3"></script><script src="mimi-mail-voice.js?v=chambre3"></script><script src="mimi-album.js?v=chambre3"></script><script src="mimi-names.js?v=trajets1"></script><script src="mimi-adopt.js?v=chambre3"></script><script src="mimi-lookbook.js?v=chambre3"></script><script src="mimi-atelier.js?v=chambre3"></script><script src="mimi-dressing.js?v=chambre3"></script><script src="mimi-workshop.js?v=trajets1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=chambre3"></script><script src="mimi-room-travel.js?v=1"></script><script src="mimi-room.js?v=chambre3"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
   openSection('pray',true);

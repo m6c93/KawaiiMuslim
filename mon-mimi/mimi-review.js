@@ -149,7 +149,7 @@
       const mark=bookmark(id);
       session.at=mark.at;session.round=mark.round;
       session.view='verse';
-      session.callbacks.onMood?.('J’ouvre le livre. On révise '+chapters.get(id).name+' ensemble ?', 'gentle');
+      session.callbacks.onMood?.('On lit '+chapters.get(id).name+' ensemble ?', 'gentle');
       render(session,true);
     } catch {
       if (active!==session || session.abort!==controller) return;
@@ -208,18 +208,23 @@
     const controls=session.actions;
     if (!controls) return;
     const state=session.audioState, names={
-      loading:'Pause',playing:'Pause',paused:'Reprendre l’écoute',ended:'Réécouter',error:'Réessayer l’écoute'
+      loading:'Pause',playing:'Pause',paused:'Reprendre',ended:'Réécouter',error:'Réessayer'
     };
-    const label=names[state]||'Écouter le verset';
+    const label=names[state]||'Écouter';
     controls.listen.textContent=label;
     controls.listen.setAttribute('aria-label',label+' · verset '+(session.at+1));
     controls.listen.setAttribute('aria-pressed',String(state==='playing'||state==='loading'));
     const busy=['playing','loading','paused'].includes(state);
     controls.manual.hidden=session.turn&&!busy;
     controls.confirm.hidden=!session.turn || busy;
-    controls.hint.textContent=state==='error'?'L’audio est indisponible. Tu peux lire le verset toi-même.':
-      state==='playing'||state==='loading'?MimiNames.bird()+' écoute avec toi.':
-      state==='paused'?'L’écoute est en pause.':session.turn?'À ton tour de réciter.':'Écoute le verset ou lis-le toi-même.';
+    controls.listen.classList.toggle('rv-primary',controls.confirm.hidden);
+    const hints={
+      error:'Le son ne marche pas. Tu peux lire à voix haute.',
+      loading:'L’écoute va commencer…',
+      playing:MimiNames.bird()+' écoute avec toi.',
+      paused:'L’écoute est en pause.'
+    };
+    controls.hint.textContent=hints[state] || (session.turn?'À toi de réciter !':'Écoute, puis répète à voix haute.');
   }
   function sourceFoot(session) {
     const foot=element('details',null,'rv-source');
@@ -231,27 +236,30 @@
     foot.append(line);
     return foot;
   }
-  function chapterButton(session,chapter,free=false){
+  function chapterButton(session,chapter,shortcut=false){
     const {id,name,count}=chapter, allowed=id===1 || MimiFamily.allowed();
-    const pick=button('', 'pick',()=>begin(session,id));
-    pick.dataset.reviewChapter=String(id);
+    const mark=allowed?bookmark(id):null;
+    const resume=shortcut && id!==1;
+    const pick=button('',resume?'resume':'pick',()=>begin(session,id));
+    if(!resume)pick.dataset.reviewChapter=String(id);
     pick.classList.add('rv-chapter');
-    if(free)pick.classList.add('rv-fatiha');
     const words=element('span',null,'rv-chapter-words');
+    if(shortcut){
+      const title=(mark?.at?'Reprendre ':'Lire ')+name;
+      const position=mark?.at?'Verset '+(mark.at+1)+' sur '+count:count+' versets';
+      words.append(element('strong',title),element('span',position+(id===1 && !MimiFamily.allowed()?' · Gratuit':'')));
+      pick.append(words);
+      return pick;
+    }
     words.append(element('strong',name));
-    if(!free && chapter.arabic){
+    if(chapter.arabic){
       const arabic=element('span',chapter.arabic,'rv-chapter-arabic');
       arabic.lang='ar';arabic.dir='rtl';words.append(arabic);
     }
-    const detail=element('span',null,'rv-chapter-detail');
-    const mark=allowed?bookmark(id):null;
-    const hint=mark?.at ? 'Reprendre au verset '+(mark.at+1) : id===1 ? 'Lire gratuitement' : count+' versets';
-    detail.textContent=hint;
-    if(free)detail.classList.add('rv-read');
-    if(!free)pick.append(element('span',String(id),'rv-number'));
-    pick.append(words,detail);
+    const hint=mark?.at ? 'Verset '+(mark.at+1) : count+' versets';
+    pick.append(element('span',String(id),'rv-number'),words,element('span',hint,'rv-chapter-detail'));
     if(!allowed){pick.classList.add('rv-locked');pick.append(MimiFamily.lock());}
-    pick.setAttribute('aria-label',(free?'Lire ':'')+name+', '+count+' versets'+
+    pick.setAttribute('aria-label',name+', '+count+' versets'+
       (mark?.at?', reprendre au verset '+(mark.at+1):'')+(allowed?(id===1?', gratuit':''):', avec l’abonnement famille'));
     return pick;
   }
@@ -272,19 +280,29 @@
       });
       control.dataset.reviewList=scope;navigation.append(control);return control;
     });
-    const label=element('label','Rechercher une sourate','rv-search-label');
+    const searchWrap=element('div',null,'rv-search-wrap');
     const search=element('input',null,'rv-search');
-    label.htmlFor='mimi-chapter-search';search.id=label.htmlFor;search.type='search';search.dir='auto';
-    search.dataset.reviewSearch='';search.placeholder='Ex. An-Nâs, الناس ou 114';search.value=listing.query;
+    search.id='mimi-chapter-search';search.type='search';search.dir='auto';
+    search.setAttribute('aria-label','Rechercher une sourate par nom ou numéro');
+    search.dataset.reviewSearch='';search.placeholder='Nom ou numéro de sourate';search.value=listing.query;
+    searchWrap.append(search);
     search.addEventListener('input',()=>{listing.query=search.value;listing.page=0;update();});
     const status=element('p',null,'rv-catalogue-status');
     status.setAttribute('role','status');
     const results=element('div',null,'rv-results');
     const pages=element('div',null,'rv-pages');
-    const previous=button('Précédent','page-prev',()=>{listing.page--;update();});
-    const next=button('Suivant','page-next',()=>{listing.page++;update();});
-    pages.append(previous,next);
-    group.append(shortcuts,navigation,label,search,status,results,pages);
+    function turnPage(step){
+      listing.page+=step;
+      update();
+      const top=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if(results.getBoundingClientRect().top<top)results.scrollIntoView({block:'start'});
+    }
+    const previous=button('Précédent','page-prev',()=>turnPage(-1));
+    const next=button('Suivant','page-next',()=>turnPage(1));
+    const pageNumber=element('span',null,'rv-page-number');
+    pageNumber.setAttribute('role','status');
+    pages.append(previous,pageNumber,next);
+    group.append(shortcuts,navigation,searchWrap,status,results,pages);
     let loadError=false, recentId;
     function lastReading(){
       if(!MimiFamily.allowed())return null;
@@ -305,9 +323,9 @@
       const hasShortcuts=!catalogueReady || (!query && listing.scope==='amma');
       shortcuts.hidden=!hasShortcuts;
       if(hasShortcuts){
-        shortcuts.append(chapterButton(session,chapters.get(1),true));
         const recent=lastReading();
-        if(recent)shortcuts.append(button('Reprendre '+recent.name+' · verset '+(bookmark(recent.id).at+1),'resume',()=>begin(session,recent.id)));
+        if(recent)shortcuts.append(chapterButton(session,recent,true));
+        shortcuts.append(chapterButton(session,chapters.get(1),true));
       }
       switches.forEach((switcher,i)=>switcher.setAttribute('aria-pressed',String(!query && listing.scope===options[i][0])));
       results.replaceChildren();pages.hidden=true;
@@ -336,10 +354,11 @@
       listing.page=Math.max(0,Math.min(listing.page,maxPage));
       const first=listing.page*perPage;
       const slice=rows.slice(first,first+perPage);
-      const range=rows.length>perPage?' · '+(first+1)+' à '+(first+slice.length):'';
-      status.textContent=(query?'Recherche dans tout le Coran · ':'')+rows.length+(rows.length===1?' sourate':' sourates')+range;
+      status.textContent=query?rows.length+(rows.length===1?' sourate trouvée':' sourates trouvées')+' dans le Coran':'';
       for(const chapter of slice)results.append(chapterButton(session,chapter));
       pages.hidden=maxPage===0;
+      pageNumber.textContent=(listing.page+1)+' / '+(maxPage+1);
+      pageNumber.setAttribute('aria-label','Page '+(listing.page+1)+' sur '+(maxPage+1));
       previous.disabled=listing.page===0;next.disabled=listing.page===maxPage;
       if(document.activeElement===previous && previous.disabled)next.focus({preventScroll:true});
       if(document.activeElement===next && next.disabled)previous.focus({preventScroll:true});
@@ -354,6 +373,13 @@
     if(catalogueReady)update();else load();
   }
 
+  function revealStep(heading,lastControl){
+    heading.focus({preventScroll:true});
+    const top=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if(heading.getBoundingClientRect().top<top || lastControl.getBoundingClientRect().bottom>innerHeight-8){
+      heading.scrollIntoView({block:'start'});
+    }
+  }
   function render(session, focusHeading=false) {
     if (active!==session) return;
     const panel=session.panel;
@@ -364,9 +390,10 @@
       catalogueView(session,group);
     } else if (session.view==='locked') {
       const title=element('h3',chapters.get(session.chapterId).name,'rv-title');title.tabIndex=-1;
-      group.append(title,element('p','Cette lecture avec '+MimiNames.bird()+' fait partie de l’abonnement famille.','rv-intro'),
-        button('Lire Al-Fâtiha','free',()=>begin(session,1),true),MimiFamily.parentAction());
-      if(focusHeading)title.focus({preventScroll:true});
+      title.prepend(MimiFamily.lock());
+      const free=button('Lire Al-Fâtiha','free',()=>begin(session,1),true);
+      group.append(title,element('p','Cette sourate est réservée aux familles abonnées.','rv-intro'),free,MimiFamily.parentAction());
+      if(focusHeading)revealStep(title,free);
     } else if (session.view==='loading') {
       const wait=element('p',MimiNames.bird()+' ouvre la sourate…','rv-intro');wait.setAttribute('role','status');group.append(wait);
     } else if (session.view==='error') {
@@ -392,40 +419,44 @@
       const meaning=element('details',null,'rv-meaning');
       meaning.append(element('summary','Sens du verset'),element('p',verse.translation));card.append(meaning);
       const hint=element('p',null,'rv-instruction');hint.setAttribute('role','status');
-      const listenButton=button('Écouter le verset','listen',()=>listen(session));
-      const manual=button('Je lis moi-même','manual',()=>readManually(session));
+      const listenButton=button('Écouter','listen',()=>listen(session));
+      const manual=button('Je lis','manual',()=>readManually(session));
+      manual.setAttribute('aria-label','Je lis moi-même');
       const verseIndex=session.at;
-      const confirmation=button('J’ai récité ce verset','confirm',()=>confirm(session,verseIndex),true);
+      const confirmation=button('J’ai récité','confirm',()=>confirm(session,verseIndex),true);
       const controls=element('div',null,'rv-actions');controls.append(listenButton,manual,confirmation);
+      const turn=element('div',null,'rv-turn');turn.append(hint,controls);
       session.actions={listen:listenButton,manual,confirm:confirmation,hint};
-      group.append(top,track,card,hint,controls);
-      if (session.at>0) group.append(button('Relire depuis le début','restart',()=>{
-        stopPlayer(session);session.at=0;session.turn=false;render(session,true);
-      }));
-      group.append(sourceFoot(session));
+      group.append(top,track,card,turn);
       updateVerseControls(session);
-      if(focusHeading) heading.focus({preventScroll:true});
+      if(focusHeading)revealStep(heading,turn);
     } else if(session.view==='finished') {
       const heading=element('h3','Lecture terminée !','rv-title');
       heading.dataset.reviewComplete='';
       group.append(heading,element('p','Tu as récité les '+session.chapter.count+' versets de '+chapters.get(session.chapterId).name+' avec '+MimiNames.bird()+'.','rv-intro'));
-      if(session.saved) group.append(element('p',session.chapter.id===1 ? '« J’aime bien quand on lit ensemble. » — '+MimiNames.bird() : 'Ta lecture a rempli la jauge de Coran de '+MimiNames.bird()+' à 100 %.','rv-intro'));
+      if(session.saved) group.append(element('p','La jauge de Coran de '+MimiNames.bird()+' est pleine !','rv-intro'));
       if(session.saveError) group.append(element('p','La révision n’a pas pu être enregistrée sur cet appareil.'),
         button('Réessayer d’enregistrer','save',()=>saveReview(session)));
     }
-    if(['verse','locked','error','finished'].includes(session.view)){
+    if(session.view!=='choose'){
       group.append(button('Choisir une sourate','choose',()=>{
         if(active!==session)return;
         const {panel,callbacks,listing,chapterId}=session;
         leave();mount(panel,callbacks,false,listing);
-        const target=panel.querySelector('[data-review-chapter="'+chapterId+'"]') || panel.querySelector('[data-review-search]');
+        callbacks.onMood?.('Quelle sourate veux-tu lire avec moi ?','gentle');
+        const target=panel.querySelector('[data-review-chapter="'+chapterId+'"]') || panel.querySelector('.rv-shortcuts button');
         target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:'nearest'});
       }));
     }
-    group.append(button('Retour à la chambre','exit',()=>{
-      if(active!==session) return;
-      const onExit=session.callbacks.onExit;leave();onExit?.();
-    },session.view==='finished'));
+    if(session.view==='verse'){
+      const footer=element('div',null,'rv-footer');
+      if(session.at>0)footer.append(button('Relire du début','restart',()=>{
+        stopPlayer(session);session.at=0;session.turn=false;render(session,true);
+      }));
+      footer.append(sourceFoot(session));
+      group.append(footer);
+    }
   }
   document.addEventListener('km-family-access',()=>{
     const s=active;
