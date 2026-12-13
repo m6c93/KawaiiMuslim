@@ -1,7 +1,7 @@
-const CACHE = 'mimi-fly-pastel-v16';
+const CACHE = 'mimi-fly-room-v17';
 const HOME = '/applications/mimi/';
 const CORE = [
-  HOME, HOME+'flight.css?v=6', HOME+'flight.mjs?v=6', HOME+'flight-engine.mjs?v=6',
+  HOME, HOME+'flight.css?v=6', HOME+'flight.mjs?v=7', HOME+'flight-record.mjs?v=1', HOME+'flight-engine.mjs?v=6',
   HOME+'wardrobe.mjs?v=6', HOME+'adventure-art.mjs?v=6',
   HOME+'manifest.webmanifest', HOME+'icon-192.png?v=6', HOME+'icon-512.png?v=6',
   HOME+'assets/mimi-flight-cycle-8f.webp', HOME+'assets/mimi-waddle-cycle-8f.webp',
