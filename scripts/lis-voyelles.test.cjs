@@ -20,6 +20,36 @@ const ids = missions.map(m => m.id);
 const variants = [0,1];
 const keys = ['a','u','i'];
 
+test('names, short and long forms stay separate and never use the French device voice', () => {
+  const heard = [];
+  const missing = [];
+  window.SpeechSynthesisUtterance = class {};
+  window.speechSynthesis = {getVoices:()=>[{lang:'fr-FR'}],speak:assert.fail};
+  window.KMVoix.connect({play:file=>heard.push(file),stop(){},notify:message=>missing.push(message)});
+  for (const [n,[letter]] of letters.entries()) {
+    const id = String(n+1).padStart(2,'0');
+    window.KMVoix.ar(letter);
+    assert.equal(heard.at(-1),'letter-'+id);
+    for (const sound of window.KMVowels.soundsFor(n)) {
+      if(!window.KMVoix.recording(sound.ar)){
+        assert.ok(!window.KMVoix.recording(sound.extended));
+        assert.equal(window.KMVoix.ar(sound.ar),false);
+        assert.equal(window.KMVoix.ar(sound.extended),false);
+        continue;
+      }
+      window.KMVoix.ar(sound.ar.normalize('NFD'));
+      assert.equal(heard.at(-1),'sound-'+id+'-'+sound.key,sound.phon);
+      window.KMVoix.ar(sound.extended);
+      assert.equal(heard.at(-1),'long-'+id+'-'+sound.key,sound.longPhon);
+    }
+  }
+  assert.equal(new Set(heard).size,28+2*69);
+  assert.equal(missing.length,2*15);
+  assert.ok(missing.every(message=>message.includes('arabe indisponible')));
+  assert.equal(window.KMVoix.recording('بِ'),'sound-02-i');
+  assert.equal(window.KMVoix.recording('بِي'),'long-02-i');
+});
+
 test('all 28 letters teach a, ou and i, then assess three distinct short vowels in both variants', () => {
   assert.equal(alphabet.length,28);
   assert.equal(new Set(alphabet.map(m => m.tasks[0].letter)).size,28);

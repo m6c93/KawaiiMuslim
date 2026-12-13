@@ -22,7 +22,7 @@ async function check(browser) {
   }
   const listen = clip => page.waitForFunction(name => {
     const audio = document.getElementById('pronunciationAudio');
-    return audio.currentSrc.endsWith('/'+name+'.mp3') && audio.currentTime > 0;
+    return audio.currentSrc && new URL(audio.currentSrc).pathname.endsWith('/'+name+'.mp3') && audio.currentTime > 0;
   }, clip);
 
   const current = () => page.evaluate(() => {
@@ -63,6 +63,10 @@ async function check(browser) {
   await tap('#next');
   await listen('sound-02-i');
   await short('بِ');
+  await tap('.vowel-name');
+  await listen('letter-02');
+  await tap('.single-sound');
+  await listen('sound-02-i');
   await tap('#next');
   const fish = await current();
   await listen('sound-02-'+fish.vowel);
@@ -155,12 +159,25 @@ async function check(browser) {
     await tap('[data-resume]');
     await short('بَ');
     if(edition===6){
-      await page.route('**/sound-02-a.mp3', route => route.abort());
+      await page.route('**/sound-02-a.mp3*', route => route.abort());
       await tap('[data-sound="a"]');
       await page.getByText('Son indisponible.',{exact:false}).waitFor();
+      await page.unroute('**/sound-02-a.mp3*');
       await tap('#next');
       await listen('sound-02-u');
     }
+  }
+  // An older saved quiz still prints its answers in Latin characters.
+  await page.evaluate(()=>KMActivityProgress.storage.setItem('kmw-read-course-v2', JSON.stringify({
+    version:2, resume:{id:'short-1-1',edition:2,step:3,variant:0,review:false}
+  })));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{window.KMArabicAccess={full:true};});
+  await tap('[data-resume]');
+  assert.equal(await page.locator('.spoken-choice [data-french]').count(),0);
+  for(const [label,key] of [['ba','a'],['bou','u'],['bi','i']]){
+    await tap('.spoken-choice:has([data-choice="'+label+'"]) .voice-key');
+    await listen('sound-02-'+key);
   }
   assert.deepEqual(errors, []);
   await page.close();

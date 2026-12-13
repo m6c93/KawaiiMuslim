@@ -65,8 +65,10 @@ test('the Arabic catalogue keeps the last Arabic activity after other visits, sc
   other.storage.setItem('recent', JSON.stringify({href:'/books/colorie-ecris-apprends.html',time:4}));
   assert.equal(other.recentArabic().href, '/books/colorie-ecris-apprends.html');
   const guest = openPage(db, {type:'child', id:'nour'}, '?guest=1');
-  guest.remember('/applications/mimi/?from=apps&mode=letters');
-  assert.equal(guest.recentArabic().href, '/applications/mimi/?mode=letters&guest=1');
+  guest.remember('/applications/arabe/defis.html?from=apps&mode=letters');
+  assert.equal(guest.recentArabic().href, '/applications/arabe/defis.html?mode=letters&guest=1');
+  guest.remember('/applications/mimi/');
+  assert.equal(guest.recentArabic().href, '/applications/arabe/defis.html?mode=letters&guest=1');
 });
 
 test('catalogue links return to the companion, workshop or exact invocation without carrying unrelated parameters', () => {

@@ -5,16 +5,18 @@
   const recorded=new Map();
   const key=text=>String(text).normalize('NFC').trim().replace(/[.!؟،…]+$/u,'');
   const put=(text,file)=>recorded.set(key(text),file);
+  // Keep the existing Arabic device voice for both lengths of a pair until
+  // its consonant has been checked by a speaker. Never substitute a letter name.
+  const pending=new Set('ثَ ثُ ثِ ذِ رِ صِ ضَ ضُ ضِ ظَ ظُ ظِ غِ غُ يِ'.split(' '));
   window.ReadArabic.letters.forEach(([letter],index)=>{
     const number=String(index+1).padStart(2,'0');
     put(letter,'letter-'+number);
-    if([1,2,22,23,24].includes(index)) {
-      window.KMCurriculum.syllables[index].forms.forEach((vowel,i)=>{
-        put(vowel,'sound-'+number+'-'+'aiu'[i]);
-        // Same voice, with only the voiced part of the vowel sustained.
-        put(vowel+'ايو'[i],'long-'+number+'-'+'aiu'[i]);
-      });
-    }
+    // Curriculum order is fatḥa, kasra, ḍamma. The lesson presents them in a different order.
+    window.KMCurriculum.syllables[index].forms.forEach((vowel,i)=>{
+      if(pending.has(vowel))return;
+      put(vowel,'sound-'+number+'-'+'aiu'[i]);
+      put(index===0&&i===0?'آ':vowel+'ايو'[i],'long-'+number+'-'+'aiu'[i]);
+    });
   });
   for (const word of window.KMCurriculum.units[14].missions) {
     const {ar,audio}=word.tasks[0];
