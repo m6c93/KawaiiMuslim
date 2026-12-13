@@ -1,9 +1,11 @@
-const CACHE = 'mimi-fly-sakura-v15';
+const CACHE = 'mimi-fly-pastel-v16';
 const HOME = '/applications/mimi/';
 const CORE = [
-  HOME, HOME+'flight.css?v=5', HOME+'flight.mjs?v=4', HOME+'flight-engine.mjs?v=4',
-  HOME+'wardrobe.mjs?v=4', HOME+'adventure-art.mjs?v=4',
-  HOME+'manifest.webmanifest', HOME+'icon-192.png', HOME+'icon-512.png',
+  HOME, HOME+'flight.css?v=6', HOME+'flight.mjs?v=6', HOME+'flight-engine.mjs?v=6',
+  HOME+'wardrobe.mjs?v=6', HOME+'adventure-art.mjs?v=6',
+  HOME+'manifest.webmanifest', HOME+'icon-192.png?v=6', HOME+'icon-512.png?v=6',
+  HOME+'assets/mimi-flight-cycle-8f.webp', HOME+'assets/mimi-waddle-cycle-8f.webp',
+  HOME+'assets/mimi-world-parallax-background.webp',
   '/mon-mimi/nunito-latin.woff2', '/km-activity-return.js?v=family-nav-2'
 ];
 self.addEventListener('install', event => {
