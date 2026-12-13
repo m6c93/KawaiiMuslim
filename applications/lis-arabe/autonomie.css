@@ -1,0 +1,47 @@
+.mission-stage [data-instruction],.voice-key {
+  align-items:center;justify-content:center;gap:6px;display:inline-flex;
+  color:#225748;border-radius:20px;background:#e4f4e9;
+  min-height:44px;min-width:44px;padding:4px 12px;
+}
+.mission-stage [data-instruction] {font-size:14px}
+.voice-key {padding:5px;border:1px solid #aacfc0}
+button.voice-active,.mission-stage .voice-active {background-color:#ffefb9;color:#663c2b;outline:2px solid #ba8230}
+.spoken-choice {display:flex;align-items:center;width:100%;gap:10px}
+.spoken-choice .voice-key {flex:none}
+.task-audio {display:inline-flex;align-items:center;gap:7px}
+.shelf {background:#fffaf0;border-color:#edc69f}
+.shelf .book-mark {padding:6px;border-radius:15px;background:#ffe8bd}
+.reading-report {display:grid;gap:12px}
+.reading-report summary {padding-block:12px;cursor:pointer;color:var(--rose);font-weight:850}
+.reading-report>button {display:flex;align-items:center;justify-content:space-between}
+.focus-note {padding:10px 12px;display:grid;gap:4px;font-size:15px;border-radius:14px;background:#fff2cf;color:#684626;overflow-wrap:anywhere;flex:1}
+.focus-note bdi {font-size:20px;line-height:1.55}
+.contrast-pair {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.contrast-pair>div {display:grid;place-items:center;gap:8px;grid-template-rows:auto 1fr auto;border-radius:16px;background:#fff1e0;padding:14px 6px}
+.contrast-pair>div:first-child {background:#e5f6ef}
+.contrast-pair bdi {font-weight:850;font-size:17px;overflow-wrap:anywhere;max-width:100%}
+.contrast-pair [lang=ar] {font-size:clamp(26px,8.5vw,36px)}
+.oral-summary {background:#f9ebf2;padding:10px;border-radius:14px}
+.full-syllabary button.arabic {min-height:50px;min-width:0}
+body[data-mode="oral-review"] .task-content {text-align:center}
+body[data-mode="progress"] .shelf span:first-child,body[data-mode="progress"] .shelf span:last-child {flex:none}
+@media (max-width:360px) {
+  .lesson-top .secondary,.lesson-top .help-button {padding-inline:7px}
+  .mission-stage [data-instruction] {padding-inline:9px}
+  .full-syllabary>div {gap:4px}
+  .full-syllabary strong {width:48px}
+}
+
+
+.letter-pair {display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.letter-pair bdi {line-height:1.55}
+.contrast-pair .letter-pair {flex-direction:column;gap:3px}
+.contrast-pair .letter-pair bdi {font-size:clamp(38px,12vw,52px)}
+.focus-note .letter-pair bdi {font-size:27px}
+.conte-card .conte-instruction,.conte-card .conte-gloss {display:flex;align-items:center;gap:12px;justify-content:center}
+.conte .voice-key {flex:none;padding:5px}
+.conte .spoken-choice .secondary {flex:1;min-width:0;overflow-wrap:anywhere}
+
+.review-text[lang=ar] {font-size:clamp(25px,6.6vw,34px);line-height:1.75;color:var(--ink)}
+.review-question {font-weight:850}
+[data-kind="contrast"] summary {padding-block:12px;cursor:pointer;color:var(--rose);font-weight:800}

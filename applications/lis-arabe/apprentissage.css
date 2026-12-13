@@ -1,0 +1,33 @@
+.decode-line[dir=rtl] {direction:rtl}
+.decode-run.is-reading {
+  color:var(--rose);
+  text-decoration:underline;
+  text-decoration-thickness:3px;
+  text-underline-offset:.18em;
+  text-decoration-color:#c0537c;
+}
+.decode-pieces {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.decode-pieces button.secondary {
+  min-width:62px;
+  min-height:44px;
+  font-size:18px;
+  color:#225b49;
+  padding:6px 12px;
+  background:#e2f4e9;
+  border-color:#9dccb8;
+  box-shadow:0 3px #bcddcc;
+}
+.decode-pieces button:before {content:'▶';font-size:.77em}
+.decode-pieces button:focus-visible {outline:3px solid var(--rose);outline-offset:3px}
+.task-content .decode-keys button.secondary {padding:8px 11px}
+@media (max-width:380px),(max-height:700px) {
+  .course-lesson:is([data-kind=decode],[data-kind=blend]) .task-content {gap:9px}
+  .task-content .decode-caption {font-size:15px}
+  .task-content .decode-keys button.secondary {min-height:44px;font-size:17px}
+}

@@ -20,8 +20,8 @@
   };
   // Each pair uses a different word on the next attempt.
   const readings = {
-    'letter-1':[['بَ','ba','bi bou','Le trait est au-dessus.','sound-02-a'],['بَ','ba','bâ b','Donne un seul son court.','sound-02-a']],
-    'letter-0':[['بَا|ب','bâ b','ba a','une porte','word-01'],['بَا|ب','bâ b','bi ba','une porte','word-01']],
+    'letter-1':[['بَ','ba','bi bou','Le trait est au-dessus.','sound-02-a'],['بَ','ba','ta bi','Donne un seul son court.','sound-02-a']],
+    'letter-0':[['بَاب','bâb','ba bâ','une porte','word-01'],['بَاب','bâb','bâ bi','une porte','word-01']],
     'letter-2':[['بَا|تَ','bâ ta','tâ ba','il a passé la nuit'],['تَا|بَ','tâ ba','bâ ta','il s’est repenti']],
     'letter-6':[['حَ|جَ|بَ','ḥa ja ba','kha ta','il a caché'],['بَ|حَ|ثَ','ba ḥa tha','ja ta','il a cherché']],
     'letter-9':[['خَ|رَ|جَ','kha ra ja','ḥa da','il est sorti'],['حَ|دَ|ثَ','ḥa da tha','kha ta','cela est arrivé']],
@@ -37,37 +37,60 @@
     'mix-24':[['عَ|مِ|لَ','ʿa mi la','ma li','il a travaillé'],['رُ|سِ|مَ','rou si ma','ra sa','il a été dessiné']],
     'join-6':[['رَ|سَ|مَ','ra sa ma','za cha','il a dessiné'],['ذَ|هَ|بَ','dha ha ba','da ḥa','il est parti']],
     'long-0-2':[['سَا|فَ|رَ','sâ fa ra','sa fâ','il a voyagé'],['شَا|هَ|دَ','châ ha da','cha hâ','il a regardé']],
-    'long-1-2':[['كَ|بِي|ر','ka bî r','bi kâ','grand'],['جَ|مِي|ل','ja mî l','mi jâ','beau']],
-    'long-2-2':[['حُو|ت','ḥoû t','ḥou toû','une baleine'],['سُو|ق','soû q','sou koû','un marché']],
-    'sukun-2':[['مَكْ|تَ|ب','mak ta b','ma ka tab','un bureau'],['مَسْ|جِ|د','mas ji d','ma sa ja','une mosquée']],
-    'shadda-2':[['رُ|مَّا|ن','rou mmâ n','ma ra','une grenade'],['حَ|مَّا|م','ḥa mmâ m','ma ḥâ','une salle de bain']],
+    'long-1-2':[['كَ|بِير','ka bîr','bi kâ','grand'],['جَ|مِيل','ja mîl','mi jâ','beau']],
+    'long-2-2':[['حُوت','ḥoût','toût foûl','une baleine'],['سُوق','soûq','soûr ṣoûf','un marché']],
+    'sukun-2':[['مَكْ|تَب','mak tab','ma ka','un bureau'],['مَسْ|جِد','mas jid','ma ja','une mosquée']],
+    'shadda-2':[['رُمَّان','roummân','roumân ḥammâm','une grenade'],['حَمَّام','ḥammâm','ḥamâm roummân','une salle de bain']],
     'tanwin-2':[['جَ|مَ|لٌ','ja ma loun','la lin','un chameau'],['قَ|مَ|رٌ','qa ma roun','ra rin','une lune']],
-    'special-madda':[['آ|دَ|م','â da m','a mi','Adam'],['آ|مَ|نَ','â ma na','a ni','il a cru']]
+    'special-madda':[['آ|دَم','â dam','a mi','Adam'],['آ|مَ|نَ','â ma na','a ni','il a cru']]
   };
+  // Keep the final consonant in the same syllable. Pronouncing an isolated
+  // consonant via a device voice can produce the name of the letter instead.
   const words = [
-    ['نَا|ر','nâ r','un feu'],['فُو|ل','foû l','des fèves'],['جَ|مَ|ل','ja ma l','un chameau'],
-    ['حِ|سَا|ب','ḥi sâ b','un calcul'],['سُو|ر','soû r','un mur'],['فِي|ل','fî l','un éléphant'],
-    ['خُو|خ','khoû kh','des pêches'],['جِسْ|ر','jis r','un pont'],['لَيْ|ل','lay l','la nuit'],
-    ['بَ|لَ|د','ba la d','un pays'],['نَجْ|م','naj m','une étoile'],['جَ|بَ|ل','ja ba l','une montagne']
+    ['نَار','nâr','dâr nahr','un feu'],['فُول','foûl','ḥoût fîl','des fèves'],
+    ['جَ|مَل','ja mal','ḥa sal','un chameau'],['حِ|سَاب','ḥi sâb','ḥa ḥâb','un calcul'],
+    ['سُور','soûr','toût soûq','un mur'],['فِيل','fîl','dîk foûl','un éléphant'],
+    ['خُوخ','khoûkh','ṣoûf ḥoût','des pêches'],['جِسْر','jisr','khoubz jasr','un pont'],
+    ['لَيْل','layl','sayf fîl','la nuit'],['بَ|لَد','ba lad','bi raq','un pays'],
+    ['نَجْم','najm','dars nahr','une étoile'],['جَ|بَل','ja bal','ba mar','une montagne']
   ];
   const reviews = [
-    ['دَا|ر','dâ r','une maison'],['حُو|ت','ḥoû t','une baleine'],['عَ|سَ|ل','ʿa sa l','du miel'],
-    ['سَ|حَا|ب','sa ḥâ b','des nuages'],['تُو|ت','toû t','des mûres'],['دِي|ك','dî k','un coq'],
-    ['صُو|ف','ṣoû f','de la laine'],['خُبْ|ز','khoub z','du pain'],['سَيْ|ف','say f','une épée'],
-    ['وَ|رَ|ق','wa ra q','du papier'],['دَرْ|س','dar s','une leçon'],['ثَ|مَ|ر','tha ma r','des fruits']
+    ['دَار','dâr','nâr dars','une maison'],['حُوت','ḥoût','foûl toût','une baleine'],
+    ['عَ|سَل','ʿa sal','sa mal','du miel'],['سَ|حَاب','sa ḥâb','si sâb','des nuages'],
+    ['تُوت','toût','soûr ḥoût','des mûres'],['دِيك','dîk','fîl dâr','un coq'],
+    ['صُوف','ṣoûf','khoûkh soûq','de la laine'],['خُبْز','khoubz','jisr khabz','du pain'],
+    ['سَيْف','sayf','layl ṣoûf','une épée'],['وَ|رَق','wa raq','ra lad','du papier'],
+    ['دَرْس','dars','najm dâr','une leçon'],['ثَ|مَر','tha mar','ma bal','des fruits']
   ];
-  function probe(mission,variant) {
-    if (mission.unit !== 14) return readings[mission.id]?.[variant];
-    const index = Number(mission.id.slice(5));
-    const [arabic,sounds,meaning] = (variant ? reviews : words)[index];
-    const alternatives = sounds.split(' ').map(sound => sound.replace(/[aiouâîû]+/u, sound.includes('a')?'i':'a'));
-    return [arabic,sounds,[...alternatives,'ba','ta'].filter(s=>!sounds.split(' ').includes(s)).slice(0,2).join(' '),meaning];
-  }
-
   const sounds = [
     'â','ba','ta','tha','ja','ḥa','kha','da','dha','ra','za','sa','cha','ṣa',
     'ḍa','ṭa','ẓa','ʿa','gha','fa','qa','ka','la','ma','na','ha','wa','ya'
   ];
+  const cues = new Map([
+    ['â','آ'],['a','أَ'],['roumân','رُمَان'],['roummân','رُمَّان'],
+    ['ḥamâm','حَمَام'],['ḥammâm','حَمَّام'],['lin','لٍ'],['rin','رٍ'],
+    ['soûq','سُوق'],['nahr','نَهْر'],['jasr','جَسْر'],['khabz','خَبْز']
+  ]);
+  sounds.slice(1).forEach((sound,i)=>{
+    const letter=window.ReadArabic.letters[i+1][0];
+    for(const [suffix,arabic] of [['a','َ'],['i','ِ'],['ou','ُ'],['â','َا'],['î','ِي'],['oû','ُو']]){
+      cues.set(sound.slice(0,-1)+suffix,letter+arabic);
+    }
+  });
+  for (const [ar,phonetics] of [...words,...reviews]) {
+    const chunks=ar.split('|');
+    phonetics.split(' ').forEach((sound,i)=>cues.set(sound,chunks[i]));
+  }
+  function probe(mission,variant) {
+    if (mission.unit!==14) return readings[mission.id]?.[variant];
+    return (variant ? reviews : words)[Number(mission.id.slice(5))];
+  }
+  function decoding(task) {
+    // Every offered sound must have an unambiguous Arabic rendering.
+    const spoken=Object.fromEntries(task.options.map(s=>[s,cues.get(s)]));
+    task.parts.forEach((s,i)=>spoken[s]=task.chunks[i]);
+    return {...task,spoken};
+  }
   function soundCard(index) {
     const [letter,name]=window.ReadArabic.letters[index];
     const audio=[22,23,24].includes(index)?'sound-'+(index+1)+'-a':null;
@@ -123,7 +146,7 @@
         explain:'Lis « '+parts.join(' · ')+' » en commençant à droite.'
       });
     }
-    return result;
+    return result.map(t=>t.kind==='decode'?decoding(t):t);
   }
 
   function element(tag,text,style) {
@@ -144,66 +167,171 @@
     el.dir='rtl';
     return el;
   }
+  function markedWord(chunks) {
+    const word=arabic('');
+    // Inline runs keep the letters joined. Only the ink changes, never the
+    // displayed order or the shape of the word.
+    const runs=chunks.map(text=>element('span',text,'decode-run'));
+    word.append(...runs);
+    return {word,mark(index){
+      runs.forEach((run,i)=>run.classList.toggle('is-reading',i===index));
+    }};
+  }
+  function listen(text,control,file,play) {
+    if (window.KMVoix) return window.KMVoix.ar(text,control);
+    if (file) return play(file);
+    return false;
+  }
+  function correction(root,task,play,error) {
+    const {word,mark}=markedWord(task.chunks);
+    const pieces=element('div','','decode-pieces');
+    pieces.dir='rtl';
+    const whole=button('Écouter le tout','secondary',()=>{
+      mark(-1);
+      listen(task.ar,whole,task.audio,play);
+    });
+    whole.dataset.wholeSound='';
+    const details=element('strong',task.parts.join(' · '),'decode-sound');
+    task.parts.forEach((sound,i)=>{
+      const part=button(sound,'secondary',()=>{
+        mark(i);
+        listen(task.chunks[i],part,null,play);
+      });
+      part.setAttribute('aria-label','Écouter le son '+(i+1)+' sur '+task.parts.length);
+      part.dir='ltr';
+      part.dataset.piece=i;
+      pieces.append(part);
+    });
+    const children=[word];
+    if (task.parts.length>1) children.push(pieces);
+    else children.push(details);
+    children.push(whole);
+    if (error!==undefined) mark(error);
+    else children.push(element('p',task.meaning,'decode-caption'));
+    root.replaceChildren(...children);
+  }
   function model(root,task,{play,solve}) {
     let index=0;
     function draw() {
       const [word,phon,detail,file] = task.model[index];
       const last=index===task.model.length-1;
-      const sound=button('Réécouter','secondary',()=>play(file));
-      const advance=button(file?'Écouter et répéter':'Je lis « '+phon+' »','primary',()=>{
-        if (file) play(file);
+      const previous=task.model[index-1]?.[0];
+      const added=previous && word.startsWith(previous) && word.slice(previous.length);
+      // A new diacritic belongs to the base glyph.
+      const chunks=added && !/^[\u064b-\u065f]/.test(added) ? [previous,added] : [word];
+      const view=markedWord(chunks);
+      view.mark(chunks.length-1);
+      const sound=button('Réécouter','secondary',()=>listen(word,sound,file,play));
+      const advance=button('Écouter et répéter','primary',()=>{
+        view.mark(-1);
         advance.replaceWith(element('strong',phon,'decode-sound'));
-        if (file) root.append(sound);
+        root.append(sound);
+        listen(word,sound,file,play);
         if (last) solve();
         else root.append(button('Suite →','primary',()=>{index++;draw();}));
       });
-      root.replaceChildren(arabic(word),element('p',detail,'decode-caption'),advance);
+      root.replaceChildren(view.word,element('p',detail,'decode-caption'),advance);
     }
     draw();
   }
   function test(root,task,{shuffle,solve,wrong,play}) {
     const word=arabic(task.ar);
-    const instruction=element('p','Commence à droite. Lis avant de regarder les sons.','decode-caption');
+    const instruction=element('p','Commence à droite. Lis à voix haute.','decode-caption');
     const start=button('J’ai lu · Je vérifie','primary',show);
     start.dataset.tryReading='';
+    let audio=!!window.KMVoix && (window.KMVoix.available('ar') ||
+      Object.values(task.spoken).every(text=>window.KMVoix.recording(text)));
     root.replaceChildren(word,instruction,start);
     function show() {
       const picked=[];
+      let selected=null;
       const line=element('div','','decode-line');
       line.setAttribute('aria-live','polite');
       const grid=element('div','','decode-keys');
-      const undo=button('Effacer le dernier son','quiet-link',()=>{picked.pop();paint();});
-      const verify=button('Vérifier','primary',check);
-      function paint() {
-        line.replaceChildren(...task.parts.map((_,i)=>element('span',picked[i]||'…','decode-slot')));
-        undo.hidden=!picked.length;
-        verify.hidden=picked.length!==task.parts.length;
-        for(const key of grid.children) key.disabled=!verify.hidden;
+      const undo=button('Effacer le dernier son','quiet-link',()=>{picked.pop();selected=null;paint();});
+      const verify=button('Vérifier','primary',()=>{
+        if (audio) {
+          if (!selected) return;
+          picked.push(selected);
+          selected=null;
+          if (picked.length<task.parts.length) return paint();
+        }
+        check();
+      });
+      const silent=button('Jouer sans le son','quiet-link',useText);
+      silent.dataset.decodeText='';
+      const options=shuffle(task.options);
+      const controls=options.map((sound,index)=>{
+        const key=button(sound,'secondary',()=>{
+          if (audio) {
+            selected=sound;
+            if (listen(task.spoken[sound],key,null,play)===false) {
+              useText();
+              return;
+            }
+          } else picked.push(sound);
+          paint();
+        });
+        if (audio) {
+          key.textContent='▶ '+(index+1);
+          key.setAttribute('aria-label','Écouter le son '+(index+1));
+        }
+        grid.append(key);
+        return key;
+      });
+      function useText() {
+        audio=false;
+        selected=null;
+        silent.remove();
+        controls.forEach((key,i)=>{
+          key.textContent=options[i];
+          key.removeAttribute('aria-label');
+          key.removeAttribute('aria-pressed');
+        });
+        paint();
       }
-      for(const sound of shuffle(task.options)){
-        grid.append(button(sound,'secondary',()=>{picked.push(sound);paint();}));
+      function paint() {
+        line.replaceChildren(...task.parts.map((_,i)=>{
+          const label=audio && picked[i] ? '▶ '+(options.indexOf(picked[i])+1) : picked[i];
+          const slot=element('span',label||'…','decode-slot');
+          slot.dir='ltr';
+          return slot;
+        }));
+        line.dir=audio?'rtl':'ltr';
+        line.hidden=task.parts.length===1;
+        undo.hidden=!picked.length;
+        verify.hidden=!audio && picked.length<task.parts.length;
+        verify.disabled=audio && !selected;
+        verify.textContent=audio?'Je choisis ce son':'Vérifier';
+        instruction.textContent=audio ?
+          (task.parts.length===1?'Écoute, puis choisis le bon son.':
+            'Son '+(picked.length+1)+' sur '+task.parts.length+' · Écoute et choisis.') :
+          'Touche les sons dans l’ordre où tu les prononces.';
+        controls.forEach((key,i)=>{
+          if (audio) key.setAttribute('aria-pressed',String(selected===options[i]));
+          key.disabled=!audio && !verify.hidden;
+        });
       }
       function check() {
         const error=picked.findIndex((s,i)=>s!==task.parts[i]);
         if(error<0) {
-          root.replaceChildren(word,element('strong',picked.join(' · '),'decode-sound'),
-            element('p',task.meaning,'decode-caption'));
-          if(task.audio) root.append(button('Écouter','secondary',()=>play(task.audio)));
+          correction(root,task,play);
           solve();
           return;
         }
-        wrong();
-        const piece=arabic(task.chunks[error]);
+        wrong({chosen:picked[error],expected:task.parts[error]});
+        correction(root,task,play,error);
         const dot = task.chunks[error];
         const cue = dot==='بَ'?' Un point en dessous et un trait au-dessus.':
           dot==='تَ'?' Deux points et le petit trait au-dessus.':
           dot.endsWith('َا')?' Alif prolonge le son « a ».':'';
         const note=element('p','Au son '+(error+1)+', tu as choisi « '+picked[error]+' ». Ici, lis « '+task.parts[error]+' ».'+cue,'decode-caption');
         note.setAttribute('role','status');
-        root.replaceChildren(word,piece,note,button('Je relis','primary',show));
+        root.append(note,button('Je relis','primary',show));
+        if (audio) listen(dot,root.querySelector('[data-piece="'+error+'"]') || root.querySelector('[data-whole-sound]'),null,play);
       }
-      instruction.textContent='Touche les sons dans l’ordre où tu les prononces.';
-      root.replaceChildren(word,instruction,line,grid,undo,verify);
+      root.replaceChildren(word,instruction,line,grid,verify,undo);
+      if (audio) root.append(silent);
       paint();
     }
   }
@@ -220,7 +348,7 @@
         solve();
         return;
       }
-      wrong();
+      wrong({chosen:selected.sound,expected:task.answer});
       selected.key.disabled=true;
       selected.key.setAttribute('aria-pressed','false');
       selected=null;

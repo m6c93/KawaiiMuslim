@@ -13,7 +13,9 @@ function mount(app,t,callbacks){dispose();const root=app.querySelector('.play-bo
 const vowel=t.kind==='vowelquiz',fish=t.kind==='quiz',parts=fish?[String(t.n)]:vowel?[t.m]:t.w.parts,board=createBoard(parts,t.kind==='door'),tokens=[...root.querySelectorAll('[data-token]')],targets=[...root.querySelectorAll('[data-drop]')],feedback=app.querySelector('#feedback');
 function message(text){feedback.textContent=text}
 function resetDrag(){ghost?.remove();ghost=null;if(drag){drag.token.classList.remove('is-dragging');try{drag.token.releasePointerCapture(drag.id)}catch{}}drag=null;targets.forEach(x=>x.classList.remove('drop-hover'))}
-function place(token,target,drop){if(!token||done||token.disabled)return;const index=Number(target.dataset.drop);if(index!==board.next){message('Dépose ta lettre sur la place éclairée, ou touche simplement la lettre.');return}if(!board.place(token.dataset.token,token.dataset.value,index)){target.classList.remove('try-again');void target.offsetWidth;target.classList.add('try-again');callbacks.wrong?.();if(fish){
+function place(token,target,drop){if(!token||done||token.disabled)return;const index=Number(target.dataset.drop);if(index!==board.next){message('Dépose ta lettre sur la place éclairée, ou touche simplement la lettre.');return}if(!board.place(token.dataset.token,token.dataset.value,index)){target.classList.remove('try-again');void target.offsetWidth;target.classList.add('try-again');callbacks.wrong?.(fish?{chosen:letters()[+token.dataset.value][0],expected:letters()[t.n][0]}:
+  vowel?{chosen:letters()[t.n][0]+token.dataset.value,expected:letters()[t.n][0]+t.m}:
+  {chosen:token.dataset.value,expected:parts[index]});if(fish){
   root.querySelector(".lag-game").dispatchEvent(new Event("lag-miss"));
   window.KMLagoon.compare(feedback,Number(token.dataset.value),t);
 }else if(vowel){
