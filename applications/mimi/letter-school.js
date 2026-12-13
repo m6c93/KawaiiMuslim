@@ -227,6 +227,7 @@
     return panel;
   }
   function observe(id) {
+    if(!KMFamilyAccess.allowed()){showFamily();return}
     selected=id;
     const {shapes,example,title}=lessons[id];
     startView('observe');
@@ -323,9 +324,27 @@
   space.hidden=false;
   document.documentElement.classList.add('fly-learning');
   report();
-  const recommended=course.nextLesson(state);
-  if (recommended<0) showMap();
-  else observe(recommended);
+  function showFamily(){
+    startView('family');
+    stageTitle('Les 16 défis de lecture');
+    stage.append(el('p','fly-hint','Les défis font partie de la formule Famille. Tu peux toujours revoir Alif, Bâ et Tâ gratuitement.'));
+    const free=button('fly-next','Mes 3 lettres gratuites',()=>location.assign('/applications/lis-arabe/'+(profile?.scope==='guest'?'?guest=1':'')));
+    stage.append(free);
+    if(KMFamilyAccess.status()==='unavailable'){
+      stage.append(button('fly-quiet','Réessayer',()=>begin(true)));
+    }else stage.append(button('fly-quiet','Voir avec un parent',()=>window.KMDiscovery.openUnlock('letters')));
+  }
+  async function begin(force=false){
+    stage.replaceChildren(el('p','fly-hint','Préparation des défis…'));
+    if(await KMFamilyAccess.refresh(force)!=='allowed'){showFamily();return}
+    const recommended=course.nextLesson(state);
+    if(recommended<0)showMap();else observe(recommended);
+  }
+  document.addEventListener('km-family-access',()=>{
+    if(!KMFamilyAccess.allowed())showFamily();
+    else if(view==='family')begin();
+  });
+  begin();
   document.addEventListener('keydown',event=>{
     if(space.hidden)return;
     if (['Space','ArrowUp','ArrowDown'].includes(event.code)) event.stopPropagation();

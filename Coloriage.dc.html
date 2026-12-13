@@ -202,7 +202,7 @@
       #printOutput { width:100%; max-height:calc(100vh - 16mm); display:block!important; object-fit:contain; }
     }
 </style>
-<script src="/km-discovery.js?v=coloring-20261124" defer></script>
+<script src="/km-discovery.js?v=family-1" defer></script>
 
 </head>
 <body>
@@ -457,6 +457,20 @@
     }
     const validateSource = () => {
       if (guestMode && source.startsWith("discovery-coloring:arabic:")) bookReturnUrl="/books/colorie-ecris-apprends.html?guest=1";
+      // Preserve previously started or completed third drawings in the local gallery.
+      if(guestMode && source==='discovery-coloring:hijabi:3'){
+        let savedThird=false;
+        try {
+          const draft=JSON.parse(localStorage.getItem('km-guest-coloring:'+source));
+          savedThird=Boolean(draft?.strokes?.length);
+          for(let i=0;!savedThird && i<localStorage.length;i++){
+            const key=localStorage.key(i);
+            if(!key?.startsWith('km-finished-coloring:'))continue;
+            try {savedThird=JSON.parse(localStorage.getItem(key))?.sourceUrl===source;}catch{}
+          }
+        }catch{}
+        if(!savedThird){location.replace('/Atelier.dc.html?guest=1#choisir');return;}
+      }
       if(guestMode && !/^discovery-coloring:(?:hijabi:[123]|arabic:(?:29|30|31|57|58|59|solo:[123]))$/.test(source))throw new Error("Choisis une activité offerte dans la découverte.");
       const savedBookMatch = !bookColoring ? source.match(/^book-coloring:([a-z0-9-]+):page:(\d+)$/) : null;
       const savedBookTitles = {

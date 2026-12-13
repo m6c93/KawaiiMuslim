@@ -16,12 +16,17 @@
     .fly-nav {justify-content:flex-start}
     #kmGameExit {display:flex;align-items:center;text-decoration:none}
   </style>
+<script src="/km-config.js"></script>
+  <script src="/km-auth.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('km-family-auth-ready'))"></script>
+  <script src="/km-family-access.js?v=family-1"></script>
+  <script src="/km-discovery.js?v=family-1"></script>
 </head>
 <body>
   <script src="/km-activity-progress.js?v=fly-solo-1"></script>
   <script src="/applications/arabe/parcours.js?v=1"></script>
   <script src="/applications/lis-arabe/data.js?v=play-1"></script>
   <script src="/applications/mimi/letter-lessons.js?v=1"></script>
-  <script src="/applications/mimi/letter-school.js?v=2"></script>
+  <script src="/applications/mimi/letter-school.js?v=family-1"></script>
 </body>
 </html>

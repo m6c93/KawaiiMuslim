@@ -15,7 +15,7 @@
 </style>
 <link rel="stylesheet" href="mimi-prayer.css?v=chambre3"><link rel="stylesheet" href="mimi-dressing.css?v=chambre3"><link rel="stylesheet" href="mimi-atelier.css?v=chambre3"><link rel="stylesheet" href="mimi-lookbook.css?v=partage1">
 <link rel="stylesheet" href="mimi-food.css?v=chambre3"><link rel="stylesheet" href="mimi-review.css?v=chambre3"><link rel="stylesheet" href="mimi-album.css?v=amis1"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=chambre3"><link rel="stylesheet" href="mimi-room-travel.css?v=1"><link rel="stylesheet" href="mimi-letter.css?v=amis1"><script defer src="/km-native-back.js?v=header2"></script>
-<link rel="stylesheet" href="mimi-navigation.css?v=chambre3">
+<link rel="stylesheet" href="mimi-navigation.css?v=family-1">
 <link rel="stylesheet" href="/applications/mimi/flight-link.css?v=1">
 </head>
 <body><main id="app">
@@ -48,12 +48,13 @@
 <section class="right" aria-label="Activité choisie"><div class="panel" id="panel"></div></section></div></main>
 <script defer src="/km-config.js"></script><script defer src="/km-auth.js?v=parent-access-2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('km-family-auth-ready'))"></script>
+<script src="/km-discovery.js?v=family-1" defer></script>
 <script src="/km-activity-progress.js"></script>
 <script src="/km-companion.js?v=3"></script>
 <script src="mimi-progress.js"></script>
 <script src="mimi-state.js"></script>
-<script src="mimi-finishes.js?v=coran-dressing1"></script>
-<script src="mimi-fabric.js?v=1"></script><script src="mimi-room-themes.js?v=1"></script>
+<script src="mimi-finishes.js?v=family-1"></script>
+<script src="mimi-fabric.js?v=1"></script><script src="mimi-room-themes.js?v=family-1"></script>
 <script src="mimi-portrait.js?v=chambre-vivante1"></script>
 <script src="mimi-clock.js"></script>
 <script src="mimi-time.js?v=rappels1"></script>
@@ -119,7 +120,7 @@ function restoreDressing(){
   wornSakura=new Set(Array.isArray(stored.sakura)?stored.sakura.filter(key=>Object.hasOwn(MimiFinishes.sakura,key)):[]);
   Object.assign(prefs,MimiFinishes.resolveDressing(stored,dressingCount(),mimiLegacyWardrobe || MimiFamily.allowed()));
   prefs.companion=KMCompanion.id(stored.companion);
-  prefs.roomTheme=MimiRoomThemes.resolve(stored.roomTheme);
+  prefs.roomTheme=MimiRoomThemes.locked(stored.roomTheme)?'chambre':MimiRoomThemes.resolve(stored.roomTheme);
   prefs.sound=stored.sound===true;
   MimiProps.apply(prefs);
 }
@@ -151,6 +152,7 @@ function refreshSavedPortrait(){
 }
 function chooseCompanion(){MimiDressing.open('mimi',null,'companion');}
 function save(key){
+  if(key==='roomTheme' && MimiRoomThemes.locked(prefs.roomTheme))return false;
   if(MimiFinishes.needsFamily(key,prefs[key]) && !mimiLegacyWardrobe && !MimiFamily.allowed())return false;
   try{
     const previous=JSON.parse(mimiStorage.getItem(dressingStorage)||'{}');
@@ -497,6 +499,7 @@ function openSection(key, fromMat=false){
       say(together?'Regarde, c’est nous avec Aya !':'Regarde, c’est '+saved.name+' avec Aya !','happy',false);break;
     }
     case 'scarf':MimiScarf.enter();break;
+    case 'garden':say('On s’occupe de nos fleurs ?','happy',false);break;
     case 'album':say('On regarde nos souvenirs ?','happy',false);break;
     case 'dress':say(dressingSpace==='room'?'Que veux-tu décorer dans ma chambre ?':'Que veux-tu changer sur moi ?',dressingPose(dressingElement),false);break;
     case 'snack':MimiFood.open();break;
@@ -701,7 +704,7 @@ function drawPanel(readFatiha=false){
   updateNavigation();
   MimiProps.apply(prefs);
   const panel=get('panel');panel.replaceChildren();
-  const titles={scarf:'Le jeu du foulard',photo:'Notre photo au mur',home:'Avec '+MimiNames.bird(),album:'Nos souvenirs',letter:'Le courrier d’Aya',dress:'Personnaliser',snack:'À table',review:'Lire le Coran',pray:'La prière',sleep:'Au dodo'};
+  const titles={garden:'Mon jardin',scarf:'Le jeu du foulard',photo:'Notre photo au mur',home:'Avec '+MimiNames.bird(),album:'Nos souvenirs',letter:'Le courrier d’Aya',dress:'Personnaliser',snack:'À table',review:'Lire le Coran',pray:'La prière',sleep:'Au dodo'};
   const heading=make('h2',{class:'panel-heading'});
   let symbol;
   if(section==='scarf')symbol=MimiScarf.art();
@@ -717,6 +720,7 @@ function drawPanel(readFatiha=false){
 
   }
   if(section==='album') MimiAlbum.mount(panel);
+  if(section==='garden') MimiGardenPanel.mount(panel);
   if(section==='letter') MimiLetter.mount(panel,{
     captureMimi:capturePicnicMimi,
     onAlbum:()=>openSection('album'),
@@ -751,18 +755,19 @@ function step(next,msg,sprite,notes){
 }
 
 </script>
-<script src="mimi-bedtime.js?v=chambre3"></script><script src="/km-family-access.js?v=fatiha1"></script><script src="mimi-family.js?v=atelier1"></script><script src="mimi-prayer-reminders.js?v=amis1"></script><script src="mimi-prayer-ui.js?v=chambre3"></script>
+<script src="mimi-bedtime.js?v=chambre3"></script><script src="/km-family-access.js?v=family-1"></script><script src="mimi-family.js?v=family-1"></script><script src="mimi-prayer-reminders.js?v=amis1"></script><script src="mimi-prayer-ui.js?v=chambre3"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=trajets1"></script><script src="mimi-food.js?v=chambre3"></script>
-<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=chambre3"></script><script src="mimi-garden.js?v=dressing2"></script><script src="mimi-flower-memories.js?v=1"></script><script src="mimi-letter.js?v=chambre3"></script><script src="mimi-mail-voice.js?v=chambre3"></script><script src="mimi-album.js?v=chambre3"></script><script src="mimi-names.js?v=trajets1"></script><script src="mimi-adopt.js?v=chambre3"></script><script src="mimi-lookbook.js?v=chambre3"></script><script src="mimi-atelier.js?v=chambre3"></script><script src="mimi-dressing.js?v=chambre3"></script><script src="mimi-workshop.js?v=trajets1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=chambre3"></script><script src="mimi-room-travel.js?v=1"></script>
+<script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=family-1"></script><script src="mimi-garden.js?v=family-1"></script><script src="mimi-flower-memories.js?v=1"></script>
+<script src="mimi-garden-panel.js?v=family-1"></script><script src="mimi-letter.js?v=chambre3"></script><script src="mimi-mail-voice.js?v=chambre3"></script><script src="mimi-album.js?v=chambre3"></script><script src="mimi-names.js?v=trajets1"></script><script src="mimi-adopt.js?v=chambre3"></script><script src="mimi-lookbook.js?v=chambre3"></script><script src="mimi-atelier.js?v=family-1"></script><script src="mimi-dressing.js?v=family-1"></script><script src="mimi-workshop.js?v=trajets1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=chambre3"></script><script src="mimi-room-travel.js?v=1"></script>
 <script src="/applications/mimi/flight-link.js?v=1"></script>
-<script src="mimi-room.js?v=fly1"></script>
+<script src="mimi-room.js?v=family-1"></script>
 <script>restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
   openSection('pray',true);
   pose='prayer';drawSprite();
 }
 function openRoomLink() {
-  const routes={'#gouter':'snack','#lire':'review','#fatiha':'fatiha','#dodo':'sleep'};
+  const routes={'#jardin':'garden','#gouter':'snack','#lire':'review','#fatiha':'fatiha','#dodo':'sleep'};
   if(location.hash==='#tapis')openPrayerMat();
   else if(location.hash==='#tenues')MimiDressing.open('mimi',null,'outfits');
   else if(location.hash==='#compagnon')chooseCompanion();
@@ -779,6 +784,7 @@ MimiPrayerReminders.start();
 document.addEventListener('km-family-access',()=>{
   restoreDressing();drawSprite();drawRoom();
   if(section==='dress')MimiDressing.updateAccess();
+  if(section==='garden')drawPanel();
 });
 window.addEventListener('storage',event=>{
   if(event.key!==null && mimiLogicalKey(event.key)!==dressingStorage)return;

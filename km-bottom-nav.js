@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   if (!window.KMActivityProgress) { const progress=document.createElement("script"); progress.src="/km-activity-progress.js?v=1"; document.head.appendChild(progress); }
-  var discoveryScript=document.createElement("script");discoveryScript.src="/km-discovery.js?v=inline-purchase-1";document.head.appendChild(discoveryScript);
+  var discoveryScript=document.createElement("script");discoveryScript.src="/km-discovery.js?v=family-1";document.head.appendChild(discoveryScript);
 
   var shellChild = new URLSearchParams(window.location.search).get("kmShell") === "1";
   var localPreview = /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)

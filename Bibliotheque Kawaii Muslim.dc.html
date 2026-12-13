@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="./responsive.css?v=tablet-20260818">
 <script src="./support.js"></script>
   <link rel="stylesheet" href="./km-bottom-nav.css?v=mimi-flight-1">
-  <script src="./km-bottom-nav.js?v=warm-tab-1"></script>
+  <script src="./km-bottom-nav.js?v=family-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
   <link rel="stylesheet" href="/library-catalog.css?v=leaf-1">
@@ -654,7 +654,7 @@ class Component extends DCLogic {
       return {
         ...b,
         cardId: 'livre-' + normalizedTitle.replace(/ +/g, '-'),
-        sub: isDiscovery ? (discoveryId === "invocations" ? "10 premières pages offertes · la suite avec Premium" : discoveryId === "hijabi" ? "3 coloriages offerts · à garder sur cet appareil" : "5 premières pages offertes") : b.sub,
+        sub: isDiscovery ? (discoveryId === "invocations" ? "5 premières pages offertes · la suite avec Premium" : discoveryId === "hijabi" ? "2 coloriages offerts · à garder sur cet appareil" : "5 premières pages offertes") : b.sub,
         url: guestMode && isPreview ? "Safe%20Place.dc.html?guest=1" : isDiscovery ? `books/${discoveryId}-decouverte.html?guest=1` : isMiraclesBook
           ? 'books/miracles-du-coran.html'
           : isColoringBook

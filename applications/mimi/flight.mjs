@@ -1,7 +1,7 @@
 import { Flight, X, METRE, STEP, centreRadius } from './flight-engine.mjs?v=6';
-import { scenery, crossing, surface, pickup, sprite, ribbon } from './adventure-art.mjs?v=6';
+import { outfits, scenery, crossing, surface, pickup, sprite, ribbon } from './adventure-art.mjs?v=family-1';
 import { bestKey, savedBest, metres } from './flight-record.mjs?v=1';
-import { wardrobe } from './wardrobe.mjs?v=6';
+import { wardrobe } from './wardrobe.mjs?v=family-1';
 
 const $ = id => document.getElementById(id);
 const world = $('world');
@@ -285,8 +285,10 @@ function sky(){
   } else {ctx.fillStyle='#d5b6fb';ctx.fillRect(0,0,width,height)}
   const time=reduced.matches?0:g.state==='ready'?idle:g.time;
   const blend=g.world?Math.min(1,(g.distance/METRE-g.world*250)/16):1;
-  if(blend<1)scenery(ctx,width,height,g.world-1,scroll,time,1-blend);
-  scenery(ctx,width,height,g.world,scroll,time,blend);
+  const familySky=outfits[closet.active].sky;
+  const stage=index=>familySky && index%2===0 ? familySky : index%6;
+  if(blend<1)scenery(ctx,width,height,stage(g.world-1),scroll,time,1-blend);
+  scenery(ctx,width,height,stage(g.world),scroll,time,blend);
   // Soften the scenery directly behind the flight path. Leave the sprites untouched.
   if(g.state==='running'){
     const mist=ctx.createLinearGradient(0,height*.31,0,height);

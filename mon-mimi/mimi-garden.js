@@ -31,7 +31,7 @@
     const parts = Object.fromEntries(calendars.get(timezone).formatToParts(new Date(at)).map(p=>[p.type,p.value]));
     return parts.year+'-'+parts.month+'-'+parts.day;
   }
-  function createGarden({storage, now=Date.now, timezone=zone, current=()=>true, locks, scope='', changed=()=>{}}) {
+  function createGarden({storage, now=Date.now, timezone=zone, current=()=>true, locks, scope='', changed=()=>{}, family=()=>false}) {
     function item(k) {
       try { return JSON.parse(storage.getItem(k)); } catch { return null; }
     }
@@ -50,6 +50,11 @@
       const bloomed = watered!==null && Number.isFinite(pot.bloomed) && pot.bloomed>=watered ? pot.bloomed : null;
       return {id,zone:pot.zone,planted:pot.planted,watered,bloomed};
     }
+    function readyToTend(pot){
+      if(!pot || pot.bloomed!==null)return false;
+      const last=pot.watered??pot.planted, at=now();
+      return at>=last && day(at,pot.zone)>day(last,pot.zone);
+    }
     function summary() {
       const pots = names.map(read).filter(Boolean).sort((a,b)=>a.planted-b.planted);
       const blooms = pots.filter(p=>p.bloomed!==null);
@@ -58,13 +63,17 @@
       const month = Number(today.slice(5,7));
       const season = ['hiver','printemps','été','automne'][Math.floor(month%12/3)];
       const seasonal = names.find(id=>seeds[id].season===season);
+      const growing=pots.filter(p=>p.bloomed===null);
+      const full=family();
+      const capacity=full?names.length:1;
       const free = names.filter(id => {
+        if(growing.length>=capacity || (!full && !['rose','bleuet','tournesol'].includes(id)))return false;
         if (pots.some(p=>p.id===id)) return false;
         const seed = seeds[id];
         return seed.season ? id===seasonal || flowers>=3 : flowers>=(seed.after || 0);
       });
       const pot = pots.find(p=>p.bloomed===null);
-      const base = {pots, blooms, flowers, free, today, season, seasonal,
+      const base = {pots, blooms, flowers, free, today, season, seasonal, growing, capacity,
         firstBloomAt:flowers ? Math.min(...blooms.map(p=>p.bloomed)) : null};
       if (!pot) {
         const hint = flowers>=2 ? 'Quelles fleurs veux-tu réunir en bouquet ?'
@@ -86,10 +95,10 @@
         const s=summary();
         let pot=read(id);
         const t=now();
-        if (expected==='planted' && !pot && s.free.includes(id) && (s.stage===0 || s.stage===3)) {
+        if (expected==='planted' && !pot && s.free.includes(id)) {
           pot={id,zone:timezone(),planted:t,watered:null,bloomed:null};
-        } else if (pot && s.color===id && s.ready &&
-              (expected==='watered' && s.stage===1 || expected==='bloomed' && s.stage===2)) {
+        } else if (readyToTend(pot) &&
+              (expected==='watered' && pot.watered===null || expected==='bloomed' && pot.watered!==null)) {
           pot[expected]=t;
         } else return false;
         if (!write(key(id),pot)) return false;
@@ -148,7 +157,7 @@
         return true;
       });
     }
-    return {summary,act,collection,compose,decor,decorate};
+    return {summary,act,collection,compose,decor,decorate,readyToTend};
   }
   if (typeof module!=='undefined' && module.exports) module.exports={createGarden,seeds,borders,ornaments};
   if (typeof document==='undefined') return;

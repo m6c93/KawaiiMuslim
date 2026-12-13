@@ -4,6 +4,7 @@ const MimiRoomThemes = (() => {
     {id:'chambre', label:'Chambre douillette', message:'On retrouve notre chambre douillette !'},
     {id:'lecture', label:'Coin lecture', message:'Quel livre allons-nous ouvrir ensemble ?'},
     {id:'etoiles', label:'Observatoire', message:'Regarde dans mon télescope. Tu vois la Grande Ourse ?'},
+    {id:'verger', family:true, label:'Verger en fleurs', message:'Regarde les cerisiers en fleurs !'},
     {id:'mer', label:'Bord de mer', message:'Mon petit bateau est prêt à prendre le large !'}
   ];
   const resolve = id => options.some(option => option.id === id) ? id : 'chambre';
@@ -120,8 +121,25 @@ const MimiRoomThemes = (() => {
     }
     rect(7,3,50,2,'#ac847b');rect(8,39,48,3,'#d5a185');
   }
-  const props={chambre:bedroom,lecture:bookcase,etoiles:telescope,mer:sailboat};
-  const accents={lecture:lamp,etoiles:skyChart,mer:lifebelt};
+  function branch({rect,oval,line}){
+    line(1,21,14,9,'#876057',2);line(9,14,9,3,'#876057');line(12,10,20,10,'#876057');
+    for(const [x,y] of [[4,15],[9,4],[14,8],[20,10]]){
+      oval(x,y,4,3,'#da829a');oval(x,y-1,3,3,'#ffd3db');rect(x-1,y-1,2,2,'#e6aa50');
+    }
+  }
+  function cherry({rect,oval,line}){
+    oval(30,41,21,3,'#c89583');
+    rect(28,15,4,18,'#8e6559');line(28,25,16,14,'#91655b',2);line(31,24,44,12,'#94615e',2);
+    for(const [x,y,w] of [[13,16,9],[45,16,10],[30,11,14],[24,18,11],[37,18,9]]){
+      oval(x,y,w,8,'#cd788b');oval(x,y-2,w-1,7,'#f49db4');oval(x-3,y-4,5,4,'#ffcbce');
+      rect(x+1,y+1,2,2,'#ffedd7');rect(x+3,y-4,2,2,'#fff6d8');
+    }
+    rect(21,32,18,10,'#ad6961');rect(22,32,16,8,'#e49885');
+    rect(18,30,24,4,'#af7162');rect(19,30,22,3,'#ffdcae');
+    rect(24,35,3,4,'#f6b6a2');
+  }
+  const props={verger:cherry,chambre:bedroom,lecture:bookcase,etoiles:telescope,mer:sailboat};
+  const accents={verger:branch,lecture:lamp,etoiles:skyChart,mer:lifebelt};
 
   function drawRoom(ctx,id) {
     const theme=resolve(id);
@@ -139,7 +157,14 @@ const MimiRoomThemes = (() => {
     ctx.save();
     const {rect,oval,line}=pixels(ctx,27,22);
     const night=sky==='nuit', sunset=sky==='soir';
-    if(theme==='mer'){
+    if(theme==='verger'){
+      rect(0,57,66,17,night?'#6c8481':'#97bc91');
+      for(const x of [9,20,45,56]){
+        rect(x,48,2,13,'#93665e');
+        oval(x,46+(x%3),8,7,night?'#b18da3':'#f49eb3');
+        oval(x-2,44,5,4,night?'#c198ad':'#ffd0d3');
+      }
+    }else if(theme==='mer'){
       const sea=night?'#727fa0':sunset?'#a6acb4':'#81bbc1';
       const light=night?'#b9b3c9':sunset?'#f3ceb6':'#d7e8d9';
       rect(0,42,66,32,sea);rect(0,42,66,1,light);
@@ -173,6 +198,11 @@ const MimiRoomThemes = (() => {
     ctx.translate((canvas.width-64*scale)/2,(canvas.height-48*scale)/2);
     ctx.scale(scale,scale);props[theme](pixels(ctx,0,0));ctx.restore();
   }
-  return {options,resolve,preview,drawRoom,drawWindow};
+  // Observatoire and Bord de mer were once both part of the free catalogue.
+  function locked(id){
+    if(MimiFamily.allowed())return false;
+    return id==='verger' || (id==='mer' && !mimiLegacyWardrobe && !MimiFinishes.originalStarter());
+  }
+  return {options,resolve,locked,preview,drawRoom,drawWindow};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiRoomThemes;

@@ -139,7 +139,16 @@ const MimiFinishes = (() => {
     ribbons:['pastel-corail','pastel-petale','pastel-bleu'],
     satchel:['pastel-miel','pastel-caramel','pastel-iris']
   };
+  // The original starter catalogue restricted only the three quick categories.
+  // Existing profiles keep the other colours they could already use.
+  const originalKeys=new Set(Object.keys(starter));
+  let originalStarter=false;
+  for(const [key,group] of Object.entries(groups)){
+    if(!originalKeys.has(key))starter[key]=group.items.filter(([id,,,level])=>
+      level===0 && !['aucun','aucune'].includes(id)).slice(0,3).map(([id])=>id);
+  }
   function needsFamily(key,id){
+    if(originalStarter && !originalKeys.has(key))return false;
     return Object.hasOwn(starter,key) && byId.has(id) && id!==sakuraId && !starter[key].includes(id);
   }
   function initWardrobe(storage){
@@ -147,6 +156,7 @@ const MimiFinishes = (() => {
     let classic=false;
     try{
       const saved=storage.getItem(marker);
+      originalStarter=saved==='starter';
       if(saved!==null)return saved==='classic';
       classic=['kmw.monmimi.dressing.v1','care.room-visit.v1','care.first-visit.v1','care.appetite.v1',
         'names.bird.v1','names.room.v1','letter.aya.picnic.v1'].some(key=>storage.getItem(key)!==null);
@@ -156,7 +166,7 @@ const MimiFinishes = (() => {
       }
       const concurrent=storage.getItem(marker);
       if(concurrent!==null)return concurrent==='classic';
-      storage.setItem(marker,classic?'classic':'starter');
+      storage.setItem(marker,classic?'classic':'discovery-v2');
     }catch{}
     return classic;
   }
@@ -168,6 +178,6 @@ const MimiFinishes = (() => {
     }
     return outfit;
   }
-  return {modelType,modelArt,starter,needsFamily,initWardrobe,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  return {modelType,modelArt,starter,originalStarter:()=>originalStarter,needsFamily,initWardrobe,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;

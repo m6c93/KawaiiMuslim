@@ -578,3 +578,31 @@ html[data-km-gender="boy"] button:focus-visible { outline-color: #287c7a; }
 }
 .mon-mimi-visit{max-width:100%}
 #mimiVisitLabel{white-space:normal;overflow-wrap:anywhere}
+
+#family-home[hidden] {display:none!important}
+#family-home {
+  background:#fff8ee; border:1px solid #e8caca; border-radius:24px;
+  padding:20px; display:grid; grid-template-columns:144px minmax(0,1fr) auto;
+  gap:20px; align-items:center; color:#58364a;
+}
+.family-books {position:relative; height:106px; width:100%}
+.family-books img {position:absolute; border-radius:9px; top:14%; left:4%; transform:rotate(-10deg); box-shadow:0 4px 8px #77466425; object-fit:cover}
+.family-books img+img {left:auto; right:4%; top:4%; transform:rotate(7deg)}
+#family-home .family-pitch span {font:900 11px Nunito,system-ui,sans-serif; color:#903b64; letter-spacing:1.55px}
+#family-home h2 {margin:5px 0; font:850 23px/1.12 Nunito,system-ui,sans-serif; color:inherit}
+#family-home p {margin:0; font:600 15px/1.4 Nunito,system-ui,sans-serif}
+.family-start {text-align:center;display:grid;gap:7px}
+#family-home button {display:block;min-height:48px;color:white;background:#90385e;border:0;border-radius:16px;padding:10px 18px;font:850 15px/1.25 Nunito,system-ui,sans-serif;cursor:pointer}
+#family-home small {font:700 12px/1.35 Nunito,system-ui,sans-serif;color:#765263}
+@media(max-width:850px) {
+  #family-home {grid-template-columns:120px minmax(0,1fr);gap:14px}
+  .family-start {grid-column:1/-1}
+}
+@media(max-width:550px) {
+  #family-home {padding:16px;grid-template-columns:74px minmax(0,1fr);gap:12px}
+  .family-books {height:80px}
+  .family-books img {width:52px;height:52px;top:24px;left:2px}
+  .family-books img+img {width:58px;height:58px;top:3px;right:2px}
+  #family-home h2 {font-size:19px}
+  #family-home p {font-size:13px}
+}
