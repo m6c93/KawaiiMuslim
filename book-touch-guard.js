@@ -50,7 +50,7 @@
 
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';
-  styles.href = '/books/reader-controls.css?v=leaf-1';
+  styles.href = '/books/reader-controls.css?v=phone-spread-1';
   document.head.append(styles);
 
   // The iPhone shell can also arrange the legacy reader elements. Keep the
@@ -387,9 +387,10 @@
       root.style.setProperty('--km-view-x', (unzoomed ? viewport.offsetLeft || 0 : 0) + 'px');
       root.style.setProperty('--km-view-y', (unzoomed ? viewport.offsetTop || 0 : 0) + 'px');
       readHostEdges();
-      // The book follows its actual available space, including a split-screen tablet.
-      orientation = w > h ? 'wide' : 'tall';
-      const next = choices.get(orientation) || (presentationFrame ? 2 : readerColumns(w, h, ratio));
+      const {phone, turned, width, height, columns: preferred} = readerViewport(w, h, ratio, presentationFrame);
+      root.classList.toggle('km-reader-turned', turned);
+      orientation = phone ? 'phone' : w > h ? 'wide' : 'tall';
+      const next = choices.get(orientation) || preferred;
       if (next !== columns) {
         columns = next;
         book.dispatchEvent(new CustomEvent('km-reader-layout', {detail:{columns}}));
@@ -400,12 +401,12 @@
         mode.title = columns === 1 ? 'Afficher deux pages' : 'Afficher une seule page';
         mode.setAttribute('aria-label', mode.title);
       }
-      root.classList.toggle('km-reader-wide', nativeHost && w > h && w >= 500);
-      root.classList.toggle('compact-rails', w > h && h <= 540 && w >= 480);
-      root.style.setProperty('--km-reader-width', w + 'px');
-      root.style.setProperty('--km-reader-height', h + 'px');
+      root.classList.toggle('km-reader-wide', nativeHost && width > height && width >= 500);
+      root.classList.toggle('compact-rails', width > height && height <= 540 && width >= 480);
+      root.style.setProperty('--km-reader-width', width + 'px');
+      root.style.setProperty('--km-reader-height', height + 'px');
       full.hidden = !(document.fullscreenEnabled || root.webkitRequestFullscreen);
-      landscapeControls?.(w > h && w >= 430);
+      landscapeControls?.(width > height && width >= 430);
       measureStage();
     }
     function queueFit() {

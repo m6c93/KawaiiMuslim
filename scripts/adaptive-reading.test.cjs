@@ -85,3 +85,40 @@ test('double tap zoom, pan, pinch release and canceled gestures never turn a pag
   swipe(245,30);swipe(50,220);
   assert.deepEqual(turns,[1,-1]);
 });
+
+test('phones open as one landscape spread in either orientation, without turning a tablet or a demo', () => {
+  const view = {document:{getElementById:()=>null},window:{navigator:{maxTouchPoints:5}}};
+  vm.runInNewContext(source('books/picture-reader.js'),view);
+  for (const [w,h] of [[320,568],[375,667],[390,844],[430,932],[412,732],[360,500]]) {
+    for (const ratio of [.71,1,1.4]) {
+      const portrait=view.readerViewport(w,h,ratio);
+      assert.deepEqual({...portrait},{width:h,height:w,turned:true,columns:2,phone:true});
+      const wide=view.readerViewport(h,w,ratio);
+      assert.deepEqual({...wide},{...portrait,turned:false});
+    }
+  }
+  assert.equal(view.readerViewport(768,1024,1).columns,1);
+  assert.equal(view.readerViewport(1024,768,1).phone,false);
+  assert.equal(view.readerViewport(390,844,1,true).turned,false);
+  view.window.navigator.maxTouchPoints=0;
+  assert.equal(view.readerViewport(390,844,1).phone,false);
+});
+
+test('swiping along a rotated book turns one spread and perpendicular motion leaves it still', () => {
+  const handlers={}, turns=[];
+  const node=()=>({style:{},clientWidth:660,clientHeight:330,hidden:true,
+    addEventListener:(name,fn)=>{handlers[name]=fn;},classList:{toggle(){},contains:name=>name==='km-reader-turned'},
+    setAttribute(){},hasAttribute:()=>false,getBoundingClientRect:()=>({left:20,top:60,right:350,width:330,height:660})});
+  const book=node(),cover=node(),spread=node(),zoomButton=node();
+  cover.firstElementChild=node();
+  const view={document:{getElementById:()=>null,documentElement:node()},window:{addEventListener(){}}};
+  vm.runInNewContext(source('books/picture-reader.js'),view);
+  view.bindBookGestures({book,cover,coverImage:cover,spread,zoomButton,turn:n=>turns.push(n)});
+  function point(type,x,y) {
+    handlers[type]({type,button:0,pointerId:1,clientX:x,clientY:y,pointerType:'touch',target:{closest:()=>false}});
+  }
+  point('pointerdown',240,600);point('pointerup',245,160);
+  point('pointerdown',225,200);point('pointerup',230,605);
+  point('pointerdown',310,460);point('pointerup',70,460);
+  assert.deepEqual(turns,[1,-1]);
+});

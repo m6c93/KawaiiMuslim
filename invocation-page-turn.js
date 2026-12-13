@@ -195,12 +195,19 @@
     let finishActive = null;
     let pendingStep = 0;
     // A resize, rotation or backgrounded tab must never leave a half-turned leaf.
-    window.addEventListener('resize', () => finishActive?.());
+    // The initial fit (including native insets) runs while the cover images load.
+    // Only interrupt after measuring a leaf that is actually in motion.
+    let fittingCover = false, stableSince = 0;
+    function resized() {
+      if (fittingCover) stableSince = performance.now();
+      else finishActive?.();
+    }
+    window.addEventListener('resize', resized);
     if (window.ResizeObserver) {
       let lastWidth = book.clientWidth, lastHeight = book.clientHeight;
       new ResizeObserver(() => {
         const width = book.clientWidth, height = book.clientHeight;
-        if (width !== lastWidth || height !== lastHeight) finishActive?.();
+        if (width !== lastWidth || height !== lastHeight) resized();
         lastWidth = width; lastHeight = height;
       }).observe(book);
     }
@@ -208,15 +215,26 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) finishActive?.(); });
     reducedMotion.addEventListener?.('change', () => { if (reducedMotion.matches) finishActive?.(); });
 
-    async function turn(next) {
-      const position = reader.position;
+    // Reveal the already selected spread from its cover without moving the bookmark.
+    async function turn(next, reveal = false) {
+      const position = reveal ? 0 : reader.position;
       const target = Math.max(0, Math.min(maxPosition(), next));
       if (finishActive) {
         if (reader.queueSteps) pendingStep = Math.sign(next - position);
         return;
       }
       if (target === position) return;
-      if (reducedMotion.matches) { reader.position = target; render(); return; }
+      if (reducedMotion.matches) {
+        if (!reveal) { reader.position = target; render(); }
+        return;
+      }
+      if (reveal) {
+        fittingCover = true;
+        stableSince = performance.now();
+        els.cover.hidden = false;
+        els.spread.hidden = true;
+        els.cover.classList.add('opening-cover');
+      }
       if (reader.setBusy) reader.setBusy(true);
       book.setAttribute('aria-busy', 'true');
       const origin = position, opening = origin === 0, closing = target === 0;
@@ -234,7 +252,13 @@
         reader.position = target;
         book.style.transform = saved.transform; book.style.perspective = saved.perspective;
         els.leftPaper.style.opacity = saved.leftOpacity;
-        render(); leaf?.remove(); cast?.remove();
+        if (reveal) {
+          fittingCover = false;
+          els.cover.hidden = true;
+          els.cover.classList.remove('opening-cover');
+          els.spread.hidden = false;
+        } else render();
+        leaf?.remove(); cast?.remove();
         book.removeAttribute('aria-busy'); if (reader.setBusy) reader.setBusy(false); finishActive = null;
         const step = pendingStep;
         pendingStep = 0;
@@ -245,7 +269,18 @@
       try {
         const resolveImage = async source => imageFor(await source);
         const [front, back] = await Promise.all([resolveImage(frontSource), resolveImage(backSource), resolveImage(underSource)]);
+        if (reveal) {
+          // Briefly show the closed cover while the app header and phone insets settle.
+          await new Promise(resolve => {
+            function ready(now) {
+              if (finished || now - stableSince >= 180) resolve();
+              else requestAnimationFrame(ready);
+            }
+            requestAnimationFrame(ready);
+          });
+        }
         if (finished) return;
+        fittingCover = false;
         // clientWidth/clientHeight remain in book coordinates when the phone's
         // portrait-only host rotates the whole reader into landscape.
         const width = book.clientWidth / 2, height = book.clientHeight;
@@ -265,13 +300,13 @@
         if (opening) {
           positionCover(1);
           els.cover.hidden = true; els.spread.hidden = false; els.leftPaper.style.opacity = '0';
-          paintSide('right', targetRight);
+          if (!reveal) paintSide('right', targetRight);
         } else if (closing) {
           els.leftPaper.style.opacity = '0';
         } else {
           paintSide(forward ? 'right' : 'left', forward ? targetRight : targetLeft);
         }
-        pageSound();
+        if (!reveal) pageSound();
         const compact = matchMedia("(max-width: 1024px), (pointer: coarse)").matches;
         const duration = compact ? (opening || closing ? 560 : 420) : (opening || closing ? 1050 : 900);
         let start;
@@ -294,7 +329,7 @@
         done();
       }
     }
-    return { turn, finish: () => finishActive?.() };
+    return { turn, reveal: () => turn(reader.position, true), finish: () => finishActive?.() };
   }
   window.KMPicturePaper = { attach };
   // Previously opened editions may still carry their original inline controller.
