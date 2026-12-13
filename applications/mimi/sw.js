@@ -1,4 +1,4 @@
-const CACHE = "mimi-fly-letters-v7";
+const CACHE = "mimi-fly-letters-v8";
 const CORE = [
   "/applications/mimi/",
   "/km-companion.js?v=3",
@@ -6,7 +6,13 @@ const CORE = [
   "/applications/mimi/manifest.webmanifest",
   "/applications/mimi/game-navigation.css?v=letters-2",
   "/applications/lis-arabe/data.js?v=play-1",
-  "/applications/mimi/letter-guide.js?v=2",
+  "/applications/arabe/parcours.js?v=1",
+  "/mon-mimi/nunito-latin.woff2",
+  "/applications/arabe/naskh.woff2",
+  "/applications/mimi/letter-school.css?v=1",
+  "/applications/mimi/letter-lessons.js?v=1",
+  "/applications/mimi/letter-school.js?v=1",
+  "/applications/mimi/letter-guide.js?v=3",
   "/km-activity-return.js?v=family-nav-2",
   "/applications/mimi/assets/mimi-flight-cycle-8f.webp",
   "/applications/mimi/assets/mimi-waddle-cycle-8f.webp",
@@ -25,6 +31,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
+  // Byte-range responses (notably mobile audio) cannot be cached as complete files.
+  if (event.request.headers.has("range")) return;
   if (event.request.mode === "navigate") {
     event.respondWith(fetch(event.request).then((response) => {
       const copy = response.clone(); caches.open(CACHE).then((cache) => cache.put("/applications/mimi/", copy)); return response;

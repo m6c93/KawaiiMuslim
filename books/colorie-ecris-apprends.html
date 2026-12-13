@@ -2,51 +2,97 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fffcf7">
-<title>J’apprends les lettres arabes — Kawaii Muslim World</title>
+<title>J’écris en arabe — Kawaii Muslim World</title>
 <link rel="icon" href="../brand/assets/logo-kawaii-muslim.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="arabic-journey.css?v=zoom-fiche-1">
+<link rel="stylesheet" href="arabic-journey.css?v=gestes1">
 <link rel="stylesheet" href="landscape-page.css?v=1">
 <script>if (new URLSearchParams(location.search).get('from') === 'library') document.documentElement.classList.add('km-landscape-page');</script>
 <script src="../km-access-gate.js?v=arabic-journey-1"></script>
-<script src="arabic-journey-core.js?v=lettres-reperes-1" defer></script><script src="arabic-journey.js?v=zoom-fiche-1" defer></script>
+<script src="/km-activity-progress.js?v=arabic-corner-1"></script>
+<script src="/applications/arabe/parcours.js?v=1"></script>
+<script src="arabic-journey-core.js?v=gestes1" defer></script>
+<script src="arabic-journey-strokes.js?v=gestes1" defer></script>
+<script src="arabic-journey-trace.js?v=gestes1" defer></script>
+<script src="arabic-journey-board.js?v=gestes1" defer></script>
+<script src="arabic-journey.js?v=gestes1" defer></script>
 </head>
 <body>
-<header class="app-header"><a id="exitApp" class="text-button" href="../Applications.dc.html?guest=1">← Mes activités</a><a href="#" id="homeLink" class="brand">Mon alphabet arabe</a><button id="parentsButton" class="parent-access" type="button" aria-label="Espace parents — voir ses progrès"><strong>Espace parents</strong><span>Voir ses progrès →</span></button></header>
+<header class="app-header">
+  <a id="exitApp" class="text-button" href="../Applications.dc.html?guest=1#mon-coin-arabe">‹ Mon coin arabe</a>
+  <a href="#" id="homeLink" class="brand">Mon cahier</a>
+  <button id="parentsButton" class="parent-access" type="button" aria-label="Mes progrès et suivi familial">Mes progrès</button>
+</header>
 <main id="appMain">
 <section id="homeView" aria-labelledby="homeTitle">
- <div class="home-intro"><div><p class="eyebrow">AVEC AYA & MIMI</p><h1 id="homeTitle">Une lettre,<br>un petit pas.</h1><p>Écoute, retrouve, trace et colorie.<br>Tu peux t’arrêter et reprendre à ton rythme.</p><div class="home-actions"><button class="primary" id="continueButton">Ma séance →</button><button class="secondary" id="chooseButton">Choisir une lettre</button></div><p id="resumeHint" class="subtle"></p></div><img src="../brand/books/colorie-ecris-apprends/front-cover-v2.png" width="320" height="320" alt="Colorie, écris et apprends l’arabe" class="home-cover"></div>
- <div class="home-summary"><p id="accessNote"></p><p id="homeProgress"></p></div>
- <button id="parentHomeEntry" class="parent-entry" type="button"><img src="../brand/assets/aya-mimi-library.png" width="84" height="98" alt=""><span><small>POUR LES PARENTS</small><strong>Regardez ses petits progrès</strong><span id="parentEntryHint">Ses découvertes, ses lettres à revoir et vos moments ensemble.</span></span><b aria-hidden="true">→</b></button>
- <section id="letterCatalog" aria-labelledby="catalogTitle"><div class="section-heading"><div><p class="eyebrow">POUR EXPLORER</p><h2 id="catalogTitle">Je choisis ma lettre</h2></div><button class="text-button" id="reviewButton">Mes lettres à revoir</button></div><p id="reviewNotice" class="subtle" role="status"></p><div id="letterGrid" class="letter-grid"></div><button id="allLettersButton" class="text-button" hidden>Voir toutes les lettres</button></section>
+  <div class="home-intro">
+    <div class="home-message">
+      <h1 id="homeTitle">J’écris<br>en arabe</h1>
+      <p id="resumeHint"></p>
+    </div>
+    <img src="../brand/assets/aya-mimi-atelier.png" width="300" height="300" alt="" class="home-cover">
+    <div class="home-actions">
+      <button class="primary" id="continueButton">Commencer →</button>
+      <button class="secondary" id="memoryButton">Écrire de mémoire</button>
+    </div>
+  </div>
+  <div class="home-summary">
+    <div><p id="homeProgress"></p><progress id="writingMeter" aria-label="Lettres écrites de mémoire" value="0" max="28"></progress></div>
+    <p id="accessNote"></p>
+  </div>
+ <section id="letterCatalog" aria-labelledby="catalogTitle"><div class="section-heading"><div><p class="eyebrow">MON ALPHABET</p><h2 id="catalogTitle">Choisis une lettre</h2></div><button class="text-button" id="reviewButton">Mes lettres à revoir</button></div><p id="reviewNotice" class="subtle" role="status"></p><div id="letterGrid" class="letter-grid"></div><button id="allLettersButton" class="text-button" hidden>Voir toutes les lettres</button></section>
  <p class="storage-note" id="storageNote">Les séances et les dessins sont enregistrés sur cet appareil. Ils ne se synchronisent pas entre appareils.</p>
 </section>
 <section id="lessonView" hidden aria-labelledby="lessonTitle">
- <div class="lesson-top"><button class="text-button" id="backHome">← Mes lettres</button><span id="lessonPosition" class="subtle"></span><button class="text-button" id="pauseButton">Pause</button></div>
+ <div class="lesson-top"><button class="text-button" id="backHome">← Mes lettres</button><span id="lessonPosition" class="subtle"></span></div>
  <ol id="stepProgress" class="step-progress" aria-label="Les étapes de la séance"></ol>
- <div class="lesson-heading"><div><p id="stageLabel" class="eyebrow"></p><h1 id="lessonTitle" tabindex="-1"></h1></div><button id="speakInstruction" class="round-button" aria-label="Écouter la consigne">🔊</button></div>
+ <div class="lesson-heading"><img class="coach" alt="" src="../mon-mimi/welcome.webp"><div><p id="stageLabel" class="eyebrow"></p><h1 id="lessonTitle" tabindex="-1"></h1></div><button id="speakInstruction" class="round-button" aria-label="Écouter la consigne">🔊</button></div>
  <p id="instruction" class="instruction"></p>
  <div id="listenStage" class="learning-panel" hidden><div class="letter-portrait"><img id="letterArt" alt="" width="420" height="420"><div><span id="letterGlyph" class="arabic" lang="ar" dir="rtl"></span><h2 id="letterName"></h2><p id="shapeCue" class="shape-cue"></p><button class="primary" id="listenName">Écouter son nom</button></div></div><button id="visualListen" class="text-button">Continuer sans son</button></div>
  <div id="recognizeStage" class="learning-panel" hidden><button id="quizAudio" class="primary">Écouter la lettre</button><button id="visualQuiz" class="text-button">Voir le modèle sans son</button><div id="quizModel" class="quiz-model" hidden><span id="modelGlyph" class="arabic" lang="ar" dir="rtl"></span><span id="modelCue"></span></div><div id="quizChoices" class="quiz-choices"></div><button id="quizHint" class="text-button">Un petit indice</button><p id="quizFeedback" class="feedback" role="status" aria-live="polite"></p></div>
  <div id="drawStage" class="drawing-panel" hidden>
-  <div class="drawing-tools"><div id="colorTools" class="color-tools"><div id="palette" class="palette" role="group" aria-label="Choisir une couleur"></div><div class="tool-choice" role="group" aria-label="Outil de coloriage"><button id="fillTool" aria-pressed="true">Remplir</button><button id="penTool" aria-pressed="false">Crayon</button></div></div><div id="writeTools" class="tool-choice" role="group" aria-label="Modèle d’écriture"><button id="guidedTool" aria-pressed="true">Avec modèle</button><button id="soloTool" aria-pressed="false">Sans modèle</button></div><div class="edit-tools"><button id="undoDrawing" class="secondary" disabled>↶ Annuler</button><button id="clearDrawing" class="text-button">Tout effacer</button></div></div>
-  <div class="sheet-zoom" role="group" aria-label="Zoom de la fiche">
+  <div class="drawing-tools">
+    <div id="colorTools" class="color-tools">
+      <div id="palette" class="palette" role="group" aria-label="Choisir une couleur"></div>
+      <div class="tool-choice" role="group" aria-label="Outil de coloriage"><button id="fillTool" aria-pressed="true">Remplir</button><button id="penTool" aria-pressed="false">Crayon</button></div>
+    </div>
+    <div id="writeTools" class="tool-choice" role="group" aria-label="Mode d’écriture">
+      <button id="guidedTool" aria-pressed="true">Avec modèle</button>
+      <button id="soloTool" aria-pressed="false">De mémoire</button>
+    </div>
+    <button id="demoStroke" class="secondary" type="button">▷ Voir le geste</button>
+    <button id="hearTarget" class="secondary" type="button" hidden>Écouter</button>
+  </div>
+  <p id="traceFeedback" class="feedback" aria-live="polite"></p>
+  <div class="canvas-wrap" id="canvasWrap"><canvas id="drawingCanvas" width="768" height="768" tabindex="0" aria-label="Zone de dessin. Dessine avec un doigt. Avec deux doigts, agrandis ou déplace la fiche. Pour une activité sur papier, ouvre la fiche à imprimer."></canvas><p id="canvasLoading" role="status">La fiche se prépare…</p></div>
+  <div class="edit-tools">
+    <button id="undoDrawing" class="secondary" disabled>↶ Annuler</button>
+    <button id="clearDrawing" class="text-button">Effacer</button>
+    <button id="showZoom" aria-expanded="false" aria-controls="zoomBar" class="text-button">Zoom ＋</button>
+  </div>
+  <div class="sheet-zoom" id="zoomBar" hidden role="group" aria-label="Zoom de la fiche">
     <button type="button" id="sheetZoomOut" aria-label="Réduire le zoom" disabled>−</button>
     <button type="button" id="sheetFit" aria-label="Revenir à la fiche entière" disabled>100 %</button>
     <button type="button" id="sheetZoomIn" aria-label="Agrandir le zoom">+</button>
     <button type="button" id="sheetPan" aria-pressed="false" disabled>Déplacer</button>
   </div>
-  <div class="canvas-wrap" id="canvasWrap"><canvas id="drawingCanvas" width="768" height="768" tabindex="0" aria-label="Zone de dessin. Dessine avec un doigt. Avec deux doigts, agrandis ou déplace la fiche. Pour une activité sur papier, ouvre la fiche à imprimer."></canvas><p id="canvasLoading" role="status">La fiche se prépare…</p></div>
-  <div class="drawing-footer"><p id="drawingHint" class="subtle"></p><button id="paperButton" class="text-button">La fiche sur papier</button></div>
+  <p id="drawingHint" class="subtle"></p>
+  <div class="drawing-footer">
+    <button id="colorLetter" class="text-button">Colorier la lettre</button>
+    <button id="paperButton" class="text-button">Sur papier</button>
+    <button id="legacyDrawing" class="text-button" hidden>Mon ancien tracé</button>
+  </div>
+  <label class="paper-check" hidden><input id="paperComplete" type="checkbox"> J’ai fait l’activité sur papier.</label>
   <p id="saveStatus" class="save-status" role="status" aria-live="polite"></p>
-  <label class="paper-check"><input id="paperComplete" type="checkbox"> J’ai fait cette activité sur papier avec un adulte.</label>
  </div>
- <div id="finishStage" class="finish-panel" hidden><p class="eyebrow">UN PETIT PAS DE PLUS</p><h2>Bravo pour ton effort !</h2><span id="finishGlyph" class="arabic" lang="ar" dir="rtl"></span><p id="finishSummary"></p><p class="subtle">Tu pourras retrouver cette lettre une autre fois.</p><div class="home-actions"><button id="nextLetter" class="primary">Une autre lettre →</button><button id="finishHome" class="secondary">Retour à toutes les lettres</button></div></div>
+ <div id="finishStage" class="finish-panel" hidden><h2 id="finishTitle">Bravo !</h2><span id="finishGlyph" class="arabic" lang="ar" dir="rtl"></span><p id="finishSummary"></p><div class="home-actions"><button id="nextLetter" class="primary">Une autre lettre →</button><button id="finishHome" class="secondary">Mon alphabet</button></div></div>
  <footer id="lessonFooter" class="lesson-footer"><button id="previousStep" class="text-button">← Étape précédente</button><button id="continueStep" class="primary" disabled>Continuer →</button></footer>
 </section>
-<section id="parentsView" hidden aria-labelledby="parentsTitle"><button id="parentsBack" class="text-button">← Revenir à l’enfant</button><div class="parent-hero"><div><p class="eyebrow">VOTRE ESPACE PARENTS</p><h1 id="parentsTitle" tabindex="-1">Chaque petit progrès<br>compte.</h1><p>Un regard sur ses découvertes,<br>une idée pour l’accompagner.</p><p id="profileLabel" class="profile-chip"></p></div><img src="../brand/assets/aya-mimi-library.png" width="220" height="255" alt="Aya et Mimi découvrent une histoire ensemble"></div><div class="parent-overview"><div><p class="eyebrow">SON AVENTURE AVEC LES LETTRES</p><h2 id="parentOverviewTitle"></h2><p id="parentOverviewHint"></p></div><button id="parentStartSession" class="primary">Faire une séance ensemble →</button></div><p class="subtle parent-disclaimer">Le suivi décrit les activités et les réponses dans l’appli. Il ne certifie pas la maîtrise de la lecture ou de l’écriture.</p><div id="parentStats" class="parent-stats"></div><article class="parent-tip"><h2>Votre prochain petit moment</h2><p id="parentSuggestion"></p><p id="parentEvidence" class="subtle"></p><p>Quelques minutes suffisent pour une petite séance. Faites une pause dès que votre enfant en a besoin.</p></article><section class="parent-letters-section" aria-labelledby="parentLettersTitle"><p class="eyebrow">UNE LETTRE À LA FOIS</p><h2 id="parentLettersTitle">Où en est-il ?</h2><p class="subtle">Les observations de ses séances, sans note ni classement.</p><div id="parentLetterCards" class="parent-letter-grid"></div></section><details class="parent-detail"><summary>Voir le détail des séances et des révisions</summary><div class="table-wrap"><table><caption>Suivi par lettre</caption><thead><tr><th>Lettre</th><th>Découverte</th><th>Reconnaissance</th><th>Écriture / coloriage</th><th>Révisions espacées</th><th>À revoir</th></tr></thead><tbody id="parentRows"></tbody></table></div></details><article class="parent-tip"><h2>Essayer aussi sur papier</h2><p>Montrez les cartes sans nommer la lettre. Demandez à votre enfant de retrouver une lettre entendue, puis observez s’il a besoin d’aide.</p><button id="printReviewCards" class="secondary">Les cartes à imprimer</button><p class="subtle">Cette observation avec un adulte reste distincte des résultats de l’appli.</p></article><details class="parent-help"><summary>Comment l’accompagner ?</summary><p>Écoutez le nom de la lettre ensemble. Laissez votre enfant choisir avant de lui montrer la réponse. Pour écrire, suivez les flèches de la fiche et observez aussi la place des points. Le dessin n’est pas noté automatiquement.</p><p>Le nom de la lettre et sa lecture avec les voyelles sont deux apprentissages distincts. Cette version travaille les lettres isolées ; les formes dans les mots, les voyelles et la lecture de mots ne sont pas encore des leçons disponibles.</p><p>« Confirmée en révision » signifie : lettre retrouvée sans indice lors de révisions sur au moins deux jours différents, après sa découverte. Cela ne certifie pas la maîtrise de la lecture. Les dates de révision sont une règle de fonctionnement à ajuster avec les retours des familles.</p><p>Les enregistrements et les fiches existants sont conservés. Une validation pédagogique par un enseignant reste à organiser.</p></details><div id="subscriptionPanel" class="parent-tip" hidden><h2>Continuer après les trois lettres offertes</h2><p>Alif, Bâ et Tâ restent disponibles gratuitement. L’accès aux autres lettres nécessite un abonnement.</p><a id="subscriptionLink" class="secondary" href="../Inscription.dc.html?plan=family_1_child">Voir l’inscription et les conditions</a></div><p class="storage-note">Données et dessins conservés uniquement dans ce navigateur, pour le profil sélectionné. Effacer les données du navigateur les supprime.</p></section>
+<section id="parentsView" hidden aria-labelledby="parentsTitle"><button id="parentsBack" class="text-button">← Revenir au cahier</button><div class="parent-hero"><div><p class="eyebrow">MON CAHIER</p><h1 id="parentsTitle" tabindex="-1">Chaque petit progrès<br>compte.</h1><p>Suivez les lettres déjà tracées et préparez la prochaine séance.</p><p id="profileLabel" class="profile-chip"></p></div><img src="../brand/assets/aya-mimi-library.png" width="220" height="255" alt="Aya et Mimi découvrent une histoire ensemble"></div><div class="parent-overview"><div><p class="eyebrow">MES PROGRÈS</p><h2 id="parentOverviewTitle"></h2><p id="parentOverviewHint"></p></div><button id="parentStartSession" class="primary">Continuer →</button></div><p class="subtle parent-disclaimer">Le suivi décrit les activités et les réponses dans l’appli. Il ne certifie pas la maîtrise de la lecture ou de l’écriture.</p><div id="parentStats" class="parent-stats"></div><article class="parent-tip"><h2>À la prochaine séance</h2><p id="parentSuggestion"></p><p id="parentEvidence" class="subtle"></p><p>Quelques minutes suffisent pour une petite séance. Faites une pause dès que votre enfant en a besoin.</p></article><section class="parent-letters-section" aria-labelledby="parentLettersTitle"><p class="eyebrow">UNE LETTRE À LA FOIS</p><h2 id="parentLettersTitle">Mon alphabet</h2><p class="subtle">Les résultats des séances, sans note ni classement.</p><div id="parentLetterCards" class="parent-letter-grid"></div></section><details class="parent-detail"><summary>Voir le détail des séances et des révisions</summary><div class="table-wrap"><table><caption>Suivi par lettre</caption><thead><tr><th>Lettre</th><th>Découverte</th><th>Reconnaissance</th><th>Écriture / coloriage</th><th>Révisions espacées</th><th>À revoir</th></tr></thead><tbody id="parentRows"></tbody></table></div></details><article class="parent-tip"><h2>Essayer aussi sur papier</h2><p>Montrez les cartes sans nommer la lettre. Demandez à votre enfant de retrouver une lettre entendue, puis observez s’il a besoin d’aide.</p><button id="printReviewCards" class="secondary">Les cartes à imprimer</button><p class="subtle">Cette observation avec un adulte reste distincte des résultats de l’appli.</p></article><details class="parent-help"><summary>Comment l’accompagner ?</summary><p>Écoutez le nom de la lettre ensemble. Laissez votre enfant choisir avant de lui montrer la réponse. Pour écrire, suivez les flèches de la fiche et observez aussi la place des points. Sur écran, le cahier compare la forme, le sens des gestes et la place des points au modèle de la fiche. Une activité déclarée sur papier reste distincte d’un tracé vérifié.</p><p>Le nom de la lettre et sa lecture avec les voyelles sont deux apprentissages distincts. Ce cahier travaille les gestes des lettres isolées. Les activités de lecture complètent cet entraînement.</p><p>Une lettre est confirmée en révision après deux jours distincts de reconnaissance sans indice après sa découverte. Cela ne certifie pas la maîtrise de la lecture. Les dates de révision sont une règle de fonctionnement à ajuster avec les retours des familles.</p><p>Le tracé de mémoire correspond à une lettre écrite sans le modèle, vérifiée selon ces repères.</p></details><div id="subscriptionPanel" class="parent-tip" hidden><h2>Continuer après les trois lettres offertes</h2><p>Alif, Bâ et Tâ restent disponibles gratuitement. L’accès aux autres lettres nécessite un abonnement.</p><a id="subscriptionLink" class="secondary" href="../Inscription.dc.html?plan=family_1_child">Voir l’inscription et les conditions</a></div><p class="storage-note">Données et dessins conservés uniquement dans ce navigateur, pour le profil sélectionné. Effacer les données du navigateur les supprime.</p></section>
 </main>
+<dialog id="legacyDialog" aria-labelledby="legacyTitle">
+  <h2 id="legacyTitle">Mon ancien tracé</h2><img id="legacyImage" alt="Tracé enregistré avec l’ancien modèle">
+  <button class="secondary" id="closeLegacy">Retour</button>
+</dialog>
 <dialog id="clearDialog" aria-labelledby="clearTitle"><h2 id="clearTitle">Effacer ce dessin ?</h2><p>Tu pourras aussi annuler cet effacement tant que tu restes sur cette activité.</p><div class="home-actions"><button id="cancelClear" class="secondary">Garder mon dessin</button><button id="confirmClear" class="primary">Effacer</button></div></dialog>
 <dialog id="paperDialog" aria-labelledby="paperTitle"><h2 id="paperTitle">On continue sur papier</h2><p>Ouvre la fiche, puis utilise l’impression de ton navigateur. Tu pourras cocher l’activité sur papier à ton retour.</p><a id="paperLink" target="_blank" rel="noopener" class="primary">Ouvrir la fiche ↗</a><button id="closePaper" class="secondary">Revenir à la séance</button></dialog>
 <dialog id="reviewCardsDialog" aria-labelledby="reviewCardsTitle"><div class="no-print"><h2 id="reviewCardsTitle">Mes lettres sur papier</h2><p>Un adulte peut imprimer ces cartes, les mélanger et demander une lettre sans montrer la réponse.</p><button id="printCardsNow" class="primary">Imprimer les cartes</button><button id="closeReviewCards" class="secondary">Fermer</button></div><div id="reviewCards" class="print-cards"></div></dialog>

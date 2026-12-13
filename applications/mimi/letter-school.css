@@ -1,0 +1,246 @@
+@font-face {
+  font-family: FlyNunito;
+  src: url(/mon-mimi/nunito-latin.woff2) format('woff2');
+  font-weight:200 1000;
+  font-display:swap;
+}
+@font-face {
+  font-family: KMNaskh;
+  src: url(/applications/arabe/naskh.woff2) format('woff2');
+  font-weight:400 700;
+  font-display:swap;
+}
+.flight-school[hidden],.flight-letter-guide .flight-practice[hidden],
+.flight-letter-guide[data-phase=running] .flight-practice { display:none }
+.flight-practice {
+  pointer-events:auto;cursor:pointer;background:#d1efdf;min-height:44px;
+  padding:0 10px;border-radius:12px;color:#235c50;font:inherit;
+}
+.flight-letter-guide:not([data-phase=running]) {
+  flex-wrap:wrap;justify-content:center;gap:6px;padding:5px 7px;
+  font-family:FlyNunito,sans-serif;
+}
+.flight-letter-guide:not([data-phase=running]) .flight-copy {text-align:start}
+.km-mimi.km-mimi-layout .flight-letter-guide[data-phase=running] {
+  left:auto;right:var(--game-right);transform:none;
+}
+.flight-practice:focus-visible {outline:3px solid #27675d;outline-offset:1px}
+@media (max-width:380px) {
+  .flight-letter-guide:not([data-phase=running]) {font-size:14px;gap:4px;padding-inline:5px}
+  .flight-letter-guide:not([data-phase=running]) .flight-copy small {font-size:10px}
+  .flight-letter-guide :is(.flight-glyph,.flight-listen,.flight-practice) {padding-inline:6px}
+}
+html.fly-learning,html.fly-learning body {height:100%;overflow:hidden;overscroll-behavior:none}
+.fly-learning .page-shell {visibility:hidden}
+.fly-learning #kmGameExit, .fly-nav button {
+  font:850 15px/1.1 FlyNunito,system-ui,sans-serif;color:#553753;
+  border:1px solid #ad8ca8;min-height:44px;box-shadow:0 3px #8f6e9745;
+  background:#fffaf0;border-radius:20px;padding:8px 14px;
+}
+.fly-learning #kmGameExit {top:max(12px,var(--game-top));left:max(12px,var(--game-left))}
+.flight-school {
+  --fly-ink:#51354f;
+  --fly-rose:#994064;
+  --fly-mint:#286656;
+  --fly-arabic:KMNaskh,'Geeza Pro','Noto Naskh Arabic','Arabic Typesetting','Arial',sans-serif;
+  position:fixed;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;
+  background:#fff3dc url(assets/mimi-world-parallax-background.webp) center/cover no-repeat;
+  color:var(--fly-ink);font:730 17px/1.38 FlyNunito,system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+.flight-school button {font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;min-height:44px}
+.flight-school button:focus-visible {outline:3px solid #256451;outline-offset:3px}
+.flight-school button:active {transform:translateY(2px);box-shadow:none}
+.flight-school bdi {font-family:var(--fly-arabic);font-weight:550;letter-spacing:normal}
+.fly-shell {display:flex;flex-direction:column;min-height:100%}
+.fly-nav {
+  position:sticky;z-index:1;top:0;padding:max(12px,var(--game-top)) max(12px,var(--game-right)) 6px;
+  display:flex;justify-content:flex-end;align-items:center;
+  background:linear-gradient(#c0aaff 30%,#c0aaff00);
+}
+.flight-school .fly-arcade {display:flex;gap:6px;align-items:center;font-size:15px;font-weight:900}
+.fly-landscape {
+  width:min(660px,100%);margin:auto;
+  padding:12px max(16px,var(--game-right)) max(36px,var(--game-bottom)) max(16px,var(--game-left));
+}
+.fly-hero {display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 15px}
+.fly-bird {
+  width:clamp(86px,16vh,138px);aspect-ratio:1;flex-shrink:0;
+  background:url(assets/mimi-flight-cycle-8f.webp) 0 center / 800% 100% no-repeat;
+  image-rendering:pixelated;filter:drop-shadow(0 5px 0 #97537029);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fly-bird {animation:fly-flutter 1.05s steps(8,end) infinite, fly-hover 3s ease-in-out infinite}
+  @keyframes fly-flutter {to {background-position-x:114.285714%}}
+  @keyframes fly-hover {50% {translate:0 -6px}}
+  .fly-stage>* {animation:fly-show .23s ease-out both}
+  @keyframes fly-show {from {opacity:0;transform:translateY(4px)}}
+  .fly-sound:after {transition:scale .25s ease}
+  .is-sounding .fly-sound:after {animation:fly-listen .65s ease infinite alternate}
+  @keyframes fly-listen {to {scale:1.55}}
+  .fly-direction {animation:fly-reading 1.8s ease-in-out 2}
+  @keyframes fly-reading {0%{translate:20%}85%{translate:-20%}}
+}
+.fly-heading {text-align:left;text-shadow:0 2px #fff3da,1px 0 #fff3da}
+.fly-heading > span {color:#783559;font-size:21px;font-weight:1000}
+.fly-heading h1 {
+  font-size:clamp(26px,5vw,39px);line-height:1.05;letter-spacing:-.04em;
+  text-transform:none;font-weight:1000;text-wrap:balance;
+}
+.fly-card {
+  position:relative;background:#fffcf5;color:var(--fly-ink);text-align:center;
+  border:2px solid #96657a;border-radius:28px;box-shadow:0 6px #b17c9166;
+  padding:22px 28px 28px;overflow:hidden;
+}
+.fly-card:after {
+  content:"";position:absolute;inset:auto 0 0;height:10px;
+  background:repeating-linear-gradient(90deg,transparent 0 9px,#f6aab34d 9px 18px),
+             linear-gradient(#f8d7ce80 50%,#fcece6 50%);
+}
+.fly-stage {display:grid;gap:13px}
+.fly-stage h2 {
+  margin:0;font-size:clamp(23px,3.8vw,30px);font-weight:1000;
+  letter-spacing:-.03em;line-height:1.12;text-wrap:balance;outline:none;
+}
+.fly-hint {font-size:17px;color:#70516a;font-weight:730;text-wrap:balance}
+.fly-step {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:-8px}
+.fly-step > span {font-size:15px;font-weight:950;color:var(--fly-rose)}
+.flight-school .fly-choose {
+  display:flex;gap:9px;align-items:center;font-size:15px;font-weight:850;
+  color:#633e61;padding:0 4px 0 12px;border-radius:10px;
+}
+.fly-choose:before {
+  content:'';background:#926584;box-shadow:8px 0 #926584,0 8px #926584,8px 8px #926584;
+  width:6px;height:6px;border-radius:2px;margin:0 6px 8px 0;
+}
+.fly-examples,.fly-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fly-options:has(> :nth-child(3)):not(:has(> :nth-child(4))),
+.fly-examples:has(> :nth-child(3)):not(:has(> :nth-child(4))) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.flight-school .fly-example,.flight-school .fly-pick {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;min-width:0;background:#fff0f2;border:1.5px solid #d598ac;
+  box-shadow:0 3px #efc4cc;border-radius:20px;padding:13px 10px 15px;
+}
+.flight-school .fly-example:nth-child(even) {background:#e8f7ef;border-color:#95b9a5;box-shadow:0 3px #bedfce}
+.flight-school .fly-example:nth-child(3) {background:#f2ecff;border-color:#b0a2da;box-shadow:0 3px #d5c9f3}
+.fly-letter,.fly-won {font-size:clamp(58px,9vh,84px);line-height:1.26;display:block}
+.fly-name {font-size:21px;font-weight:950;display:flex;gap:6px;align-items:center}
+.fly-clue,.fly-caption {font-weight:750;font-size:15px;line-height:1.25;text-wrap:balance}
+.fly-caption {font-weight:950;color:var(--fly-rose)}
+.fly-example:nth-child(2) .fly-caption {color:var(--fly-mint)}
+.fly-sound {display:inline-block;width:19px;height:20px;position:relative;flex:none;color:#714f70}
+.fly-sound:before {
+  content:'';background:currentColor;position:absolute;left:1px;top:3px;width:10px;height:14px;
+  clip-path:polygon(0 30%,35% 30%,100% 0,100% 100%,35% 70%,0 70%);
+}
+.fly-sound:after {
+  content:'';position:absolute;left:9px;top:4px;width:8px;height:12px;
+  border:2px solid transparent;border-right-color:currentColor;border-radius:100%;
+}
+.flight-school .fly-example.is-sounding,.flight-school .fly-hear.is-sounding {
+  outline:3px solid #7d577b;outline-offset:-3px;
+}
+.flight-school .fly-next {
+  width:100%;min-height:54px;margin-top:3px;background:#a23f61;color:white;
+  border:1px solid #8e3557;box-shadow:0 4px #712b49;border-radius:17px;
+  padding:10px 14px;font-weight:950;font-size:19px;
+}
+.flight-school .fly-quiet,.flight-school .fly-hear {
+  display:flex;justify-self:center;align-items:center;gap:7px;min-height:46px;color:var(--fly-rose);
+  font-weight:900;font-size:17px;border-radius:15px;
+}
+.flight-school .fly-hear {background:#efe8ff;border:1px solid #c1acd4;padding:8px 14px;color:#684269}
+.fly-inline {font-size:34px;line-height:1.12}
+.fly-steps {display:flex;gap:7px;justify-content:center}
+.fly-steps span {width:35px;height:8px;background:#e8d7d2;border-radius:6px}
+.fly-steps .is-found {background:#5b9e83}
+.flight-school .fly-pick {padding:8px;min-height:115px;background:white;border-color:#bda0ac;box-shadow:0 4px #e6d3d9}
+.flight-school .fly-pick.is-correct {background:#d5f5e5;border-color:#378263;box-shadow:0 4px #7cb194}
+.flight-school .fly-pick.is-chosen {background:#ffe5cb;border-color:#e4ab7f}
+.fly-status:not(:empty) {color:var(--fly-mint);margin:14px 0 0;font-weight:950}
+.fly-sequence {display:grid;justify-items:center;gap:2px}
+.fly-sequence-letters {display:flex;align-items:center;justify-content:center;gap:9px}
+.fly-word,.fly-symbol {font-size:52px;line-height:1.4}
+.fly-symbol {min-width:52px;border-radius:12px}
+.fly-sequence .is-target {background:#dcf4df;color:#22563f}
+.fly-word::highlight(fly-target) {background-color:#c3edce;color:#185948}
+.fly-word {line-height:1.75}
+.fly-direction {width:90px;height:4px;background:var(--fly-rose);margin:10px auto 12px;border-radius:4px}
+.fly-direction:before {
+  content:'';display:block;width:14px;height:14px;
+  border:solid var(--fly-rose);border-width:0 0 4px 4px;
+  transform:translate(1px,-5px) rotate(45deg);border-radius:1px;
+}
+.fly-meaning {font-size:15px;color:#6c4a60}
+.fly-group {font-size:17px;text-align:left;font-weight:950;margin-top:6px;color:#854260}
+.fly-map {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.flight-school .fly-destination {
+  display:flex;align-items:center;text-align:left;gap:12px;
+  border:1.5px solid #dfb4bd;background:#fff5ee;border-radius:16px;padding:12px;
+}
+.fly-mini {min-width:76px;text-align:center;font-size:25px;line-height:1.45;color:#763752}
+.fly-map-info {display:grid;gap:4px;font-size:15px;line-height:1.25}
+.fly-map-info small {color:#27614e;font-size:14px}
+.fly-destination[aria-current=true] {border-color:#5a9a82;background:#e5f7ea}
+@media (min-width:570px) {
+  .fly-examples:has(> :nth-child(4)),.fly-options:has(> :nth-child(4)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:569px) {
+  .fly-learning #kmGameExit,.flight-school .fly-arcade {font-size:14px;padding:8px 11px}
+  .fly-landscape {padding-inline:max(12px,var(--game-left)) max(12px,var(--game-right))}
+  .fly-hero {gap:6px;margin-bottom:12px}
+  .fly-bird {width:clamp(74px,13vh,102px)}
+  .fly-heading > span {font-size:17px}
+  .fly-card {padding:18px 14px 24px;border-radius:22px}
+  .fly-stage {gap:12px}
+  .fly-hint {font-size:16px}
+  .fly-examples,.fly-options {gap:9px}
+  .flight-school .fly-example {padding:10px 4px 12px;border-radius:16px}
+  .fly-letter {font-size:54px}
+  .fly-name {font-size:18px;gap:3px}
+  .fly-caption,.fly-clue {font-size:14px}
+  .fly-map {grid-template-columns:1fr}
+  .fly-symbol {font-size:42px;min-width:42px}
+  .fly-examples:has(> :nth-child(4)) .fly-letter {font-size:42px}
+  .fly-examples:has(> :nth-child(4)) .fly-example {gap:0;padding-top:4px}
+}
+@media (max-width:355px),(max-height:640px) {
+  .fly-landscape {padding-top:2px;padding-bottom:max(18px,var(--game-bottom))}
+  .fly-hero {margin-bottom:5px}
+  .fly-bird {width:64px}
+  .fly-heading h1 {font-size:23px}
+  .fly-card {padding:13px 11px 20px}
+  .fly-stage {gap:9px}
+  .flight-school .fly-example {padding:7px 3px}
+  .fly-clue {font-size:13px}
+  .fly-name {font-size:16px}
+  .fly-letter {font-size:47px}
+  .flight-school .fly-pick {min-height:84px}
+}
+@media (max-width:569px) and (max-height:650px) {
+  .flight-school:is([data-screen=compare],:has(.fly-example:nth-child(4)),:has(.fly-pick:nth-child(4))) .fly-hero {display:none}
+  .fly-stage {gap:7px}
+  .flight-school .fly-next {min-height:46px;font-size:17px}
+  .flight-school .fly-hint {font-size:15px}
+  .fly-examples:has(> :nth-child(4)) .fly-letter {font-size:37px}
+  .fly-word {font-size:40px}
+}
+@media (orientation:landscape) and (max-height:540px) and (min-width:620px) {
+  .fly-landscape {display:grid;grid-template-columns:24% 1fr;width:min(760px,100%);gap:10px}
+  .fly-hero {flex-direction:column;gap:0}
+  .fly-heading {text-align:center}
+  .fly-hero h1 {font-size:21px}
+  .fly-hero .fly-bird {width:94px}
+  .fly-stage {gap:6px}
+  .flight-school .fly-example {padding:4px 6px;gap:0}
+  .fly-card {padding:8px 12px 19px}
+  .fly-stage h2 {font-size:22px}
+  .fly-hint {font-size:15px}
+  .flight-school .fly-next {min-height:44px;font-size:16px}
+  .fly-step {margin:0}
+  .fly-letter,.fly-word,.fly-symbol {font-size:40px}
+  .fly-stage:has(.fly-context) {grid-template-columns:42% 1fr;align-items:center}
+  .fly-stage:has(.fly-context) > :is(h2,.fly-step,.fly-next) {grid-column:1/-1}
+  .fly-context .fly-symbol {min-width:30px;font-size:31px}
+  .fly-context~.fly-examples :is(.fly-clue,.fly-caption) {font-size:13px}
+}

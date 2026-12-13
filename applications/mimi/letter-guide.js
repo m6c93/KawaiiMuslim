@@ -10,14 +10,30 @@
   guide.innerHTML = `<span class="flight-glyph" lang="ar" dir="rtl"></span>
     <span class="flight-copy"><small></small><strong></strong></span>
     <button type="button" class="flight-listen">Écouter</button>
+    <button type="button" class="flight-practice">Défis</button>
     <span class="flight-audio-status" role="status"></span>`;
   const glyph = guide.querySelector('.flight-glyph');
   const label = guide.querySelector('small');
   const name = guide.querySelector('strong');
   const listen = guide.querySelector('button');
+  const practice = guide.querySelector('.flight-practice');
   const audioStatus = guide.querySelector('[role=status]');
   const audio = new Audio();
-  let pendingLetters = new URLSearchParams(location.search).get('mode') === 'letters';
+  const requested = new URLSearchParams(location.search).get('mode') === 'letters';
+  let pendingLetters = requested;
+  let firstLesson = requested;
+  const standalone = () => document.documentElement.classList.contains('km-mimi-layout');
+  function adaptReturn() {
+    const back = document.getElementById('kmGameExit');
+    if (!requested || !back) return;
+    const url = new URL(back.href);
+    if (url.pathname !== '/Applications.dc.html') return;
+    url.hash = 'mon-coin-arabe';
+    back.href = url.href;
+    back.textContent = '‹ Mon coin d’arabe';
+    back.setAttribute('aria-label','Revenir à mon coin d’arabe');
+  }
+  document.addEventListener('DOMContentLoaded',adaptReturn,{once:true});
   let lastState = '', startCount = 0, lastCount = -1, letterIndex = 0, timer;
   let sharedChange = false;
 
@@ -69,6 +85,12 @@
     if (mode.classList.contains('active')) {
       state = frame.classList.contains('status-running') ? 'running' : frame.classList.contains('status-over') ? 'over' : 'ready';
     }
+    // A public embedded sample still opens the original game directly.
+    if (firstLesson && state==='ready' && standalone()) {
+      firstLesson=false;
+      window.MimiLetterSchool?.open();
+    }
+    practice.hidden=!standalone() || !window.MimiLetterSchool;
     if (state === lastState) return;
     clearInterval(timer);
     audio.pause();
@@ -82,7 +104,8 @@
       startCount = count;
       sharedChange = false;
     }
-    if (sharedChange) { guide.hidden = true; return; }
+    if (sharedChange && state==='running') { guide.hidden = true; return; }
+    if (sharedChange) startCount = count;
     render(count);
     if (state === 'running') {
       // Same-tab writes have no storage event. Sample only during a visible flight.
@@ -100,8 +123,14 @@
     }
   });
   for (const type of ['pointerdown', 'pointerup', 'keydown']) {
-    listen.addEventListener(type, event => event.stopPropagation());
+    guide.addEventListener(type, event => event.stopPropagation());
   }
+  practice.addEventListener('click',event=>{
+    event.stopPropagation();
+    audio.pause();
+    const lastPickup=lastState==='over' && lastCount>startCount && !sharedChange;
+    window.MimiLetterSchool?.open(practice,lastPickup?letters[letterIndex][0]:null);
+  });
   listen.addEventListener('click', event => {
     event.stopPropagation();
     audioStatus.textContent = '';
@@ -119,6 +148,7 @@
     }
   });
   window.addEventListener('pagehide', () => audio.pause());
+  document.addEventListener('DOMContentLoaded',sync,{once:true});
   window.addEventListener('pageshow', sync);
   sync();
 })();

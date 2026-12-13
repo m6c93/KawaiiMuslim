@@ -1,7 +1,7 @@
 (()=>{'use strict';
-const C=window.KMCurriculum,D=window.ReadArabic,L=D.letters,A=document.getElementById('app'),S=window.KMCourseState,W=window.KMWorld;
+const C=window.KMCurriculum,D=window.ReadArabic,L=D.letters,A=document.getElementById('app'),S=window.KMCourseState,units=[...C.units,...window.KMReadingTexts];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const missions=C.units.flatMap(u=>u.missions.map(m=>({...m,unit:u.id}))),byId=new Map(missions.map(m=>[m.id,m]));
+const missions=units.flatMap(u=>u.missions.map(m=>({...m,unit:u.id}))),byId=new Map(missions.map(m=>[m.id,m]));
 const owner=window.KMActivityProgress, key='kmw-read-course-v2';
 try {
  if(new URLSearchParams(location.search).get('guest')==='1'||sessionStorage.getItem('km-guest-mode')==='1'){
@@ -16,6 +16,16 @@ try {
  raw=JSON.parse(data);
 } catch {}
 let state=S.createState(raw,missions.map(m=>m.id)),view='home',unitShown=0,current=null,session=null,tasks=[],step=0,answered=false,attemptBad=false,playingId=0,noticeTimer;
+const requested=new URLSearchParams(location.search).get('etape');
+let stage=requested!==null && /^\d+$/.test(requested) && units[Number(requested)] ? Number(requested):null;
+if(!units[state.start])state.start=0;
+const levels=[
+ {from:0,to:6,name:'Débutant',goal:'Lettres et voyelles',sample:'بَ'},
+ {from:6,to:14,name:'En route',goal:'Formes et sons',sample:'بَاب'},
+ {from:14,to:17,name:'Autonome',goal:'Mots et phrases',sample:'هٰذَا بَيْتٌ.'},
+ {from:17,to:20,name:'Confirmé',goal:'Récits et déductions',sample:'بَعْدَ ذٰلِكَ'}
+];
+const levelOf=index=>levels.find(level=>index>=level.from && index<level.to);
 const access=()=>window.KMArabicAccess||{full:false,status:'guest'},allowed=m=>m.unit===0||access().full;
 const audio=new Audio();audio.id='pronunciationAudio';audio.preload='none';audio.hidden=true;document.body.append(audio);
 function persist(){try{owner.storage.setItem(key,JSON.stringify(state))}catch{notify('La progression ne peut pas être enregistrée sur cet appareil.')}}
@@ -26,69 +36,280 @@ function letterAudio(n){return 'letter-'+String(n+1).padStart(2,'0')}
 function soundFile(n,m){return 'sound-'+String(n+1).padStart(2,'0')+'-'+['a','i','u'][['َ','ِ','ُ'].indexOf(m)]}
 function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function info(id){return state.results[id]||{seen:false,passed:false}}
-function doneUnit(i){return C.units[i].missions.every(m=>info(m.id).passed)}
-function nextMission(){return missions.find(m=>allowed(m)&&!info(m.id).passed)||missions.find(m=>allowed(m)&&info(m.id).due<=Date.now())||missions[0]}
-function due(){return missions.filter(m=>allowed(m)&&info(m.id).seen&&(!info(m.id).passed||info(m.id).due<=Date.now()))}
-function status(m){if(state.resume?.id===m.id)return '▶ Reprendre ici';const r=info(m.id);return r.passed?'✓ Réussi seul':r.seen?'↻ À revoir':'À découvrir'}
+
+function due(){
+  return missions.filter(m=>allowed(m) && info(m.id).seen && (!info(m.id).passed || info(m.id).due<=Date.now()))
+    .sort((a,b)=>info(a.id).due-info(b.id).due);
+}
+function recommendation(){
+  const saved=byId.get(state.resume?.id);
+  if(saved && (stage===null || saved.unit===stage) && (allowed(saved)||stage!==null||access().status==='checking')){
+    return {mission:saved,resume:true,review:state.resume.review};
+  }
+  return S.plan(missions,due(),state,stage);
+}
+function actionFor(plan){
+  const m=plan.mission;
+  if(plan.resume)return 'Reprendre '+m.title;
+  if(plan.review)return 'Revoir '+m.title;
+  if(m.letters)return 'Découvrir '+L[m.letters[0]][1];
+  return m.title;
+}
+function report(){
+  const plan=recommendation();
+  if(access().status==='checking')return;
+  window.KMArabicPath?.report('read',{
+    done:missions.filter(m=>info(m.id).passed).length,
+    total:missions.length, next:actionFor(plan), stage:plan.mission.unit,
+    review:due().length, locked:!allowed(plan.mission), reviewing:!!plan.review,
+    reviewAt:(!plan.resume && (!state.lastReview || plan.complete)) ?
+      Math.min(...missions.filter(m=>allowed(m) && info(m.id).passed && info(m.id).due>Date.now()).map(m=>info(m.id).due)) : null
+  });
+}
+function status(m){
+  if(state.resume?.id===m.id)return 'Reprendre';
+  const r=info(m.id);
+  if(!r.seen)return m.minutes;
+  return r.passed && r.due>Date.now()?'Réussi':'À revoir';
+}
 function cleanup(){window.KMPlay?.cleanup();stop();document.querySelectorAll('.course-modal').forEach(x=>x.close())}
 function route(v,i){cleanup();view=v;document.body.dataset.mode=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===v));if(v==='home')home();else if(v==='unit'){unitShown=i;unitPage(i)}else if(v==='progress')progress();else if(v==='workshop')workshop();window.scrollTo({top:0,behavior:'instant'});window.dispatchEvent(new CustomEvent('km-arabic-view',{detail:{view}}));}
-function art(){return `<div class="voyage-art" aria-hidden="true"><span class="voyage-halo"></span>${W.islandArt(0)}<span class="voyage-mimi mimi-sprite"></span><span class="float-letter float-ba arabic">ب</span><span class="float-letter float-ta arabic">ت</span><span class="float-letter float-alif arabic">ا</span><span class="voyage-star star-one">✦</span><span class="voyage-star star-two">✦</span></div>`}
-function home(){
- const saved=byId.get(state.resume?.id);
- const resume=saved&&allowed(saved);
- const next=resume?saved:nextMission(),n=next.unit;
- const passed=missions.filter(m=>info(m.id).passed).length;
- const review=!resume&&info(next.id).passed;
- const pending=due().filter(m=>m.id!==next.id);
- const letter=next.tasks[0].letter;
- const title=letter!==undefined?L[letter][1]:next.title;
- const stage=resume?'Ma mission en cours':review?'Ma révision':passed?'Ma prochaine mission':'Ma première mission';
- const action=resume?'Reprendre ma mission':review?'Revoir cette mission':letter!==undefined?'Découvrir '+title:'Commencer ma mission';
- const count=resume?(state.resume.review?next.tasks.filter(t=>t.check):next.tasks).length:0;
- const position=resume?' · Étape '+Math.min(state.resume.step+1,count)+' sur '+count:'';
- A.innerHTML=`<section class="voyage-intro course-start"><div class="voyage-copy">
-  <span class="entry-pill">${stage}</span>
-  <h1>${letter!==undefined?`<span class="starting-letter arabic" lang="ar">${L[letter][0]}</span> `:''}${esc(title)}</h1>
-  <p>${esc(next.goal)}</p><small>${esc(next.minutes)}${position}</small>
- </div>${art()}<button class="primary" data-resume>${esc(action)} →</button></section>
- ${pending.length?`<div class="review row spread"><span>Une mission à revoir</span><button class="secondary" data-revisit="${pending[0].id}">Revoir ${esc(pending[0].title)}</button></div>`:''}
- <section class="ocean"><div class="ocean-heading"><h2>Mon parcours de lecture</h2><p>${passed} / ${missions.length} missions réussies seul</p></div><div class="island-grid">${['Je reconnais les lettres','Je déchiffre les sons','Je précise ma lecture','Je lis des mots et des phrases'].map((name,k)=>`<section class="island island-${k} ${Math.floor(n/4)===k?'active-island':''}"><div class="island-top"><span class="island-number">Île ${k+1}</span><span>${C.units.slice(k*4,k*4+4).filter(u=>doneUnit(u.id)).length}/4 escales</span></div>${W.islandArt(k)}<h3>${name}</h3><div class="stops">${C.units.slice(k*4,k*4+4).map(u=>`<button class="stop ${doneUnit(u.id)?'visited':''} ${n===u.id?'here':''} ${u.id>0&&!access().full?'locked-stop':''}" data-unit="${u.id}" aria-label="Escale ${u.id+1} : ${esc(u.title)}${u.id>0&&!access().full?', avec abonnement':''}"><span class="stop-dot">${doneUnit(u.id)?'✓':u.id+1}</span>${u.id>0&&!access().full?'<span class="stop-lock" aria-hidden="true">🔒</span>':''}<span class="stop-label">${esc(u.short)}</span>${n===u.id?`<span class="map-boat">${W.boat}</span><span class="here-label">Ma prochaine étape</span>`:''}</button>`).join('')}</div></section>`).join('')}</div>
- </section><div class="row spread course-tools"><button class="secondary" data-programme>Voir le programme</button><button class="secondary" data-parents>Guide parent</button></div>`;
+
+function meter(done,total){
+  return `<progress value="${done}" max="${total}" aria-label="${done} sur ${total}"></progress>`;
 }
-function unitPage(i){const u=C.units[i];if(!u)return route('home');if(i>0&&!access().full)return preview(i);A.innerHTML=`<button class="secondary" data-nav="home">← Mon voyage</button><span class="eyebrow unit-eyebrow">Escale ${i+1} sur 16</span><h1>${esc(u.title)}</h1><p class="unit-goal">🎯 ${esc(u.goal)}</p><p class="hint">Une mission à la fois. Tu peux t’arrêter et reprendre ici.</p><div class="mission-list">${u.missions.map((m,j)=>`<button class="mission-card ${info(m.id).passed?'mission-done':''}" data-mission="${m.id}"><span class="mission-number">${info(m.id).passed?'✓':j+1}</span><span><strong>${esc(m.title)}</strong><small>${esc(m.goal)}</small><em>${status(m)} · ${m.minutes}</em></span><span aria-hidden="true">→</span></button>`).join('')}</div>`;}
-function openMission(id,resume=false,review=false){const m=byId.get(id);if(!m)return;if(!allowed(m)){preview(m.unit);return}owner.remember('/applications/lis-arabe/');cleanup();current=m;view='lesson';tasks=review?m.tasks.filter(t=>t.check):m.tasks;session=resume&&state.resume?.id===id&&state.resume.review===review?state.resume:{id,step:0,review,answers:{},mistakes:{},oral:null};if(session.step>=tasks.length){complete();return}step=session.step;state.resume=session;showTask();}
+function home(){
+  const plan=recommendation(), next=plan.mission, level=levelOf(next.unit);
+  const result=info(next.id), locked=!allowed(next);
+  const letter=next.tasks[0].letter;
+  const title=letter!==undefined?L[letter][1]:next.title;
+  const stageName=plan.resume?'Reprendre':plan.complete?'Parcours terminé':plan.review?'Révision':level.name;
+  let action=letter!==undefined?'Découvrir '+title:'Commencer';
+  if(plan.review)action=result.missed?.length?'Reprendre mes erreurs':'Réviser';
+  if(plan.resume)action='Reprendre';
+  if(locked)action=access().status==='checking'?'Vérification…':'Voir l’accès Famille';
+  const levelMissions=missions.filter(m=>levelOf(m.unit)===level);
+  const count=levelMissions.filter(m=>info(m.id).passed).length;
+  const model=next.tasks[0];
+  const artwork=model.ar?.split(' ')[0] || model.forms?.[0].shapes[2];
+  const startAt=plan.resume?state.resume.step+1:null;
+  const total=plan.resume?S.sequence(next,state.resume,result).length:0;
+  A.innerHTML=`<section class="next-reading">
+    <div class="next-copy"><strong class="eyebrow">${stageName} · ${startAt?'Étape '+Math.min(startAt,total)+' sur '+total:next.minutes}</strong>
+      <h1 dir="auto">${esc(title)}</h1>
+      <p>${esc(next.goal)}</p>
+    </div>
+    <div class="reading-art" aria-hidden="true">
+      <span class="paper-sample arabic ${letter!==undefined?'single':next.unit>=15 || artwork.length>6?'phrase':''}" lang="ar">${esc(artwork)}</span>
+      <span class="mimi-sprite"></span>
+    </div>
+    <button class="primary" data-resume ${locked&&access().status==='checking'?'disabled':''}>${esc(action)} <span aria-hidden="true">→</span></button>
+    ${locked?'<button class="quiet-link" data-free>Revoir les lettres gratuites</button>':''}
+  </section>
+  <div class="path-heading"><h2>Mon niveau</h2><span>${count} / ${levelMissions.length} réussies</span></div>
+  ${meter(count,levelMissions.length)}
+  <div class="levels">${levels.map(l=>`
+    <details class="reading-level" ${level===l?'open':''} name="reading-level">
+      <summary><span class="level-mark arabic" lang="ar">${esc(l.sample)}</span><span><strong>${l.name}</strong><small>${l.goal}</small></span></summary>
+      ${units.slice(l.from,l.to).map(unit=>{
+        const done=unit.missions.filter(m=>info(m.id).passed).length;
+        const closed=unit.id>0&&!access().full;
+        return `<button data-unit="${unit.id}" ${unit.id===next.unit?'aria-current="step"':''}>
+          <span>${esc(unit.title)}</span><small>${closed?'<span aria-label="Famille">🔒</span>':done===unit.missions.length?'✓':done+' / '+unit.missions.length}</small>
+        </button>`;
+      }).join('')}
+    </details>`).join('')}</div>
+    <button class="quiet-link" data-parents>Comment apprendre et réviser ?</button>`;
+  report();
+}
+function unitPage(i){
+  const u=units[i];
+  if(!u)return route('home');
+  if(i>0&&!access().full)return preview(i);
+  const inProgress=u.missions.find(m=>m.id===state.resume?.id);
+  const next=inProgress || u.missions.find(m=>!info(m.id).passed) || u.missions[0];
+  A.innerHTML=`<button class="secondary" data-nav="home">‹ Parcours</button>
+    <h1>${esc(u.title)}</h1><p>${esc(u.goal)}</p>
+    <div class="mission-list">${u.missions.map((m,j)=>`
+      <button class="mission-card" data-mission="${m.id}" ${m===next?'aria-current="step"':''}>
+        <span class="mission-number">${info(m.id).passed?'✓':j+1}</span>
+        <span><strong dir="auto">${esc(m.title)}</strong><small>${status(m)}</small></span>
+        <span aria-hidden="true">›</span>
+      </button>`).join('')}</div>`;
+}
+function openMission(id,resume=false,review=false){
+  const mission=byId.get(id);
+  if(!mission)return;
+  if(!allowed(mission)){preview(mission.unit);return}
+  owner.remember('/applications/lis-arabe/');
+  window.KMArabicPath?.startedReading?.();
+  if(stage!==null){
+    const url=new URL(location.href);
+    url.searchParams.delete('etape');
+    history.replaceState(history.state,'',url);
+  }
+  cleanup();
+  current=mission;
+  view='lesson';
+  const previous=info(id);
+  const saved=resume && state.resume?.id===id && state.resume.review===review;
+  session=saved?state.resume:{
+    id,step:0,review,answers:{},mistakes:{},oral:null,edition:3,
+    variant:previous.seen && !previous.variant ? 1:0
+  };
+  tasks=S.sequence(mission,session,previous);
+  if(!review && !previous.passed)state.start=mission.unit;
+  stage=null;
+  if(session.step>=tasks.length){complete();return}
+  step=session.step;
+  state.resume=session;
+  report();
+  showTask();
+}
 function audioFor(t){if(t.kind==='fish')return letterAudio(t.n);if(t.kind==='vowelquiz')return soundFile(t.n,t.m);return t.audio||null}
-function audioButton(t,label='Écouter'){const f=audioFor(t);return f?`<button class="secondary task-audio" data-file="${f}">◖)) ${label}</button>`:''}
+function audioButton(t,label='Écouter'){const f=audioFor(t);return f?`<button class="secondary task-audio" data-file="${f}"><span aria-hidden="true">▶</span> ${label}</button>`:''}
 function showTask(){window.KMPlay?.cleanup();stop();document.body.dataset.mode='lesson';const t=tasks[step];answered=t.kind==='card';attemptBad=!!session.mistakes[t.id];session.step=step;state.resume=session;persist();let body='';
 if(t.kind==='card'){
  if(t.letter!==undefined)body=`${window.KMPlay.raft(t.letter)}<p class="teach-text">${esc(t.text)}</p>`;
- else body=`${t.ar?`<div class="arabic lesson-example ${t.oral?'sentence-example':''}" lang="ar">${esc(t.ar)}</div>`:''}${t.forms?`<div class="form-explorer">${t.forms.map(f=>`<div class="forms-row"><strong>${esc(f.name)}</strong><div dir="rtl">${f.shapes.map((s,i)=>`<span><b class="arabic" lang="ar">${esc(s)}</b><small>${['Seule','Début','Milieu','Fin'][i]}</small></span>`).join('')}</div></div>`).join('')}</div>`:''}<p class="teach-text">${esc(t.text)}</p>${t.parts&&!t.oral?`<div class="reading-parts" dir="rtl" aria-label="Morceaux dans le sens de lecture">${t.parts.map(p=>`<span class="arabic" lang="ar">${esc(p)}</span>`).join('')}</div>`:''}${audioButton(t)}${t.phon?`<button class="quiet-link" data-phon>Voir l’aide de lecture</button><p class="phon-help" hidden>${esc(t.phon)}<small>Repère approximatif : les sons arabes ne se notent pas tous en français.</small></p>`:''}${!t.audio&&!t.forms?'<span class="adult-reading">À lire avec un adulte</span>':''}${t.oral?'<div class="oral-controls"><button class="secondary" data-oral="alone">J’ai essayé de lire seul</button><button class="secondary" data-oral="help">J’ai lu avec de l’aide</button></div>':''}`;
-}else if(t.kind==='choice'){const listening=!!t.audio;body=`${t.ar?`<div class="arabic lesson-example ${t.ar.length>20?'sentence-example':''}" lang="ar">${esc(t.ar)}</div>`:''}${audioButton(t, 'Écouter la question')}<div class="choice-grid ${t.latin?'latin-choices':''}" role="group" aria-label="Réponses">${shuffle(t.options).map(x=>`<button class="choice-tile ${t.latin?'':'arabic'}" ${t.latin?'':'lang="ar"'} data-choice="${esc(x)}" ${listening?'disabled data-listen-first':''}>${esc(x)}</button>`).join('')}</div>${listening?'<p class="listen-needed">Écoute d’abord, puis choisis.</p><button class="quiet-link" data-silent>Besoin d’une aide sans son ?</button>':''}`;
+ else body=`${t.ar?`<div class="arabic lesson-example ${t.ar.length>45?'reading-passage':t.oral || t.ar.length>13?'sentence-example':''}" lang="ar" dir="rtl">${esc(t.ar)}</div>`:''}${t.forms?`<div class="form-explorer">${t.forms.map(f=>`<div class="forms-row"><strong>${esc(f.name)}</strong><div dir="rtl">${f.shapes.map((s,i)=>`<span><b class="arabic" lang="ar">${esc(s)}</b><small>${['Seule','Début','Milieu','Fin'][i]}</small></span>`).join('')}</div></div>`).join('')}</div>`:''}<p class="teach-text">${esc(t.text)}</p>${t.parts&&!t.oral?`<div class="reading-parts" dir="rtl" aria-label="Morceaux dans le sens de lecture">${t.parts.map(p=>`<span class="arabic" lang="ar">${esc(p)}</span>`).join('')}</div>`:''}${audioButton(t)}${t.phon?`<button class="quiet-link" data-phon>Voir l’aide de lecture</button><p class="phon-help" hidden>${esc(t.phon)}<small>Repère approximatif : les sons arabes ne se notent pas tous en français.</small></p>`:''}${t.oral?'<div class="oral-controls"><button class="secondary" data-oral="alone">J’ai essayé de lire seul</button><button class="secondary" data-oral="help">J’ai lu avec de l’aide</button></div>':''}`;
+}else if(t.kind==='choice'){const listening=!!t.audio;body=`${t.ar?`<div class="arabic lesson-example ${t.ar.length>45?'reading-passage':t.ar.length>13?'sentence-example':''}" lang="ar" dir="rtl">${esc(t.ar)}</div>`:''}${audioButton(t, 'Écouter')}<div class="choice-grid ${t.latin?'latin-choices':t.options.some(x=>x.length>7)?'long-choices':''}" role="group" aria-label="Réponses">${shuffle(t.options).map(x=>`<button class="choice-tile ${t.latin?'':'arabic'}" ${t.latin?'':'lang="ar"'} data-choice="${esc(x)}" ${listening?'disabled data-listen-first':''}>${esc(x)}</button>`).join('')}</div>${listening?'<p class="listen-needed">Écoute d’abord, puis choisis.</p><button class="quiet-link" data-silent>Besoin d’une aide sans son ?</button>':''}`;
 }else{const pt={...t,kind:t.kind==='fish'?'quiz':t.kind,audio:t.audioOnly,audioAvailable:!!audioFor(t),guided:false};body=window.KMPlay.markup(pt);}
-A.innerHTML=`<section class="study lesson-screen course-lesson" data-kind="${t.kind}"><div class="lesson-top"><button class="secondary" data-exit aria-label="Faire une pause et retrouver ma mission">← Pause</button><span class="lesson-count">${step+1} / ${tasks.length}</span><button class="help-button" data-help aria-label="Demander un indice"><span class="mimi-sprite" aria-hidden="true"></span>Aide</button></div><div class="bar" role="progressbar" aria-label="Avancement de la mission" aria-valuemin="0" aria-valuemax="${tasks.length}" aria-valuenow="${step+1}"><i style="width:${(step+1)/tasks.length*100}%"></i></div><div class="mission-stage">${t.check?'⭐ J’essaie seul':t.kind==='card'?'👀 Je découvre':'🎣 Je m’entraîne'}<span>${t.check?'Sans modèle':esc(current.title)}</span></div><h1>${esc(t.title)}</h1><div class="panel task-panel"><div class="task-content">${body}</div><div id="feedback" class="feedback" aria-live="polite"></div></div><div class="actions"><button class="primary" id="next" data-next ${answered?'':'disabled'}>${answered?'Continuer →':'Continuer'}</button></div></section>`;
+A.innerHTML=`<section class="study lesson-screen course-lesson" data-kind="${t.kind}"><div class="lesson-top"><button class="secondary" data-exit aria-label="Faire une pause et retrouver ma mission">← Pause</button><span class="lesson-count">${step+1} / ${tasks.length}</span><button class="help-button" data-help aria-label="Demander un indice"><span class="mimi-sprite" aria-hidden="true"></span>Aide</button></div><div class="bar" role="progressbar" aria-label="Avancement de la mission" aria-valuemin="0" aria-valuemax="${tasks.length}" aria-valuenow="${step+1}"><i style="width:${(step+1)/tasks.length*100}%"></i></div><div class="mission-stage">${t.check?'Sans modèle':t.kind==='card'?'Découverte':'Entraînement'}<span>${session.review?'Révision':levelOf(current.unit).name}</span></div><h1>${esc(t.title)}</h1><div class="panel task-panel"><div class="task-content">${body}</div><div id="feedback" class="feedback" aria-live="polite"></div></div><div class="actions"><button class="primary" id="next" data-next ${answered?'':'disabled hidden'}>${answered?'Continuer →':'Continuer'}</button></div></section>`;
 if(['fish','vowelquiz','build','door'].includes(t.kind)){const pt={...t,kind:t.kind==='fish'?'quiz':t.kind,audio:t.audioOnly,audioAvailable:!!audioFor(t),guided:false};window.KMPlay.mount(A,pt,{complete:solve,wrong:markWrong,listen:n=>play(letterAudio(n)),speak:()=>play(audioFor(t))});if(t.kind==='fish'&&t.audioOnly){A.querySelectorAll('[data-token]').forEach(b=>{b.disabled=true;b.setAttribute('data-listen-first','')});const p=document.createElement('button');p.className='quiet-link';p.dataset.silent='';p.textContent='Besoin d’une aide sans son ?';A.querySelector('.task-content').append(p);}}
+if(t.gloss || t.vocalized){
+  const support=document.createElement('button');
+  support.className='quiet-link';
+  support.dataset.readingAid='';
+  support.textContent=t.vocalized?'Voir les voyelles et les mots utiles':'Voir les mots utiles';
+  support.onclick=()=>{
+    markWrong();
+    const passage=A.querySelector('.lesson-example');
+    if(t.vocalized)passage.textContent=t.vocalized;
+    support.outerHTML=`<div class="reading-aid"><p>${esc(t.gloss)}</p>${t.check?'<small>Cette question sera à revoir sans aide.</small>':''}</div>`;
+    if(t.vocalized && passage.getBoundingClientRect().top<0)passage.scrollIntoView({block:'start'});
+  };
+  A.querySelector('.lesson-example')?.after(support);
+}
 window.scrollTo({top:0,behavior:'instant'});window.dispatchEvent(new CustomEvent('km-arabic-view',{detail:{view:'lesson',task:t.letter!==undefined?{kind:'learn',n:t.letter}:t}}));}
 function markWrong(){if(answered)return;attemptBad=true;session.mistakes[tasks[step].id]=true;persist()}
-function solve(){if(answered)return;answered=true;const t=tasks[step];if(t.check)session.answers[t.id]=!attemptBad;session.step=step+1;persist();$('next').disabled=false;$('next').textContent=step===tasks.length-1?'Voir ma réussite →':'Continuer →';$('feedback').textContent=attemptBad?'Tu as trouvé ! On le reverra pour t’aider à retenir.':'Bien joué !';window.dispatchEvent(new CustomEvent('km-arabic-answer',{detail:{correct:true}}));}
-function answer(value,btn){if(answered)return;const t=tasks[step];if(value===t.answer){btn.classList.add('answer-correct');A.querySelectorAll('[data-choice]').forEach(b=>b.disabled=true);solve()}else{markWrong();btn.classList.add('answer-try');$('feedback').textContent='Essaie encore. '+t.explain;}}
-function complete(){const checks=current.tasks.filter(t=>t.check),previous=info(current.id);state.results[current.id]=S.result(previous,checks,session.answers,Date.now(),session.oral||previous.oral);state.resume=null;persist();cleanup();view='finish';window.dispatchEvent(new CustomEvent('km-arabic-view',{detail:{view}}));document.body.dataset.mode='finish';const r=info(current.id);A.innerHTML=`<section class="study finish compact-finish course-finish"><div class="lesson-top"><button class="secondary" data-unit="${current.unit}">← Mon escale</button><span>${r.passed?'⭐ Réussi seul':'🌱 En apprentissage'}</span></div><div class="finish-mimi mimi-sprite" aria-hidden="true"></div><h1>${r.passed?'Tu as réussi tout seul !':'Tu progresses !'}</h1><div class="panel"><strong class="result-goal">${esc(current.goal)}</strong><p>${r.score} / ${r.total} réponses réussies du premier coup, sans indice.</p><p>${r.passed?'On reverra cette découverte plus tard pour la retenir.':'Rejoue la vérification pour consolider cette découverte.'}</p>${current.oral?'<p class="hint">La lecture à voix haute reste à écouter par un adulte. L’application ne vérifie pas la prononciation.</p>':''}</div><div class="finish-actions"><button class="primary" ${r.passed?'data-follow':'data-retry'}>${r.passed?(missions.every(m=>info(m.id).passed)?'Voir mon carnet →':!access().full&&doneUnit(0)?'Découvrir la suite 🔒':'Ma prochaine découverte →'):'Je réessaie sans indice →'}</button><button class="quiet-link" data-unit="${current.unit}">Voir les missions de cette escale</button></div></section>`;}
+
+function solve(){
+  if(answered)return;
+  answered=true;
+  const task=tasks[step];
+  if(task.check)session.answers[task.id]=!attemptBad;
+  session.step=step+1;
+  persist();
+  const next=$('next');
+  next.hidden=false;
+  next.disabled=false;
+  next.textContent=step===tasks.length-1?'Voir le bilan →':'Continuer →';
+  const feedback=$('feedback');
+  feedback.dataset.state='correct';
+  feedback.textContent=attemptBad && task.check?'Tu as trouvé ! On reverra ce point.':'Bravo !';
+  if(task.explain && task.kind==='choice' && !attemptBad)feedback.textContent+=' '+task.explain;
+  A.querySelector('[data-silent]')?.remove();
+  A.querySelector('[data-reading-aid]')?.remove();
+  window.dispatchEvent(new CustomEvent('km-arabic-answer',{detail:{correct:true}}));
+  if(next.getBoundingClientRect().bottom>innerHeight)next.scrollIntoView({block:'nearest'});
+}
+function answer(value,btn){
+  if(answered)return;
+  const t=tasks[step];
+  if(value===t.answer){
+    btn.classList.add('answer-correct');
+    A.querySelectorAll('[data-choice]').forEach(b=>b.disabled=true);
+    solve();
+  }else{
+    markWrong();
+    btn.classList.add('answer-try');
+    btn.disabled=true;
+    const feedback=$('feedback');
+    feedback.dataset.state='retry';
+    feedback.textContent=t.explain+' Essaie encore.';
+    if(feedback.getBoundingClientRect().bottom>innerHeight)feedback.scrollIntoView({block:'nearest'});
+  }
+}
+function complete(){
+  const checks=tasks.filter(t=>t.check),previous=info(current.id);
+  state.results[current.id]=S.result(previous,checks,session.answers,Date.now(),session.oral||previous.oral,session.variant);
+  state.resume=null;
+  state.lastReview=session.review || previous.passed;
+  persist();
+  cleanup();
+  view='finish';
+  window.dispatchEvent(new CustomEvent('km-arabic-view',{detail:{view}}));
+  document.body.dataset.mode='finish';
+  const r=info(current.id),plan=recommendation();
+  const follow=plan.complete?'Voir mes progrès':!allowed(plan.mission)?'Découvrir la suite 🔒':actionFor(plan);
+  const missed=checks.find(t=>r.missed.includes(t.id));
+  const training=missed?.explain || 'Relis le modèle, puis essaie sans indice.';
+  A.innerHTML=`<section class="study finish">
+    <div class="finish-mimi mimi-sprite" aria-hidden="true"></div>
+    <h1>${r.passed?'Bien joué !':'Tu progresses !'}</h1>
+    <div class="panel">
+      <strong class="result-goal">${esc(current.title)}</strong>
+      <p>${r.score} / ${r.total} ${r.total===1?'réponse':'réponses'} sans erreur ni indice</p>
+      ${meter(r.score,r.total)}
+      <p>${r.passed?'Révision dans '+[1,3,7,14][r.streak-1]+(r.streak===1?' jour.':' jours.'):esc(training)}</p>
+    </div>
+    <button class="primary" ${r.passed?'data-follow':'data-retry'}>${r.passed?esc(follow):'Revoir '+r.missed.length+(r.missed.length===1?' point':' points')} →</button>
+    <button class="quiet-link" data-nav="home">Retour au parcours</button></section>`;
+  window.scrollTo(0,0);
+  report();
+}
 function modal(title,body){const d=document.createElement('dialog');d.className='lesson-help course-modal';d.setAttribute('aria-label',title);d.innerHTML=`<button class="secondary modal-x" data-close aria-label="Fermer">×</button><h2>${esc(title)}</h2>${body}`;document.body.append(d);d.showModal();d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());return d}
 function help(){if(!current||view!=='lesson')return;markWrong();const t=tasks[step];modal('Le petit indice',`<p>${esc(t.explain||t.text||current.goal)}</p>${t.answer?`<div class="${t.latin?'':'arabic'} help-answer" ${t.latin?'':'lang="ar"'}>${esc(t.answer)}</div>`:''}${t.kind==='fish'?`<div class="arabic help-answer" lang="ar">${L[t.n][0]}</div>`:''}${t.w?`<div class="arabic help-answer" lang="ar">${t.w.ar}</div><p>${t.w.phon}</p>`:''}${audioButton(t)}<p class="hint">Une réponse avec indice reste un entraînement.</p>`)}
-function programme(){modal('Ce que je vais apprendre',`<p>Un parcours débutant pour lire des mots et des phrases vocalisés.</p><ol class="programme-list">${C.units.map(u=>`<li><button data-open-unit="${u.id}"><strong>${esc(u.title)} ${u.id>0&&!access().full?'🔒':''}</strong><span>${esc(u.goal)}</span><small>${u.missions.length} missions</small></button></li>`).join('')}</ol>`)}
-function parents(){modal('Le guide des parents',`<p><strong>Le but :</strong> reconnaître l’écriture arabe et commencer à déchiffrer des mots et des phrases vocalisés.</p><p><strong>Une séance :</strong> une petite mission de 3 à 5 minutes, à adapter à l’enfant. On observe, on écoute quand un enregistrement est proposé, on joue, puis on essaie sans indice.</p><p><strong>Réussi seul :</strong> toutes les réponses de la dernière vérification ont été trouvées du premier coup, sans aide. Cela décrit les exercices, pas une maîtrise certifiée. Une révision est proposée après 1, 3, 7 puis 14 jours de réussites.</p><p><strong>À voix haute :</strong> écoutez l’enfant. Les choix et les assemblages ne permettent pas d’évaluer sa prononciation. La phonétique sert seulement de repère ; elle ne remplace pas un modèle oral.</p><p><strong>Les voix :</strong> 47 enregistrements Maman Aya sont disponibles : 28 noms de lettres, 15 syllabes et 4 mots. Les autres lectures sont indiquées « À lire avec un adulte » ; leurs enregistrements restent à compléter.</p><p><strong>Le périmètre :</strong> lecture débutante de textes vocalisés. La conversation, la grammaire approfondie, la lecture sans voyelles et le tajwîd complet demandent un apprentissage complémentaire.</p><p>La progression est conservée sur cet appareil, par profil KMW. Les anciennes réussites sont conservées séparément : elles ne valident pas les nouvelles vérifications.</p><h3>Repères pour les adultes</h3><p>Règles vérifiées à partir de ressources pédagogiques. Les activités KMW sont originales ; elles ne sont pas certifiées par ces organismes.</p><ul class="source-list">${C.sources.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`).join('')}</ul>`)}
-function preview(i){cleanup();if(view==='unit'){view='home';home();document.body.dataset.mode='home'}const u=C.units[i];const d=modal('Escale '+(i+1)+' · '+u.title,`<div class="arabic preview-sample" lang="ar">${esc(u.sample)}</div><p>${esc(u.goal)}</p><div class="preview-benefits">${u.missions.length} petites missions · Découverte · Entraînement · Vérification</div><p>La première escale est offerte. La suite fait partie de l’abonnement KMW.</p>${access().status==='checking'?'<p>Vérification de ton accès…</p>':access().status==='error'?'<p>Ton accès n’a pas pu être vérifié.</p><button class="secondary" data-refresh>Réessayer</button>':'<a class="primary" target="_top" href="https://www.kawaiimuslimworld.com/Compte.dc.html?abonnement=requis">Pour les parents : découvrir l’abonnement →</a>'}<a class="member-link" target="_top" href="https://www.kawaiimuslimworld.com/Connexion.dc.html?next=%2Fapplications%2Flis-arabe%2F">Déjà abonné ? Je me connecte</a><button class="secondary" data-free>Mon escale gratuite</button>`);d.classList.add('escale-preview');d.dataset.unitPreview=i;}
-function progress(){const passed=missions.filter(m=>info(m.id).passed),seen=missions.filter(m=>info(m.id).seen),letters=passed.filter(m=>m.letters).flatMap(m=>m.letters);A.innerHTML=`<span class="eyebrow">Mon carnet de lecture</span><h1>Voilà ce que j’apprends.</h1><div class="stats"><div class="stat"><strong>${seen.length}</strong>missions explorées</div><div class="stat"><strong>${passed.length}</strong>réussies seul</div><div class="stat"><strong>${new Set(letters).size}/28</strong>lettres reconnues au test</div></div><p class="hint">« Réussi seul » = dernière vérification entièrement réussie sans indice. La prononciation reste à écouter avec un adulte.</p>${due().length?'<button class="primary" data-review>Ma petite révision →</button>':''}<div class="progress-list">${C.units.map(u=>`<section class="panel"><h2>${esc(u.title)}</h2><p>${esc(u.goal)}</p><strong>${u.missions.filter(m=>info(m.id).passed).length} / ${u.missions.length} missions réussies seul</strong><div class="bar"><i style="width:${u.missions.filter(m=>info(m.id).passed).length/u.missions.length*100}%"></i></div><button class="secondary" data-unit="${u.id}">Voir mes missions ${u.id>0&&!access().full?'🔒':'→'}</button></section>`).join('')}</div><button class="secondary" data-parents>Comprendre les progrès de mon enfant</button>`;}
-function workshop(){A.innerHTML=`<span class="eyebrow">Je retrouve mes repères</span><h1>Mon atelier de lecture</h1><p>Touche une lettre pour l’écouter et jouer avec elle.</p><div class="alphabet" dir="rtl">${L.map((l,n)=>`<button data-letter="${n}"><span class="arabic" lang="ar">${l[0]}</span><small>${l[1]} ${!access().full&&![0,1,2].includes(n)?'🔒':''}</small></button>`).join('')}</div><section class="panel"><h2>Les trois petits sons</h2><div class="sound-workshop">${[1,2,22,23,24].map(n=>`<div><strong>${L[n][1]}</strong>${['َ','ِ','ُ'].map(m=>`<button class="secondary arabic" lang="ar" data-work-sound="${soundFile(n,m)}">${L[n][0]+m}</button>`).join('')}</div>`).join('')}</div></section><details class="panel syllabary-details"><summary>Toutes les lettres avec a, i, ou</summary><p class="hint">Un syllabaire à lire avec un adulte. Sur Alif, la hamza porte la voyelle : أَ إِ أُ.</p><div class="full-syllabary">${C.syllables.map(row=>`<div><strong>${esc(row.name)}</strong>${row.forms.map((ar,i)=>`<span class="arabic" lang="ar">${ar}</span>`).join('')}</div>`).join('')}</div></details><section class="panel"><h2>Les signes de lecture</h2><div class="rule-cards">${C.units.slice(6,14).map(u=>`<button class="secondary" data-unit="${u.id}"><b class="arabic" lang="ar">${esc(u.sample)}</b><span>${esc(u.title)} ${!access().full?'🔒':''}</span></button>`).join('')}</div></section><button class="secondary" data-programme>Voir tout le programme</button>`;}
+
+function parents(){
+  modal('Apprendre à lire',`<p>Choisissez un niveau, puis une leçon. Le parcours continue à partir de cette étape. Les étapes précédentes restent disponibles.</p>
+    <p>Lisez de droite à gauche. Écoutez et répétez quand le bouton d’écoute apparaît. Les enregistrements couvrent les 28 lettres, 15 syllabes et 4 mots.</p>
+    <p>En lecture autonome, cherchez les indices dans le texte avant de dévoiler les mots utiles ou les voyelles.</p>
+    <p>Une erreur ou un indice pendant la vérification déclenche une reprise ciblée. Les vérifications réussies reviennent après 1, 3, 7 puis 14 jours.</p>
+    <p>Le score mesure les réponses aux exercices. Pour la prononciation, faites-vous écouter par une personne arabophone.</p>
+    <h3>Ressources de lecture</h3><ul>${C.sources.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`).join('')}</ul>`);
+}
+function preview(i){cleanup();if(view==='unit'){view='home';home();document.body.dataset.mode='home'}const u=units[i];const d=modal(u.title,`<div class="arabic preview-sample" lang="ar">${esc(u.sample)}</div><p>${esc(u.goal)}</p><div class="preview-benefits">${u.missions.length} petites missions · Découverte · Entraînement · Vérification</div><p>La première étape est offerte. La suite fait partie de l’abonnement KMW.</p>${access().status==='checking'?'<p>Vérification de ton accès…</p>':access().status==='error'?'<p>Ton accès n’a pas pu être vérifié.</p><button class="secondary" data-refresh>Réessayer</button>':'<a class="primary" target="_top" href="https://www.kawaiimuslimworld.com/Compte.dc.html?abonnement=requis">Découvrir l’abonnement Famille →</a>'}<a class="member-link" target="_top" href="https://www.kawaiimuslimworld.com/Connexion.dc.html?next=%2Fapplications%2Flis-arabe%2F">Déjà abonné ? Je me connecte</a><button class="secondary" data-free>Mes premières lettres</button>`);d.classList.add('escale-preview');d.dataset.unitPreview=i;}
+
+function progress(){
+  const passed=missions.filter(m=>info(m.id).passed);
+  const review=due(),letters=new Set(passed.flatMap(m=>m.letters||[]));
+  A.innerHTML=`<h1>Mes progrès</h1>
+    <div class="panel">
+      <strong>${letters.size} / 28 lettres reconnues</strong>
+      ${meter(letters.size,28)}
+      <p>${passed.length} / ${missions.length} missions réussies sans aide</p>
+      <small>Les réponses écrites sont vérifiées. Pour la prononciation, demande à une personne arabophone de t’écouter.</small>
+    </div>
+    ${review.length?`<h2>À revoir</h2><button class="primary" data-review>Revoir ${esc(review[0].title)} →</button>`:''}
+    <h2>Mon parcours</h2>
+    <div class="mission-list">${units.map(unit=>{
+      const done=unit.missions.filter(m=>info(m.id).passed).length;
+      return `<button class="mission-card" data-unit="${unit.id}"><span><strong>${esc(unit.title)}</strong>${meter(done,unit.missions.length)}</span><small>${done} / ${unit.missions.length}</small></button>`;
+    }).join('')}</div>
+    <button class="quiet-link" data-parents>Comprendre les progrès</button>`;
+}
+function workshop(){A.innerHTML=`<span class="eyebrow">Je retrouve mes repères</span><h1>Mon atelier de lecture</h1><p>Touche une lettre pour l’écouter et jouer avec elle.</p><div class="alphabet" dir="rtl">${L.map((l,n)=>`<button data-letter="${n}"><span class="arabic" lang="ar">${l[0]}</span><small>${l[1]} ${!access().full&&![0,1,2].includes(n)?'🔒':''}</small></button>`).join('')}</div><section class="panel"><h2>Les trois petits sons</h2><div class="sound-workshop">${[1,2,22,23,24].map(n=>`<div><strong>${L[n][1]}</strong>${['َ','ِ','ُ'].map(m=>`<button class="secondary arabic" lang="ar" data-work-sound="${soundFile(n,m)}">${L[n][0]+m}</button>`).join('')}</div>`).join('')}</div></section><details class="panel syllabary-details"><summary>Toutes les lettres avec a, i, ou</summary><p class="hint">Sur Alif, la hamza porte la voyelle. <span lang="ar">أَ إِ أُ</span></p><div class="full-syllabary">${C.syllables.map(row=>`<div><strong>${esc(row.name)}</strong>${row.forms.map((ar,i)=>`<span class="arabic" lang="ar">${ar}</span>`).join('')}</div>`).join('')}</div></details><section class="panel"><h2>Les signes de lecture</h2><div class="rule-cards">${C.units.slice(6,14).map(u=>`<button class="secondary" data-unit="${u.id}"><b class="arabic" lang="ar">${esc(u.sample)}</b><span>${esc(u.title)} ${!access().full?'🔒':''}</span></button>`).join('')}</div></section><button class="secondary" data-nav="home">Retour au parcours</button>`;}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.hasAttribute('data-file')){play(b.dataset.file);return}if(b.hasAttribute('data-audio')){play(letterAudio(+b.dataset.audio));return}if(b.hasAttribute('data-speak')){play(audioFor(tasks[step]||{}));return}
- if(b.dataset.nav){route(b.dataset.nav);return}if(b.hasAttribute('data-resume')){const m=byId.get(state.resume?.id);if(m&&allowed(m))openMission(m.id,true,state.resume.review);else{const next=nextMission();openMission(next.id,false,info(next.id).passed)}return}
- if(b.hasAttribute('data-unit')){const i=+b.dataset.unit;if(i>0&&!access().full)preview(i);else route('unit',i);return}if(b.hasAttribute('data-open-unit')){const i=+b.dataset.openUnit;b.closest('dialog')?.close();if(i>0&&!access().full)preview(i);else route('unit',i);return}
+ if(b.dataset.nav){route(b.dataset.nav);return}if(b.hasAttribute('data-resume')){
+  const plan=recommendation();
+  openMission(plan.mission.id,!!plan.resume,!!plan.review);
+  return
+ }
+ if(b.hasAttribute('data-unit')){const i=+b.dataset.unit;if(i>0&&!access().full)preview(i);else route('unit',i);return}
  if(b.dataset.mission){const saved=state.resume?.id===b.dataset.mission;openMission(b.dataset.mission,saved,saved&&state.resume.review);return}
- if(b.dataset.revisit){openMission(b.dataset.revisit,false,true);return}if(b.hasAttribute('data-choice')){answer(b.dataset.choice,b);return}if(b.hasAttribute('data-next')){if(!answered)return;if(++step<tasks.length)showTask();else complete();return}
- if(b.hasAttribute('data-help')){help();return}if(b.hasAttribute('data-exit')){route('home');return}if(b.hasAttribute('data-programme')){programme();return}if(b.hasAttribute('data-parents')){parents();return}
- if(b.hasAttribute('data-follow')){if(missions.every(m=>info(m.id).passed))route('progress');else if(!access().full&&doneUnit(0))preview(1);else openMission(nextMission().id);return}if(b.hasAttribute('data-retry')){openMission(current.id,false,true);return}if(b.hasAttribute('data-review')){const m=due()[0]||nextMission();openMission(m.id,false,true);return}
+ if(b.hasAttribute('data-choice')){answer(b.dataset.choice,b);return}if(b.hasAttribute('data-next')){if(!answered)return;if(++step<tasks.length)showTask();else complete();return}
+ if(b.hasAttribute('data-help')){help();return}if(b.hasAttribute('data-exit')){route('home');return}if(b.hasAttribute('data-parents')){parents();return}
+ if(b.hasAttribute('data-follow')){
+  const plan=recommendation();
+  if(plan.complete)route('progress');else openMission(plan.mission.id,false,!!plan.review);
+  return
+ }
+ if(b.hasAttribute('data-retry')){openMission(current.id,false,true);return}
+ if(b.hasAttribute('data-review')){const m=due()[0];if(m)openMission(m.id,false,true);return}
  if(b.hasAttribute('data-phon')){A.querySelector('.phon-help').hidden=false;b.hidden=true;return}if(b.hasAttribute('data-oral')){session.oral=b.dataset.oral;persist();b.textContent='✓ '+b.textContent;A.querySelectorAll('[data-oral]').forEach(x=>x.disabled=true);return}
- if(b.hasAttribute('data-silent')){markWrong();const t=tasks[step];A.querySelectorAll('[data-listen-first]').forEach(x=>{x.disabled=false;x.removeAttribute('data-listen-first')});$('feedback').textContent=t.kind==='fish'?'Trouve '+L[t.n][1]+'. Cette réponse sera comptée avec aide.':t.explain+' Cette réponse sera comptée avec aide.';b.hidden=true;return}
+ if(b.hasAttribute('data-silent')){markWrong();A.querySelector('.listen-needed')?.setAttribute('hidden','');const t=tasks[step];A.querySelectorAll('[data-listen-first]').forEach(x=>{x.disabled=false;x.removeAttribute('data-listen-first')});$('feedback').textContent=t.kind==='fish'?'Trouve '+L[t.n][1]+'. Cette réponse sera comptée avec aide.':t.explain+' Cette réponse sera comptée avec aide.';b.hidden=true;return}
  if(b.hasAttribute('data-free')){b.closest('dialog')?.close();route('unit',0);return}if(b.hasAttribute('data-refresh')){b.closest('dialog')?.close();window.KMArabicRefresh?.();return}
  if(b.hasAttribute('data-letter')){
   const n=Number(b.dataset.letter),m=byId.get('letter-'+n);
@@ -100,7 +321,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
     <button class="primary" data-mission="${m.id}">${state.resume?.id===m.id?'Reprendre ma mission':'Jouer avec '+esc(letter[1])} →</button>`);
   d.classList.add('letter-detail');play(letterAudio(n));return
  }if(b.hasAttribute('data-work-sound')){if(!access().full)preview(2);else play(b.dataset.workSound);return}
- if(b.hasAttribute('data-locate'))A.querySelector('.active-island')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+
 });
 window.addEventListener('km-arabic-access',()=>{
  const previewDialog=document.querySelector('.escale-preview');
@@ -110,7 +331,7 @@ window.addEventListener('km-arabic-access',()=>{
   if(access().full)route('unit',i);else preview(i);
   return;
  }
- if(view==='lesson'){if(current&&!allowed(current))route('home');return}
+ if(view==='lesson'||view==='finish'){if(current&&!allowed(current))route('home');return}
  if(view==='unit'){if(unitShown>0&&!access().full)route('home');return}
  if(['home','workshop','progress'].includes(view)){
   // An access refresh can finish while the child is reading a letter or a parent guide.

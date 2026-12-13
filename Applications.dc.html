@@ -28,7 +28,8 @@
   <script src="./km-bottom-nav.js?v=warm-tab-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
-<link rel="stylesheet" href="app-illustrations.css?v=family-groups-1">
+<link rel="stylesheet" href="app-illustrations.css?v=arabe-2">
+  <link rel="stylesheet" href="/applications/arabe/coin.css?v=1">
 </head>
 <body data-km-section="apps">
   <main class="shell">
@@ -70,30 +71,50 @@
       </div>
     </section>
     <section id="mon-coin-arabe" class="arabic-corner" aria-labelledby="arabic-title">
-        <h2 id="arabic-title">Mon coin d’arabe</h2>
-        <div class="arabic-choices">
-          <a class="arabic-choice arabic" id="app-lettres" href="books/colorie-ecris-apprends.html" target="_top" data-featured="true">
-            <img src="brand/app-illustrations/lettres.webp?v=1" alt="" width="84" height="84">
-            <span class="choice-copy"><small class="choice-cue">Pour commencer</small><strong>Je trace les lettres</strong><span>Écoute une lettre, puis trace-la avec ton doigt.</span><small class="badge">28 lettres</small></span>
-            <span class="choice-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="arabic-choice" id="app-lecture" href="applications/lis-arabe/" target="_top">
-            <img src="brand/app-illustrations/lecture.webp?v=1" alt="" width="84" height="84">
-            <span class="choice-copy"><small class="choice-cue" hidden></small><strong>J’apprends à lire</strong><span>Assemble les sons pour lire des mots, puis de petites phrases.</span><small class="choice-info">Première escale offerte</small></span>
-            <span class="choice-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="arabic-choice" id="app-chansons" href="applications/aya-chansons/" target="_top">
-            <img src="brand/app-illustrations/chansons.webp?v=1" alt="" width="84" height="84">
-            <span class="choice-copy"><small class="choice-cue" hidden></small><strong>Je chante avec Aya</strong><span>Chante les couleurs et retrouve les mots en arabe.</span><small class="choice-info">Les couleurs offertes</small></span>
-            <span class="choice-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="arabic-choice" id="app-mimi" href="applications/mimi/?from=apps&amp;mode=letters" target="_top">
-            <img src="brand/app-illustrations/mimi.webp?v=1" data-companion-art alt="" width="84" height="84">
-            <span class="choice-copy"><small class="choice-cue" hidden></small><strong>Je joue avec <span data-companion-name>Mimi</span></strong><span>Attrape les lettres en plein vol.</span><small class="choice-info">Jeu gratuit</small></span>
-            <span class="choice-arrow" aria-hidden="true">→</span>
-          </a>
+      <h2 id="arabic-title">Mon coin d’arabe</h2>
+      <div class="arabic-invite">
+        <div class="arabic-focus">
+          <small id="arabic-step">Ma première leçon</small>
+          <h3 id="arabic-goal">Je découvre trois lettres</h3>
+          <p id="arabic-hint">Écoute Bâ, Alif et Tâ. Sauras-tu les reconnaître&nbsp;?</p>
         </div>
-      </section>
+        <div class="arabic-scene" aria-hidden="true">
+          <span class="arabic-notes" dir="rtl" lang="ar"><b>ب</b><b>ا</b><b>ت</b></span>
+          <img src="/mon-mimi/welcome.webp" data-companion-art alt="" width="118" height="118">
+        </div>
+        <div class="arabic-actions">
+          <a id="arabic-next" class="arabic-primary" target="_top" href="applications/lis-arabe/"><span>Commencer</span> <span aria-hidden="true">→</span></a>
+          <button type="button" id="arabic-assess" aria-haspopup="dialog" hidden>Trouver mon niveau</button>
+        </div>
+      </div>
+      <div class="arabic-choices">
+        <a class="arabic-choice" id="app-lecture" href="applications/lis-arabe/" target="_top" data-skill="read">
+          <img src="brand/app-illustrations/lecture.webp?v=1" alt="" width="84" height="84">
+          <span class="choice-copy"><strong>Je lis</strong><span>Des sons aux petits récits.</span><small class="choice-info">Première étape offerte</small></span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="arabic-choice arabic" id="app-lettres" href="books/colorie-ecris-apprends.html" target="_top" data-skill="write">
+          <img src="brand/app-illustrations/lettres.webp?v=1" alt="" width="84" height="84">
+          <span class="choice-copy"><strong>J’écris</strong><span>Avec le modèle, puis de mémoire.</span><small class="choice-info">28 lettres · 3 offertes</small></span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="arabic-choice" id="app-chansons" href="applications/aya-chansons/" target="_top" data-skill="listen">
+          <img src="brand/app-illustrations/chansons.webp?v=1" alt="" width="84" height="84">
+          <span class="choice-copy"><strong>J’écoute Aya</strong><span>De la chanson à la phrase.</span><small class="choice-info">Couleurs offertes</small></span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="arabic-choice" id="app-mimi" href="applications/mimi/?from=apps&amp;mode=letters" target="_top" data-skill="play">
+          <img src="brand/app-illustrations/mimi.webp?v=1" data-companion-art alt="" width="84" height="84">
+          <span class="choice-copy"><strong>Je joue avec <span data-companion-name>Mimi</span></strong><span>Repère les lettres qui se ressemblent.</span><small class="choice-info">Jeu gratuit</small></span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <dialog id="arabic-check" aria-labelledby="check-title">
+        <div class="check-top"><span id="check-step"></span><button aria-label="Fermer le test" type="button" id="check-close">×</button></div>
+        <progress value="0" max="10" aria-label="Progression du test"></progress>
+        <div id="check-content"></div>
+      </dialog>
+    </section>
     <section class="activity-family" id="mon-islam" aria-labelledby="islamHeading">
       <h2 id="islamHeading">Je découvre l’islam</h2>
       <div class="apps">
@@ -116,40 +137,17 @@
       </div>
     </section>
   </main>
+<script src="/applications/arabe/parcours.js?v=1"></script>
+<script src="/applications/arabe/coin.js?v=1"></script>
 <script>
   const activityLinks = [...document.querySelectorAll('.apps .launch')].map(link => ({
     link, originalUrl: link.href
   }));
 
-  const choices = document.querySelector('.arabic-choices');
-  const arabicLinks = Array.from(choices.querySelectorAll('a'), link => ({link, base: new URL(link.href)}));
-
-  function updateArabicChoice() {
-    const last = window.KMActivityProgress?.recentArabic?.();
-    const recent = last && new URL(last.href, location.href);
-    const selected = arabicLinks.find(({base}) => recent && base.pathname === recent.pathname) || arabicLinks[0];
-    const guest = new URLSearchParams(location.search).get('guest') === '1';
-    for (const item of arabicLinks) {
-      const {link, base} = item;
-      const isLatest = item === selected && recent && recent.pathname === base.pathname;
-      const dest = isLatest ? new URL(recent.href) : new URL(base.href);
-      for (const [key, value] of base.searchParams) dest.searchParams.set(key, value);
-      if (guest) dest.searchParams.set('guest', '1');
-      link.href = dest.href;
-      link.dataset.featured = String(item === selected);
-      const cue = link.querySelector('.choice-cue');
-      cue.hidden = item !== selected;
-      cue.textContent = item !== selected ? '' : isLatest ? 'Ta dernière activité' : 'Pour commencer';
-    }
-    // Keep visual order, keyboard order and screen-reader order together.
-    const ordered = [selected, ...arabicLinks.filter(item => item !== selected)];
-    ordered.forEach(({link}, i) => {
-      if (choices.children[i] !== link) choices.insertBefore(link, choices.children[i]);
-    });
-  }
+  const arabicLinks = Array.from(document.querySelectorAll('.arabic-choice'), link => ({link, base: new URL(link.href)}));
 
   function updateResumeLink() {
-    updateArabicChoice();
+    window.KMArabicCorner?.refresh();
     const last = window.KMActivityProgress?.recent();
     const recent = last && new URL(last.href, location.href);
     const resumeButton = document.getElementById('lastActivity');
@@ -181,6 +179,10 @@
   window.addEventListener('pageshow', updateResumeLink);
   document.addEventListener('km-app-active', updateResumeLink);
   window.addEventListener('km-companion-render', updateResumeLink);
+  window.addEventListener('storage', updateResumeLink);
+  document.addEventListener('km-activity-write', e => {
+    if (e.detail?.startsWith('arabic-path-v1:')) updateResumeLink();
+  });
 </script>
 </body>
 </html>
