@@ -1,33 +1,60 @@
-<!DOCTYPE html><html lang="fr"><head><script src="/km-activity-progress.js?v=arabic-corner-1"></script><script src="/applications/arabe/parcours.js?v=1"></script><script src="/km-companion.js?v=3"></script><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><link rel="stylesheet" href="/applications/mimi/_next/static/css/71b6ec86f876f857.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/applications/mimi/_next/static/chunks/webpack-91a054f750f0f17e.js"/><script src="/applications/mimi/_next/static/chunks/1a060cb6-283c0e59b7460d46.js" async=""></script><script src="/applications/mimi/_next/static/chunks/938-54c229d547bb3f43.js" async=""></script><script src="/applications/mimi/_next/static/chunks/main-app-bd57f177e5483fb6.js" async=""></script><script src="/applications/mimi/_next/static/chunks/118-f75dd4223ba0e675.js" async=""></script><script src="/applications/mimi/_next/static/chunks/app/page-buzz-v2.js?v=flight3" async=""></script><title>Mimi Fly Demo</title><meta name="description" content="Une démo jouable de Mimi Fly, le mini-jeu manga où Mimi vole et se dandine."/><link rel="manifest" href="/applications/mimi/manifest.webmanifest"/><meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-title" content="Mimi Fly"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta property="og:title" content="Mimi Fly Demo"/><meta property="og:description" content="Tape. Vole. Cours."/><meta property="og:image" content="https://www.kawaiimuslimworld.com/og.png"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Mimi Fly Demo"/><meta name="twitter:description" content="Tape. Vole. Cours."/><meta name="twitter:image" content="https://www.kawaiimuslimworld.com/og.png"/><link rel="shortcut icon" href="/favicon.svg"/><link rel="icon" href="/favicon.svg"/><link rel="apple-touch-icon" href="/app-icon-192.png"/><script src="/applications/mimi/_next/static/chunks/polyfills-42372ed130431b0a.js" noModule=""></script><link rel="stylesheet" href="/applications/mimi/game-navigation.css?v=letters-3"/><script defer src="/applications/lis-arabe/data.js?v=play-1"></script><link rel="stylesheet" href="/applications/mimi/letter-school.css?v=1"/><script defer src="/applications/mimi/letter-lessons.js?v=1"></script><style>.game-column:has(.status-running) :is(.game-header,.mode-picker,.instructions){visibility:hidden!important}.game-frame canvas{touch-action:none}</style><style>:where(.game-frame){position:relative}</style><script>
-// Bind to the mounted canvas. React can replace the initial page if another
-// script changes it before hydration, detaching controls set up too early.
-(() => {
-  const sources = [
-    "/km-activity-return.js?v=family-nav-2",
-    "/applications/mimi/letter-school.js?v=1",
-    "/applications/mimi/letter-guide.js?v=5"
-  ];
-  for (const src of sources) {
-    const hint = document.createElement('link');
-    hint.rel = 'preload';
-    hint.as = 'script';
-    hint.href = src;
-    document.head.append(hint);
-  }
-  document.addEventListener('DOMContentLoaded', () => {
-    const observer = new MutationObserver(start);
-    function start() {
-      if (!document.querySelector('.game-frame canvas[width]')) return;
-      observer.disconnect();
-      for (const src of sources) {
-        const script = document.createElement('script');
-        script.async = false;
-        script.src = src;
-        document.head.append(script);
-      }
-    }
-    observer.observe(document, {subtree:true, childList:true, attributes:true, attributeFilter:['width']});
-    start();
-  }, {once:true});
-})();
-</script></head><body><div hidden=""><!--$--><!--/$--></div><main class="page-shell"><section class="game-column" aria-labelledby="game-title"><header class="game-header"><div><p class="eyebrow">Manga mini-game</p><h1 id="game-title">Mimi Fly</h1></div><div class="record" aria-live="polite"><span>Record</span><strong>0</strong></div></header><div class="mode-picker" aria-label="Choisir le mode de jeu"><button class="active" type="button"><span>Mode</span><strong>Normal</strong></button><button class="letters" type="button"><span>Mode</span><strong>Lettres</strong></button></div><div class="game-frame status-ready" role="application" style="touch-action:none" tabindex="0" aria-label="Mimi Fly. Touche ou appuie sur espace pour partir."><canvas aria-hidden="true"></canvas></div><div class="instructions"><span class="tap-mark" aria-hidden="true">↑</span><p><strong>Mode classique.</strong> Touche pour sauter ou monter, relâche pour redescendre.</p></div></section></main><!--$--><!--/$--><script src="/applications/mimi/_next/static/chunks/webpack-91a054f750f0f17e.js" id="_R_" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:I[2363,[],\"\"]\n3:I[3719,[],\"\"]\n4:I[902,[],\"ClientPageRoot\"]\n5:I[1567,[\"118\",\"static/chunks/118-f75dd4223ba0e675.js\",\"974\",\"static/chunks/app/page-buzz-v2.js\"],\"default\"]\n8:I[770,[],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:I[770,[],\"ViewportBoundary\"]\nd:I[770,[],\"MetadataBoundary\"]\nf:I[7937,[],\"default\",1]\n:HL[\"/applications/mimi/_next/static/css/71b6ec86f876f857.css\",\"style\"]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"\"],\"q\":\"\",\"i\":false,\"f\":[[[\"\",{\"children\":[\"__PAGE__\",{}]},\"$undefined\",\"$undefined\",16],[[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/applications/mimi/_next/static/css/71b6ec86f876f857.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"fr\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L2\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L3\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],{\"children\":[[\"$\",\"$1\",\"c\",{\"children\":[[\"$\",\"$L4\",null,{\"Component\":\"$5\",\"serverProvidedParams\":{\"searchParams\":{},\"params\":{},\"promises\":[\"$@6\",\"$@7\"]}}],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],{},null,false,null]},null,false,null],[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$Lb\",null,{\"children\":\"$Lc\"}],[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$Ld\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$Le\"}]}]}],null]}],false]],\"m\":\"$undefined\",\"G\":[\"$f\",[]],\"S\":true,\"h\":null,\"s\":\"$undefined\",\"l\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"5MoD9X3air5KpiK4_Pnar\"}\n"])</script><script>self.__next_f.push([1,"6:{}\n7:\"$0:f:0:1:1:children:0:props:children:0:props:serverProvidedParams:params\"\n"])</script><script>self.__next_f.push([1,"c:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1, viewport-fit=cover\"}]]\n"])</script><script>self.__next_f.push([1,"10:I[7831,[],\"IconMark\"]\na:null\ne:[[\"$\",\"title\",\"0\",{\"children\":\"Mimi Fly Demo\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Une démo jouable de Mimi Fly, le mini-jeu manga où Mimi vole et se dandine.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"manifest\",\"href\":\"/applications/mimi/manifest.webmanifest\",\"crossOrigin\":\"$undefined\"}],[\"$\",\"meta\",\"3\",{\"name\":\"mobile-web-app-capable\",\"content\":\"yes\"}],[\"$\",\"meta\",\"4\",{\"name\":\"apple-mobile-web-app-title\",\"content\":\"Mimi Fly\"}],[\"$\",\"meta\",\"5\",{\"name\":\"apple-mobile-web-app-status-bar-style\",\"content\":\"black-translucent\"}],[\"$\",\"meta\",\"6\",{\"property\":\"og:title\",\"content\":\"Mimi Fly Demo\"}],[\"$\",\"meta\",\"7\",{\"property\":\"og:description\",\"content\":\"Tape. Vole. Cours.\"}],[\"$\",\"meta\",\"8\",{\"property\":\"og:image\",\"content\":\"https://www.kawaiimuslimworld.com/og.png\"}],[\"$\",\"meta\",\"9\",{\"name\":\"twitter:card\",\"content\":\"summary_large_image\"}],[\"$\",\"meta\",\"10\",{\"name\":\"twitter:title\",\"content\":\"Mimi Fly Demo\"}],[\"$\",\"meta\",\"11\",{\"name\":\"twitter:description\",\"content\":\"Tape. Vole. Cours.\"}],[\"$\",\"meta\",\"12\",{\"name\":\"twitter:image\",\"content\":\"https://www.kawaiimuslimworld.com/og.png\"}],[\"$\",\"link\",\"13\",{\"rel\":\"shortcut icon\",\"href\":\"/favicon.svg\"}],[\"$\",\"link\",\"14\",{\"rel\":\"icon\",\"href\":\"/favicon.svg\"}],[\"$\",\"link\",\"15\",{\"rel\":\"apple-touch-icon\",\"href\":\"/app-icon-192.png\"}],[\"$\",\"$L10\",\"16\",{}]]\n"])</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c3a6fa">
+  <meta name="description" content="Fais courir et voler Mimi de plateforme en plateforme. Jusqu’où iras-tu ?">
+  <title>Mimi Fly</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="flight.css?v=1">
+  <link rel="preload" href="assets/mimi-world-parallax-background.webp" as="image">
+  <script defer src="/km-activity-return.js?v=family-nav-2"></script>
+  <script type="module" src="flight.mjs?v=1"></script>
+</head>
+<body>
+  <main id="game" data-view="ready" aria-label="Mimi Fly">
+    <canvas id="world" tabindex="0" aria-label="Touche ou appuie sur Espace pour sauter. Touche en l’air pour battre des ailes. Glisse vers le bas pour plonger."></canvas>
+    <div id="bar">
+      <a id="exit" class="chip" href="/Applications.dc.html#app-mimi" aria-label="Quitter le jeu" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Quitter
+      </a>
+      <button id="pause" class="chip" aria-label="Mettre en pause" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="5" d="M8 5v14m8-14v14"/></svg>
+      </button>
+      <div id="score" hidden>0 m</div>
+      <div id="best" class="chip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5H2q0 7 6 7m10-7h4q0 7-6 7M12 15v5m-4 1h8"/><path fill="#ffcf60" d="M6 3h12v4q0 8-6 8T6 7Z"/></svg>
+        <span>Record<b id="record">0 m</b></span>
+      </div>
+      <div id="tools" class="chip" hidden>
+        <svg id="heart" viewBox="0 0 24 24" aria-label="Un cœur de secours" role="img"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>
+        <span id="wings" role="img"></span>
+      </div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <section id="card" aria-labelledby="heading">
+      <div id="headline" aria-live="polite">
+        <h1 id="heading">Mimi Fly</h1>
+        <p id="subtitle">Vole le plus loin possible !</p>
+      </div>
+      <button id="play" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>
+        <span>Jouer</span>
+      </button>
+      <p id="tip">Touche pour sauter.<br>Touche encore pour voler !</p>
+    </section>
+    <div id="settings">
+      <button id="sound" class="chip" aria-label="Sons" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="M17 10l5 5m0-5-5 5"/></svg>
+      </button>
+      <button id="buzz" class="chip" aria-label="Vibrations" aria-pressed="true" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="3"/><path class="on" d="M1 10v4m3-7v10m16-10v10m3-7v4"/><path class="off" d="M2 2l20 20"/></svg>
+      </button>
+    </div>
+    <noscript>Active JavaScript pour jouer à Mimi Fly.</noscript>
+  </main>
+</body>
+</html>

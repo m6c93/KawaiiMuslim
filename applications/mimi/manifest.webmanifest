@@ -1,10 +1,15 @@
 {
   "name": "Mimi Fly",
   "short_name": "Mimi Fly",
-  "description": "Fais courir et voler Mimi de plateforme en plateforme.",
+  "description": "Vole le plus loin possible avec Mimi et bats ton record de distance.",
+  "id": "/applications/mimi/",
   "start_url": "/applications/mimi/",
+  "scope": "/applications/mimi/",
   "display": "standalone",
   "background_color": "#fffaf1",
-  "theme_color": "#ef80ad",
-  "orientation": "portrait"
+  "theme_color": "#c3a6fa",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
 }
