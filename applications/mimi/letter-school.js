@@ -1,4 +1,4 @@
-/* A calm, untimed practice space beside the original timed flight. */
+/* Letter practice lives in the Arabic corner. Keep existing progress keys. */
 (() => {
   'use strict';
   const course = window.MimiLetterCourse;
@@ -8,21 +8,20 @@
   const alphabet = new Map(letters.map(([glyph,name],index)=>[glyph,{name,index}]));
   const profile = window.KMActivityProgress;
   const key = 'mimi-fly.practice.v1';
-  const main = document.querySelector('.page-shell');
   const audio = new Audio();
   const space = document.createElement('section');
   space.hidden = true;
   space.className = 'flight-school';
-  space.setAttribute('aria-label','Mimi Fly, le ciel des lettres');
+  space.setAttribute('aria-label','Les défis des lettres');
   space.innerHTML = `
     <div class="fly-shell">
-      <nav class="fly-nav" aria-label="Mimi Fly">
-        <button type="button" class="fly-arcade">Vol chrono <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8H14M9 3L14 8 9 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <nav class="fly-nav" aria-label="Retour">
+        <a id="kmGameExit" href="/Applications.dc.html#mon-coin-arabe">← Mon coin d’arabe</a>
       </nav>
       <div class="fly-landscape">
         <div class="fly-hero">
           <div class="fly-bird" aria-hidden="true"></div>
-          <div class="fly-heading"><span>Mimi Fly</span><h1>Le ciel des lettres</h1></div>
+          <div class="fly-heading"><span>Mon coin d’arabe</span><h1>Les défis des lettres</h1></div>
         </div>
         <div class="fly-card">
           <div class="fly-stage"></div>
@@ -33,11 +32,17 @@
   const stage = space.querySelector('.fly-stage');
   const status = space.querySelector('.fly-status');
   const bird = space.querySelector('.fly-bird');
-  const exitFlight = space.querySelector('.fly-arcade');
+  const exit = space.querySelector('#kmGameExit');
+  const back = new URL(exit.href);
+  const params = new URLSearchParams(location.search);
+  if (profile?.scope === 'guest') back.searchParams.set('guest','1');
+  for (const key of ['preview','theme']) {
+    if (params.has(key)) back.searchParams.set(key,params.get(key));
+  }
+  exit.href=back.href;
   let state = read();
   let selected = -1;
   let run;
-  let origin;
   let view = '';
   let revision = 0;
   let playing = null;
@@ -48,7 +53,7 @@
     } catch { return course.progress(null); }
   }
   function invitation(next) {
-    if (next<0) return 'Jouer au vol chrono';
+    if (next<0) return 'Revoir les défis';
     const {shapes, tasks, goal}=lessons[next];
     if (goal) return goal;
     if (state.review.length) {
@@ -311,43 +316,24 @@
     stage.append(el('p','fly-hint',title+' · '+state.done.length+' / '+lessons.length+' défis réussis'));
     if(next>=0)stage.append(button('fly-next',(state.review.length?'Revoir · ':'Suite · ')+lessons[next].title,()=>observe(next)));
     else stage.append(button('fly-next','Choisir un autre défi',showMap));
-    stage.append(button('fly-quiet','Voler avec Mimi',fly));
+    stage.append(button('fly-quiet','Mon coin d’arabe',()=>exit.click()));
     focusView();
   }
-  function fly() {
-    revision++;
-    stop();
-    space.hidden=true;
-    main.inert=false;
-    document.documentElement.classList.remove('fly-learning');
-    if (origin?.isConnected) origin.focus({preventScroll:true});
-    else main.querySelector('.game-frame')?.focus({preventScroll:true});
-    main.querySelector('.game-frame')?.scrollIntoView({block:'center'});
-  }
-  function open(trigger, caught) {
-    if (!space.isConnected) document.body.append(space);
-    origin=trigger;
-    main.inert=true;
-    space.hidden=false;
-    document.documentElement.classList.add('fly-learning');
-    state=read();
-    report();
-    const recommended=course.nextLesson(state);
-    const practice=caught?lessons.findIndex(lesson=>lesson.shapes?.includes(caught)):-1;
-    if (practice>=0) observe(practice);
-    else if (recommended<0) showMap();
-    else observe(recommended);
-  }
-  exitFlight.onclick=fly;
+  document.body.append(space);
+  space.hidden=false;
+  document.documentElement.classList.add('fly-learning');
+  report();
+  const recommended=course.nextLesson(state);
+  if (recommended<0) showMap();
+  else observe(recommended);
   document.addEventListener('keydown',event=>{
     if(space.hidden)return;
     if (['Space','ArrowUp','ArrowDown'].includes(event.code)) event.stopPropagation();
     if(event.key==='Escape') {
       if (view==='map' && selected>=0) observe(selected);
-      else fly();
+      else exit.click();
     }
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   window.addEventListener('pagehide',stop);
-  window.MimiLetterSchool={open};
 })();

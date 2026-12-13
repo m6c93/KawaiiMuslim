@@ -460,53 +460,11 @@ document.querySelectorAll("[data-mini-coloring]").forEach(demo => {
   resize();
   window.addEventListener("resize", resize);
 });
-/* Lance automatiquement Mimi Fly en mode lettres arabes dans la partie 04. */
-document.querySelectorAll("iframe[data-mimi-arabic]").forEach(frame => {
-  const demo = frame.closest(".mimi-game-demo");
-  const replayButton = demo?.querySelector("[data-mimi-replay]");
-  const activateArabicMode = () => {
-    try {
-      const doc = frame.contentDocument;
-      if (!doc) return;
-      const letters = doc.querySelector(".mode-picker button.letters");
-      if (letters && !letters.classList.contains("active")) letters.click();
-      if (!doc.getElementById("km-landing-mimi-style")) {
-        const style = doc.createElement("style");
-        style.id = "km-landing-mimi-style";
-        style.textContent = "html,body{overflow:hidden!important}.game-header,.mode-picker,.instructions{display:none!important}.page-shell{min-height:0!important;padding:4px 0!important;overflow:hidden!important}.game-column{width:min(100%,232px)!important;margin:auto!important}.game-frame{min-height:0!important}";
-        doc.head.appendChild(style);
-      }
-    } catch (error) {}
-  };
-  let modeObserver;
-  let preparationTimers = [];
-  const prepareGame = () => {
-    preparationTimers.forEach(clearTimeout);
-    modeObserver?.disconnect();
-    const doc = frame.contentDocument;
-    if (!doc || !doc.querySelector(".mode-picker")) return;
-    activateArabicMode();
-    // React may hydrate after the iframe load event. Observe the actual mode.
-    modeObserver = new MutationObserver(() => {
-      const letters = doc.querySelector(".mode-picker button.letters");
-      if (letters && !letters.classList.contains("active")) activateArabicMode();
-    });
-    modeObserver.observe(doc.body, {subtree:true, childList:true, attributes:true, attributeFilter:["class"]});
-    preparationTimers = [100,300,900,1800,3200].map(delay => setTimeout(activateArabicMode, delay));
-  };
-  frame.addEventListener("load", prepareGame);
-  // A cached frame may already have loaded before the landing script runs.
-  prepareGame();
-  replayButton?.addEventListener("click", () => {
-    try {
-      const gameFrame = frame.contentDocument?.querySelector(".game-frame");
-      if (gameFrame?.classList.contains("status-over") || gameFrame?.classList.contains("status-ready")) {
-        gameFrame.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse" }));
-        gameFrame.focus();
-        return;
-      }
-    } catch (error) {}
-    const source = frame.getAttribute("src").split("&replay=")[0];
-    frame.setAttribute("src", source + "&replay=" + Date.now());
+// The demo uses the same standalone game as the applications screen.
+document.querySelectorAll(".mimi-game-demo iframe").forEach(frame => {
+  const button = frame.closest(".mimi-game-demo").querySelector("[data-mimi-replay]");
+  button?.addEventListener("click", () => {
+    frame.contentWindow?.postMessage({type:"mimi-fly-replay"}, location.origin);
+    frame.focus();
   });
 });

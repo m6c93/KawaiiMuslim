@@ -47,7 +47,11 @@
       name = appNames[app[1]];
       dest = '/applications/' + app[1] + '/';
       if (app[1] === 'aya-chansons' && ['colors','alphabet','corps','ecole','jours'].includes(u.searchParams.get('lecon'))) query.set('lecon',u.searchParams.get('lecon'));
-      if (app[1] === 'mimi' && u.searchParams.get('mode') === 'letters') query.set('mode','letters');
+    }
+    else if (u.pathname === '/applications/arabe/defis.html') {
+      name = 'Les défis des lettres';
+      dest = u.pathname;
+      query.set('mode','letters');
     }
     else if (/^\/mon-mimi(?:\/index(?:\.html)?|\/)?$/i.test(u.pathname)) { name = 'Mon Mimi'; dest = '/mon-mimi/'; }
     else if (book) {
@@ -64,7 +68,7 @@
     const hash = ((dest==='/Atelier.dc.html' && ['#choisir','#galerie'].includes(u.hash)) || (dest==='/Aujourd%27hui.dc.html' && u.hash==='#weeklyDua') || (dest==='/Safe%20Place.dc.html' && /^#dua-[a-z-]+$/.test(u.hash))) ? u.hash : '';
     return {href:dest + (query.size?'?'+query:'') + hash,title:String(name).trim().slice(0,160)};
   }
-  const arabicPaths = new Set(['/applications/mimi/', '/applications/lis-arabe/', '/applications/aya-chansons/', '/books/colorie-ecris-apprends.html']);
+  const arabicPaths = new Set(['/applications/arabe/defis.html', '/applications/lis-arabe/', '/applications/aya-chansons/', '/books/colorie-ecris-apprends.html']);
   function isArabic(activity) {
     return activity && arabicPaths.has(new URL(activity.href, location.href).pathname);
   }

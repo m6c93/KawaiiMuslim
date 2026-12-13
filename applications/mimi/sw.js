@@ -1,60 +1,28 @@
-const CACHE = "mimi-fly-letters-v10";
+const CACHE = 'mimi-fly-distance-v11';
+const HOME = '/applications/mimi/';
 const CORE = [
-  "/applications/mimi/",
-  "/applications/mimi/_next/static/css/71b6ec86f876f857.css",
-  "/applications/mimi/_next/static/chunks/webpack-91a054f750f0f17e.js",
-  "/applications/mimi/_next/static/chunks/1a060cb6-283c0e59b7460d46.js",
-  "/applications/mimi/_next/static/chunks/938-54c229d547bb3f43.js",
-  "/applications/mimi/_next/static/chunks/main-app-bd57f177e5483fb6.js",
-  "/applications/mimi/_next/static/chunks/118-f75dd4223ba0e675.js",
-  "/applications/mimi/_next/static/chunks/app/page-buzz-v2.js?v=flight3",
-  "/km-companion.js?v=3",
-  "/km-activity-progress.js?v=arabic-corner-1",
-  "/applications/mimi/manifest.webmanifest",
-  "/applications/mimi/game-navigation.css?v=letters-3",
-  "/applications/lis-arabe/data.js?v=play-1",
-  "/applications/arabe/parcours.js?v=1",
-  "/mon-mimi/nunito-latin.woff2",
-  "/applications/arabe/naskh.woff2",
-  "/applications/mimi/letter-school.css?v=1",
-  "/applications/mimi/letter-lessons.js?v=1",
-  "/applications/mimi/letter-school.js?v=1",
-  "/applications/mimi/letter-guide.js?v=5",
-  "/km-activity-return.js?v=family-nav-2",
-  "/applications/mimi/assets/mimi-flight-cycle-8f.webp",
-  "/applications/mimi/assets/mimi-waddle-cycle-8f.webp",
-  "/applications/mimi/assets/mimi-world-parallax-background.webp"
+  HOME, HOME+'flight.css?v=1', HOME+'flight.mjs?v=1', HOME+'flight-engine.mjs?v=1',
+  HOME+'manifest.webmanifest', HOME+'icon-192.png', HOME+'icon-512.png',
+  HOME+'assets/mimi-flight-cycle-8f.webp', HOME+'assets/mimi-waddle-cycle-8f.webp',
+  HOME+'assets/mimi-world-parallax-background.webp',
+  '/mon-mimi/nunito-latin.woff2', '/km-activity-return.js?v=family-nav-2'
 ];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)));
-  self.skipWaiting();
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache =>
+    cache.addAll(CORE.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("mimi-fly-") && key !== CACHE).map((key) => caches.delete(key)))));
-  self.clients.claim();
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(k=>k.startsWith('mimi-fly-') && k!==CACHE)
+    .map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
-  // Byte-range responses (notably mobile audio) cannot be cached as complete files.
-  if (event.request.headers.has("range")) return;
-  if (event.request.mode === "navigate") {
-    event.respondWith(fetch(event.request).then((response) => {
-      if (response.ok && !response.redirected) {
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put("/applications/mimi/", copy)).catch(() => {});
-      }
-      return response;
-    }).catch(() => caches.match("/applications/mimi/", {cacheName: CACHE})));
-    return;
+self.addEventListener('fetch', event => {
+  const req=event.request, url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==self.location.origin||req.headers.has('range'))return;
+  const home=url.pathname===HOME || url.pathname===HOME+'index.html';
+  if(req.mode==='navigate' && home) {
+    event.respondWith(fetch(req,{cache:'no-cache'}).catch(()=>caches.match(HOME,{cacheName:CACHE})));
+  } else if(!home && CORE.includes(url.pathname+url.search)) {
+    event.respondWith(caches.match(req,{cacheName:CACHE}).then(cached=>cached||fetch(req)));
   }
-  event.respondWith(caches.match(event.request, {cacheName: CACHE}).then((cached) => cached ?? fetch(event.request).then((response) => {
-    if (response.ok && response.status !== 206) {
-      const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
-    }
-    return response;
-  })));
 });
