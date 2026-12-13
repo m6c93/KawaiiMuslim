@@ -120,3 +120,87 @@ h1 {font-size:clamp(34px,6.4vh,54px);line-height:1;font-weight:1000;letter-spaci
   #bar {top:6px}
   #settings {bottom:6px}
 }
+
+/* Earned in flight. These controls are only on the start, pause and end screens. */
+#settings #collection {border-radius:24px;padding:7px 14px;gap:7px;background:#ffeacf}
+#balance,#purse,.price,#loot {display:inline-flex;align-items:center;gap:4px;line-height:1;font-weight:1000}
+#balance::before,#purse::before,.price::before,#loot::before {
+  content:"★";font-size:11px;display:grid;place-items:center;
+  width:16px;height:16px;border:1.75px solid var(--ink);border-radius:50%;
+  color:#b25216;background:#ffdd67;box-shadow:inset 0 -2px #f4a237;
+}
+#loot {position:absolute;top:52px;left:2px;color:var(--ink);font-size:17px;text-shadow:0 1px 2px #fff,0 0 4px #fff}
+#notice {z-index:1}
+#notice[data-kind=shield],#notice[data-kind=world]{background:#c9f1e2}
+#notice[data-kind=secret],#notice[data-kind=hint] {background:#fffaf0}
+#notice[data-kind=medal]{background:#ffe27d}
+#closet {
+  position:fixed;inset:0;margin:auto;width:min(94vw,420px);max-width:94vw;
+  max-height:calc(100% - var(--top) - var(--bottom) - 6px);
+  padding:15px 14px 18px;overflow:auto;overscroll-behavior:contain;
+  background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:25px;
+  box-shadow:0 4px var(--ink),0 12px 42px #39253444;touch-action:pan-y;
+}
+#closet::backdrop {background:#2b204e80}
+#closet header {display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#closet h2 {font-size:clamp(18px,5.5vw,25px);font-weight:1000;letter-spacing:-.04em}
+#purse {margin-left:auto;background:#ffe6a4;padding:7px 10px;border-radius:20px}
+#close {border-radius:50%;box-shadow:none;background:#ffe1ed}
+#costumes {display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#costumes button {
+  position:relative;display:grid;justify-items:center;grid-template-rows:auto 1fr auto;
+  width:calc((100% - 16px)/3);min-width:0;padding:4px 2px 6px;gap:3px;
+  background:#fbebf2;border:2px solid #e8cfd8;border-radius:17px;font-size:13px;
+}
+#costumes button:nth-child(2) {background:#ffdeeb}
+#costumes button:nth-child(3) {background:#d6f5e9}
+#costumes button:nth-child(4) {background:#ece6ff}
+#costumes button:nth-child(5) {background:#fff0c8}
+#costumes button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 2px var(--ink)}
+#costumes canvas {position:static;width:min(100%,13vh,92px);height:auto;aspect-ratio:1}
+#costumes strong {font-weight:950;line-height:1.12;align-self:center}
+#costumes span {font-size:13px;min-height:20px;color:#754162}
+#equip {
+  display:block;margin:14px auto 18px;width:96%;min-height:46px;padding:5px 10px;
+  font-weight:950;background:#ffb1d0;border:2px solid var(--ink);border-radius:16px;box-shadow:0 3px var(--ink);
+}
+#equip:disabled {background:#efe5ed;border-color:#d5c3d0;color:#6b5267;box-shadow:none;cursor:default}
+#closet h3 {font-weight:950;text-align:center;font-size:17px}
+#medals {display:flex;list-style:none;padding:0;justify-content:space-around;gap:3px;text-align:center;margin:8px auto 0}
+#medals li {color:#766975;font-size:clamp(11px,3vw,13px)}
+#medals b {position:relative;display:block;width:34px;margin:9px auto 5px;
+  background:#e4dbe3;border:2px solid currentColor;border-radius:50%;font-size:20px;line-height:30px}
+#medals b::before {content:"";position:absolute;bottom:100%;left:5px;width:20px;height:11px;
+  background:currentColor;clip-path:polygon(0 0,40% 0,50% 50%,60% 0,100% 0,76% 100%,24% 100%)}
+#medals .won {color:#73354b}
+#medals .won b {background:#ffdb58;color:#a45615;box-shadow:inset 0 -3px #efa439}
+#medals .won b::before {background:#d34880}
+@media(max-width:350px){
+  #costumes button {font-size:12px}
+  #closet {padding:10px 8px}
+  #notice {font-size:14px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #settings {align-items:flex-end}
+  #settings #collection {padding:6px;flex-direction:column;gap:3px}
+  #collection .label {display:none}
+  #closet {width:min(92vw,650px);padding:9px 14px}
+  #closet header {margin-bottom:5px}
+  #costumes button {width:calc(20% - 7px);font-size:12px}
+  #equip {min-height:42px;width:65%;margin:8px auto}
+  #medals b {font-size:16px;width:27px;line-height:23px}
+  #medals b::before {left:2px}
+  #medals {margin-top:0}
+}
+
+@media(orientation:landscape) and (max-height:380px){
+  #closet {padding:5px 12px}
+  #closet header {margin:0 0 3px}
+  #closet h2 {font-size:20px}
+  #closet #close {min-height:40px;padding:4px}
+  #costumes button {padding:2px;gap:0}
+  #costumes canvas {width:12vh}
+  #equip {margin:6px auto;min-height:40px}
+  #closet h3 {font-size:15px}
+  #medals b {margin:8px auto 1px}
+}

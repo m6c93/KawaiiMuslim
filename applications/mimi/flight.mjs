@@ -1,4 +1,6 @@
-import { Flight, X, METRE, STEP, difficulty, centreRadius, levels } from './flight-engine.mjs?v=1';
+import { Flight, X, METRE, STEP, centreRadius, worlds } from './flight-engine.mjs?v=2';
+import { scenery, crossing, surface, pickup, sprite, ribbon, outfits } from './adventure-art.mjs?v=2';
+import { wardrobe } from './wardrobe.mjs?v=2';
 
 const $ = id => document.getElementById(id);
 const world = $('world');
@@ -25,6 +27,7 @@ let g = new Flight({emit,best});
 let paused = false, previous = 0, accumulated = 0, idle = 0, ended = 0;
 let width, height, scale, baseline, offset, dpr;
 let particles = [], noteUntil = 0, shownWings = '', lastScore = -1;
+const closet=wardrobe({sheet:fly,read,save,draw,best:()=>best,chime});
 const metres = distance => Math.floor(distance/METRE) + ' m';
 const wing = '<svg aria-hidden="true" viewBox="0 0 22 24"><path d="M3 19C0 7 11 8 19 2Q21 8 13 12L18 11Q18 15 11 16L14 17Q11 22 3 19Z"/></svg>';
 const params = new URLSearchParams(location.search);
@@ -83,7 +86,9 @@ $('buzz').onclick=()=>{
   buzz=!buzz;save('mimi-fly-buzz',buzz?'on':'off');
   vibrate(24);settings();
 };
+let message='',kindShown='';
 function note(text,kind,seconds=1.05) {
+  message=text;kindShown=kind;
   $('notice').textContent=text;
   $('notice').dataset.kind=kind;
   $('notice').hidden=false;
@@ -106,13 +111,29 @@ function emit(type) {
     case 'gold':
       note('Aile bonus !',type,1.3);burst(24,'#ffce46');chime(523,659,784,1047);vibrate(24);break;
     case 'bounce': chime(580,840);break;
-    case 'level':
-      if (!g.rescue && g.time>=noteUntil) note(levels[g.stage][6]+' · '+levels[g.stage][0]+' m',type,1.25);
+    case 'coin':
+      closet.earn();burst(4,'#ffde45');chime(925);break;
+    case 'shield':
+      note('Bouclier !',type);burst(12,'#8de6ed');chime(590,863);break;
+    case 'flight':
+      note('Super vol · 5 s',type);burst(15,'#ffd23e');chime(523,659,784,1047);break;
+    case 'secret':
+      note('Passage secret !',type);burst(20,'#ffa9df');chime(659,784,1047);break;
+    case 'glide':
+      note('Prépare-toi !',type,g.rescue.duration);break;
+    case 'spring': burst(10,'#93ffda');chime(370,650,940);vibrate();break;
+    case 'protected':
+      note('Bouclier utilisé !','shield',g.rescue.duration);chime(659,784);break;
+    case 'world':
+      note(worlds[g.world%worlds.length]+' · '+g.world*250+' m',type,1.4);
       break;
+    case 'medal':
+      note('★  '+g.medal+' m'+(g.medal%250===0?' · '+worlds[g.world%worlds.length]:' !'),type,1.6);
+      burst(22,'#ffce46');chime(523,659,784,1047);break;
     case 'rescue':
       note('Mimi se rattrape !',type,g.rescue.duration+.25);chime(330,440,660);vibrate(25);break;
     case 'record':
-      if(g.state==='running' && !g.rescue) {
+      if(g.state==='running' && !g.rescue && (kindShown!=='medal'||g.time>=noteUntil)) {
         note('Record battu !',type,1.25);burst(16,'#ffce46');chime(587,784,988);
       }
       break;
@@ -126,11 +147,12 @@ function view() {
   const mode=paused?'pause':g.state;
   const running=mode==='running';
   $('game').dataset.view=mode;
-  $('pause').hidden=$('tools').hidden=$('score').hidden=!running;
+  $('pause').hidden=$('loot').hidden=$('tools').hidden=$('score').hidden=!running;
   $('card').hidden=$('best').hidden=$('settings').hidden=running;
   $('exit').hidden=running || !exit || !!window.webkit?.messageHandlers?.kmShell || matchMedia('(display-mode:standalone)').matches;
   $('notice').hidden=!running || g.time>=noteUntil;
   $('record').textContent=metres(best);
+  $('loot').textContent=g.coins;
   if(running) {
     world.focus({preventScroll:true});
   } else if(mode==='pause') {
@@ -143,12 +165,20 @@ function view() {
     $('heading').textContent=metres(g.distance);
     $('subtitle').textContent=g.metres>Math.floor(g.best/METRE)?'Nouveau record !':left<=20?'À '+left+' m du prochain record !':'Joli vol !';
     $('play').querySelector('span').textContent='Rejouer';
-    $('tip').textContent=g.metres<65?'Saute juste avant le bord.':g.perfects<3?'Vise le centre doré des plateformes !':'Trois centres de suite donnent une aile bonus.';
+    const tips={
+      cloud:'Saute avant que le nuage disparaisse !',
+      storm:'Glisse vers le bas pour passer sous l’orage.',
+      long:'Sur un grand saut, retouche au sommet !'
+    };
+    $('tip').textContent=tips[g.cause] || (g.metres<65?'Saute juste avant le bord.':
+      g.metres<250?'Vole dans l’anneau arc-en-ciel !':'Trois centres de suite donnent une aile bonus.');
+    if(g.coins)$('subtitle').textContent+='  ·  +'+g.coins+(g.coins===1?' pièce':' pièces');
   }
   settings();
   previous=accumulated=0;
 }
 function play(){
+  if($('closet').open)return;
   pointer=null;
   if(g.state==='over' && performance.now()-ended<280) return;
   enableAudio();
@@ -202,6 +232,7 @@ world.addEventListener('pointerup',e=>{
 });
 world.addEventListener('lostpointercapture',()=>{pointer=null});
 addEventListener('keydown',e=>{
+  if($('closet').open)return;
   if(e.code==='Escape'||e.code==='KeyP'){
     if(!e.repeat) paused?play():pause();
     return;
@@ -226,7 +257,6 @@ function resize(){
   g.cover(width/scale);
   draw();
 }
-const tones=['#ffdcac','#ffb8d7','#83e7ff','#ffe675','#fb8dba','#b37ac2','#514190','#5fcbb4'];
 const colors=['#f9aac9','#a3e4d3','#ffcf9c','#c9bbff'];
 function sky(){
   const span=Math.max(height*1.5,width);
@@ -240,13 +270,10 @@ function sky(){
       ctx.restore();
     }
   } else {ctx.fillStyle='#d5b6fb';ctx.fillRect(0,0,width,height)}
-  const {stage,t}=difficulty(g.distance);
-  for(const [i,a] of [[stage,1-t],[stage+1,t]]){
-    if(i===0 || !a)continue;
-    ctx.globalAlpha=a*(i===6?.48:.23);
-    ctx.fillStyle=tones[i];ctx.fillRect(0,0,width,height);
-  }
-  ctx.globalAlpha=1;
+  const time=reduced.matches?0:g.state==='ready'?idle:g.time;
+  const blend=g.world?Math.min(1,(g.distance/METRE-g.world*250)/16):1;
+  if(blend<1)scenery(ctx,width,height,g.world-1,scroll,time,1-blend);
+  scenery(ctx,width,height,g.world,scroll,time,blend);
 }
 function rounded(x,y,w,h,r,fill,line=2){
   ctx.beginPath();
@@ -269,7 +296,8 @@ function star(x,y,r,fill){
 function platform(p){
   const px=p.x-g.distance;
   if(px>width/scale||px+p.width<-offset/scale)return;
-  const color=colors[p.n%colors.length];
+  if(p.kind==='cloud'){surface(ctx,p,px,g.time);return}
+  const color=p.kind==='spring'?'#86edc1':colors[p.n%colors.length];
   const r=centreRadius(p), mid=px+p.width/2;
   const y=p.y;
   rounded(px,y,p.width,23,9,color,3);
@@ -279,6 +307,7 @@ function platform(p){
   }
   rounded(mid-r,y-2,r*2,13,6,'#ffe390',1.8);
   star(mid,y+4.5,5,'#fff');
+  surface(ctx,p,px,g.time);
 }
 function drawRecord(){
   const x=X+(Math.floor(g.best/METRE)+1)*METRE-g.distance;
@@ -289,12 +318,19 @@ function drawRecord(){
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-76);ctx.lineTo(x+34,y-63);
   ctx.lineTo(x,y-51);ctx.stroke();ctx.fill();star(x+11,y-63,7,'white');
 }
+function dotShield(t){
+  ctx.beginPath();ctx.arc(0,0,44+Math.sin(t*4),0,Math.PI*2);
+  ctx.strokeStyle='#356b93';ctx.lineWidth=5;ctx.stroke();
+  ctx.strokeStyle='#bafaf8';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#98ffff38';ctx.fill();
+  star(-32,-26,9,'white');
+}
 function drawBird(){
   if(g.state==='over'){
     if(fly.naturalWidth){
       const x=width>height?X:(width/2-offset)/scale;
       const y=(height*.74-baseline)/scale;
-      ctx.drawImage(fly,2*272,0,272,272,x-43,y-43,86,86);
+      ctx.save();ctx.translate(x,y);sprite(ctx,fly,true,2,closet.active,86);ctx.restore();
       star(x-45,y-12,9,'#fff7b2');
       star(x+41,y+7,7,'white');
     }
@@ -306,6 +342,23 @@ function drawBird(){
   const frame=resting && reduced.matches?0:Math.floor(t)%8;
   ctx.save();
   ctx.translate(X,g.feet-40);
+  if(g.shield){
+    dotShield(clock);
+  }
+  if(g.flying || g.secret){
+    for(let i=0;i<5;i++){
+      ctx.strokeStyle=['#fd90c8','#ffd778','#fff4ba','#79f3c1','#bba8ff'][i];
+      ctx.lineWidth=5;ctx.beginPath();
+      for(let j=0;j<=12;j++)ctx.lineTo(-j*10,(i-2)*4.6+7*Math.sin(clock*5-j*.35));
+      ctx.stroke();
+    }
+    if(g.flying){
+      ctx.beginPath();ctx.arc(0,0,45,-Math.PI/2,Math.PI*2*(g.flightUntil-g.time)/5-Math.PI/2);
+      ctx.strokeStyle='#ffea69';ctx.lineWidth=4;ctx.stroke();
+    }
+  }else if(closet.active && !g.pad){
+    for(let i=0;i<3;i++)star(-43-i*16,Math.sin(clock*7+i)*9,6-i,outfits[closet.active].color);
+  }
   if(g.gold || g.rescue){
     const glow=ctx.createRadialGradient(0,0,3,0,0,53);
     glow.addColorStop(0,g.gold?'#fff764':'#ffb6d6');glow.addColorStop(1,'#ffffff00');
@@ -317,7 +370,7 @@ function drawBird(){
     const squash=Math.max(0,1-(g.time-g.landAt)/.14);
     ctx.translate(0,5*squash);ctx.scale(1+.1*squash,1-.125*squash);
   }
-  if(sheet.naturalWidth)ctx.drawImage(sheet,frame*272,0,272,272,-40,-40,80,80);
+  sprite(ctx,sheet,!g.pad,frame,closet.active);
   ctx.restore();
   if(g.cue){
     const lift=reduced.matches?0:4*Math.sin(g.time*16);
@@ -350,14 +403,31 @@ function hud(){
     wings.setAttribute('aria-label',g.flaps+' battements disponibles');
     [...wings.children].forEach((el,i)=>el.classList.toggle('used',i>=g.flaps));
   }
-  if(g.time>=noteUntil && !$('notice').hidden)$('notice').hidden=true;
+  if($('loot').textContent!==String(g.coins))$('loot').textContent=g.coins;
+  const hint=g.hint;
+  const current=hint || (g.time<noteUntil?message:'');
+  const notice=$('notice');
+  if(current && notice.textContent!==current){
+    notice.textContent=current;
+    notice.dataset.kind=hint?'hint':kindShown;
+  }
+  if(notice.hidden !== !current) notice.hidden=!current;
 }
 function draw(){
   if(!scale)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   sky();
   ctx.translate(offset,baseline);ctx.scale(scale,scale);
-  for(const p of g.pads)platform(p);
+  const showItems=g.state==='running'&&!g.secret&&!g.flying;
+  for(let i=0;i<g.pads.length;i++){
+    const p=g.pads[i];
+    platform(p);
+    if(p.x-g.distance>width/scale+400 || !showItems)continue;
+    const time=reduced.matches?0:g.time;
+    crossing(ctx,p,g.pads[i-1],g.distance,time);
+    for(const item of p.items)pickup(ctx,item,g.distance,time);
+  }
+  if(g.secret)ribbon(ctx,g,width/scale);
   drawRecord();
   particles=particles.filter(p=>g.time-p.t<.51);
   for(const p of particles){
