@@ -29,7 +29,7 @@
     return sizes.map(k=>task(m.id+':dict-'+k,shuffled(order.slice(end-k,end),(session.seed||0)+k+(session.variant||0)*157)));
   }
   function practice(pool,count){
-    return task('practice-'+count,shuffled(pool,Math.floor(Math.random()*1e8)).slice(0,count));
+    return {...task('practice-'+count,shuffled(pool,Math.floor(Math.random()*1e8)).slice(0,count)),bank:pool};
   }
   function el(tag,css,text=''){
     const a=document.createElement(tag);a.className=css;a.textContent=text;return a;
@@ -113,8 +113,8 @@
         sync();
       }});
       actions.append(undo,clear,guide);
-      const candidates=[...new Set([...letters,...order.slice(0,Math.max(3,order.indexOf(n)+1))])];
-      // Extra distractors on the first letters prevent a one-key answer.
+      // Never use a future letter as a distractor. A one-key keyboard is a guided copy.
+      const candidates=exercise.bank||letters;
       const bank=shuffled([n,...shuffled(candidates.filter(v=>v!==n),Math.floor(Math.random()*1e8)).slice(0,7)],Math.floor(Math.random()*1e8));
       for(const value of bank){
         const key=btn('','dict-key',()=>{
@@ -139,7 +139,7 @@
         canvas.hidden=undo.hidden=clear.hidden=record.keyboard;
         typing.hidden=!record.keyboard;
         if(!guided)status.textContent=(!heard&&!autoplay)?'Touche Écouter pour commencer.':
-          record.keyboard?'Choisis la lettre que tu entends.':'Écris avec ton doigt, puis vérifie.';
+          record.keyboard?(bank.length===1?'Avec le modèle, touche la lettre.':'Choisis la lettre que tu entends.'):'Écris avec ton doigt, puis vérifie.';
         sync();
       }
       function play(){
@@ -180,7 +180,7 @@
           return;
         }
         stop();locked=true;pad.lock();guideCurrent=null;
-        if(!record.assisted)record.first++;
+        if(!record.assisted&&(!record.keyboard||bank.length>1))record.first++;
         if(!record.keyboard)record.pen++;
         record.index++;
         record.assisted=false;

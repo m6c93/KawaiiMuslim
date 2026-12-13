@@ -9,7 +9,11 @@
     const number=String(index+1).padStart(2,'0');
     put(letter,'letter-'+number);
     if([1,2,22,23,24].includes(index)) {
-      window.KMCurriculum.syllables[index].forms.forEach((vowel,i)=>put(vowel,'sound-'+number+'-'+'aiu'[i]));
+      window.KMCurriculum.syllables[index].forms.forEach((vowel,i)=>{
+        put(vowel,'sound-'+number+'-'+'aiu'[i]);
+        // Same voice, with only the voiced part of the vowel sustained.
+        put(vowel+'ايو'[i],'long-'+number+'-'+'aiu'[i]);
+      });
     }
   });
   for (const word of window.KMCurriculum.units[14].missions) {

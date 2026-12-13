@@ -31,40 +31,49 @@ async function check(browser) {
     return KMCourseState.sequence(ba,resume)[resume.step];
   });
 
-  // Exercise the new lesson with its randomly assigned vowels.
-  await tap('[data-resume]');
+  // At first even the guest workshop must not suggest a mixed dictation.
+  await tap('nav [data-nav="workshop"]');
+  assert.equal(await page.locator('[data-dict-size]').count(),0);
+  await tap('nav [data-nav="home"]');
+  await tap('[data-unit="0"]');
+  assert.equal(await page.locator('[data-mission]').count(),1);
+  await tap('[data-mission="letter-1"]');
   await tap('.lag-learn');
   await listen('letter-02');
   await tap('#next');
   await listen('sound-02-a');
-  assert.equal(await page.locator('.vowel-tile.explored').count(),1);
+  const short = async (value) => {
+    assert.equal(await page.locator('.single-sound').count(),1);
+    assert.equal(await page.locator('.single-sound .vowel-form').textContent(),value);
+    const box = await page.locator('#next').boundingBox();
+    assert.ok(box.y + box.height <= page.viewportSize().height);
+  };
+  await short('بَ');
   await tap('.vowel-name');
   await listen('letter-02');
   await tap('[data-sound="a"]');
   await listen('sound-02-a');
   await tap('#next');
   await listen('sound-02-u');
+  await short('بُ');
   await tap('[data-exit]');
   await page.reload({waitUntil:'domcontentloaded'});
   await tap('[data-resume]');
-  assert.equal(await page.locator('.vowel-tile.explored').count(),2);
-  assert.equal(await page.locator('.vowel-tile[aria-pressed="true"]').getAttribute('data-sound'),'u');
+  await short('بُ');
   await tap('#next');
   await listen('sound-02-i');
-  assert.equal(await page.locator('.vowel-tile.explored').count(),3);
+  await short('بِ');
   await tap('#next');
   const fish = await current();
   await listen('sound-02-'+fish.vowel);
+  assert.deepEqual(new Set(await page.locator('.lag-fish').evaluateAll(nodes=>nodes.map(el=>el.dataset.value))),
+    new Set(['بَ','بُ','بِ']));
+  await tap('[data-vowel-silent]');
   await tap('.lag-fish[data-value="'+fish.ar+'"]');
-  await tap('#next');
-  await tap('[data-choice="Bâ"]');
   await tap('#next');
   const sign = await current();
   await listen('sound-02-'+sign.vowel);
   await tap('[data-sign="'+sign.vowel+'"]');
-  await tap('#next');
-  await tap('[data-silent]');
-  await tap('.lag-fish[data-value="1"]');
   await tap('#next');
   const decode = await current();
   assert.equal(new Set([fish.vowel,sign.vowel,decode.vowel]).size,3);
@@ -72,8 +81,32 @@ async function check(browser) {
   await tap('[data-decode-text]');
   await tap('.decode-keys button:text-is("'+decode.phon+'")');
   await tap('.task-content button:text-is("Vérifier")');
+  for(const [key,base,extended] of [['a','بَ','بَا'],['u','بُ','بُو'],['i','بِ','بِي']]){
+    await tap('#next');
+    await listen('sound-02-'+key);
+    await short(base);
+    await tap('#next');
+    await listen('long-02-'+key);
+    await short(extended);
+    if(key==='u'){
+      await tap('[data-exit]');
+      await page.reload({waitUntil:'domcontentloaded'});
+      await tap('[data-resume]');
+      await short(extended);
+      await tap('.sound-back');
+      await short(base);
+      await tap('#next');
+      await listen('long-02-u');
+    }
+  }
+  await tap('#next');
+  const length = await current();
+  await tap('[data-choice="'+length.answer+'"]');
   await tap('#next');
   await listen('letter-02');
+  await tap('.dict-keyboard');
+  assert.deepEqual(await page.locator('.dict-key').allTextContents(),['ب']);
+  await tap('.dict-keyboard');
 
   // Trace the bar first, then correct the missing dot without losing the reading score.
   const slate = page.locator('.km-ardoise');
@@ -94,57 +127,41 @@ async function check(browser) {
   await tap('.dict-check');
   await page.locator('.dict-message[data-answer="right"]').waitFor();
   await tap('#next');
-  assert.match(await page.locator('.finish').innerText(), /4\s*\/\s*5/);
+  assert.match(await page.locator('.finish').innerText(), /3\s*\/\s*4/);
   await tap('[data-follow]');
   assert.match(await page.locator('h1').innerText(), /Alif/);
   const ba = await page.evaluate(() =>
     JSON.parse(KMActivityProgress.storage.getItem('kmw-read-course-v2')).results['letter-1']);
   assert.equal(ba.passed, false);
   assert.equal(ba.audioLater, true);
-  assert.deepEqual(ba.missed, ['letter-1:2']);
+  assert.deepEqual(ba.missed, [fish.id]);
   await tap('[data-exit]');
   await tap('nav [data-nav="progress"]');
   await tap('[data-review]');
-  await tap('.lag-prompt');
-  await listen('letter-02');
-  await tap('.lag-fish[data-value="1"]');
+  await tap('.syllable-prompt');
+  await listen('sound-02-'+fish.vowel);
+  await tap('.lag-fish[data-value="'+fish.ar+'"]');
   await tap('#next');
   const after = await page.evaluate(() =>
     JSON.parse(KMActivityProgress.storage.getItem('kmw-read-course-v2')).results['letter-1']);
   assert.ok(after.passed && !after.audioLater);
 
-  // Restore a pre-vowel lesson. Saved step numbers and the two audio controls must still work.
-  await page.evaluate(() => KMActivityProgress.storage.setItem('kmw-read-course-v2', JSON.stringify({
-    version:2, resume:{id:'letter-1',edition:5,step:0,variant:0,review:false}
-  })));
-  await page.reload({waitUntil:'domcontentloaded'});
-  async function bothSounds() {
-    for (const clip of ['letter-02','sound-02-a']) {
-      await page.locator('[data-file="'+clip+'"]').waitFor({state:'visible'});
+  // No old name quiz with unseen letters may reappear, even after an upgrade.
+  for(const [edition,step] of [[5,1],[6,3]]){
+    await page.evaluate(([edition,step])=>KMActivityProgress.storage.setItem('kmw-read-course-v2', JSON.stringify({
+      version:2, resume:{id:'letter-1',edition,step,variant:0,review:false}
+    })),[edition,step]);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await tap('[data-resume]');
+    await short('بَ');
+    if(edition===6){
+      await page.route('**/sound-02-a.mp3', route => route.abort());
+      await tap('[data-sound="a"]');
+      await page.getByText('Son indisponible.',{exact:false}).waitFor();
+      await tap('#next');
+      await listen('sound-02-u');
     }
   }
-  await tap('[data-resume]');
-  await tap('.lag-learn');
-  await listen('letter-02');
-  await tap('#next');
-  await bothSounds();
-  await listen('sound-02-a');
-  const initialPosition = await page.locator('#next').boundingBox();
-  assert.ok(initialPosition.y + initialPosition.height <= page.viewportSize().height);
-  for (const clip of ['letter-02','sound-02-a']) {
-    await tap('[data-file="'+clip+'"]');
-    await listen(clip);
-    assert.deepEqual(await page.locator('#next').boundingBox(), initialPosition);
-  }
-  await tap('[data-exit]');
-  await page.reload({waitUntil:'domcontentloaded'});
-  await tap('[data-resume]');
-  await bothSounds();
-  await page.route('**/sound-02-a.mp3', route => route.abort());
-  await tap('[data-file="sound-02-a"]');
-  await page.locator('.sound-notice').waitFor();
-  await tap('#next');
-  await page.locator('.lag-fish[data-value="1"]').waitFor();
   assert.deepEqual(errors, []);
   await page.close();
 }
@@ -155,7 +172,7 @@ async function check(browser) {
       {executablePath:process.env.CHROMIUM_PATH, args:['--disable-gpu']} : {});
     try {
       await check(browser);
-      console.log(engine.name(), 'Bâ, three vowels, dictation, silent review, Alif and v5 resume OK');
+      console.log(engine.name(), 'Bâ alone, short and long vowels, dictation, silent review, Alif and v5/v6 upgrade OK');
     } finally { await browser.close(); }
   }
 })().catch(err => { console.error(err); process.exitCode = 1; });

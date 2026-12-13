@@ -1,49 +1,18 @@
-/* The three tiles keep the same footprint during discovery and replay. */
 .vowel-name,.vowel-phon {
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   color:#644454;background:#fffdf9;border-radius:28px;font-weight:900;
 }
 .vowel-name {padding:2px 16px 2px 12px;border:1px solid #e1c2b8;box-shadow:0 3px #f4e3d9}
-.vowel-name .arabic {font-size:34px;line-height:1.26;padding-inline:4px 8px}
 .vowel-name svg,.vowel-phon svg {width:19px;height:19px;flex:none}
-.vowel-trio,.mark-options {
+.mark-options {
   width:min(100%,440px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:clamp(7px,2.4vw,14px);
 }
-.vowel-tile {
-  position:relative;display:grid;justify-items:center;align-content:center;
-  padding:6px 2px 12px;min-width:0;border-radius:18px;border:1.5px solid #e4c8bd;
-  background:#fff5e8;box-shadow:0 4px #f3deca;
-}
-.vowel-tile[aria-pressed=true] {
-  border-color:#4c9a7e;background:#e7f7ed;
-  box-shadow:0 4px #b4dbca,inset 0 0 0 1px #4c9a7e;
-}
-.vowel-tile.explored:after {
-  content:"";position:absolute;top:7px;right:7px;
-  width:9px;height:5px;border:solid #2c735b;border-width:0 0 2px 2px;
-  transform:rotate(-45deg);
-}
-.vowel-phon {min-height:32px;max-width:100%;padding:3px 8px;line-height:1.25;font-size:17px}
-.vowel-tile[aria-pressed=true] .vowel-phon {background:#256654;color:#fff}
-.vowel-tile.voice-active {outline:2px solid #34725e;outline-offset:1px}
-.vowel-caption {display:grid;gap:2px;font-size:16px;line-height:1.4;text-wrap:balance}
-.vowel-caption strong {color:#265c51;font-weight:900}
-/* Keep the action in place if speech becomes unavailable between sounds. */
-.vowel-caption span,[data-kind=vowels] .sound-notice {
-  display:grid;place-items:center;min-height:36px;
-}
-[data-kind=vowels] .sound-notice {font-size:14px;color:var(--rose);line-height:1.25;text-wrap:balance}
-[data-kind=vowels] .sound-notice[hidden],
-.vowel-caption:has(+.sound-notice:not([hidden])) span {display:none}
-.vowel-caption:has(+.sound-notice:not([hidden])) {margin-bottom:calc(2px - var(--vowel-gap))}
-.lesson-screen[data-kind=vowels] .task-content {--vowel-gap:14px;gap:var(--vowel-gap)}
 .vowel-form,.vowel-form>.arabic {
   position:relative;display:grid;place-items:center;
   font-size:clamp(48px,15vw,80px);line-height:1.73;font-weight:700;
 }
 .vowel-form {width:100%}
-.vowel-tile .vowel-form {margin-bottom:6px}
 /* Use the same mark and dot positions as the syllables in the lagoon. */
 @media (prefers-reduced-motion:no-preference) {
   html:not(.motion-reduced) .vowel-form[data-vowel] .lag-syllable::after {
@@ -90,20 +59,15 @@
 .mark-key[aria-pressed=true] {background:#dff4e8;color:#19543d;border-color:#78bba2;box-shadow:0 3px #b1dbca}
 .mark-tip {font-size:16px;line-height:1.42;text-wrap:balance}
 @media (max-width:430px) {
-  .vowel-caption strong {min-height:2.8em;display:grid;align-items:center}
 }
 @media (max-width:360px) {
   .vowel-phon {font-size:16px;gap:4px;padding-inline:5px}
   .vowel-phon svg {width:16px;height:16px}
-  .vowel-caption,.mark-tip {font-size:15px}
 }
 @media (max-height:680px) {
   .lesson-screen:is([data-kind=vowels],[data-kind=vowelFish],[data-kind=vowelMark]) {gap:7px}
-  .lesson-screen[data-kind=vowels] .task-content {--vowel-gap:9px}
   .lesson-screen:is([data-kind=vowelFish],[data-kind=vowelMark]) .task-content {gap:8px}
   body[data-mode="lesson"] .lesson-screen:is([data-kind=vowels],[data-kind=vowelFish],[data-kind=vowelMark]) .task-panel {padding:8px}
-  .vowel-name .arabic {font-size:30px}
-  .vowel-tile .vowel-form,.vowel-tile .vowel-form>.arabic {font-size:clamp(46px,15vw,55px)}
   .mark-target {font-size:52px}
   .mark-key .arabic {font-size:40px}
   body[data-mode=lesson] [data-kind=vowelMark] .feedback:not(:empty) {
@@ -138,3 +102,52 @@
     background-color:transparent;
   }
 }
+
+/* One short sound, then the same syllable held for two beats. */
+.sound-top {display:flex;align-items:center;justify-content:space-between;width:min(100%,360px)}
+.sound-top .vowel-name {min-height:44px;font-size:15px}
+.sound-position {min-width:44px;font-size:14px;color:#754358;font-weight:850}
+.single-sound {
+  display:grid;place-items:center;grid-template-rows:auto 1fr auto;
+  width:min(100%,360px);padding:14px;border:1.5px solid #e8c5a9;
+  border-radius:24px;background:#fff3dc;box-shadow:0 4px #f4dbbf;
+}
+.single-sound[data-duration=long] {background:#e5f7ed;border-color:#94c8ab;box-shadow:0 4px #bfdecc}
+.single-sound .vowel-form>.arabic {font-size:clamp(74px,min(22vw,13svh),116px);line-height:1.74;color:#392440}
+.single-sound .vowel-form>.lag-syllable {color:transparent}
+/* Keep the Arabic pair connected. WebKit may put a vowel over the letter's
+   dots when the combining mark is shaped between two Arabic glyphs. */
+.sound-joined.lag-syllable[data-base] {font-family:"Noto Naskh Arabic","Geeza Pro",Naskh,Tahoma,Arial,sans-serif}
+.sound-joined.lag-syllable::after {right:.02em;scale:.76;top:calc(50% - .66em)}
+.sound-joined.lag-syllable[data-mark="ُ"]::after {top:calc(50% - .79em)}
+.sound-joined.lag-syllable[data-mark="ِ"]::after {top:calc(50% + .52em)}
+.sound-joined.lag-syllable[data-mark="ِ"]::before {transform:translateY(-.1em)}
+.sound-joined:is([data-first="أ"],[data-first="ل"],[data-first="ك"],[data-first="ط"],[data-first="ظ"]):not([data-mark="ِ"])::before {transform:translateY(.19em)}
+.sound-joined:is([data-first="س"],[data-first="ش"],[data-first="ص"],[data-first="ض"],[data-first="ط"],[data-first="ظ"],[data-first="ك"])::after {right:.17em}
+.sound-joined[data-base="لا"]::after {right:auto}
+.choice-tile>.lag-syllable {width:fit-content;margin-inline:auto;line-height:1.75}
+.single-sound .sound-phase {font-size:16px;color:#72405a}
+.single-sound[data-duration=long] .sound-phase {color:#185840}
+.single-sound .vowel-phon {min-height:42px;padding:4px 20px;font-size:22px;background:#994465;color:#fff}
+.single-sound[data-duration=long] .vowel-phon {background:#256654}
+.single-sound.voice-active {outline:2px solid #2e7c68;outline-offset:2px}
+.single-caption {min-height:4.2em;line-height:1.4;max-width:330px;text-wrap:balance;font-weight:800;display:grid;align-content:center}
+.sound-back {border-radius:50%;border:1px solid #e4c4bd;width:44px;height:44px;line-height:1;font-size:26px;background:#fff9ee;color:var(--rose)}
+.sound-back:disabled {visibility:hidden}
+[data-kind=longSounds] .task-content,[data-kind=vowels] .task-content {gap:11px}
+[data-kind=choice] .choice-grid:has(>.choice-tile:nth-child(2):last-child) .choice-tile {font-size:clamp(42px,13vw,64px);line-height:1.8}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.motion-reduced) .single-sound .sound-joined {animation:extend-sound .55s ease-out both}
+  @keyframes extend-sound {from {opacity:.45;clip-path:inset(0 0 0 62%)} to {opacity:1;clip-path:inset(-10%)}}
+}
+@media (max-height:730px) {
+  .lesson-screen:is([data-kind=vowels],[data-kind=longSounds]) {gap:6px}
+  .lesson-screen:is([data-kind=vowels],[data-kind=longSounds]) .task-content {gap:6px}
+  .lesson-screen:is([data-kind=vowels],[data-kind=longSounds]) .task-panel {padding:8px}
+  .single-sound {padding:6px 12px}
+  .single-sound .vowel-form>.arabic {font-size:clamp(54px,calc(31svh - 120px),80px)}
+  .single-sound .vowel-phon {min-height:33px;font-size:18px}
+  .single-caption {font-size:15px}
+}
+.sound-joined.lag-syllable:is([data-first="ت"],[data-first="ث"],[data-first="ن"],[data-first="ف"],[data-first="ق"],[data-first="خ"],[data-first="غ"],[data-first="ش"]):not([data-mark="ِ"])::after {margin-top:-.04em}
+.sound-joined.lag-syllable[data-mark="ِ"]:not(:is([data-first="إ"],[data-first="ج"],[data-first="ب"],[data-first="ي"]))::after {top:calc(50% + .37em)}
