@@ -226,7 +226,6 @@
     settings.className = 'reader-settings';
     settings.innerHTML = '<summary aria-label="Réglages du lecteur"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h6m4 0h8M3 17h11m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>Réglages</summary>';
     const actions = toolbar.querySelector('.actions');
-    settings.append(actions);
     if (nativeHost) document.body.append(settings);
     else {
       const tools = document.createElement('div');
@@ -238,6 +237,8 @@
       tools.append(zoom, settings);
       document.body.append(tools);
     }
+    // Move the remaining actions only after the zoom buttons have been found in the document.
+    settings.append(actions);
     const sound = byId('soundBtn'), full = byId('fullscreenBtn');
     sound.title = 'Son des pages';
     sound.setAttribute('aria-pressed', 'true');
