@@ -1,0 +1,63 @@
+.dict-bar,.dict-actions,.dict-order,.dict-keys {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.dict-bar .secondary {padding:8px 14px;min-height:44px;font-size:15px}
+.dict-bar .dict-listen {background:#e2f5eb;color:var(--mint);border-color:#9dccb8;box-shadow:0 3px #c5e1d7}
+.dict-bar .dict-listen.voice-active {color:#fff;background:var(--mint)}
+.dict-board {margin:3px 0}
+.dict-actions {gap:3px;width:100%;margin-top:0}
+.dict-actions button {color:var(--rose);font-size:14px;padding:4px 8px;min-height:42px}
+.dict-actions button:disabled {color:#80696e;font-weight:650}
+.dict-actions .dict-guide {margin:0}
+.dict-message {font-size:15px;font-weight:800;line-height:1.35;text-align:center;text-wrap:balance}
+.dict-message:empty {display:none}
+.dict-message .arabic {font-size:32px;line-height:1.25;vertical-align:middle}
+.dict-message[data-answer] {padding:9px 14px;border-radius:14px}
+.dict-message[data-answer=retry] {color:#73441f;background:#fff0cf}
+.dict-message[data-answer=right] {color:#205845;background:#e2f5eb}
+.dict-slot {display:grid;place-items:center;min-width:40px;height:44px;background:#fff1df;border-radius:14px;color:var(--quiet);font-size:15px}
+.dict-slot[aria-current] {outline:2px solid var(--rose);background:#fff0f2;color:var(--rose)}
+.dict-slot:has(.arabic) {background:#e2f5eb;color:var(--mint)}
+.dict-slot .arabic,.dict-key .arabic {line-height:1.2;font-size:30px}
+.dict-typing {width:min(100%,340px)}
+.dict-typed {display:grid;place-items:center;margin-bottom:12px;min-height:75px;border-radius:17px;border:1px dashed #d29191;background:#fff7e7}
+.dict-typed .arabic {font-size:46px;line-height:1.45}
+.dict-key {width:calc(25% - 7px);height:54px;border:1px solid #e8c6c4;background:#fff1ef;border-radius:16px;box-shadow:0 3px #eddbd0}
+.dict-key[aria-pressed=true] {outline:2px solid var(--mint);color:var(--mint);background:#e2f5eb}
+.dict-check,.dict-more {width:min(100%,340px)}
+.course-lesson[data-kind=dictation] .task-content {gap:9px}
+.course-lesson[data-kind=dictation] .task-panel {padding:12px}
+.dict-panel {text-align:center;display:grid;gap:12px}
+.dict-sizes {display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dict-sizes button.secondary {flex:1;padding:7px;min-width:85px;font-size:15px}
+.dict-panel .task-content {gap:9px}
+.dict-results {margin:10px auto 0;color:var(--mint);font-size:15px}
+@media (max-height:680px),(max-width:355px) {
+  .lesson-screen[data-kind=dictation] {gap:7px}
+  .course-lesson[data-kind=dictation] .task-content {gap:5px}
+  .course-lesson[data-kind=dictation] .task-panel {padding:9px}
+  .course-lesson[data-kind=dictation] h1 {font-size:21px}
+  .course-lesson[data-kind=dictation] .bar {height:6px}
+  .dict-actions button {font-size:13px;padding:3px 5px}
+  .dict-message {font-size:14px}
+  .dict-slot {height:34px;min-width:35px}
+  .dict-slot .arabic {font-size:26px}
+  .dict-check {min-height:46px;padding:7px 12px}
+}
+
+/* Keep the slate and the check action together on small phones. */
+body[data-mode="dictation"]>:is(header,nav,.access-preview-toggle) {display:none}
+body[data-mode="dictation"] main {max-width:560px;padding: max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+.dict-top {display:flex;align-items:center;justify-content:space-between}
+.dict-top .secondary {padding:8px 12px;min-height:44px}
+.dict-top svg {width:20px;vertical-align:middle}
+.dict-panel h1 {margin:12px auto 0;font-size:clamp(21px,5.3vw,26px)}
+.dict-panel .task-content {margin:0;padding:14px}
+.dict-panel .task-content p {margin:0}
+@media (max-height:680px),(max-width:355px) {
+  .dict-panel .task-content {gap:6px;padding:10px}
+  .dict-panel {gap:9px}
+  .dict-panel h1 {margin:8px auto 0}
+  .dict-typed {min-height:56px;margin-bottom:8px}
+  .dict-key {height:48px}
+  .dict-message[data-answer] {padding:5px 8px}
+  .dict-order~.dict-board canvas {width:clamp(148px,27svh,178px)}
+}

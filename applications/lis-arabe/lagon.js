@@ -268,9 +268,20 @@
       <span class="lag-listen">${speaker} Écouter ${name}</span>
     </button>`;
   }
-  function fish(n) {
-    const [glyph,name]=window.ReadArabic.letters[n];
-    return `<button class="lag-fish" data-token="${n}" data-value="${n}" aria-label="Lettre ${name}">
+  function syllable(value) {
+    const run=document.createElement('span');
+    run.className='arabic lag-syllable';
+    run.lang='ar';
+    run.dir='rtl';
+    run.dataset.base=value[0];
+    run.dataset.mark=value[1];
+    run.textContent=value;
+    return run;
+  }
+  function fish(n,vocalized) {
+    const [glyph,name]=vocalized?[n,null]:window.ReadArabic.letters[n];
+    const label=vocalized?'Syllabe '+glyph:'Lettre '+name;
+    return `<button class="lag-fish" data-token="${n}" data-value="${n}" aria-label="${label}">
       <span class="lag-swimmer"><svg viewBox="0 0 130 104" aria-hidden="true" stroke="var(--edge)" stroke-linejoin="round" stroke-width="2.5">
         <path class="lag-tail" d="M90 53Q107 25 126 27Q131 35 121 51Q132 70 124 78Q102 75 90 53Z" fill="var(--fin)"/>
         <path d="M34 22Q38 3 62 3Q84 4 80 28M42 84Q52 106 75 99L78 80" fill="var(--fin)"/>
@@ -281,19 +292,21 @@
         <ellipse cx="20" cy="60" rx="5" ry="3" fill="#eb828e" stroke="none"/>
         <path d="M88 43q9 5 0 10m0 1q8 5-1 10" stroke="var(--fin)" fill="none"/>
       </svg>
-      <span class="arabic" lang="ar">${glyph}</span></span>
+      ${vocalized?syllable(glyph).outerHTML:`<span class="arabic" lang="ar">${glyph}</span>`}</span>
     </button>`;
   }
 
   function fishing(task,pool) {
-    const name=window.ReadArabic.letters[task.n][1];
-    return `<div class="play-board lag-fishing">
+    const sounds=task.vowelFish;
+    const name=sounds?'':window.ReadArabic.letters[task.n][1];
+    const pond=`<div class="play-board lag-fishing${sounds?' lag-syllables':''}">
       <div class="lag-scene lag-game">
         ${stage(true)}
-        <button class="lag-net" data-drop="0" aria-label="Déposer la lettre dans le filet"></button>
-        <div class="token-bank lag-school" aria-label="Lettres à pêcher">${pool.map(fish).join('')}</div>
-      </div>
-      <p class="play-instruction" aria-live="polite"></p>
+        <button class="lag-net" data-drop="0" aria-label="Déposer ${sounds?'la syllabe':'la lettre'} dans le filet"></button>
+        <div class="token-bank lag-school" aria-label="${sounds?'Syllabes':'Lettres'} à pêcher">${pool.map(n=>fish(n,sounds)).join('')}</div>
+      </div>`;
+    if (sounds) return pond+'</div>';
+    return pond+`<p class="play-instruction" aria-live="polite"></p>
       ${task.audio?`<button class="secondary lag-prompt" data-audio="${task.n}">${speaker} Écouter la lettre</button>`:''}
       <p class="tap-tip">${task.audio?'Écoute, puis touche le poisson.':'Touche le poisson qui porte la lettre '+name+'.'}</p>
       <button class="secondary play-listen" hidden data-audio="${task.n}">${speaker} Réécouter ${name}</button>
@@ -346,6 +359,25 @@
   function compare(feedback,chosen,task) {
     const row=document.createElement('div');
     row.className='lag-correction';
+    if (task.vowelFish) {
+      row.classList.add('lag-sound-pair');
+      for (const value of [chosen,task.answer]) {
+        const label=value===task.answer?'À trouver':'Ton choix';
+        const replay=document.createElement('button');
+        replay.type='button';
+        replay.dataset.pronounce=value;
+        replay.setAttribute('aria-label',label+', écouter '+value);
+        replay.innerHTML=speaker;
+        const caption=document.createElement('small');
+        caption.textContent=label;
+        replay.append(caption,syllable(value));
+        row.append(replay);
+      }
+      const note=document.createElement('p');
+      note.textContent=task.explain||'Regarde le petit signe et essaie encore.';
+      feedback.replaceChildren(row,note);
+      return;
+    }
     for (const index of [chosen,task.n]) {
       const [letter,name]=window.ReadArabic.letters[index];
       const replay=document.createElement('button');
@@ -371,5 +403,5 @@
       ${(inks+head()).replaceAll('lag-', 'portrait-')}
     </svg>
   </span>`;
-  window.KMLagoon={portrait,raft,fishing,fishCopy,caught,compare,vignette,speaker};
+  window.KMLagoon={portrait,raft,fishing,fishCopy,caught,compare,vignette,speaker,syllable};
 })();

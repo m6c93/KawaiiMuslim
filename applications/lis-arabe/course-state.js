@@ -13,8 +13,9 @@
   }
   function createState(raw, ids) {
     const known = new Set(ids);
-    const state = {version:2, results:{}, stories:{}, resume:null, start:0, lastReview:false};
+    const state = {version:2, results:{}, stories:{}, dictations:{}, resume:null, start:0, lastReview:false};
     if (raw?.version !== 2) return state;
+    state.dictations=window.KMDictee?.restore(raw.dictations)||{};
     for(const story of window.KMHistoires?.stories||[]){
       const record=raw.stories?.[story.id];
       if(record?.total===2 && [0,1,2].includes(record.correct))state.stories[story.id]={correct:record.correct,total:2};
@@ -40,7 +41,11 @@
         transfer:status(saved.transfer), contrast:pair(saved.contrast),
         modelPosition:Number.isInteger(saved.modelPosition)?saved.modelPosition:0,
         silent:Array.isArray(saved.silent)?saved.silent.filter(id=>typeof id==='string'):[],
-        variant:saved.variant===1 ? 1:0, edition:[3,4,5].includes(saved.edition) ? saved.edition : 2
+        variant:saved.variant===1 ? 1:0, edition:[3,4,5,6].includes(saved.edition) ? saved.edition : 2,
+        seed:Number.isSafeInteger(saved.seed) && saved.seed>=0 ? saved.seed%100000000:0,
+        vowelsSeen:Array.isArray(saved.vowelsSeen)?saved.vowelsSeen.filter(v=>['a','u','i'].includes(v)):[],
+        vowelLast:['a','u','i'].includes(saved.vowelLast)?saved.vowelLast:null,
+        pen:saved.pen||null
       };
       for (const [k,v] of Object.entries(saved.answers||{})) if (typeof v==='boolean') state.resume.answers[k]=v;
       for (const [k,v] of Object.entries(saved.mistakes||{})) if (v===true) state.resume.mistakes[k]=true;
@@ -62,7 +67,11 @@
 
   function sequence(mission, session, previous) {
     let source = session.edition===2 ? mission.tasks : window.KMReadingPractice.tasksFor(mission,session.variant);
-    if (session.edition>=4) source = window.KMDecoding.extend(mission,source,session.variant);
+    if (session.edition>=4) source = window.KMDecoding.extend(mission,source,session.variant,session.edition);
+    if (session.edition>=6 && mission.unit<2) {
+      source=window.KMVowels.sequence(mission,source,session,previous);
+      if(!session.review)source.push(...window.KMDictee.tasks(mission,session));
+    }
     if (session.review) {
       const checks = source.filter(task => task.check);
       const focus = session.edition!==2 && previous?.missed?.length ?
@@ -70,7 +79,7 @@
       source=focus.length ? focus : checks;
     }
     // Preserve step numbers for already started lessons.
-    if (session.edition===5) {
+    if (session.edition>=5) {
       if(session.review && previous?.contrast) {
         source.unshift({kind:'contrast',title:'Deux repères à distinguer',
           id:mission.id+':contrast',...previous.contrast});
