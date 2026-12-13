@@ -620,7 +620,7 @@ function parents(){
     <p>La dictée demande d’écrire une lettre isolée à la fois, de droite à gauche. L’ardoise vérifie les tracés, leur sens et les points selon le cahier J’écris. Le clavier vérifie la lettre choisie. Le modèle et les essais corrigés sont distingués des réponses justes du premier coup. Le dessin ne quitte pas l’appareil.</p>
     <p>Faites d’abord lire le mot à voix haute, puis touchez les sons dans l’ordre où vous les prononcez. Les lettres latines donnent un repère approximatif.</p>
     <p>Lisez de droite à gauche. Touchez la carte pour écouter, puis répétez. Comptez un temps pour une voyelle courte et deux pour une voyelle longue.</p>
-    <p>Les 28 noms de lettres, 69 sons courts, 69 sons longs et 4 mots ont leur propre fichier audio. Les syllabes utilisent une voix de synthèse arabe. Pour les 15 autres paires et les textes, la voix arabe de l’appareil peut prendre le relais. Sa prononciation peut varier.</p>
+    <p>Les 28 noms de lettres, 75 sons courts, 75 sons longs et 4 mots ont leur propre fichier audio. Les syllabes utilisent une voix de synthèse arabe. Pour les 9 autres paires et les textes, la voix arabe de l’appareil peut prendre le relais. Sa prononciation peut varier.</p>
     <p>En lecture autonome, cherchez les indices dans le texte avant de dévoiler les mots utiles ou les voyelles.</p>
     <p>Une erreur ou un indice pendant la vérification déclenche une reprise ciblée. Les vérifications réussies reviennent après 1, 3, 7 puis 14 jours.</p>
     <p>Le score mesure les réponses aux exercices. Pour la prononciation, faites-vous écouter par une personne arabophone.</p>

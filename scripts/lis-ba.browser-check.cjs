@@ -179,6 +179,27 @@ async function check(browser) {
     await tap('.spoken-choice:has([data-choice="'+label+'"]) .voice-key');
     await listen('sound-02-'+key);
   }
+  // Resume the length lesson and check the recorded pairs on both engines.
+  for(const [n,letter] of [[14,'ض'],[16,'ظ']]){
+    await page.evaluate(n=>KMActivityProgress.storage.setItem('kmw-read-course-v2', JSON.stringify({
+      version:2, resume:{id:'letter-'+n,edition:7,step:5,variant:0,review:false}
+    })),n);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.evaluate(()=>{window.KMArabicAccess={full:true};});
+    await tap('[data-resume]');
+    await tap('.single-sound');
+    for(const [key,mark,extension] of [['a','َ','ا'],['u','ُ','و'],['i','ِ','ي']]){
+      if(key!=='a')await tap('#next');
+      await listen('sound-'+(n+1)+'-'+key);
+      await short(letter+mark);
+      const duration=await page.locator('#pronunciationAudio').evaluate(audio=>audio.duration);
+      await tap('#next');
+      await listen('long-'+(n+1)+'-'+key);
+      await short(letter+mark+extension);
+      const longer=await page.locator('#pronunciationAudio').evaluate(audio=>audio.duration);
+      assert.ok(longer > duration + 0.15, letter+mark+' should have a distinct long vowel');
+    }
+  }
   assert.deepEqual(errors, []);
   await page.close();
 }
@@ -189,7 +210,7 @@ async function check(browser) {
       {executablePath:process.env.CHROMIUM_PATH, args:['--disable-gpu']} : {});
     try {
       await check(browser);
-      console.log(engine.name(), 'Bâ alone, short and long vowels, dictation, silent review, Alif and v5/v6 upgrade OK');
+      console.log(engine.name(), 'Bâ alone, short and long vowels including ض and ظ, dictation, silent review, Alif and v5/v6 upgrade OK');
     } finally { await browser.close(); }
   }
 })().catch(err => { console.error(err); process.exitCode = 1; });
