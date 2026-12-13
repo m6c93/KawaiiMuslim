@@ -14,14 +14,13 @@
   user-select:none;
 }
 .lag-art {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.lag-boat {transform-origin:176px 209px;animation:lag-float 4s ease-in-out infinite}
+.lag-boat {transform-origin:176px 209px;animation:lag-float 5s ease-in-out infinite}
 .lag-flag {transform-origin:160px 35px;animation:lag-wave 2.8s ease-in-out infinite}
 .lag-clouds {animation:lag-drift 23s ease-in-out infinite alternate}
 .lag-glints {animation:lag-drift 7s ease-in-out infinite alternate}
-.lag-sparks {animation:lag-spark 3s ease-in-out infinite}
-.lag-eyes {transform-origin:110px 115px;animation:lag-blink 4.7s ease-in-out infinite}
-.lag-head {transform-origin:106px 135px;animation:lag-watch 6s ease infinite}
-.lag-wing {transform-origin:97px 151px;animation:lag-flap 4s ease infinite}
+.lag-eyes {transform-origin:435px 567px;animation:lag-blink 4.7s ease-in-out infinite}
+.lag-head {transform-origin:430px 670px;animation:lag-watch 6s ease infinite}
+.lag-wing {transform-origin:354px 712px;animation:lag-flap 5s ease infinite}
 .lag-boat,.lag-head,.lag-wing,.lag-eyes,.lag-flag {transform-box:view-box}
 .lag-learn .lag-glyph,.lag-mini .lag-sample {
   display:grid;
@@ -32,7 +31,7 @@
   font-size:17cqw;
   line-height:1;
   color:#49314e;
-  animation:lag-letter 4s ease-in-out infinite;
+  animation:lag-letter 5s ease-in-out infinite;
   transform-origin:-35% 190%;
 }
 .lag-glyph .letter-build {width:100%;height:100%;max-height:18cqw;filter:none}
@@ -64,7 +63,7 @@ html[data-pet-companion] .lag-mimi {display:none}
 html[data-pet-companion] .lag-pet {
   display:block;position:absolute;left:15%;bottom:44%;width:32%;height:39%;
   background:var(--km-companion-art) center bottom/contain no-repeat;
-  animation:lag-letter 4s ease-in-out infinite;
+  animation:lag-letter 5s ease-in-out infinite;
 }
 html[data-pet-companion] .lag-game .lag-pet {left:6.5%;bottom:56%;width:26%;height:33%}
 .play-board.lag-fishing {display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;gap:12px}
@@ -134,21 +133,19 @@ html[data-pet-companion] .lag-game .lag-pet {left:6.5%;bottom:56%;width:26%;heig
   animation:lag-catch .4s .57s cubic-bezier(.15,.55,.3,1.5) both;
 }
 .play-complete .lag-wing {animation:lag-cheer .42s .5s ease 2}
-.lag-fishing.play-complete .lag-sparks {animation:lag-spark .65s ease 3}
 .lag-correction {display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .lag-correction button {display:flex;gap:8px;align-items:center;color:#573544;font-size:16px;background:#fffdf9;border-radius:14px;padding:3px 12px}
 .lag-correction .arabic {font-size:32px}
 .lag-correction button:last-child {outline:2px solid #4f967d}
 .lag-correction+p {margin-top:8px;font-size:15px}
-@keyframes lag-float {50%{transform:translateY(-4px) rotate(1.5deg)}}
-@keyframes lag-letter {50%{transform:translateY(-5%) rotate(1.5deg)}}
+@keyframes lag-float {50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes lag-letter {50%{transform:translateY(-5%) rotate(1deg)}}
 @keyframes lag-wave {50%{transform:skewY(7deg) scaleX(.88)}}
 @keyframes lag-drift {from{transform:translateX(-10px)}to{transform:translateX(10px)}}
-@keyframes lag-spark {50%{opacity:.23}}
-@keyframes lag-blink {0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
-@keyframes lag-watch {0%,35%,75%,100%{transform:rotate(0)}49%,67%{transform:rotate(6deg)}}
-@keyframes lag-flap {0%,60%,100%{transform:rotate(0)}75%{transform:rotate(19deg)}}
-@keyframes lag-cheer {50%{transform:rotate(65deg)}}
+@keyframes lag-blink {0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.1)}}
+@keyframes lag-watch {0%,35%,75%,100%{transform:rotate(0)}49%,67%{transform:rotate(4deg)}}
+@keyframes lag-flap {0%,60%,100%{transform:rotate(0)}75%{transform:rotate(12deg)}}
+@keyframes lag-cheer {50%{transform:rotate(26deg)}}
 @keyframes lag-swim {50%{transform:translateY(-5%)}}
 @keyframes lag-tail {50%{transform:scaleX(.78) skewY(5deg)}}
 @keyframes lag-pulse {to{transform:scale(1.18)}}
@@ -165,10 +162,14 @@ html[data-pet-companion] .lag-game .lag-pet {left:6.5%;bottom:56%;width:26%;heig
 .lag-mini {
   grid-area:1/2/3/3;width:100%;max-width:290px;justify-self:center;
   border:3px solid white;box-shadow:0 3px #f0cdce;
-  border-radius:50% 50% 30% 30% / 59% 59% 32% 32%;
+  border-radius:23% / 28%;
 }
-.lag-mini .lag-art {transform:scale(1.16);transform-origin:53% 24%}
-.lag-mini .lag-sample {left:54%;top:23%;font-size:23cqw}
+.lag-portrait {width:29px;height:31px;display:block;pointer-events:none}
+.lag-portrait svg {display:block;width:100%;height:100%}
+html[data-pet-companion] .lag-portrait svg {display:none}
+html[data-pet-companion] .lag-portrait {background:var(--km-companion-art) center/contain no-repeat}
+.lag-mini .lag-art {transform:scale(1.06);transform-origin:43% 16%}
+.lag-mini .lag-sample {left:53.5%;top:24%;font-size:21cqw}
 .finish .lag-mini {grid-area:auto;max-width:min(208px,26svh)}
 @media(max-width:600px){
   .next-reading:has(.lag-mini) {grid-template-columns:minmax(0,1fr) 44%}

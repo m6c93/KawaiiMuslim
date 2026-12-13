@@ -5,108 +5,139 @@
   const sea = `
     <defs>
       <linearGradient id="lag-sky" x2="0" y2="1">
-        <stop stop-color="#96d7ef"/><stop offset="1" stop-color="#fff5d8"/>
+        <stop stop-color="#b6e4f6"/><stop offset="1" stop-color="#fff8e4"/>
       </linearGradient>
       <linearGradient id="lag-water" x2="0" y2="1">
-        <stop stop-color="#9de4e4"/><stop offset=".24" stop-color="#5ececf"/><stop offset="1" stop-color="#55b5cf"/>
+        <stop stop-color="#99e4dc"/><stop offset="1" stop-color="#64bed4"/>
       </linearGradient>
-      <pattern id="lag-waves" width="93" height="32" patternUnits="userSpaceOnUse">
-        <path d="M5 8h19m4 0h5m21 14h21m3 0h4" stroke="#e1fff4" opacity=".62" stroke-width="2.7"/>
-        <path d="M11 17h15m9-14h7m18 25h10" stroke="#339fbd" opacity=".24" stroke-width="3"/>
-      </pattern>
-      <g id="lag-bloom" stroke="#c37980" stroke-width="1.1" fill="#ffcade">
-        <path d="M0-5C-13-16 0-23 0-17C7-21 10-12 5-6C18-14 22-1 16-2C18 6 9 6 6 4C18 12 6 22 5 16C-1 21-1 9 0 7C-6 22-16 12-11 10C-18 6-10 2-6 1C-21 0-16-12-11-9C-10-15-2-9 0-5Z"/>
-        <circle r="4" fill="#fff3ac"/>
-      </g>
-      <g id="lag-spark" fill="#ffffec" stroke="none"><path d="M0-10Q1 0 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10"/></g>
-      <g id="lag-cloud" fill="#fffef3">
-        <path d="M1 34Q-3 19 13 20C13 8 24 6 32 11C40-9 68-3 69 14Q83 8 89 24Q104 22 102 34Z"/>
-        <path d="M7 39h35m7 0h13" stroke="#fffef3" stroke-width="3"/>
-      </g>
     </defs>
-    <path fill="url(#lag-sky)" d="M0 0H420V180H0Z"/>
-    <circle cx="69" cy="68" r="44" fill="#fff2bd" opacity=".56"/>
-    <circle cx="69" cy="68" r="34" fill="#ffdf8a" stroke="#fffae6" stroke-width="4"/>
-    <g class="lag-clouds">
-      <use href="#lag-cloud" transform="translate(-16 60) scale(.92)"/>
-      <use href="#lag-cloud" transform="translate(253 20) scale(.65)"/>
-      <use href="#lag-cloud" transform="translate(358 45) scale(.9)"/>
+    <path fill="url(#lag-sky)" d="M0 0H420V171H0Z"/>
+    <circle cx="361" cy="58" r="29" fill="#ffdf91" stroke="#fff9dc" stroke-width="4"/>
+    <g class="lag-clouds" fill="#fffdf5">
+      <path d="M-25 87V60Q-4 38 16 60C32 55 38 63 40 71Q61 70 60 87Z"/>
+      <path d="M330 95Q333 80 350 82Q359 62 378 76C396 45 434 63 439 95Z"/>
     </g>
-    <path d="M113 50q6-5 12 2q2-9 11-8m-31 16q5-2 9 2q1-5 6-6m164 25q7-4 12 2q3-9 10-7" fill="none" stroke="#648c9b" stroke-width="2.4"/>
-    <path fill="#9ed3cf" d="M0 122Q40 96 87 132Q136 108 193 142Q232 104 302 134Q362 109 420 125V177H0Z"/>
-    <path fill="#81bfbc" d="M0 133Q42 105 85 146Q124 132 156 152H0Z"/>
-    <path fill="url(#lag-water)" d="M0 150H420V330H0Z"/>
-    <path d="M0 151H420" stroke="#eafff6" stroke-width="3"/>
-    <g stroke="#79645f" stroke-width="2.3" stroke-linejoin="round">
-      <path d="M277 167Q308 147 350 145L420 134V173Q344 180 277 167" fill="#ffe2ab"/>
-      <path d="M287 158Q285 144 303 143Q298 131 315 132Q318 117 338 126Q366 120 381 112Q400 92 430 122V155Q344 170 287 158" fill="#85ba90"/>
-      <path d="M332 144L342 81H365L375 144Z" fill="#fff9e8"/>
-      <path d="M339 97L368 88L370 105L336 116ZM335 130L371 119L373 135L339 145H333Z" fill="#f69789" stroke="none"/>
-      <path d="M348 144V130A5 5 0 0 1 358 130V144Z" fill="#816766"/>
-      <rect x="342" y="61" width="23" height="22" rx="3" fill="#ffdf8b"/>
-      <path d="M353 46V36M335 62Q353 33 372 62Z" fill="#ee8686"/>
-      <path d="M348 63V78M359 63V78M336 75V81H372V75" fill="none"/>
-      <rect x="333" y="79" width="41" height="6" rx="3" fill="#78a8ac"/>
-      <path d="M306 149V132H328V149Z" fill="#fff3cf"/>
-      <path d="M300 134L317 119L334 134Z" fill="#fa9a90"/>
-      <path d="M315 145V140H320V145Z" fill="#7fb2b7"/>
-      <path d="M318 154q4-13 18-7q13-8 22 2q11-12 23-5q0-12 11-14q15-9 32 0v24" fill="#b5d580"/>
-      <path d="M398 136l-1-42m0 29l-11-14m12 7l13-16" fill="none" stroke-width="5"/>
-      <path d="M388 108Q365 109 375 91Q369 78 383 77Q387 62 400 72Q413 63 419 82Q438 94 418 102Q411 119 388 108" fill="#ffb5c5"/>
-      <path d="M0 123Q26 119 27 136Q45 125 55 146Q72 139 78 153L0 155" fill="#9cc98c"/>
-      <path d="M-5 148Q11 132 28 148Q40 140 52 151Q68 150 77 161H-5" fill="#bcd98c"/>
+    <path fill="#b1dcd7" d="M0 146Q44 130 102 161H285Q342 144 367 149Q402 130 420 132V174H0Z"/>
+    <path fill="url(#lag-water)" d="M0 165H420V330H0Z"/>
+    <path d="M0 165H420" stroke="#fffcef" stroke-width="3"/>
+    <g class="lag-glints" stroke="#f1fffa" stroke-width="3" opacity=".72">
+      <path d="M19 192h28m7 0h6m295-11h42m-34 34h18m6 0h4M55 261h33m-49 14h12m265-12h24m8 0h6m-20 41h48M76 309h26"/>
     </g>
-    <g fill="#fff0eb"><circle cx="385" cy="88" r="4"/><circle cx="400" cy="78" r="3"/><circle cx="408" cy="92" r="4"/><circle cx="392" cy="100" r="3"/></g>
-    <path d="M-6 163h84m-61 7h33m232 0q68 11 145 4m-45 6h-46" fill="none" stroke="#fff9d6" stroke-width="3"/>
-    <path d="M0 167H420V330H0Z" fill="url(#lag-waves)" class="lag-glints"/>
-    <g class="lag-sparks">
-      <use href="#lag-spark" x="48" y="198"/><use href="#lag-spark" x="304" y="194"/>
-      <use href="#lag-spark" x="243" y="292"/><use href="#lag-spark" x="113" y="267"/>
-    </g>
-    <g stroke="#417f88" stroke-width="2" fill="#58aca1">
-      <path d="M-5 343Q-5 299 6 278Q22 287 13 321Q19 291 38 298Q25 311 26 330M405 333Q385 302 399 291Q411 302 409 318Q413 282 425 280L425 332"/>
-    </g>
-    <path d="M12 333Q42 293 89 324Q155 311 227 332Q285 318 342 324Q383 304 408 334" fill="#f8dfa9" stroke="#c19779" stroke-width="2"/>
-    <g fill="none" stroke="#e9fff8" stroke-width="2"><circle cx="28" cy="273" r="5"/><circle cx="19" cy="257" r="3"/><circle cx="393" cy="275" r="4"/></g>
-    <path d="M-10 24Q19 1 62 0M18 10L32 32M440 30L393 2" fill="none" stroke="#976656" stroke-width="6"/>
-    <g fill="#93b77f" stroke="#658c72" stroke-width="1.5">
-      <path d="M38 12Q58 8 66 25Q40 30 38 12M11 23Q29 36 11 51Q4 38 11 23M394 7Q393 23 370 21Q379 4 394 7"/>
-    </g>
-    <use href="#lag-bloom" x="12" y="9"/><use href="#lag-bloom" x="36" y="21"/>
-    <use href="#lag-bloom" x="62" y="0"/><use href="#lag-bloom" x="395" y="5"/><use href="#lag-bloom" x="418" y="24"/>
   `;
-  const bird = `
-    <g class="lag-mimi" stroke="#674653" stroke-width="3" stroke-linejoin="round" fill="#fffffa">
-      <path d="M75 143Q48 118 46 132Q47 141 56 145Q42 145 52 156Q60 163 82 164Z" fill="#d9e8fb"/>
-      <path d="M74 122C50 169 89 187 119 177Q144 172 134 132Z"/>
-      <path d="M69 149Q74 171 106 174L127 174Q90 191 69 168Z" fill="#e1edfc" stroke="none"/>
-      <g class="lag-head">
-        <path d="M69 102Q50 96 53 89Q56 82 71 91Q52 72 66 71Q77 73 83 90"/>
-        <path d="M65 113C62 88 90 76 108 79Q107 65 116 71Q124 56 129 72Q145 72 132 87C162 106 149 143 122 149C88 158 62 141 65 113Z"/>
-        <path d="M70 111Q76 140 107 141Q130 144 144 124C135 156 78 157 70 123Z" fill="#e1ecff" stroke="none"/>
-        <g class="lag-eyes">
-          ${[99,134].map(x=>`<g transform="translate(${x} 115)">
-            <ellipse rx="7.5" ry="10" fill="#424365" stroke-width="2"/>
-            <path d="M-5 3Q0 6 5 2Q3 12-3 7Z" stroke="none" fill="#63c7e4"/>
-            <circle cx="-2" cy="-4" r="3" stroke="none"/><circle cx="3" cy="3" r="1.25" stroke="none"/>
-            <path d="M-5-7l-4-3" fill="none" stroke-width="2"/>
-          </g>`).join('')}
-        </g>
-        <g fill="#ffb3bc" stroke="none"><ellipse cx="89" cy="126" rx="8" ry="4"/><ellipse cx="139" cy="126" rx="6" ry="3"/></g>
-        <path d="M109 122q7-8 15 0q-7 12-15 0Z" fill="#ffc15b" stroke-width="2.2"/>
-        <path d="M68 130C40 93 75 58 110 72Q123 76 131 86C92 79 79 100 76 124Z" fill="#77c9ad"/>
-        <path d="M67 106Q68 83 96 78" stroke="#baf0d3" stroke-width="4" fill="none"/>
-        <path d="M77 91C65 84 73 74 80 82C85 72 96 78 90 87C102 88 97 100 89 96C87 108 76 103 80 95C70 100 67 90 77 91Z" stroke-width="2.1"/>
-        <circle cx="83" cy="90" r="4.3" fill="#ffd46a" stroke-width="1.6"/>
-      </g>
-      <path d="M69 135Q50 121 46 137Q38 155 68 144Q46 164 60 163Q74 163 80 142" fill="#72bfaa"/>
-      <path d="M67 129Q89 145 140 137L137 147Q104 163 65 140Z" fill="#77c9ad"/>
-      <path class="lag-wing" d="M95 151Q85 146 76 152Q56 164 73 166Q72 175 84 170Q90 177 101 159" fill="#f3f8ff"/>
+
+  // Mimi's face and feathers use the coordinates of the original character artwork.
+  const inks = `
+    <defs>
+      <linearGradient id="lag-mint" x1="0" y1="1" x2=".8" y2="0">
+        <stop stop-color="#3e9b86"/><stop offset=".55" stop-color="#86d9b8"/><stop offset="1" stop-color="#c1efd0"/>
+      </linearGradient>
+      <linearGradient id="lag-pink" x1="0" x2="0" y2="1">
+        <stop stop-color="#fffdfa"/><stop offset="1" stop-color="#ffb5d7"/>
+      </linearGradient>
+      <linearGradient id="lag-blue" x1="0" x2="0" y2="1">
+        <stop stop-color="#101334"/><stop offset=".55" stop-color="#123b95"/><stop offset="1" stop-color="#4ca8ff"/>
+      </linearGradient>
+      <radialGradient id="lag-rose">
+        <stop stop-color="#ff99a7" stop-opacity=".85"/><stop offset="1" stop-color="#ff9d9f" stop-opacity="0"/>
+      </radialGradient>
+    </defs>`;
+
+  const daisy = `
+    <g stroke="#536627" stroke-width="4.5" fill="#9db52a">
+      <path d="M288 477Q298 440 339 420L332 450Q356 432 373 430L363 444L379 450L355 460L363 466Q340 475 316 465Z"/>
+      <path d="M272 491Q237 503 216 518L233 519Q212 535 207 566Q245 555 258 539L271 566L286 525Z"/>
+      <path d="M289 480Q249 515 219 552M255 513L270 545M315 464L349 449" fill="none" stroke="#78952b"/>
+    </g>
+    <g fill="#fffef2" stroke="#985638" stroke-width="4">
+      ${Array.from({length:7},(_,i)=>`<ellipse cx="0" cy="-23" rx="14" ry="25" transform="translate(286 479) rotate(${18+i*360/7})"/>`).join('')}
+      <ellipse cx="286" cy="479" rx="14" ry="16" fill="#ffcc32" stroke="#d77a19"/>
     </g>`;
+
+  const eyes = `
+    <g fill="#935954" stroke="none">
+      <path d="M332 525Q345 491 371 503Q351 501 332 525M470 478Q477 454 508 481Q488 468 470 478"/>
+    </g>
+    <g class="lag-eyes">
+      <g fill="white" stroke="none">
+        <path d="M337 616C300 575 365 506 398 575Q415 627 337 616Z"/>
+        <path d="M481 564C468 518 503 493 531 524C563 571 507 604 481 564Z"/>
+      </g>
+      ${[[377,586,1],[499,554,.78]].map(([x,y,w])=>`
+        <g transform="translate(${x} ${y}) rotate(-13) scale(${w} 1)" stroke="none">
+          <ellipse rx="25" ry="32" fill="url(#lag-blue)" stroke="#17112f" stroke-width="4"/>
+          <path d="M-21 17Q0-7 21 18Q0 45-21 17" fill="#449df7"/>
+          <ellipse cy="-2" rx="14" ry="21" fill="#090c30"/>
+          <circle cx="2" cy="-19" r="8" fill="#fff"/>
+          <circle cx="-9" cy="21" r="4" fill="#b3ecff"/>
+        </g>`).join('')}
+      <path fill="#1e1122" stroke="none" d="M339 616C303 599 322 541 362 543Q387 542 399 576C369 521 307 574 339 616ZM479 539C484 494 531 497 542 538Q546 554 537 565C541 524 501 493 479 539Z"/>
+      <path d="M326 589L317 588M330 577L320 572M337 567L326 562M521 517L525 509M529 525L536 517M536 535L544 530" stroke="#1e1122" stroke-width="6"/>
+    </g>`;
+  const head = `
+    <g class="lag-head">
+      <path d="M365 415C290 411 221 395 225 367C229 343 283 337 336 366C307 335 283 292 313 294C351 293 399 344 375 401Z" fill="#fffdf8"/>
+      <path d="M228 369Q278 395 354 405Q233 401 228 369M303 306Q345 350 366 401L336 366Q303 326 303 306" fill="#ffcfd1" stroke="none"/>
+      <path d="M335 366Q353 381 365 406" fill="none" stroke-width="4"/>
+      <path d="M342 680C240 666 206 534 274 457C381 327 592 410 564 579L531 651Q467 714 342 680Z" fill="url(#lag-mint)" stroke="#276354"/>
+      <path d="M305 479C388 384 519 384 556 507Q495 404 305 479" fill="#e1ffdc" stroke="none"/>
+      <path d="M272 504Q244 630 354 671M320 465Q417 371 518 439" stroke="#358d77" fill="none" stroke-width="4"/>
+      <path d="M366 483C450 418 553 443 562 567C600 631 480 702 364 675C285 657 266 560 366 483Z" fill="#fff4ee"/>
+      <path d="M306 568C331 496 464 396 542 500Q459 396 335 506Q306 543 306 568" fill="#ffd7d8" stroke="none"/>
+      <g fill="url(#lag-rose)" stroke="none">
+        <ellipse cx="353" cy="636" rx="43" ry="29"/><ellipse cx="541" cy="590" rx="28" ry="24"/>
+      </g>
+      <path d="M341 635l2-4m8 2l2-4m187-48 4 3m5-5 4 3" stroke="#fff" stroke-width="4"/>
+      ${eyes}
+      <g stroke="#aa4718" stroke-width="5">
+        <path d="M425 604Q443 647 462 648Q481 649 478 590Z" fill="#ffb626"/>
+        <path d="M431 605C443 632 474 665 474 595Z" fill="#892616" stroke="none"/>
+        <path d="M436 614Q461 607 471 631Q461 649 436 614" fill="#ff7952" stroke="none"/>
+        <path d="M427 600Q434 599 442 583Q455 561 477 582Q491 587 485 598C461 593 448 617 423 608Q420 602 427 600Z" fill="#ffbc28"/>
+        <path d="M462 578L474 584" stroke="#fff6b8" stroke-width="5"/>
+      </g>
+      ${daisy}
+    </g>`;
+
+  const bird = fishing => `
+    <g class="lag-mimi" transform="translate(${fishing?-23:-44} -78) scale(.3)" stroke-width="6.5" stroke-linejoin="round" stroke="#91444b" fill="#fff6f1">
+      ${inks}
+      ${fishing?`
+        <path d="M488 680Q518 719 564 707Q601 707 581 737Q546 786 490 770Z"/>
+      `:`
+        <g class="lag-point">
+          <path d="M502 670C592 634 606 517 642 531Q658 541 636 593C665 592 668 642 643 659Q638 704 609 711Q594 751 564 744Q534 777 498 751Z" fill="url(#lag-pink)"/>
+          <path d="M502 670C592 634 606 517 642 531Q658 541 636 593Q606 601 604 630Q614 644 633 628Q617 659 604 660Q606 698 580 696Q573 728 549 719Q534 738 500 724Z" stroke="none"/>
+          <path d="M636 594Q589 622 608 636Q621 638 636 624Q624 658 649 649" fill="#fff4ee" stroke="#d87c86" stroke-width="4"/>
+        </g>`}
+      <path d="M328 651Q205 861 459 812Q536 801 511 687Z"/>
+      <path d="M356 681Q242 802 365 818Q286 804 404 710Z" fill="#ffd1ca" stroke="none"/>
+      <g class="lag-wing">
+        <path d="M350 681C251 659 151 609 139 644Q133 675 198 699C125 685 143 744 228 746C162 763 209 795 274 775C225 811 338 795 375 733Q384 700 350 681Z" fill="url(#lag-pink)"/>
+        <path d="M353 683C267 654 147 612 141 647Q146 626 260 681C219 662 213 709 279 717C238 722 266 755 304 739C273 763 308 766 335 746C319 776 368 753 375 728Q379 694 353 683Z" stroke="none"/>
+        <path d="M197 699L227 704M226 746L250 743M273 775L292 767M251 676C217 672 221 706 279 717C238 722 266 755 304 739C273 763 308 766 335 746" stroke="#ed99b2" fill="none" stroke-width="4"/>
+      </g>
+      <g stroke="#266155" fill="url(#lag-mint)">
+        <path d="M337 672Q431 786 499 712L535 670L533 634Z"/>
+        <path d="M352 676Q442 749 493 681Q415 718 352 676" fill="#409783" stroke="none"/>
+        <path d="M489 681Q459 715 480 740Q493 732 501 702Q507 726 534 741Q545 708 521 689Z"/>
+        <path d="M497 675Q521 665 542 698Q527 716 498 689Z"/>
+      </g>
+      ${head}
+      <path d="M482 674Q499 654 505 688Q504 703 490 702Z" fill="#71c7a6" stroke="#235c53"/>
+    </g>`;
+
+  const toes = fishing => `
+    <g class="lag-mimi" transform="translate(${fishing?82:61} 163)" stroke="#a2491f" stroke-width="1.75" stroke-linejoin="round" fill="#ffbd36">
+      ${[0,29].map(x=>`<g transform="translate(${x} 0)">
+        <path d="M0 4Q4-5 9 0Q12-4 16 0C24-2 23 14 18 12Q16 17 12 14Q6 19 5 10Q4 4 0 4Z"/>
+        <path d="M9 0Q13 7 12 14M16 0Q19 7 18 12" fill="none" stroke-width="1.4"/>
+      </g>`).join('')}
+    </g>`;
+
   const sail = `
     <path d="M161 175V22" stroke="#674452" stroke-width="10"/>
     <path d="M161 175V22" stroke="#e8aa74" stroke-width="5"/>
-    <path class="lag-flag" d="M160 24Q141 16 117 29L130 35L121 46Q138 40 160 45Z" fill="#ed8193" stroke="#834758" stroke-width="2.5"/>
+    <path class="lag-flag" d="M160 24Q141 16 121 24L133 30L123 40Q141 35 160 42Z" fill="#ed8193" stroke="#834758" stroke-width="2.5"/>
     <circle cx="161" cy="20" r="6" fill="#ffdc79" stroke="#815258" stroke-width="2"/>
     <path d="M167 43Q226 43 272 33Q306 93 280 153Q215 162 166 157Q183 107 167 43Z" fill="#fffdf4" stroke="#785465" stroke-width="3"/>
     <path d="M171 50Q233 50 269 40Q295 92 275 146Q217 155 174 151" fill="none" stroke="#efbda1" stroke-width="2" stroke-dasharray="4 5"/>
@@ -133,11 +164,11 @@
     <path d="M92 226h75m14 0h12m44-5h32" stroke="#effff6" stroke-width="3"/>
   `;
   const tackle = `
-    <path d="M117 154Q220-7 364 75" stroke="#663f49" stroke-width="7" fill="none"/>
-    <path d="M117 154Q220-7 364 75" stroke="#ecad6b" stroke-width="3.5" fill="none"/>
+    <path d="M133 158Q235 5 364 75" stroke="#663f49" stroke-width="7" fill="none"/>
+    <path d="M133 158Q235 5 364 75" stroke="#ecad6b" stroke-width="3.5" fill="none"/>
     <path d="M364 75Q362 90 340 90" fill="none" stroke="#69505c" stroke-width="2.4"/>
-    <circle cx="134" cy="136" r="10" fill="#d36a7d" stroke="#684756" stroke-width="3"/>
-    <path d="M142 158Q124 165 119 155Q117 144 130 141Q147 137 142 158Z" fill="#fffdf9" stroke="#684756" stroke-width="2.7"/>
+    <circle cx="149" cy="136" r="10" fill="#d36a7d" stroke="#684756" stroke-width="3"/>
+    <path d="M157 153Q142 163 133 155Q128 145 146 140Q159 139 157 153Z" fill="#fffdf9" stroke="#684756" stroke-width="2.7"/>
     <circle cx="340" cy="90" r="10" fill="#ff8386" stroke="#7d4a56" stroke-width="2"/>
     <path d="M331 90h18" stroke="#fff8d9" stroke-width="5"/>
   `;
@@ -160,9 +191,10 @@
         <ellipse cx="176" cy="216" rx="131" ry="13" fill="#2688a2" opacity=".28"/>
         <g class="lag-boat">
           ${fishing?'':sail}
-          ${bird}
+          ${bird(fishing)}
           ${fishing?tackle:''}
           ${hull}
+          ${toes(fishing)}
           ${fishing?'<g transform="translate(0 -42.5) scale(1.25)">'+basket+'</g>':''}
         </g>
       </g>
@@ -268,5 +300,11 @@
       <span class="lag-sample arabic" lang="ar">${glyph}</span>
     </div>`;
   }
-  window.KMLagoon={raft,fishing,caught,compare,vignette,speaker};
+  // Keep the help portrait still and give its paint definitions separate IDs.
+  const portrait = `<span class="lag-portrait" aria-hidden="true">
+    <svg viewBox="194 282 392 418" stroke="#91444b" stroke-width="8" stroke-linejoin="round">
+      ${(inks+head).replaceAll('lag-', 'portrait-')}
+    </svg>
+  </span>`;
+  window.KMLagoon={portrait,raft,fishing,caught,compare,vignette,speaker};
 })();
