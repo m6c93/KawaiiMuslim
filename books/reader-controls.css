@@ -170,6 +170,21 @@ html.km-landscape-controls .reader, html.km-landscape-controls .topbar { display
 .km-landscape-controls km-book-viewport [slot=tool] > span { font:bold 21px/1 system-ui,sans-serif; }
 .km-landscape-controls km-book-viewport .paper img { pointer-events:none; -webkit-touch-callout:none; }
 
+/* The native exit stays in its own corner. Use one menu and centre the active
+   footer below the artwork, even when the phone is locked in portrait. */
+html.km-reader-clean #km-book-options,html.km-reader-clean .home[hidden] {display:none!important}
+html.km-landscape-controls #coverStage {
+  --cover-action-height:0px;
+  width:var(--apple-cover-size);height:var(--apple-cover-size);
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);cursor:pointer;
+  box-shadow:0 2px 5px #25483d38,0 0 0 1px #25483d22;
+}
+.km-landscape-controls #openBtn span {display:inline}
+.km-landscape-controls #openBtn b {display:inline;width:auto;height:auto;background:none;font-size:19px;color:inherit}
+.km-landscape-controls .reader-dock {background:#fffdf8;border-radius:20px;box-shadow:0 2px 4px #25483d18}
+.km-landscape-controls .reader-dock .progress-wrap {font:850 12px/1.1 Nunito,system-ui,sans-serif}
+.km-landscape-controls .reader-dock .nav {color:#265341;touch-action:manipulation}
+.km-landscape-controls .reader-dock .nav:enabled:active {background:#e2eee8}
 .km-landscape-controls .reader-settings summary {
   width:100%; min-height:44px; height:auto; padding:3px; border-radius:12px;
   font:700 11px/1.1 system-ui,sans-serif;
