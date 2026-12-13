@@ -21,7 +21,7 @@
       // Continue an older in-flight lesson with its original prompts and order.
       state.resume = {
         id:saved.id, step:saved.step, review:!!saved.review, answers:{}, mistakes:{}, oral:saved.oral || null,
-        variant:saved.variant===1 ? 1:0, edition:saved.edition===3 ? 3:2
+        variant:saved.variant===1 ? 1:0, edition:[3,4].includes(saved.edition) ? saved.edition : 2
       };
       for (const [k,v] of Object.entries(saved.answers||{})) if (typeof v==='boolean') state.resume.answers[k]=v;
       for (const [k,v] of Object.entries(saved.mistakes||{})) if (v===true) state.resume.mistakes[k]=true;
@@ -39,7 +39,8 @@
   }
 
   function sequence(mission, session, previous) {
-    const source = session.edition===2 ? mission.tasks : window.KMReadingPractice.tasksFor(mission,session.variant);
+    let source = session.edition===2 ? mission.tasks : window.KMReadingPractice.tasksFor(mission,session.variant);
+    if (session.edition===4) source = window.KMDecoding.extend(mission,source,session.variant);
     if (!session.review) return source;
     const checks = source.filter(task => task.check);
     if (session.edition===2 || !previous?.missed?.length) return checks;

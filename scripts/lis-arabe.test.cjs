@@ -118,3 +118,39 @@ test('every retry uses a different prompt, recording, word or set of options', (
     }
   }
 });
+
+test('the first word is available before the alphabet ends and older sessions keep their step numbers',()=>{
+  vm.runInNewContext(fs.readFileSync(path.join(dir,'dechiffrage.js'),'utf8'),{window});
+  const firstWord=missions.find(m=>m.id==='letter-0');
+  const current=state.sequence(firstWord,{edition:4,variant:0});
+  assert.equal(current[1].kind,'blend');
+  assert.equal(current.at(-1).ar,'بَاب');
+  const earlier=state.sequence(firstWord,{edition:3,variant:0});
+  assert.equal(earlier[1].kind,'fish');
+  const saved=state.createState({version:2,resume:{id:firstWord.id,edition:4,step:1}},ids);
+  assert.equal(saved.resume.edition,4);
+  const ta=missions.find(m=>m.id==='letter-2');
+  const retry=state.sequence(ta,{edition:4,variant:1,review:true},{missed:['letter-2:decode']});
+  assert.equal(retry.length,1);
+  assert.equal(retry[0].ar,'تَابَ');
+  assert.equal(state.sequence(ta,{edition:4,variant:0}).at(-1).ar,'بَاتَ');
+});
+
+test('each decoding exercise is solvable and sound choices use the matching audio files',()=>{
+  vm.runInNewContext(fs.readFileSync(path.join(dir,'dechiffrage.js'),'utf8'),{window});
+  for (const mission of missions) for (const variant of variants) {
+    const tasks=state.sequence(mission,{edition:4,variant});
+    for (const t of tasks) {
+      if(t.kind==='decode'){
+        assert.equal(t.parts.length,t.chunks.length,t.id);
+        assert.ok(t.parts.every(s=>t.options.includes(s)),t.id);
+        assert.ok(t.options.length>=3,t.id);
+      }
+      if(t.kind==='compare'){
+        assert.equal(t.clips[t.options.indexOf(t.answer)],tasks[0].audio);
+        assert.equal(new Set(t.clips).size,3);
+        for(const file of t.clips)assert.ok(fs.existsSync(path.join(dir,'audio/mama-v4',file+'.mp3')));
+      }
+    }
+  }
+});
