@@ -7,7 +7,7 @@
   const put=(text,file)=>recorded.set(key(text),file);
   // Keep the existing Arabic device voice for both lengths of a pair until
   // its consonant has been checked by a speaker. Never substitute a letter name.
-  const pending=new Set('ثَ ثُ ثِ ذِ رِ صِ ضَ ضُ ضِ ظَ ظُ ظِ غِ غُ يِ'.split(' '));
+  const pending=new Set('ثَ ثُ ثِ ذِ رِ صِ غِ غُ يِ'.split(' '));
   window.ReadArabic.letters.forEach(([letter],index)=>{
     const number=String(index+1).padStart(2,'0');
     put(letter,'letter-'+number);

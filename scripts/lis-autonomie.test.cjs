@@ -179,7 +179,7 @@ test('Arabic and French use their own voices and missing Arabic never falls back
 test('all letter, short vowel, extended vowel and word clips take priority over speech synthesis', () => {
   const {clips, spoken} = audioHarness([{lang:'ar-SA',localService:true}]);
   const files = fs.readdirSync(path.join(dir,'audio/mama-v4')).filter(f => f.endsWith('.mp3'));
-  assert.equal(files.length,28+2*69+4);
+  assert.equal(files.length,28+2*75+4);
   const hashes = new Set();
   for (const file of files) {
     const data = fs.readFileSync(path.join(dir,'audio/mama-v4',file));

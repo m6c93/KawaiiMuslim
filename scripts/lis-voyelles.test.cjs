@@ -43,11 +43,17 @@ test('names, short and long forms stay separate and never use the French device 
       assert.equal(heard.at(-1),'long-'+id+'-'+sound.key,sound.longPhon);
     }
   }
-  assert.equal(new Set(heard).size,28+2*69);
-  assert.equal(missing.length,2*15);
+  assert.equal(new Set(heard).size,28+2*75);
+  assert.equal(missing.length,2*9);
   assert.ok(missing.every(message=>message.includes('arabe indisponible')));
   assert.equal(window.KMVoix.recording('بِ'),'sound-02-i');
   assert.equal(window.KMVoix.recording('بِي'),'long-02-i');
+  for(const [letter,number] of [['ض',15],['ظ',17]]){
+    for(const [key,mark,extension] of [['a','َ','ا'],['u','ُ','و'],['i','ِ','ي']]){
+      assert.equal(window.KMVoix.recording(letter+mark),'sound-'+number+'-'+key);
+      assert.equal(window.KMVoix.recording(letter+mark+extension),'long-'+number+'-'+key);
+    }
+  }
 });
 
 test('all 28 letters teach a, ou and i, then assess three distinct short vowels in both variants', () => {
