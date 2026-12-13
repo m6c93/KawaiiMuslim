@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inventory,equip} from '../applications/mimi/wardrobe.mjs';
-import {Flight, difficulty, levels, METRE, STEP, X} from '../applications/mimi/flight-engine.mjs';
+import {Flight, difficulty, METRE, STEP, X} from '../applications/mimi/flight-engine.mjs';
 
 function seed(n) {
   return () => ((n = (1664525*n+1013904223) >>> 0) / 4294967296);
@@ -13,66 +13,103 @@ function advanceUntil(game, predicate, limit=10) {
   }
   assert.fail('Expected state not reached at '+game.metres+' m');
 }
-test('Speed and spacing progress smoothly and stop increasing after the last stage',()=>{
+test('Pace keeps climbing after 2000 m with enough time left to react',()=>{
   let prev = difficulty(0);
-  for(let m=1; m<=levels.at(-1)[0]+100; m++) {
+  for(let m=1; m<=5000; m++) {
     const next = difficulty(m*METRE);
     assert.ok(next.speed>=prev.speed && next.speed-prev.speed<1);
     assert.ok(next.width<=prev.width && next.gap>=prev.gap);
     prev=next;
   }
-  assert.deepEqual(prev,difficulty(100000*METRE));
+  assert.ok(difficulty(800*METRE).speed>2*difficulty(0).speed);
+  assert.ok(prev.speed>difficulty(2000*METRE).speed);
+  assert.ok(difficulty(100000*METRE).speed<340);
 });
-function travel(n, vary, stop=2300){
+function travel(n, vary, stop=3000){
   const events=[];
   const game=new Flight({random:seed(n),emit:type=>events.push(type)});
-  let start=0, action=false;
+  let start=0, action=0, plungeAt=0;
   game.tap();
-  for(let i=0;i<200/STEP && game.metres<stop && game.state==='running';i++){
+  for(let i=0;i<stop*.2/STEP && game.metres<stop && game.state==='running';i++){
     // The varied run must succeed independently of pickups and rescues.
     if(vary)for(const p of game.pads)if(p.items.length)p.items.length=0;
     if(game.pad){
-      if(vary && game.pad.kind==='spring'){
-        // Let the spring launch the bird.
-      }else if(game.x>=game.pad.end || (vary && game.pad.breakAt-game.time<.06)){
-        game.tap();start=game.time;action=false;
+      if((!vary || game.pad.kind!=='spring') &&
+         (game.x>=game.pad.end || (vary && game.pad.breakAt-game.time<.05))){
+        plungeAt=(game.next.x-game.pad.end)*game.pace/game.speed+.025;
+        start=game.clock;
+        action=0;
+        game.tap();
       }
-    }else if(vary && !action){
-      const kind=game.next?.crossing;
-      if(kind==='long' && game.time-start>=.55){game.tap();action=true}
-      if(kind==='storm' && game.time-start>=.44){game.plunge();action=true}
+    }else if(vary){
+      const kind=game.next?.crossing, air=game.clock-start;
+      if(kind==='storm' && action===0 && air>=plungeAt){game.plunge();action++}
+      if(kind==='long' && action===0 && air>=.55){game.tap();action++}
+      if(kind==='high' && action===0 && air>=.40){game.tap();action++}
+      if(kind==='double' && action<2 && air>=(action===0?.257:.538)){game.tap();action++}
     }
     game.step();
   }
   return {game,events};
 }
-test('Changing the timing and gestures clears all six worlds on 80 courses without pickups',()=>{
+test('Timing the jumps, flaps and dives clears 80 courses without pickups or rescues',()=>{
   for(let n=0;n<80;n++){
     const {game,events}=travel(n,true);
     assert.equal(game.heart,true,'missed on course '+n+' at '+game.metres+' m');
-    assert.equal(game.metres,2300);
+    assert.equal(game.metres,3000);
     assert.equal(game.coins,0);
     assert.equal(events.filter(e=>e==='medal').length,5);
-    assert.equal(events.filter(e=>e==='world').length,9);
-    assert.ok(events.includes('dive') && events.includes('spring'));
+    assert.equal(events.filter(e=>e==='world').length,12);
+    assert.ok(['dive','spring','up','down'].every(e=>events.includes(e)));
     assert.ok(game.pads.length<14);
   }
 });
-test('Repeating a single edge jump is beginner-friendly but no longer enough to reach 1000 m',()=>{
+test('A 50 km run keeps generating obstacles after all medals without accumulating platforms',()=>{
+  const {game,events}=travel(37,true,50000);
+  assert.equal(game.metres,50000);
+  assert.equal(game.state,'running');
+  assert.equal(game.heart,true);
+  assert.equal(game.world,200);
+  assert.equal(events.filter(e=>e==='medal').length,5);
+  assert.ok(game.pads.length<14 && game.next && game.next.n>1500);
+});
+test('Repeated edge jumps work at first, then the low storm demands a dive',()=>{
   for(let n=0;n<80;n++){
     const {game}=travel(n,false,1000);
-    assert.ok(game.metres>=250 && game.metres<1000,'seed '+n+' reached '+game.metres+' m');
+    assert.ok(game.metres>=100 && game.metres<250,'seed '+n+' reached '+game.metres+' m');
+    assert.equal(game.cause,'storm');
+    assert.equal(game.state,'over');
   }
 });
-test('Each new obstacle has its own introduction before mixed runs',()=>{
+test('Tapping to a fixed beat cannot carry a run to 1000 m',()=>{
+  for(const period of [.12,.25,.41,.5,.75,1,1.4,1.8]){
+    for(let n=0;n<15;n++){
+      const game=new Flight({random:seed(n)});
+      game.tap();
+      let next=period;
+      while(game.state==='running' && game.metres<1000 && game.time<150){
+        if(game.time>=next){game.tap();next+=period}
+        game.step();
+      }
+      assert.equal(game.state,'over','period '+period+', seed '+n);
+      assert.ok(game.metres<1000);
+    }
+  }
+});
+test('Introduce visible danger early, then mix low, single-flap and double-flap passages',()=>{
   for(let n=0;n<100;n++){
     const game=new Flight({random:seed(n)});
     game.cover(12800);
-    for(const [key,min,max] of [['motion',250,400],['long',280,500],['cloud',400,600],
-      ['wind',600,800],['spring',600,800],['storm',800,1000]]){
+    for(const [key,min,max] of [['spark',38,48],['long',65,80],['motion',85,105],
+      ['cloud',105,125],['storm',140,165],['spring',155,185],['high',200,230],
+      ['wind',265,310],['double',360,600]]){
       const debut=game.pads.find(p=>p.kind===key||p.crossing===key||(key==='motion'&&p.motion));
-      const m=(debut.x-X)/METRE;
+      const m=((debut.gate||debut.spark?.x||debut.x)-X)/METRE;
       assert.ok(m>=min&&m<max,'seed '+n+' '+key+' at '+m);
+    }
+    for(const p of game.pads.filter(p=>p.gate)){
+      const prev=game.pads[p.n-1];
+      assert.ok(!prev.motion && prev.kind==='solid');
     }
   }
 });
@@ -86,6 +123,7 @@ test('A missed first jump gets exactly one automatic rescue and time to recover'
   advanceUntil(game,()=>!game.rescue);
   assert.ok(game.pad && game.x<game.pad.x+.35*game.pad.width);
   advanceUntil(game,()=>game.state==='over');
+  assert.equal(game.cause,'spark');
   assert.equal(events.filter(e=>e==='rescue').length,1);
   assert.equal(events.filter(e=>e==='record').length,1);
   assert.equal(events.at(-1),'finish');
@@ -124,7 +162,7 @@ test('Only distinct platforms count towards the temporary bonus',()=>{
 });
 function flyThrough(type){
   const game=new Flight({random:seed(0)});
-  game.cover(5000);
+  game.cover(11000);
   const target=game.pads.find(p=>p.items.some(item=>item.type===type));
   const pad=game.pads[target.n-1];
   game.pad=game.last=pad;
@@ -132,7 +170,7 @@ function flyThrough(type){
   game.feet=pad.y;
   game.tap();
   for(let i=0;i<240;i++){
-    if(i===20||i===40)game.tap();
+    if(i===20||i===50)game.tap();
     game.step();
     if(target.items.some(item=>item.type===type&&item.taken))return game;
   }
