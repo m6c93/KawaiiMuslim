@@ -44,6 +44,29 @@
     return {books: results, searching: Boolean(term), status: term ? status : ''};
   }
 
+  // A bookmark never supplies a URL. Only select books still offered to this reader.
+  function resume(books, guest) {
+    try {
+      const profile = JSON.parse(localStorage.getItem('km-active-profile-v2'));
+      const scope = guest ? 'guest' : 'profile:' + (profile?.id || 'parent');
+      const saved = JSON.parse(localStorage.getItem('km-library-reading-v1:' + scope));
+      if (!Number.isSafeInteger(saved?.page) || !Number.isSafeInteger(saved.total)
+          || saved.page < 1 || saved.page > saved.total || typeof saved.id !== 'string') return null;
+      const book = books.find(item => {
+        if (!item.canRead || !item.url || !item.coverImg || item.isPreview) return false;
+        const url = new URL(item.url, window.location.href);
+        if (url.origin !== window.location.origin) return false;
+        if (url.pathname === '/LivreColoriage.dc.html') return url.searchParams.get('book') === saved.id;
+        if (url.pathname === '/Livre.dc.html') return saved.id.startsWith('pdf:') && saved.title === item.title;
+        return url.pathname === '/books/' + saved.id + '.html';
+      });
+      if (!book) return null;
+      const url = new URL(book.url, window.location.href);
+      if (saved.finished) url.searchParams.set(url.pathname === '/LivreColoriage.dc.html' ? 'position' : 'page', '0');
+      return {book, href:url.pathname + url.search + url.hash, page:saved.page, total:saved.total, finished:Boolean(saved.finished)};
+    } catch { return null; }
+  }
+
   function remember(event) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[data-library-target]');
@@ -110,5 +133,5 @@
     const saved = scope && takeReturn(scope);
     if (saved) restoreView(saved);
   });
-  window.KMLibraryCatalog = {search, takeReturn, restoreView, focusAnchor};
+  window.KMLibraryCatalog = {search, resume, takeReturn, restoreView, focusAnchor};
 })();

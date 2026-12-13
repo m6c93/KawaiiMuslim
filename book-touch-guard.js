@@ -31,7 +31,7 @@
 
   if (window.KMReadingProgress || document.querySelector('script[src*="km-reading-progress.js"]')) return;
   var script = document.createElement("script");
-  script.src = "/km-reading-progress.js?v=family-reading-3";
+  script.src = "/km-reading-progress.js?v=leaf-1";
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -50,12 +50,12 @@
 
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';
-  styles.href = '/books/reader-controls.css?v=reader-tools-2';
+  styles.href = '/books/reader-controls.css?v=leaf-1';
   document.head.append(styles);
 
   // The iPhone shell can also arrange the legacy reader elements. Keep the
   // book, page controls and settings in independent, clipped layout regions.
-  function createLandscapeControls({book, dock, home, pages, settings, offer, shellControls, guardTaps}) {
+  function createLandscapeControls({book, dock, home, pages, mode, settings, offer, shellControls, guardTaps}) {
     const viewport = document.createElement('km-book-viewport');
     viewport.classList.toggle('shell-controls', shellControls);
     const shadow = viewport.attachShadow({mode:'open'});
@@ -90,7 +90,7 @@
         ::slotted([slot=art]) {
           box-sizing:border-box!important; display:block!important; position:relative!important;
           inset:auto!important; margin:0!important; padding:0!important; min-width:0!important; min-height:0!important;
-          width:var(--apple-spread)!important; height:calc(var(--apple-spread) / 2)!important;
+          width:var(--apple-spread)!important; height:var(--apple-height)!important;
           max-width:none!important; max-height:none!important; align-self:center!important; justify-self:center!important;
           --km-cover-limit-width:var(--apple-cover-width); --km-cover-limit-height:var(--apple-cover-height);
         }
@@ -105,7 +105,7 @@
           width:100%!important; max-width:100%!important; min-width:0!important; height:auto!important;
           margin:0!important; pointer-events:auto!important;
         }
-        ::slotted(.home),::slotted(#gridBtn) {
+        ::slotted(.home),::slotted(#gridBtn),::slotted(#readerMode) {
           display:grid!important; place-content:center!important; justify-items:center!important; gap:1px!important;
           min-height:44px!important; padding:2px!important; color:#25483d!important; background:#fffdf5!important;
           border:1px solid #91aaa0!important; border-radius:12px!important;
@@ -120,7 +120,7 @@
         <div class="bottom"><slot name="bottom"></slot></div>
       </div>`;
     const art = shadow.querySelector('.art');
-    const parts = [[book,'art'],[home,'tool'],[pages,'tool'],[settings,'tool'],[dock,'bottom']];
+    const parts = [[book,'art'],[home,'tool'],[pages,'tool'],[mode,'tool'],[settings,'tool'],[dock,'bottom']];
     if (offer) parts.push([offer,'tool']);
     function fitSettings() {
       viewport.classList.toggle('settings-open', settings.open);
@@ -132,7 +132,9 @@
       if (!active || !art.clientWidth || !art.clientHeight) return;
       const width = Math.min(art.clientWidth, viewport.clientWidth * .85);
       const height = Math.min(art.clientHeight, viewport.clientHeight * .85);
-      viewport.style.setProperty('--apple-spread', Math.min(width, height*2) + 'px');
+      const ratio = Number(book.dataset.pageRatio) * (book.classList.contains('single-page') ? 1 : 2);
+      viewport.style.setProperty('--apple-spread', Math.min(width, height * ratio) + 'px');
+      viewport.style.setProperty('--apple-height', Math.min(height, width / ratio) + 'px');
       viewport.style.setProperty('--apple-cover-width', width + 'px');
       viewport.style.setProperty('--apple-cover-height', height + 'px');
     }
@@ -177,6 +179,9 @@
     if (!book || !toolbar || root.classList.contains('km-reader-clean')) return;
     root.classList.remove('embed-book');
     root.classList.add('km-reader-clean');
+    const nativeHost = Boolean(window.webkit?.messageHandlers?.kmShell || window.KMApple);
+    root.classList.toggle('km-adaptive', !nativeHost);
+    const icon = path => '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
 
     const home = toolbar.querySelector('.home');
     // The top-level native reader, or its colouring wrapper, already offers an exit.
@@ -192,27 +197,59 @@
       home.style.setProperty('visibility', 'hidden', 'important');
       home.style.setProperty('pointer-events', 'none', 'important');
     }
-    home.innerHTML = '<span aria-hidden="true">←</span>Retour';
+    home.innerHTML = icon('M20 12H4m7-7-7 7 7 7') + 'Retour';
     home.title = 'Retour à la bibliothèque';
     if (libraryFrame || presentationFrame) {
       home.target = '_parent';
       if (presentationFrame || new URLSearchParams(location.search).get('guest') === '1') home.search = '?guest=1';
     }
     const pages = byId('gridBtn');
-    pages.innerHTML = '<span aria-hidden="true">▦</span>Pages';
+    pages.innerHTML = icon('M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z') + 'Pages';
     pages.title = 'Choisir une page';
     pages.setAttribute('aria-controls', 'drawer');
-    toolbar.append(pages);
+    pages.setAttribute('aria-expanded', 'false');
+    const mode = document.createElement('button');
+    mode.id = 'readerMode'; mode.type = 'button';
+    const choices = new Map();
+    const ratio = Number(book.dataset.pageRatio) || 1;
+    let orientation, columns;
+    mode.onclick = () => {
+      choices.set(orientation, columns === 1 ? 2 : 1);
+      fit();
+      mode.focus({preventScroll:true});
+    };
+    toolbar.append(pages, mode);
+    const title = toolbar.querySelector('.title');
+    toolbar.append(title);
 
     const settings = document.createElement('details');
     settings.className = 'reader-settings';
     settings.innerHTML = '<summary aria-label="Réglages du lecteur"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h6m4 0h8M3 17h11m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>Réglages</summary>';
     const actions = toolbar.querySelector('.actions');
     settings.append(actions);
-    document.body.append(settings);
+    if (nativeHost) document.body.append(settings);
+    else {
+      const tools = document.createElement('div');
+      tools.className = 'reader-tools';
+      const zoom = document.createElement('div');
+      zoom.className = 'reader-zoom';
+      zoom.setAttribute('role','group'); zoom.setAttribute('aria-label','Zoom');
+      zoom.append(byId('zoomOut'), byId('zoomBtn'), byId('zoomIn'));
+      tools.append(zoom, settings);
+      document.body.append(tools);
+    }
     const sound = byId('soundBtn'), full = byId('fullscreenBtn');
     sound.title = 'Son des pages';
     sound.setAttribute('aria-pressed', 'true');
+    const updateSound = () => {
+      const on = sound.getAttribute('aria-pressed') === 'true';
+      sound.title = on ? 'Couper le son' : 'Activer le son';
+      sound.setAttribute('aria-label', sound.title);
+      sound.innerHTML = icon('M3 9h4l5-4v14l-5-4H3z ' + (on ? 'M16 8q4 4 0 8 M19 5q7 7 0 14' : 'M16 9l6 6m0-6-6 6'));
+    };
+    updateSound();
+    sound.addEventListener('click', () => queueMicrotask(updateSound));
+    full.innerHTML = icon('M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');
     const summary = settings.querySelector('summary');
     function closeSettings() { settings.open = false; }
     document.addEventListener('pointerdown', event => {
@@ -230,6 +267,8 @@
     dock.className = 'reader-dock'; dock.setAttribute('aria-label', 'Navigation dans le livre');
     const progress = document.querySelector('.progress-wrap');
     const label = byId('pageLabel'), range = byId('progress'), total = byId('totalLabel');
+    byId('prevBtn').innerHTML = icon('M15 5l-7 7 7 7');
+    byId('nextBtn').innerHTML = icon('M9 5l7 7-7 7');
     dock.append(byId('prevBtn'), progress, byId('nextBtn'));
     document.body.append(dock);
 
@@ -247,15 +286,22 @@
       const max = Number(range.max);
       range.style.setProperty('--read', (max > 0 ? Number(range.value) / max * 100 : 0) + '%');
       book.classList.toggle('is-open', byId('coverStage').hidden);
+      dock.classList.toggle('has-offer', Boolean(offer && !offer.hidden));
     }
     new MutationObserver(syncPage).observe(label, {childList:true, characterData:true, subtree:true});
     syncPage();
 
     const stage = document.querySelector('.reader');
     function measureStage() {
-      // clientHeight follows the grid rows even when their parent is rotated.
-      const size = stage.clientHeight + 'px';
-      if (root.style.getPropertyValue('--km-stage-height') !== size) root.style.setProperty('--km-stage-height', size);
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h) return;
+      const aspect = ratio * (book.classList.contains('single-page') ? 1 : 2);
+      const width = Math.min(w, h * aspect);
+      const style = root.style;
+      style.setProperty('--km-stage-height', h + 'px');
+      style.setProperty('--page-fit-width', width + 'px');
+      style.setProperty('--page-fit-height', width / aspect + 'px');
+      style.setProperty('--cover-fit', Math.min(w, h - 42) + 'px');
     }
     if (window.ResizeObserver) new ResizeObserver(measureStage).observe(stage);
     styles.addEventListener('load', measureStage, {once:true});
@@ -328,8 +374,8 @@
       Boolean(window.webkit?.messageHandlers?.kmShell || window.KMApple);
     const shellControls = Boolean(window.webkit?.messageHandlers?.kmShell || window.KMApple) ||
       /iPhone|iPod/i.test(navigator.userAgent);
-    const landscapeControls = window.Element?.prototype.attachShadow
-      ? createLandscapeControls({book, dock, home, pages, settings, offer, shellControls, guardTaps:appleDevice}) : null;
+    const landscapeControls = nativeHost && window.Element?.prototype.attachShadow
+      ? createLandscapeControls({book, dock, home, pages, mode, settings, offer, shellControls, guardTaps:appleDevice}) : null;
     let fitFrame = 0, fitLater = 0;
     function fit() {
       const viewport = window.visualViewport;
@@ -340,15 +386,26 @@
       root.style.setProperty('--km-view-x', (unzoomed ? viewport.offsetLeft || 0 : 0) + 'px');
       root.style.setProperty('--km-view-y', (unzoomed ? viewport.offsetTop || 0 : 0) + 'px');
       readHostEdges();
-      const turned = h > w && !presentationFrame;
-      const width = turned ? h : w, height = turned ? w : h;
-      root.classList.toggle('km-reader-turned', turned);
-      root.classList.toggle('km-reader-wide', width >= height && width >= 500);
-      root.style.setProperty('--km-reader-width', width + 'px');
-      root.style.setProperty('--km-reader-height', height + 'px');
-      measureStage();
+      // The book follows its actual available space, including a split-screen tablet.
+      orientation = w > h ? 'wide' : 'tall';
+      const next = choices.get(orientation) || (presentationFrame ? 2 : readerColumns(w, h, ratio));
+      if (next !== columns) {
+        columns = next;
+        book.dispatchEvent(new CustomEvent('km-reader-layout', {detail:{columns}}));
+        const label = columns === 1 ? '2 pages' : '1 page';
+        mode.innerHTML = (columns === 1
+          ? icon('M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14')
+          : icon('M5 3h14v18H5z M9 8h6M9 12h6M9 16h4')) + label;
+        mode.title = columns === 1 ? 'Afficher deux pages' : 'Afficher une seule page';
+        mode.setAttribute('aria-label', mode.title);
+      }
+      root.classList.toggle('km-reader-wide', nativeHost && w > h && w >= 500);
+      root.classList.toggle('compact-rails', w > h && h <= 540 && w >= 480);
+      root.style.setProperty('--km-reader-width', w + 'px');
+      root.style.setProperty('--km-reader-height', h + 'px');
       full.hidden = !(document.fullscreenEnabled || root.webkitRequestFullscreen);
-      landscapeControls?.(width > height && width >= 430);
+      landscapeControls?.(w > h && w >= 430);
+      measureStage();
     }
     function queueFit() {
       cancelAnimationFrame(fitFrame);

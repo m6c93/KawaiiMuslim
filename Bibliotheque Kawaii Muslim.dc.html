@@ -36,8 +36,8 @@
   <script src="./km-bottom-nav.js?v=warm-tab-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
-  <link rel="stylesheet" href="/library-catalog.css?v=family-1">
-  <script src="/library-catalog.js?v=family-1"></script>
+  <link rel="stylesheet" href="/library-catalog.css?v=leaf-1">
+  <script src="/library-catalog.js?v=leaf-1"></script>
 </head>
 <body class="km-responsive km-library" data-km-section="library">
 <div class="km-library-boot" id="kmLibraryBoot" role="status" aria-live="polite">
@@ -292,12 +292,15 @@
       <!-- CONTINUE READING HERO -->
       <div class="km-reading-hero" data-km-reveal style="display:flex; gap:26px; align-items:stretch; background:linear-gradient(135deg, rgba(226,127,174,.22), rgba(51,65,154,.20)); border:1px solid rgba(255,255,255,.12); border-radius:26px; padding:22px; margin-bottom:30px; backdrop-filter:blur(4px);">
         <div class="km-reading-cover" style="flex:0 0 200px; border-radius:14px; overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.45); position:relative;">
-          <img src="brand/mobile/scene-tawakkul.webp" alt="Tawakkul" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <img src="{{ readingCover }}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;" />
         </div>
         <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
           <span style="font-weight:800; font-size:11px; letter-spacing:2px; color:#F0B53F; text-transform:uppercase;">{{ readingHeadline }}</span>
-          <h2 style="font-family:'Baloo 2',cursive; font-weight:800; font-size:30px; margin:8px 0 4px;">Tawakkul</h2>
-          <p style="font-size:14px; color:#C9CBE6; margin:0 0 18px; max-width:460px; line-height:1.55;">La confiance en Allah ﷻ, racontée tout en douceur à Aya par sa petite Mimi.</p>
+          <h2 style="font-family:'Baloo 2',cursive; font-weight:800; font-size:30px; margin:8px 0 4px;">{{ readingTitle }}</h2>
+          <p style="font-size:14px; color:#C9CBE6; margin:0 0 18px; max-width:460px; line-height:1.55;">{{ readingDescription }}</p>
+          <sc-if value="{{ inProgress }}">
+            <progress class="km-book-progress" max="{{ readingTotal }}" value="{{ readingPage }}" aria-label="Progression dans le livre"></progress>
+          </sc-if>
           <sc-if value="{{ readingAccess }}" hint-placeholder-val="{{ false }}">
             <a class="km-reading-button" data-library-target="featured" href="{{ readingUrl }}" style="align-self:flex-start; text-decoration:none; display:flex; align-items:center; gap:10px; background:linear-gradient(150deg,#F0AECA,#E27FAE); color:#fff; font-family:'Baloo 2',cursive; font-weight:700; font-size:16px; padding:13px 30px; border-radius:30px; box-shadow:0 12px 26px rgba(226,127,174,.4);">
               <span style="font-size:15px;">▶</span> {{ readingButton }}
@@ -506,6 +509,14 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
+    this.refreshReading = event => {
+      if (event.type === 'pageshow' && !event.persisted) return;
+      if (event.type === 'storage' && event.key && !event.key.startsWith('km-library-reading-v1:')) return;
+      if (this.viewScope) this.setState({readingUpdate: Date.now()});
+    };
+    window.addEventListener('pageshow', this.refreshReading);
+    window.addEventListener('storage', this.refreshReading);
+    document.addEventListener('km-app-active', this.refreshReading);
     const localDesignPreview = /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)
       && new URLSearchParams(window.location.search).get('preview') === '1';
     const guestMode = new URLSearchParams(window.location.search).get('guest') === '1';
@@ -711,6 +722,7 @@ class Component extends DCLogic {
 
     const searchQuery = this.state.searchQuery;
     const catalog = window.KMLibraryCatalog.search(books, searchQuery);
+    const recent = window.KMLibraryCatalog.resume(books, guestMode);
     return {
       viewScope: this.viewScope || '',
       searchQuery,
@@ -722,11 +734,19 @@ class Component extends DCLogic {
       showGate: !profile,
       isMaman,
       subscribed,
-      readingAccess: subscribed || guestMode,
-      readingLocked: !subscribed && !guestMode,
-      readingHeadline: 'Une histoire à découvrir',
-      readingButton: guestMode ? 'Lire les 5 pages offertes' : 'Lire Tawakkul',
-      readingUrl: guestMode ? 'books/tawakkul-decouverte.html?guest=1' : 'books/tawakkul.html',
+      readingAccess: Boolean(recent) || subscribed || guestMode,
+      readingLocked: !recent && !subscribed && !guestMode,
+      readingHeadline: recent ? (recent.finished ? 'Ta dernière lecture' : 'Ta lecture en cours') : 'Une histoire à découvrir',
+      readingTitle: recent?.book.title || 'Tawakkul',
+      readingCover: recent?.book.coverImg || 'brand/mobile/scene-tawakkul.webp',
+      readingDescription: recent
+        ? recent.finished ? (guestMode ? 'Tu as fini cet extrait.' : 'Livre terminé !') : 'Page ' + recent.page + ' sur ' + recent.total
+        : 'La confiance en Allah ﷻ, racontée tout en douceur à Aya par sa petite Mimi.',
+      inProgress: Boolean(recent && !recent.finished),
+      readingPage: recent?.page || 0,
+      readingTotal: recent?.total || 1,
+      readingButton: recent ? (recent.finished ? 'Relire' : 'Reprendre') : guestMode ? 'Lire les 5 pages offertes' : 'Lire Tawakkul',
+      readingUrl: recent?.href || (guestMode ? 'books/tawakkul-decouverte.html?guest=1' : 'books/tawakkul.html'),
       notSubscribed: !subscribed,
       showPaywall: this.state.showPaywall,
       requestedChildren,

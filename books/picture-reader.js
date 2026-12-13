@@ -1,4 +1,30 @@
-/* The same two-page reader serves the library, its excerpts and uploaded PDFs. */
+/* A source index identifies the same illustration in both layouts. Zero is the cover.
+   Previous links and local bookmarks count spreads, including an optional blank leaf. */
+function bookPagination(count, blankOpening, single) {
+  const skip = Number(Boolean(blankOpening && count > 1));
+  const last = single ? count - skip : Math.ceil(count / 2);
+  const clamp = (n, max) => Math.max(0, Math.min(max, Math.floor(Number(n) || 0)));
+  const bound = value => clamp(value, last);
+  const leaf = value => clamp(value, count);
+  const firstOnSpread = value => {
+    const n = clamp(value, Math.ceil(count / 2));
+    return n ? Math.max(skip + 1, n * 2 - 1) : 0;
+  };
+  const slot = index => !leaf(index) ? 0 : single ? Math.max(1, leaf(index) - skip) : Math.ceil(leaf(index) / 2);
+  function indices(position) {
+    const n = bound(position);
+    if (!n) return [];
+    if (single) return [n + skip];
+    return n * 2 <= count ? [n * 2 - 1, n * 2] : [n * 2 - 1];
+  }
+  return {last, bound, slot, indices, firstOnSpread};
+}
+
+function readerColumns(width, height, ratio = 1) {
+  // A square picture book needs more horizontal room than a portrait PDF.
+  return width >= 530 && width >= height * Math.max(1.05, ratio * 1.14) ? 2 : 1;
+}
+
 function mountPictureReader(config) {
   const byId = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
@@ -15,12 +41,14 @@ function mountPictureReader(config) {
     count = Math.min(count, Math.max(0, cap - offset));
   }
   if (slug === "aya-armure-de-lumiere" && params.get("guest") === "1") count = Math.min(count, 4);
-  const lastSpread = Math.ceil(count / 2);
   const total = count + offset - (config.blankOpening ? 1 : 0);
   const pageNumber = index => index + offset - (config.blankOpening ? 1 : 0);
   const pageLabel = index => pageNumber(index) === 0 ? "Page blanche" : "Page " + pageNumber(index);
-  const indices = spread => spread ? [2 * spread - 1, 2 * spread].filter(index => index <= count) : [];
-  const bound = value => Math.max(0, Math.min(lastSpread, Math.floor(Number(value) || 0)));
+  const ratio = config.pageRatio || 1;
+  let single = !embedded && readerColumns(innerWidth, innerHeight, ratio) === 1;
+  let sequence = bookPagination(count, config.blankOpening, single);
+  const indices = n => sequence.indices(n);
+  const bound = n => sequence.bound(n);
 
   document.body.insertAdjacentHTML("beforeend", pictureReaderLayout);
   const book = byId("book"), cover = byId("coverStage"), spread = byId("spread");
@@ -32,14 +60,18 @@ function mountPictureReader(config) {
   let profileId = "parent";
   try { profileId = JSON.parse(localStorage.getItem("km-active-profile-v2"))?.id || profileId; } catch {}
   const key = "km-reading:" + slug + ":" + profileId + (limit ? ":preview-" + limit : "");
-  let position = 0;
+  let anchor = 0;
   if (!embedded) {
     try {
       const legacy = limit && slug === "tawakkul" ? "tawakkul_book_preview_" + limit : config.legacyKey;
-      position = bound(localStorage.getItem(key) ?? (legacy && localStorage.getItem(legacy)));
+      const previous = localStorage.getItem(key) ?? (legacy && localStorage.getItem(legacy));
+      anchor = Number(localStorage.getItem(key + ":leaf")) || sequence.firstOnSpread(previous);
     } catch {}
   }
-  if (params.has("page")) position = bound(params.get("page"));
+  if (params.has("page")) anchor = sequence.firstOnSpread(params.get("page"));
+  if (params.has("leaf")) anchor = Number(params.get("leaf"));
+  let position = sequence.slot(anchor);
+  book.classList.toggle("single-page", single);
   let sound = true;
   let drawerTrigger = null;
 
@@ -74,7 +106,7 @@ function mountPictureReader(config) {
   if (window.parent !== window) {
     try { if (window.frameElement?.id === "bookFrame") home.target = "_parent"; } catch {}
   }
-  range.max = lastSpread;
+  range.max = sequence.last;
   byId("totalLabel").textContent = total + (total === 1 ? " page" : " pages");
   const offer = config.discovery || (config.limitedMessage && window.KM_BOOK_PREVIEW);
   if (offer) {
@@ -104,7 +136,7 @@ function mountPictureReader(config) {
   const papers = [byId("leftPaper"), byId("rightPaper")];
   function showPaper(side, index) {
     const paper = papers[side];
-    paper.hidden = !index && !position;
+    paper.hidden = !index && (single || !position);
     paper.replaceChildren();
     if (!index) return;
     const content = imageFor(index);
@@ -135,21 +167,56 @@ function mountPictureReader(config) {
   function render() {
     cover.hidden = position !== 0; spread.hidden = position === 0;
     const visible = indices(position);
+    if (!visible.includes(anchor) || pageNumber(anchor) === 0) {
+      anchor = visible.find(i => pageNumber(i) > 0) || visible[0] || 0;
+    }
+    const last = sequence.last;
     papers.forEach((_, side) => showPaper(side, visible[side]));
+    range.max = last;
     range.value = position;
+    range.dataset.readingIndex = anchor;
+    range.dataset.readingCount = count;
+    range.dataset.readingSpread = Math.ceil(anchor / 2);
+    // The final spread presents both remaining pages. Keep the exact side locally.
+    range.dataset.readingFinished = String(position === last);
     byId("prevBtn").disabled = byId("mobilePrevBtn").disabled = position === 0;
-    byId("nextBtn").disabled = byId("mobileNextBtn").disabled = position >= lastSpread;
+    byId("nextBtn").disabled = byId("mobileNextBtn").disabled = position >= last;
     byId("pageLabel").textContent = !position ? "Couverture" : visible.length === 1 ? pageLabel(visible[0])
       : pageNumber(visible[0]) === 0 ? "Page 1" : "Pages " + pageNumber(visible[0]) + "–" + pageNumber(visible[1]);
-    if (offer) byId("previewEnd").hidden = position < lastSpread;
+    if (offer) byId("previewEnd").hidden = position < last;
     if (!embedded) {
-      try { localStorage.setItem(key, String(position)); } catch {}
+      try {
+        localStorage.setItem(key, String(Math.ceil(anchor / 2)));
+        localStorage.setItem(key + ":leaf", String(anchor));
+        if (!limit && count) {
+          const scope = config.discovery || params.get("guest") === "1" ? "guest" : "profile:" + profileId;
+          // Only an identifier is remembered. The library resolves it against today's access rights.
+          const shelfKey = "km-library-reading-v1:" + scope;
+          const id = config.progressSlug || slug;
+          if (position) {
+            localStorage.setItem(shelfKey, JSON.stringify({
+              id, title:config.title, page:pageNumber(anchor), total, finished:position === last
+            }));
+          } else if (JSON.parse(localStorage.getItem(shelfKey))?.id === id) {
+            localStorage.removeItem(shelfKey);
+          }
+        }
+      } catch {}
     }
-    for (const thumb of byId("thumbs").children) thumb.classList.toggle("active", Number(thumb.dataset.spread) === position);
-    range.dispatchEvent(new Event("km-reader-position"));
-    config.onPosition?.(position, lastSpread);
-    if (position && !config.loadImage && position < lastSpread) {
-      for (const i of indices(position + 1)) { if (pages[i - 1]) new Image().src = pages[i - 1]; }
+    for (const thumb of byId("thumbs").children) {
+      const active = sequence.slot(thumb.dataset.index) === position;
+      thumb.classList.toggle("active", active);
+      if (active) thumb.setAttribute("aria-current","page"); else thumb.removeAttribute("aria-current");
+    }
+    range.dispatchEvent(new Event("km-reader-position", {bubbles:true}));
+    config.onPosition?.(position, last);
+    if (!config.loadImage && position < last) {
+      for (const i of indices(position + 1)) {
+        if (pages[i - 1]) {
+          const preload = new Image();
+          preload.fetchPriority = "low"; preload.src = pages[i - 1];
+        }
+      }
     }
   }
 
@@ -176,7 +243,7 @@ function mountPictureReader(config) {
       cover.hidden = hidden;
       return {scale:scale || 1, offsetY};
     },
-    maxPosition:() => lastSpread,
+    maxPosition:() => sequence.last,
     pagesFor:indices, render, pageSound:rustle, queueSteps:true,
     get position() { return position; },
     set position(value) { position = bound(value); },
@@ -196,36 +263,80 @@ function mountPictureReader(config) {
   };
   const zoomIn = zoomStepButton("+", "Agrandir");
   const zoomOut = zoomStepButton("−", "Réduire");
+  zoomIn.id = "zoomIn"; zoomOut.id = "zoomOut";
   zoomButton.before(zoomOut, zoomIn);
   const gestures = bindBookGestures({book, cover, coverImage, spread, zoomButton, zoomIn, zoomOut,
     turn:direction => move(position + direction)});
-  function move(value, animated = true) {
+  function move(value, animated = true, exact = 0) {
     const target = bound(value);
-    if (target !== position) gestures.reset();
-    if (animated && paper) { paper.turn(target); return; }
+    if (target !== position || exact) gestures.reset();
+    if (animated && !single && paper) { paper.turn(target); return; }
     paper?.finish();
-    if (target !== position) { position = target; render(); }
+    if (target === position && !exact) return;
+    if (exact) anchor = exact;
+    const forward = target > position;
+    position = target;
+    render();
+    if (animated) {
+      rustle();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        (position ? spread : coverImage).animate?.([
+          {opacity:.55, translate:(forward ? 12 : -12) + "px 0"}, {opacity:1, translate:"0 0"}
+        ], {duration:165, easing:"ease-out"});
+      }
+    }
   }
+  function jump(index) { move(sequence.slot(index), false, index); }
+  range.addEventListener("km-reader-restore", event => {
+    const {position, total} = event.detail;
+    jump(total === count ? position : sequence.firstOnSpread(position));
+  });
+  // Reflow only when the number of columns changes. The actual page survives rotation.
+  book.addEventListener("km-reader-layout", event => {
+    const nextSingle = event.detail.columns === 1;
+    if (single === nextSingle) return;
+    paper?.finish();
+    gestures.reset();
+    single = nextSingle;
+    book.classList.toggle("single-page", single);
+    sequence = bookPagination(count, config.blankOpening, single);
+    position = sequence.slot(anchor);
+    byId("thumbs").replaceChildren();
+    render();
+    if (!drawer.inert) buildThumbnails();
+  });
+  book.dataset.pageRatio = ratio;
   function closeDrawer() {
     drawer.classList.remove("open"); drawer.inert = true; drawer.setAttribute("aria-hidden", "true");
-    byId("scrim").hidden = true; drawerTrigger?.focus();
+    byId("scrim").hidden = true;
+    byId("gridBtn").setAttribute("aria-expanded", "false");
+    drawerTrigger?.focus({preventScroll:true});
   }
-  function openDrawer() {
-    drawerTrigger = document.activeElement;
+  function buildThumbnails() {
     if (!byId("thumbs").childElementCount) {
       const fragment = document.createDocumentFragment();
       for (let i = 0; i <= count; i++) {
         const b = document.createElement("button"); b.type = "button"; b.className = "thumb";
-        const target = Math.ceil(i / 2); b.dataset.spread = target;
+        if (single && i && !pageNumber(i)) continue;
+        const target = sequence.slot(i); b.dataset.index = i;
         const label = i ? pageLabel(i) : "Couverture"; b.setAttribute("aria-label", label);
         const badge = document.createElement("span"); badge.textContent = i ? pageNumber(i) || "Ouverture" : label;
         const art = i ? imageFor(i, true) : coverArtwork(true);
         b.append(art, badge); b.classList.toggle("active", target === position);
-        b.onclick = () => { move(target, false); closeDrawer(); }; fragment.append(b);
+        if (target === position) b.setAttribute("aria-current","page");
+        b.onclick = () => { jump(i); closeDrawer(); }; fragment.append(b);
       }
       byId("thumbs").append(fragment);
     }
+  }
+  function openDrawer() {
+    paper?.finish();
+    drawerTrigger = byId("gridBtn");
+    drawerTrigger.setAttribute("aria-expanded","true");
+    buildThumbnails();
     drawer.inert = false; drawer.classList.add("open"); drawer.setAttribute("aria-hidden","false");
+    const active = byId("thumbs").querySelector(".active");
+    if (active) byId("thumbs").scrollTop = Math.max(0, active.offsetTop - byId("thumbs").clientHeight / 3);
     byId("scrim").hidden = false; byId("closeDrawer").focus();
   }
   if (config.topics) {
@@ -234,13 +345,16 @@ function mountPictureReader(config) {
     for (const topic of config.topics.filter(item => item.page <= count)) {
       const button = document.createElement("button");
       button.type = "button"; button.className = "topic"; button.textContent = topic.label;
-      button.onclick = () => { move(Math.ceil(topic.page / 2), false); closeDrawer(); };
+      button.onclick = () => { jump(topic.page); closeDrawer(); };
       topics.append(button);
     }
     byId("thumbs").before(topics);
   }
   drawer.inert = true;
-  byId("openBtn").onclick = () => lastSpread ? move(1) : openDrawer();
+  drawer.setAttribute("role","dialog");
+  drawer.setAttribute("aria-modal","true");
+  drawer.setAttribute("aria-label","Toutes les pages");
+  byId("openBtn").onclick = () => sequence.last ? move(1) : openDrawer();
   byId("prevBtn").onclick = byId("mobilePrevBtn").onclick = () => move(position - 1);
   byId("nextBtn").onclick = byId("mobileNextBtn").onclick = () => move(position + 1);
   byId("gridBtn").onclick = openDrawer; byId("closeDrawer").onclick = byId("scrim").onclick = closeDrawer;
@@ -251,14 +365,25 @@ function mountPictureReader(config) {
     if (event.pointerType === "touch" || event.pointerType === "pen") return;
     // Touch readers keep the spread still on a tap; swipes and arrows turn it.
     if (matchMedia("(max-width:1024px), (pointer:coarse)").matches) return;
-    move(position + (side ? 1 : -1));
+    const forward = single ? event.clientX > book.getBoundingClientRect().left + book.clientWidth / 2 : side;
+    move(position + (forward ? 1 : -1));
   });
   document.addEventListener("keydown", e => {
     if (document.querySelector("dialog[open]")) return;
-    if (!drawer.inert) { if (e.key === "Escape") closeDrawer(); return; }
+    if (!drawer.inert) {
+      if (e.key === "Escape") closeDrawer();
+      if (e.key === "Tab") {
+        const choices = drawer.querySelectorAll("button");
+        const first = choices[0], last = choices[choices.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".reader-settings[open]")) return;
     if (e.target.matches("input,textarea,select") || (e.key === " " && e.target.closest("button,a"))) return;
     if (gestures.handleKey(e)) return;
-    const commands = {ArrowRight:position + 1, PageDown:position + 1, " ":position + 1, ArrowLeft:position - 1, PageUp:position - 1, Home:0, End:lastSpread};
+    const commands = {ArrowRight:position + 1, PageDown:position + 1, " ":position + 1, ArrowLeft:position - 1, PageUp:position - 1, Home:0, End:sequence.last};
     if (Object.hasOwn(commands, e.key)) { e.preventDefault(); move(commands[e.key], !["Home","End"].includes(e.key)); }
   });
   render();
@@ -269,7 +394,7 @@ function bindBookGestures({book, cover, coverImage = book, spread, zoomButton, z
   const coverArt = coverImage.firstElementChild;
   const pointers = new Map();
   let scale = 1, x = 0, y = 0;
-  let start = null, usedGesture = false;
+  let start = null, usedGesture = false, previousTap = null;
   const viewport = () => cover?.hidden ? book : coverImage;
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
@@ -293,12 +418,14 @@ function bindBookGestures({book, cover, coverImage = book, spread, zoomButton, z
       zoomIn.setAttribute("aria-label", zoomIn.title);
       zoomOut.setAttribute("aria-label", zoomOut.title);
     }
+    if (cover && !window.KM_BOOK_EMBED) zoomButton.textContent = Math.round(scale * 100) + "%";
     zoomButton.title = label;
     zoomButton.setAttribute("aria-label", label);
     zoomButton.setAttribute("aria-pressed", String(enlarged));
   }
   function reset() {
     if (pointers.size) usedGesture = true;
+    previousTap = null;
     pointers.clear();
     start = null;
     if (spread) spread.style.transform = "";
@@ -326,7 +453,7 @@ function bindBookGestures({book, cover, coverImage = book, spread, zoomButton, z
     if (event.button !== 0 || book.hasAttribute("aria-busy")) return;
     if (!pointers.size) usedGesture = false;
     pointers.set(event.pointerId, point(event));
-    if (pointers.size > 1) usedGesture = true;
+    if (pointers.size > 1) { usedGesture = true; previousTap = null; }
     try { event.target.setPointerCapture(event.pointerId); } catch {}
     rebase();
   });
@@ -346,19 +473,26 @@ function bindBookGestures({book, cover, coverImage = book, spread, zoomButton, z
   });
   function release(event) {
     if (!pointers.has(event.pointerId)) return;
-    const swipe = turn && event.type === "pointerup" && event.pointerType !== "mouse" &&
-      pointers.size === 1 && !usedGesture && scale === 1;
+    const touch = turn && event.type === "pointerup" && event.pointerType !== "mouse" &&
+      pointers.size === 1 && !usedGesture;
     const origin = start.at;
     pointers.delete(event.pointerId);
     if (event.type !== "pointerup") usedGesture = true;
     rebase();
-    if (swipe) {
-      const end = point(event), dx = end.x - origin.x, dy = end.y - origin.y;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+    if (!touch) return;
+    const end = point(event), dx = end.x - origin.x, dy = end.y - origin.y;
+    if (scale === 1 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      usedGesture = true; previousTap = null;
+      turn(dx < 0 ? 1 : -1);
+    } else if (cover?.hidden && Math.hypot(dx,dy) < 10 && !event.target.closest("button,a")) {
+      const now = event.timeStamp;
+      if (previousTap && now - previousTap.time < 320 &&
+          Math.hypot(end.x - previousTap.x, end.y - previousTap.y) < 30) {
         usedGesture = true;
-        turn(dx < 0 ? 1 : -1);
-      }
-    }
+        previousTap = null;
+        if (scale > 1) reset(); else apply(2, -end.x, -end.y);
+      } else previousTap = {...end, time:now};
+    } else previousTap = null;
   }
   for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) book.addEventListener(name, release);
   book.addEventListener("click", event => {
@@ -374,7 +508,8 @@ function bindBookGestures({book, cover, coverImage = book, spread, zoomButton, z
     if (!cover || scale > 1) { reset(); return; }
     const area = viewport();
     // Frame the left-hand page when opening the zoom from settings.
-    apply(2, cover?.hidden ? 0 : -area.clientWidth / 2, -area.clientHeight / 2);
+    const leftPage = cover.hidden && !book.classList.contains("single-page");
+    apply(2, leftPage ? 0 : -area.clientWidth / 2, -area.clientHeight / 2);
   };
   function stepZoom(change) {
     if (book.hasAttribute("aria-busy")) return;
@@ -386,6 +521,12 @@ function bindBookGestures({book, cover, coverImage = book, spread, zoomButton, z
     zoomIn.onclick = () => stepZoom(.5);
     zoomOut.onclick = () => stepZoom(-.5);
   }
+  if (cover) book.addEventListener("wheel", event => {
+    if (scale <= 1 || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? book.clientHeight : 1;
+    apply(scale, x - event.deltaX * factor, y - event.deltaY * factor);
+  }, {passive:false});
   function handleKey(event) {
     if (event.ctrlKey || event.metaKey || event.altKey) return false;
     if (["+", "=", "-", "0"].includes(event.key)) {

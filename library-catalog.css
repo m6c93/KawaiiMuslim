@@ -45,3 +45,19 @@ body.km-library #libraryOffer .km-library-later { background:transparent; color:
 @media (max-height:520px) {
   body.km-library .km-library-greeting { display:none !important; }
 }
+body.km-library .km-book-progress {
+  display:block;appearance:none;width:min(240px,100%);height:7px;overflow:hidden;
+  border:none;border-radius:8px;margin:-5px 0 14px;background:#edd9df;accent-color:#974068
+}
+body.km-library .km-book-progress::-webkit-progress-bar {background:#edd9df}
+body.km-library .km-book-progress::-webkit-progress-value {background:#974068;border-radius:8px}
+body.km-library .km-book-progress::-moz-progress-bar {background:#974068;border-radius:8px}
+body.km-library .km-reading-hero > div {min-width:0}
+body.km-library .km-reading-cover {aspect-ratio:1;align-self:center}
+body.km-library .km-reading-cover img {object-fit:contain!important}
+body.km-library .km-reading-hero h2 {line-height:1.13;overflow-wrap:anywhere}
+@media(max-width:540px) {
+  body.km-library .km-library-scroll .km-reading-hero h2 {font-size:clamp(17px,5vw,22px)!important}
+  body.km-library .km-reading-hero > div > span:first-child {letter-spacing:.07em!important;font-size:10px!important}
+  body.km-library .km-book-progress {margin:0 0 9px}
+}
