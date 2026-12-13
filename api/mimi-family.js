@@ -14,6 +14,8 @@ module.exports = async function mimiFamily(req,res) {
   const reply=(status,access)=>res.status(status).json({access});
   if(req.method!=='GET') return reply(405,'unavailable');
   const chapter=req.query?.chapter;
+  const collection=req.query?.collection;
+  if(collection!==undefined && (chapter!==undefined || !['prophets','invocations'].includes(collection)))return reply(404,'unavailable');
   if(chapter!==undefined && !familyChapters.has(chapter)) return reply(404,'unavailable');
   const token=req.headers.authorization;
   if(typeof token!=='string' || !/^Bearer [\w.-]{1,8192}$/.test(token)) return reply(401,'signin');
@@ -36,6 +38,10 @@ module.exports = async function mimiFamily(req,res) {
     const member=['active','trialing','past_due'].includes(family?.status) &&
       (!family.current_period_end || Date.parse(family.current_period_end)>Date.now());
     if(profile?.is_active!==true || (!member && !staff)) return reply(403,'subscribe');
+    if(collection!==undefined){
+      const entries=require('./_family-collections.js')[collection];
+      return res.status(200).json({access:'allowed',entries});
+    }
     if(chapter===undefined)return reply(200,'allowed');
     const data=await readFile(join(__dirname,'../applications/coran/data',chapter+'.json'),'utf8');
     return res.status(200).json({access:'allowed',chapter:JSON.parse(data)});

@@ -244,7 +244,7 @@ const MimiDressing = (() => {
     if(familyPiece(key,id)){
       b.dataset.family='true';
       b.setAttribute('aria-label',name+' · Collection Famille');
-      b.append(MimiFamily.lock());
+      if(!MimiFamily.allowed())b.append(MimiFamily.lock());
     }
     return b;
   }
@@ -344,7 +344,7 @@ const MimiDressing = (() => {
   function updateAccess(){
     if(subpage==='quick'){sync();return;}
     if(subpage==='outfits'){MimiAtelier.refresh();return;}
-    if(['name','companion','lookbook','themes'].includes(subpage))return;
+    if(['name','companion','lookbook'].includes(subpage))return;
     const focus=document.activeElement,wasIn=focus && get('panel').contains(focus);
     drawPanel();
     if(wasIn){

@@ -144,6 +144,8 @@
         if (attempt < attempts - 1) await wait(700);
       }
       const active = activeBillingStatuses.has(subscription?.status);
+      // A family starting a trial from a sample must leave discovery mode.
+      if(active)sessionStorage.removeItem("km-guest-mode");
       childLimit = active
         ? Number(subscription.child_limit || 1)
         : context.children.length;

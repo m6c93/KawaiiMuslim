@@ -98,17 +98,21 @@ const MimiAtelier = (() => {
     for(const theme of MimiRoomThemes.options){
       const item=button('','atelier-sample',()=>{
         if(!mimiCanStore())return;
+        if(MimiRoomThemes.locked(theme.id))return;
         prefs.roomTheme=theme.id;
         const saved=save('roomTheme');
         for(const b of options.children)b.setAttribute('aria-pressed',String(b===item));
-        say(theme.message,'happy',false);chime([660,784]);
+        drawRoom();say(theme.message,'happy',false);chime([660,784]);
         status.textContent=theme.label+(saved?'':' · Pour cette visite');
       });
+      item.disabled=MimiRoomThemes.locked(theme.id);
+      if(item.disabled)item.append(MimiFamily.lock());
       item.dataset.theme=theme.id;
       item.setAttribute('aria-pressed',String(prefs.roomTheme===theme.id));
       const art=make('canvas',{width:64,height:48,'aria-hidden':'true'});MimiRoomThemes.preview(art,theme.id);
       item.append(art,make('span',{},theme.label));options.append(item);
     }
+    if(!MimiFamily.allowed())panel.append(MimiFamily.parentAction());
   }
   return {reset,pieces,showOutfits,showThemes,refresh};
 })();

@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (window.KMDiscovery) return;
   const params = new URLSearchParams(location.search);
   const guest = params.get('guest') === '1' || sessionStorage.getItem('km-guest-mode') === '1';
   const library = '/Decouverte.dc.html';
@@ -8,29 +9,72 @@
     '/books/miracles-du-coran.html':'/books/miracles-decouverte.html',
     '/books/hijabi-girls.html':'/books/hijabi-decouverte.html'
   };
+  // The reader, home and activities share the same parent offer and checkout.
+  const offers = {
+    home: ['Tout Kawaii Muslim World', 'Partagez un livre le soir, retrouvez les leçons d’arabe et suivez les progrès de chaque enfant dans son profil.', '/brand/mobile/aya-mimi-welcome.webp'],
+    tawakkul: ['La suite de Tawakkul', 'Vous venez de lire les 5 premières pages. Poursuivez l’histoire d’Aya et Mimi et retrouvez tous les livres de la bibliothèque.', '/brand/discovery/tawakkul-1.jpg'],
+    miracles: ['Les miracles du Coran', 'Continuez après ces 5 pages et explorez ensemble les 15 signes de la création dans le livre complet.', '/brand/mobile/library-cover.webp'],
+    invocations: ['Les invocations du quotidien', 'Retrouvez toutes les cartes, écoutez les invocations et gardez les fiches à imprimer. L’invocation de la semaine reste gratuite.', '/books/invocations-decouverte/image-01.jpeg'],
+    hijabi: ['Tout l’atelier créatif', 'Après ces deux coloriages, explorez les autres albums, dessinez librement et imprimez vos dessins.', '/brand/mobile/cover-hijabi-girls.webp'],
+    letters: ['Après Alif, Bâ et Tâ', 'Découvrez les 25 lettres suivantes. Puis passez aux syllabes, aux dictées et aux premières histoires à déchiffrer.', '/brand/app-illustrations/lettres.webp'],
+    quran: ['Le jardin des 114 sourates', 'Après Al-Fâtiha, écoutez et répétez les autres sourates et accompagnez votre enfant dans ses révisions.', '/brand/app-illustrations/coran.webp'],
+    mimi: ['Les collections de Mimi', 'Retrouvez les tenues assorties, la collection Sakura et de nouvelles ambiances pour la chambre. Les soins restent gratuits.', '/mon-mimi/collection-sakura.png'],
+    garden: ['Le jardin de Mimi', 'Plantez les autres variétés, découvrez la fleur de saison et composez des bouquets avec les fleurs récoltées.', '/mon-mimi/mimi-accueil.webp'],
+    prophets: ['Les 25 prophètes en famille', 'Après Adam, Idris et Nuh, découvrez les 22 autres histoires. Retrouvez aussi les récitations et les cartes à télécharger.', '/brand/app-illustrations/prophetes.webp'],
+    flight: ['Les voyages de Mimi Fly', 'Deux tenues et deux paysages supplémentaires sont inclus dans la formule Famille. La course et les records restent gratuits.', '/applications/mimi/icon-192.png']
+  };
   function openUnlock(context) {
+    const book = location.pathname.match(/\/books\/([a-z]+)-decouverte\.html$/);
+    const key = Object.hasOwn(offers,context) ? context : book?.[1] || 'home';
+    const [title,copy,art] = offers[key] || offers.home;
     let sheet = document.getElementById('km-discovery-unlock');
     if (!sheet) {
       sheet = document.createElement('dialog'); sheet.id = 'km-discovery-unlock';
       sheet.setAttribute('aria-labelledby','km-unlock-title');
-      sheet.innerHTML = `<button class="km-unlock-close" aria-label="Fermer">×</button><div class="km-unlock-content"><h2 id="km-unlock-title">La découverte continue…</h2><p>Des histoires à partager, des activités pour apprendre et de beaux moments en famille.</p><ul><li>Les livres et leurs histoires complètes</li><li>Tous les coloriages et l’atelier créatif</li><li>Les invocations et les activités éducatives</li></ul><p class="km-unlock-price">À partir de <strong>4,99 € / mois</strong><br><small>Pour 1 enfant · consulte les formules et leurs conditions.</small></p></div><div class="km-unlock-actions"><a class="km-unlock-primary" href="/Compte.dc.html?abonnement=requis">7 jours gratuits</a><button class="km-unlock-continue">Continuer la découverte</button></div>`;
+      sheet.innerHTML = '<button type="button" class="km-unlock-close" aria-label="Fermer" autofocus>×</button><div class="km-unlock-content"><span class="family-kicker">ESPACE PARENTS</span><img alt=""><h2 id="km-unlock-title"></h2><p class="family-copy"></p></div><div class="km-unlock-actions"><a class="km-unlock-primary" target="_top"></a><p class="km-unlock-price"></p><button type="button" class="km-unlock-continue">Continuer gratuitement</button></div>';
       document.body.appendChild(sheet);
       sheet.querySelector('.km-unlock-close').onclick = sheet.querySelector('.km-unlock-continue').onclick = () => sheet.close();
       sheet.addEventListener('click', e => { if(e.target === sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close();} });
     }
-    if (window.KMApple) {
-      sheet.querySelector(".km-unlock-primary").href = "#essai-apple";
-      const price = sheet.querySelector('.km-unlock-price');
-      price.textContent = "7 jours gratuits pour les nouveaux abonnés éligibles.";
-      window.KMApple.products().then(({products})=>{
+    const image=sheet.querySelector('img');
+    image.hidden=false;
+    image.onerror=()=>{ image.hidden=true; };
+    image.src=art;
+    sheet.querySelector('#km-unlock-title').textContent=title;
+    sheet.querySelector('.family-copy').textContent=copy;
+    const action=sheet.querySelector('.km-unlock-primary');
+    const price=sheet.querySelector('.km-unlock-price');
+    action.href='/Inscription.dc.html?essai=1&origine='+key+'#signupForm';
+    action.textContent='Essayer 7 jours gratuitement';
+    price.textContent='Puis 4,99 € par mois pour 1 enfant. Renouvellement automatique. Annulable avant le 8ᵉ jour.';
+    if (isAppleTrial()) {
+      action.href='#essai-apple';
+      action.textContent='Voir les formules Apple';
+      price.textContent='7 jours gratuits pour les nouveaux abonnés éligibles. Prix et renouvellement affichés avant confirmation.';
+      window.KMApple?.products?.().then(({products})=>{
         const product=products.find(item=>item.id==='com.kawaiimuslimworld.family1.monthly');
-        if(product) price.textContent = `7 jours gratuits si éligible, puis ${product.price} / mois pour 1 enfant`;
+        if(!product?.price)return;
+        const trial=product.isEligibleForIntroOffer!==false;
+        price.textContent=(trial?'7 jours gratuits si éligible, puis ':'')+product.price+' par mois pour 1 enfant. Renouvellement automatique.';
+      }).catch(()=>{});
+    } else if(window.KMAuth?.getSession) {
+      window.KMAuth.getSession().then(session=>{
+        if(session && !isAppleTrial()){
+          action.href='/Compte.dc.html?abonnement=requis';
+          action.textContent='Voir mes formules';
+          price.textContent='À partir de 4,99 € par mois pour 1 enfant. Essai selon éligibilité.';
+        }
       }).catch(()=>{});
     }
-    sheet.querySelector('#km-unlock-title').textContent=context==='letters'?'Bravo pour ces premières lettres !':context==='quran'?'Lire les autres sourates en famille':'La découverte continue…';
     if(!sheet.open) sheet.showModal();
   }
   window.KMDiscovery = {openUnlock};
+  document.addEventListener('click',event=>{
+    const button=event.target.closest?.('[data-family-offer]');
+    if(!button)return;
+    event.preventDefault();
+    openUnlock(button.dataset.familyOffer);
+  });
   function isAppleTrial() {
     return Boolean(window.KMApple || window.webkit?.messageHandlers?.kmShell);
   }
@@ -80,9 +124,55 @@
     #km-discovery-unlock .km-unlock-close{z-index:2;flex:none;background:#fff8ee;border-radius:50%}
     #km-discovery-unlock .km-unlock-primary{box-sizing:border-box;min-height:48px}
     #km-discovery-unlock .km-unlock-continue{margin:4px auto 0;min-height:44px}
-    @media(max-height:560px){#km-discovery-unlock{max-width:min(620px,calc(100vw - 128px - var(--km-safe-left,0px) - var(--km-safe-right,0px)));padding:12px 18px;gap:6px}#km-discovery-unlock h2{font-size:22px;margin:4px 30px 8px}#km-discovery-unlock .km-unlock-content{font-size:13px;padding-top:0}#km-discovery-unlock ul{font-size:13px;margin:8px 0}#km-discovery-unlock li{margin:2px 0}#km-discovery-unlock .km-unlock-price{margin:8px 0 0;padding:6px 0 0}#km-discovery-unlock .km-unlock-actions{display:flex;align-items:center;gap:10px;padding-top:6px}#km-discovery-unlock .km-unlock-primary,#km-discovery-unlock .km-unlock-continue{flex:1;margin:0;font-size:13px}}
-    `;document.head.appendChild(style);
+    #km-discovery-unlock{color:#523646;background:#fffaf2;border:1px solid #e6ced3;padding:22px;max-width:418px;font:600 16px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 12px 60px #48253529}
+    #km-discovery-unlock img{width:98px;height:95px;object-fit:contain;display:block;margin:10px auto 4px;border-radius:12px}
+    #km-discovery-unlock img[hidden]{display:none}
+    #km-discovery-unlock .family-kicker{display:block;color:#894265;letter-spacing:1.75px;font-size:11px;font-weight:900;margin:0 25px}
+    #km-discovery-unlock h2{color:inherit;font:850 24px/1.15 Nunito,system-ui,sans-serif;margin:12px 0 8px;letter-spacing:-.4px}
+    #km-discovery-unlock p{margin:0;color:inherit;font:600 15px/1.4 Nunito,system-ui,sans-serif}
+    #km-discovery-unlock .km-unlock-primary{color:white;background:#91395f;text-decoration:none;font:850 16px/1.23 Nunito,system-ui,sans-serif;border-radius:16px}
+    #km-discovery-unlock .km-unlock-price{font-size:12px;line-height:1.35;color:#705463;padding:9px 0 0;border:none}
+    #km-discovery-unlock .km-unlock-continue{background:none;color:#37685a;font:800 14px/1.2 Nunito,system-ui,sans-serif;box-shadow:none;padding:6px;border:none}
+    #km-discovery-unlock button{cursor:pointer}
+    #km-discovery-unlock .km-unlock-close:focus-visible{outline:2px solid #884363;outline-offset:-6px}
+    #km-discovery-unlock .km-unlock-close:not(:focus-visible){outline:none}
+    #km-discovery-unlock .km-unlock-actions{display:block}
+    html.km-reader-turned dialog.km-apple-offer {
+      position:fixed;inset:50% auto auto 50%;margin:0;box-sizing:border-box;
+      transform:translate(-50%,-50%) rotate(90deg);
+      width:min(590px,calc(100dvh - 106px));max-width:none;max-height:calc(100vw - 30px)
+    }
+    html.km-reader-turned #km-discovery-unlock{
+      inset:50% auto auto 50%!important;margin:0!important;
+      transform:translate(-50%,-50%) rotate(90deg);width:min(700px,calc(100dvh - 106px))!important;
+      max-height:calc(100vw - 24px);max-width:none;
+    }
+    @media(max-height:520px) and (min-width:500px){
+      #km-discovery-unlock[open]{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:14px;max-width:700px;padding:20px 34px 16px 16px}
+      #km-discovery-unlock .km-unlock-content,#km-discovery-unlock .km-unlock-actions{max-height:calc(100dvh - 80px);overflow:auto;border:0;padding:0}
+      #km-discovery-unlock h2{font-size:20px}
+      #km-discovery-unlock img{width:58px;height:58px;margin:6px auto}
+      #km-discovery-unlock p{font-size:14px}
+      #km-discovery-unlock .km-unlock-close{top:0;right:0;width:36px;height:36px}
+    }
+      html.km-reader-turned #km-discovery-unlock[open]{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:14px;max-width:700px;padding:20px 34px 16px 16px}
+      html.km-reader-turned #km-discovery-unlock .km-unlock-content,html.km-reader-turned #km-discovery-unlock .km-unlock-actions{max-height:calc(100vw - 80px);overflow:auto;border:0;padding:0}
+      html.km-reader-turned #km-discovery-unlock h2{font-size:20px}
+      html.km-reader-turned #km-discovery-unlock img{width:58px;height:58px;margin:6px auto}
+      html.km-reader-turned #km-discovery-unlock p{font-size:14px}
+      html.km-reader-turned #km-discovery-unlock .km-unlock-close{top:0;right:0;width:36px;height:36px}
+        `;document.head.appendChild(style);
     openRequestedOffer();
+    if(guest) {
+      const card=document.querySelector('#family-home');
+      if(card){
+        card.hidden=false;
+        if(isAppleTrial()){
+          card.querySelector('small').textContent='7 jours gratuits si éligible · Voir les tarifs Apple';
+          card.querySelector('button').textContent='Voir les formules Apple';
+        }
+      }
+    }
     if(decodeURIComponent(location.pathname)==='/Connexion.dc.html'){
       const form=document.getElementById('loginForm');
       if(form&&!document.getElementById('km-discovery-entry')){

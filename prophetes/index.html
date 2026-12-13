@@ -17,12 +17,14 @@
   <script src="../km-auth.js" defer></script>
   <script src="/km-activity-progress.js?v=1" defer></script>
   <script src="/km-activity-return.js?v=family-nav-1" defer></script>
-  <script src="stories.js?v=lecture2" defer></script>
+  <script src="/km-discovery.js?v=family-1" defer></script>
+  <script src="/km-family-access.js?v=family-1" data-collection="prophets" defer></script>
+  <script src="stories.js?v=family-1" defer></script>
 </head>
 <body>
   <main id="collection" class="collection" hidden>
     <a class="back-link" data-activity-return href="/Applications.dc.html#app-prophets"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> <span data-return-label>Applications</span></a>
-    <header class="collection-heading"><p class="eyebrow">À DÉCOUVRIR EN FAMILLE</p><h1>Les prophètes</h1><p>Choisis un prophète pour découvrir son histoire en quatre petits passages.</p><a class="button primary collection-start" id="start-story" href="./?prophet=0">Découvrir Adam</a></header>
+    <header class="collection-heading"><p class="eyebrow">À DÉCOUVRIR EN FAMILLE</p><h1>Les prophètes</h1><p>Choisis un prophète pour lire son histoire en quatre petits passages.</p><p id="familyNote" role="status">Trois histoires offertes · 25 avec Famille</p><a class="button primary collection-start" id="start-story" href="./?prophet=0">Découvrir Adam</a></header>
     <label class="search"><span class="material-symbols-rounded" aria-hidden="true">search</span><input id="search" type="search" placeholder="Rechercher un prophète" aria-label="Rechercher un prophète"></label>
     <div class="story-grid" id="story-grid"></div>
     <p id="empty" hidden>Aucun prophète trouvé. Essaie un autre nom.</p>

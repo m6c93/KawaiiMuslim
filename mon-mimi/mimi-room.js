@@ -325,7 +325,8 @@ const MimiRoom = (() => {
     pick.setAttribute('aria-label','Choisir mon compagnon');
     const mail=activity('mimi-mail-link','Courrier',icon('letter'),()=>openSection('letter'));
     mail.setAttribute('aria-label','Ouvrir le courrier d’Aya');
-    links.append(mail,MimiAlbum.card(),pick);
+    const garden=activity('mimi-garden','Jardin',icon('garden'),()=>openSection('garden'));
+    links.append(garden,mail,MimiAlbum.card(),pick);
     panel.append(cards);
     if(window.MimiFlyLink)panel.append(MimiFlyLink.create('mon-mimi'));
     panel.append(actions,games,links);

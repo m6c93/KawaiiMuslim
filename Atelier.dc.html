@@ -100,7 +100,7 @@
     }
   </style>
   <link rel="stylesheet" href="./km-bottom-nav.css?v=mimi-flight-1">
-  <script src="./km-bottom-nav.js?v=warm-tab-1"></script>
+  <script src="./km-bottom-nav.js?v=family-1"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
   <style>
@@ -285,7 +285,7 @@
         action.addEventListener("click", event => {
           event.preventDefault();
           event.stopImmediatePropagation();
-          if (window.KMDiscovery) window.KMDiscovery.openUnlock();
+          if (window.KMDiscovery) window.KMDiscovery.openUnlock('hijabi');
           else location.assign("/Compte.dc.html?abonnement=requis");
         },true);
       });
@@ -307,7 +307,7 @@
     })[character]);
     const dateLabel = value => new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",year:"numeric"}).format(new Date(value));
 
-    const discoveryChoices = [1,2,3].map(page => ({
+    const discoveryChoices = [1,2].map(page => ({
       source:`discovery-coloring:hijabi:${page}`, title:`Hijabi Girls · ${page}`, image:`/brand/discovery/hijabi-${page}.jpg`
     }));
     const memberChoices = [

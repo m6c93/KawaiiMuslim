@@ -392,7 +392,7 @@
       const title=element('h3',chapters.get(session.chapterId).name,'rv-title');title.tabIndex=-1;
       title.prepend(MimiFamily.lock());
       const free=button('Lire Al-Fâtiha','free',()=>begin(session,1),true);
-      group.append(title,element('p','Cette sourate est réservée aux familles abonnées.','rv-intro'),free,MimiFamily.parentAction());
+      group.append(title,element('p','Cette sourate est réservée aux familles abonnées.','rv-intro'),free,MimiFamily.parentAction('quran'));
       if(focusHeading)revealStep(title,free);
     } else if (session.view==='loading') {
       const wait=element('p',MimiNames.bird()+' ouvre la sourate…','rv-intro');wait.setAttribute('role','status');group.append(wait);
