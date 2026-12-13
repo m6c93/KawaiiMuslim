@@ -1,7 +1,7 @@
-const CACHE = 'mimi-fly-sakura-v14';
+const CACHE = 'mimi-fly-sakura-v15';
 const HOME = '/applications/mimi/';
 const CORE = [
-  HOME, HOME+'flight.css?v=4', HOME+'flight.mjs?v=4', HOME+'flight-engine.mjs?v=4',
+  HOME, HOME+'flight.css?v=5', HOME+'flight.mjs?v=4', HOME+'flight-engine.mjs?v=4',
   HOME+'wardrobe.mjs?v=4', HOME+'adventure-art.mjs?v=4',
   HOME+'manifest.webmanifest', HOME+'icon-192.png', HOME+'icon-512.png',
   '/mon-mimi/nunito-latin.woff2', '/km-activity-return.js?v=family-nav-2'
