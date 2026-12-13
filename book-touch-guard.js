@@ -50,14 +50,17 @@
 
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';
-  styles.href = '/books/reader-controls.css?v=phone-spread-1';
+  styles.href = '/books/reader-controls.css?v=iphone-dock-1';
+  // AppPresentation checks this ID at document end. This reader already supplies
+  // its settings and pagination, so the iOS app can skip its old Options toolbar.
+  if (window.webkit?.messageHandlers?.kmShell || window.KMApple) styles.id = 'km-iphone-presentation';
   document.head.append(styles);
 
-  // The iPhone shell can also arrange the legacy reader elements. Keep the
-  // book, page controls and settings in independent, clipped layout regions.
-  function createLandscapeControls({book, dock, home, pages, mode, settings, offer, shellControls, guardTaps}) {
+  function createLandscapeControls({book, dock, home, pages, mode, settings, offer, guardTaps}) {
     const viewport = document.createElement('km-book-viewport');
-    viewport.classList.toggle('shell-controls', shellControls);
+    const cover = book.querySelector('#coverStage');
+    const open = cover.querySelector('#openBtn');
+    viewport.classList.toggle('native-exit', home.hidden);
     const shadow = viewport.attachShadow({mode:'open'});
     shadow.innerHTML = `
       <style>
@@ -71,7 +74,7 @@
           box-sizing:border-box; width:100%; height:100%; overflow:hidden;
           --rail:68px;
           display:grid; grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);
-          grid-template-rows:minmax(0,1fr) auto; gap:6px 7px;
+          grid-template-rows:minmax(0,1fr) 52px; gap:8px 7px;
           padding:calc(var(--safe-top) + 7px) calc(var(--safe-right) + 7px)
             calc(var(--safe-bottom) + 7px) calc(var(--safe-left) + 7px);
         }
@@ -80,24 +83,31 @@
         .rail { position:relative; grid-area:1/1; min-width:0; min-height:0; overflow:auto;
           display:flex; flex-direction:column; align-items:stretch; overscroll-behavior:contain; }
         .tools { margin-block:auto; display:grid; align-items:start; gap:4px; }
-        .bottom { grid-area:2/1/3/-1; display:grid; justify-items:center; align-items:end; min-width:0; }
-        :host(.settings-open) .layout { grid-template-columns:min(162px,32%) minmax(0,1fr) 0; }
-        /* The app draws its own Options pill at bottom centre and its exit at bottom left. */
-        :host(.shell-controls) .bottom {
-          min-height:78px; justify-items:end; align-items:center;
-          padding-left:calc(var(--km-reader-width) / 2 + 58px - 7px - var(--safe-left)); box-sizing:border-box;
+        /* Both states use the same fixed row. The book never jumps during a turn. */
+        .bottom {grid-area:2/1/3/-1; display:grid; place-items:center; min-width:0;
+          padding-inline:calc(var(--rail) + 7px); grid-template-columns:minmax(0,1fr)}
+        .bottom slot {display:contents}
+        :host(.settings-open) .layout {grid-template-columns:min(162px,32%) minmax(0,1fr) 0}
+        @media (orientation:landscape) {
+          :host(.native-exit) .rail {margin-top:52px}
+        }
+        ::slotted([slot=open]) {
+          display:flex!important; position:static!important; justify-content:center!important; align-items:center!important;
+          transform:none!important; opacity:1!important; width:auto!important; height:44px!important;
+          border-radius:22px!important; padding:0 20px!important; gap:9px!important; margin:0!important;
+          color:white!important; background:#923a62!important; box-shadow:0 2px 0 #71284a!important;
+          font:850 15px/1.1 Nunito,system-ui,sans-serif!important; touch-action:manipulation;
         }
         ::slotted([slot=art]) {
           box-sizing:border-box!important; display:block!important; position:relative!important;
           inset:auto!important; margin:0!important; padding:0!important; min-width:0!important; min-height:0!important;
           width:var(--apple-spread)!important; height:var(--apple-height)!important;
           max-width:none!important; max-height:none!important; align-self:center!important; justify-self:center!important;
-          --km-cover-limit-width:var(--apple-cover-width); --km-cover-limit-height:var(--apple-cover-height);
         }
         ::slotted([slot=art]:not([aria-busy=true])) { transform:none!important; }
         ::slotted([slot=bottom]) {
           position:static!important; display:grid!important; inset:auto!important; transform:none!important;
-          grid-area:auto!important; width:min(100%,570px)!important; min-width:0!important; max-width:100%!important;
+          grid-area:1/1!important; width:min(100%,460px)!important; min-width:0!important; max-width:100%!important;
           margin:0!important; align-self:center!important;
         }
         ::slotted([slot=tool]) {
@@ -111,16 +121,17 @@
           border:1px solid #91aaa0!important; border-radius:12px!important;
           font:700 11px/1.1 system-ui,sans-serif!important; text-decoration:none!important;
         }
-        :host(.settings-open) ::slotted([slot=tool]:not(.reader-settings)),
-        ::slotted(.preview-end[hidden]) { display:none!important; }
+        :host(.settings-open) ::slotted(:is(.home,#gridBtn,#readerMode,.preview-end)),
+        :host(.closed) ::slotted([slot=bottom]), :host(:not(.closed)) ::slotted([slot=open]),
+        ::slotted(.home[hidden]), ::slotted(.preview-end[hidden]) { display:none!important; }
       </style>
       <div class="layout">
         <div class="rail"><div class="tools"><slot name="tool"></slot></div></div>
         <div class="art"><slot name="art"></slot></div>
-        <div class="bottom"><slot name="bottom"></slot></div>
+        <div class="bottom"><slot name="open"></slot><slot name="bottom"></slot></div>
       </div>`;
     const art = shadow.querySelector('.art');
-    const parts = [[book,'art'],[home,'tool'],[pages,'tool'],[mode,'tool'],[settings,'tool'],[dock,'bottom']];
+    const parts = [[book,'art'],[home,'tool'],[pages,'tool'],[mode,'tool'],[settings,'tool'],[open,'open'],[dock,'bottom']];
     if (offer) parts.push([offer,'tool']);
     function fitSettings() {
       viewport.classList.toggle('settings-open', settings.open);
@@ -128,6 +139,12 @@
     settings.addEventListener('toggle', fitSettings);
     const origins = new Map();
     let active = false;
+    const syncCover = () => viewport.classList.toggle('closed', !cover.hidden);
+    dock.querySelector('#progress').addEventListener('km-reader-position', syncCover);
+    // The full cover stays tappable after its button moves into the footer.
+    cover.addEventListener('click', () => {
+      if (active && !book.hasAttribute('aria-busy')) open.click();
+    });
     function size() {
       if (!active || !art.clientWidth || !art.clientHeight) return;
       const width = Math.min(art.clientWidth, viewport.clientWidth * .85);
@@ -135,8 +152,7 @@
       const ratio = Number(book.dataset.pageRatio) * (book.classList.contains('single-page') ? 1 : 2);
       viewport.style.setProperty('--apple-spread', Math.min(width, height * ratio) + 'px');
       viewport.style.setProperty('--apple-height', Math.min(height, width / ratio) + 'px');
-      viewport.style.setProperty('--apple-cover-width', width + 'px');
-      viewport.style.setProperty('--apple-cover-height', height + 'px');
+      viewport.style.setProperty('--apple-cover-size', Math.max(0, Math.min(width, height) - 8) + 'px');
     }
     const observer = window.ResizeObserver ? new ResizeObserver(size) : null;
     function keepTapOnPage(event) {
@@ -160,6 +176,7 @@
           }
           root.classList.add('km-landscape-controls');
           fitSettings();
+          syncCover();
           observer?.observe(art);
         } else {
           observer?.disconnect();
@@ -194,8 +211,7 @@
     }
     if (nativeReader && /\biPhone\b/i.test(navigator.userAgent) &&
         window.webkit?.messageHandlers?.kmShell?.postMessage) {
-      home.style.setProperty('visibility', 'hidden', 'important');
-      home.style.setProperty('pointer-events', 'none', 'important');
+      home.hidden = true;
     }
     home.innerHTML = icon('M20 12H4m7-7-7 7 7 7') + 'Retour';
     home.title = 'Retour à la bibliothèque';
@@ -373,10 +389,8 @@
     const appleDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
       Boolean(window.webkit?.messageHandlers?.kmShell || window.KMApple);
-    const shellControls = Boolean(window.webkit?.messageHandlers?.kmShell || window.KMApple) ||
-      /iPhone|iPod/i.test(navigator.userAgent);
     const landscapeControls = nativeHost && window.Element?.prototype.attachShadow
-      ? createLandscapeControls({book, dock, home, pages, mode, settings, offer, shellControls, guardTaps:appleDevice}) : null;
+      ? createLandscapeControls({book, dock, home, pages, mode, settings, offer, guardTaps:appleDevice}) : null;
     let fitFrame = 0, fitLater = 0;
     function fit() {
       const viewport = window.visualViewport;

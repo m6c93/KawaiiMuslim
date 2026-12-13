@@ -98,7 +98,10 @@
         ratio = Math.min(devicePixelRatio || 1, 2);
         const cw = width * 2 + padding * 2, ch = height + padding * 2;
         canvas.width = Math.ceil(cw * ratio); canvas.height = Math.ceil(ch * ratio);
-        Object.assign(canvas.style, { left: -padding + 'px', top: -padding + 'px', width: cw + 'px', height: ch + 'px' });
+        Object.assign(canvas.style, {
+          left: -padding / (2 * width) * 100 + '%', top: -padding / height * 100 + '%',
+          width: cw / (2 * width) * 100 + '%', height: ch / height * 100 + '%'
+        });
         [front, back].forEach((image, i) => {
           const face = faces[i]; face.width = Math.min(2048, Math.ceil(width * ratio));
           face.height = Math.min(2048, Math.ceil(height * ratio));
@@ -194,15 +197,13 @@
     let paperRenderer;
     let finishActive = null;
     let pendingStep = 0;
-    // A resize, rotation or backgrounded tab must never leave a half-turned leaf.
-    // The initial fit (including native insets) runs while the cover images load.
-    // Only interrupt after measuring a leaf that is actually in motion.
+    // iOS reports its safe area after loading, sometimes during the first turn.
+    // The opening sheet follows the book until it lands on the selected spread.
     let fittingCover = false, stableSince = 0;
     function resized() {
       if (fittingCover) stableSince = performance.now();
       else finishActive?.();
     }
-    window.addEventListener('resize', resized);
     if (window.ResizeObserver) {
       let lastWidth = book.clientWidth, lastHeight = book.clientHeight;
       new ResizeObserver(() => {
@@ -210,7 +211,7 @@
         if (width !== lastWidth || height !== lastHeight) resized();
         lastWidth = width; lastHeight = height;
       }).observe(book);
-    }
+    } else window.addEventListener('resize', resized);
     window.addEventListener('pagehide', () => finishActive?.());
     document.addEventListener('visibilitychange', () => { if (document.hidden) finishActive?.(); });
     reducedMotion.addEventListener?.('change', () => { if (reducedMotion.matches) finishActive?.(); });
@@ -280,7 +281,6 @@
           });
         }
         if (finished) return;
-        fittingCover = false;
         // clientWidth/clientHeight remain in book coordinates when the phone's
         // portrait-only host rotates the whole reader into landscape.
         const width = book.clientWidth / 2, height = book.clientHeight;
@@ -289,7 +289,7 @@
           ? reader.coverPlacement() : {scale:1, offsetY:0};
         const positionCover = amount => {
           const scale = 1 + (coverAtRest.scale - 1) * amount;
-          book.style.transform = `translate(${-width / 2 * amount * scale}px, ${coverAtRest.offsetY * amount}px) scale(${scale})`;
+          book.style.transform = `translate(${-25 * amount * scale}%, ${coverAtRest.offsetY * amount}px) scale(${scale})`;
         };
         paperRenderer ||= createPaperRenderer();
         paperRenderer.prepare(front, back, width, height, opening, closing, reader.trimPages, reader.wrapCover, reader.coverFront);
@@ -308,7 +308,7 @@
         }
         if (!reveal) pageSound();
         const compact = matchMedia("(max-width: 1024px), (pointer: coarse)").matches;
-        const duration = compact ? (opening || closing ? 560 : 420) : (opening || closing ? 1050 : 900);
+        const duration = compact ? (opening || closing ? 680 : 600) : (opening || closing ? 1050 : 900);
         let start;
         function draw(timestamp) {
           if (finished) return;
@@ -318,7 +318,7 @@
           try { paperRenderer.draw(p, forward, opening || closing); }
           catch (_) { paperRenderer = null; done(); return; }
           cast.style.opacity = lift * 0.7;
-          cast.style.transform = `translateX(${width * (forward ? 1 - p : p)}px) scaleX(${0.5 + lift * 0.6})`;
+          cast.style.transform = `translateX(${100 * (forward ? 1 - p : p)}%) scaleX(${0.5 + lift * 0.6})`;
           if (opening || closing) positionCover(opening ? 1 - p : p);
           if (elapsed < 1) frame = requestAnimationFrame(draw); else done();
         }
