@@ -144,6 +144,7 @@ const MimiRoom = (() => {
     }
     if(need?.to==='snack')return {...need,line:'J’ai faim ! Tu me donnes un goûter ?',action:'À table !'};
     if(need?.to==='sleep')return {...need,line:'Je bâille… On va au dodo ?',pose:'gentle',action:'Au dodo'};
+    if(!need && window.MimiFlyLink)return {to:'fly',icon:'heart',line:'J’ai envie de jouer ! On s’envole ?',action:'Jouer à Mimi Fly',pose:'happy'};
     return need || {to:'peek',line:'Je me cache et tu me cherches ?',action:'Jouer à coucou-caché'};
   }
   function act(destination) {
@@ -159,6 +160,7 @@ const MimiRoom = (() => {
     if (destination === 'ayaNote') { openSection('letter'); return; }
     if (destination === 'picnic') { pack(); return; }
     if (destination === 'pray') { openPrayerMat(); return; }
+    if (destination === 'fly') { location.assign(MimiFlyLink.href('mon-mimi')); return; }
     if (destination === 'peek') { startPeek(); return; }
     if (destination === 'wake' || (destination === 'sleep' && MimiBedtime.asleep())) { MimiBedtime.wake(); return; }
     if (destination === 'play') { startPlay(); return; }
@@ -324,7 +326,9 @@ const MimiRoom = (() => {
     const mail=activity('mimi-mail-link','Courrier',icon('letter'),()=>openSection('letter'));
     mail.setAttribute('aria-label','Ouvrir le courrier d’Aya');
     links.append(mail,MimiAlbum.card(),pick);
-    panel.append(cards,actions,games,links);
+    panel.append(cards);
+    if(window.MimiFlyLink)panel.append(MimiFlyLink.create('mon-mimi'));
+    panel.append(actions,games,links);
     refreshNeeds();
   }
   const clue=()=>KMCompanion.forms[prefs.companion]?.species==='Oiseau'?'houppe':'oreille';

@@ -1214,6 +1214,8 @@
 
   function initMimiInvitation() {
     var message = document.getElementById("mimiTodayMessage");
+    var fly = message && window.MimiFlyLink && MimiFlyLink.create("today");
+    if (fly) document.getElementById("mon-mimi").append(fly);
     var profile = window.KMActivityProgress;
     if (!message || !profile || !profile.scope) return;
     var welcome = message.textContent;
@@ -1224,6 +1226,7 @@
     var nameKey = prefix + "names.bird.v1";
     var visitLabel = document.getElementById("mimiVisitLabel");
     var requestLink = document.getElementById("mimiRequestLink");
+    var roomHref = requestLink.href;
     var portrait = document.querySelector(".mon-mimi-pet");
     var meters = document.getElementById("mimiHomeNeeds");
     var revision = 0;
@@ -1232,7 +1235,7 @@
       var cue = profile.isCurrent() && prayerDay && prayerDay.cue;
       var line = cue ? cue.line : careSpeech.line;
       if (message.textContent !== line) message.textContent = line;
-      requestLink.hash = cue ? "#tapis" : careSpeech.hash;
+      requestLink.href = cue ? roomHref + "#tapis" : careSpeech.href || roomHref + careSpeech.hash;
       var action = cue ? "Ouvrir le tapis de prière" : careSpeech.action;
       requestLink.setAttribute("aria-label", line + " " + action);
       if (!cue && careSpeech.hash === "#fatiha" && prayerVisible() &&
@@ -1281,7 +1284,10 @@
           speak(request.line, destinations[request.to], request.action, needs.lastReviewedAt);
           return;
         }
-        speak("On joue aux bulles ensemble ?", "#bulles", "Jouer aux bulles");
+        if (fly) {
+          careSpeech = {line:"On joue à Mimi Fly ensemble ?", href:fly.href, action:"Jouer à Mimi Fly"};
+          paintMimiSpeech();
+        } else speak("On joue aux bulles ensemble ?", "#bulles", "Jouer aux bulles");
       } catch {
         if (ticket === revision) greet();
       }

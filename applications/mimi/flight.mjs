@@ -1,5 +1,6 @@
 import { Flight, X, METRE, STEP, centreRadius } from './flight-engine.mjs?v=6';
 import { scenery, crossing, surface, pickup, sprite, ribbon } from './adventure-art.mjs?v=6';
+import { bestKey, savedBest, metres } from './flight-record.mjs?v=1';
 import { wardrobe } from './wardrobe.mjs?v=6';
 
 const $ = id => document.getElementById(id);
@@ -17,24 +18,30 @@ const run = load('waddle-cycle-8f');
 const fly = load('flight-cycle-8f');
 const read = key => { try {return localStorage.getItem(key)} catch {return null} };
 const save = (key,n) => { try {localStorage.setItem(key,String(n))} catch {} };
-const bestKey = 'mimi-distance-normal';
-function savedBest() {
-  const value = Number(read(bestKey));
-  return Number.isFinite(value) && value>0 ? value : 0;
-}
 let best = savedBest();
 let g = new Flight({emit,best});
 let paused = false, previous = 0, accumulated = 0, idle = 0, ended = 0;
 let width, height, scale, baseline, offset, dpr;
 let particles = [], noteUntil = 0, shownWings = '', lastScore = -1;
 const closet=wardrobe({sheet:fly,read,save,draw,best:()=>best,chime});
-const metres = distance => Math.floor(distance/METRE) + ' m';
 const wing = '<svg aria-hidden="true" viewBox="0 0 22 24"><path d="M3 19C0 7 11 8 19 2Q21 8 13 12L18 11Q18 15 11 16L14 17Q11 22 3 19Z"/></svg>';
 const params = new URLSearchParams(location.search);
 const inWorld = ['apps','today'].includes(params.get('from')) ||
   document.referrer.startsWith(location.origin+'/');
 const exit = inWorld && $('kmGameExit');
-if (exit) {
+const fromRoom = params.get('from') === 'mon-mimi';
+if (fromRoom) {
+  const room = new URL('/mon-mimi/', location.origin);
+  room.searchParams.set('from', params.get('roomFrom') === 'apps' ? 'apps' : 'today');
+  for (const key of ['guest', 'preview']) {
+    if (params.get(key) === '1') room.searchParams.set(key, '1');
+  }
+  const theme = params.get('theme');
+  if (theme === 'boy' || theme === 'girl') room.searchParams.set('theme', theme);
+  $('exit').href = room.href;
+  $('exit').setAttribute('aria-label', 'Retour à Mon Mimi');
+  $('exit').querySelector('span').textContent = 'Mon Mimi';
+} else if (exit) {
   $('exit').href=exit.href;
   $('exit').setAttribute('aria-label',exit.getAttribute('aria-label'));
 }
@@ -149,7 +156,9 @@ function view() {
   $('game').dataset.view=mode;
   $('pause').hidden=$('tools').hidden=$('score').hidden=!running;
   $('card').hidden=$('best').hidden=$('settings').hidden=running;
-  $('exit').hidden=running || !exit || !!window.webkit?.messageHandlers?.kmShell || matchMedia('(display-mode:standalone)').matches;
+  // The iOS app supplies its own back control above the game.
+  $('exit').hidden=running || !!window.webkit?.messageHandlers?.kmShell ||
+    (!fromRoom && (!exit || matchMedia('(display-mode:standalone)').matches));
   $('notice').hidden=!running || g.time>=noteUntil;
   $('record').textContent=metres(best);
   if(running) {

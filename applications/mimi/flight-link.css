@@ -1,0 +1,32 @@
+a.mimi-fly-link {
+  display:flex;align-items:center;gap:11px;box-sizing:border-box;min-width:0;
+  padding:7px 12px 7px 8px;border:1.5px solid #d5badc;border-radius:17px;
+  background:linear-gradient(110deg,#f3ebff,#fff2f5);box-shadow:0 3px #ebd7e4;
+  color:#53384e;text-decoration:none;font:900 18px/1.12 Nunito,system-ui,sans-serif;
+  touch-action:manipulation;
+}
+.mimi-fly-link img {flex:none;border-radius:12px;image-rendering:pixelated}
+.fly-details {display:grid;min-width:0;gap:3px}
+.fly-best {display:flex;align-items:center;flex-wrap:wrap;gap:1px 4px;color:#664864;font-size:13px;font-weight:750}
+.fly-best svg {width:16px;height:16px;fill:none;stroke:#754821;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fly-best b {font-weight:950;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fly-play {
+  display:flex;align-items:center;gap:6px;margin-left:auto;padding:8px 14px;
+  border-radius:20px;background:#a53861;box-shadow:0 2px #752441;color:#fff;font-size:15px;
+}
+.fly-play span {font:800 21px/.8 system-ui}
+a.mimi-fly-link:focus-visible {outline:3px solid #337991;outline-offset:3px}
+a.mimi-fly-link:active {transform:translateY(2px);box-shadow:0 1px #ebd7e4}
+@media (hover:hover) {a.mimi-fly-link:hover {border-color:#b66c94}}
+/* Keep the invitation and gauges beside the record on wider home screens. */
+.mon-mimi-entry .mimi-fly-link {grid-column:1/-1;margin-top:3px}
+@media (min-width:740px) {
+  .mon-mimi-entry:has(.mimi-fly-link) {grid-template-areas:"pet title visit" "pet speech fly" "pet needs fly"}
+  .mon-mimi-entry .mimi-fly-link {grid-area:fly}
+}
+@media (max-width:375px) {
+  a.mimi-fly-link {gap:7px;padding:7px;font-size:16px}
+  .mimi-fly-link img {width:39px;height:39px}
+  .fly-play {padding:8px 10px;font-size:14px}
+  .fly-best {font-size:12px}
+}
