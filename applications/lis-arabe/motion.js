@@ -4,7 +4,14 @@ let choice='system',idleTimer,task=null,journey=null,serial=0,playing=false;
 try{choice=localStorage.getItem('km-arabic-motion')||'system'}catch{}
 const toggle=document.createElement('button');toggle.type='button';toggle.className='motion-toggle';document.querySelector('header').append(toggle);
 function reduced(){return choice==='reduce'||media.matches}
-function sync(){root.classList.toggle('motion-reduced',reduced());toggle.textContent=reduced()?'Animations : réduites':'Animations : actives';toggle.setAttribute('aria-pressed',String(reduced()));toggle.disabled=media.matches;if(media.matches)toggle.textContent='Animations réduites (appareil)';if(reduced())document.getAnimations().forEach(a=>a.cancel())}
+function sync(){
+ const paused=reduced();
+ root.classList.toggle('motion-reduced',paused);
+ toggle.textContent=paused?'▷ Animer':'Ⅱ Animations';
+ toggle.setAttribute('aria-label',paused?'Activer les animations':'Réduire les animations');
+ toggle.hidden=media.matches;
+ if(paused)document.getAnimations().forEach(a=>a.cancel());
+}
 toggle.addEventListener('click',()=>{choice=reduced()?'full':'reduce';try{localStorage.setItem('km-arabic-motion',choice)}catch{}sync()});media.addEventListener('change',sync);sync();
 const bird='<span class="mimi-sprite" aria-hidden="true"></span>';
 function say(text,mood='calm'){const box=app.querySelector('.mimi-guide');if(!box)return;box.dataset.mood=mood;box.querySelector('.mimi-message').textContent=text}
