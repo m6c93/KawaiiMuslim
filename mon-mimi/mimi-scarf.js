@@ -46,7 +46,7 @@ const MimiScarf = (() => {
     toy.focus({preventScroll:true});
   }
   function panel(box){
-    box.append(choose(game.action,play,true),choose('Retour à la chambre',()=>openSection('home')));
+    box.append(choose(game.action,play,true));
   }
   function leave(){
     clearTimeout(timer);timer=null;

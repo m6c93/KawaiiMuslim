@@ -1,60 +1,190 @@
-.mimi-review { display:grid; gap:10px; text-align:left }
-.mimi-review p,.mimi-review h3 { margin:0 }
-.rv-intro,.rv-instruction { font-size:15px; line-height:1.55; color:#614d61 }
-.rv-instruction { font-weight:800; min-height:1.55em }
-.rv-button { color:#503749; text-align:center; font:800 15px/1.3 Nunito,system-ui,sans-serif; padding:10px 12px; min-height:44px; height:auto; border:1px solid #d6bdc2; background:#fffaf6; border-radius:11px; cursor:pointer }
-.rv-button[hidden] {display:none!important}
-.rv-button:hover,.rv-button:focus-visible { background:#faeae9; border-color:#a66a80 }
-.rv-button:focus-visible,.rv-source a:focus-visible,.mimi-review summary:focus-visible {outline:3px solid #397f78;outline-offset:2px}
-.rv-button.rv-primary { background:#f6dce5; color:#582e48; border-color:#bd8091 }
-.rv-chapter,.rv-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
-.rv-chapter span,.rv-position {font-size:13px;font-weight:750;color:#705567}
-.rv-title {font:900 20px/1.3 Nunito,system-ui,sans-serif}
-.rv-track{appearance:none;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden;background:#eee3e5;color:#79a98f}
-.rv-track::-webkit-progress-bar{background:#eee3e5}
-.rv-track::-webkit-progress-value{background:#79a98f;border-radius:4px}
-.rv-track::-moz-progress-bar{background:#79a98f;border-radius:4px}
-.rv-card {border-radius:14px;background:#fffcf5;border:1px solid #e8d8ca;padding:13px;min-width:0}
-.rv-arabic,.rv-basmala {font-family:'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif;text-align:center;overflow-wrap:break-word}
-.rv-arabic {font-size:clamp(23px,5vw,32px);line-height:1.9;color:#3e3442}
-.rv-basmala {font-size:20px;line-height:1.9;color:#635b5e;margin-bottom:8px!important}
-.rv-meaning,.rv-source {font-size:14px;line-height:1.5;color:#685463}
-.rv-meaning summary,.rv-source summary {cursor:pointer;width:fit-content;padding:6px 0}
-.rv-meaning p,.rv-source p {margin:4px 0 2px}
-.rv-meaning {border-top:1px dotted #dbc8ba;margin-top:8px;padding-top:4px}
-.rv-actions {display:flex;flex-wrap:wrap;gap:7px}.rv-actions .rv-button {flex:1 1 125px}
-.rv-source a {color:#755067}
-.rv-locked{background:#f7f0ed}.rv-chapter strong{margin-right:auto}.rv-chapter .lock-glyph{flex:none}
-.rv-chapter.rv-fatiha{background:#f2f8ed;border-color:#a6c8a9}
-.rv-fatiha .rv-read{border-radius:8px;background:#d6ead6;color:#28533b;padding:5px 13px}
-.scene-card:has(.view[data-intent="review"]) #mimi-picnic-later{
-  display:block;margin-left:auto;min-height:44px;background:#fff9f3;color:#694453;
-  border:1px solid #bc969b;border-radius:10px;padding:4px 10px
+.mimi-review {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+  text-align:left;
+  color:#503749;
+}
+.mimi-review p,.mimi-review h3 {margin:0}
+.rv-intro,.rv-instruction {font-size:15px;line-height:1.45;color:#614d61}
+.rv-button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:46px;
+  min-width:0;
+  border:1px solid #d6bdc2;
+  border-radius:13px;
+  padding:10px 12px;
+  background:#fffaf6;
+  color:inherit;
+  font:800 15px/1.3 Nunito,system-ui,sans-serif;
+  text-align:center;
+}
+.mimi-review [hidden],.rv-catalogue-status:empty,.rv-results:empty {display:none!important}
+.rv-button:active:not(:disabled) {transform:translateY(1px)}
+.rv-button:focus-visible,.rv-source a:focus-visible,.rv-search:focus-visible,.mimi-review summary:focus-visible {
+  outline:3px solid #397f78;
+  outline-offset:2px;
+  z-index:1;
+}
+@media (hover:hover) {
+  .rv-button:enabled:hover {filter:brightness(.96)}
+}
+.rv-title:focus {outline:none}
+.mimi-review .mimi-parent-link {justify-content:center;color:#68425a}
+.rv-button.rv-primary {
+  background:#904264;
+  border-color:#78314f;
+  box-shadow:0 3px #6d384d;
+  color:white;
 }
 
+/* Keep the book from Mimi's room on the shortcut the child can open. */
+.rv-shortcuts,.rv-results {display:grid;min-width:0;gap:8px}
+.rv-chapter {text-align:start;gap:10px}
+.rv-chapter-words {display:grid;gap:2px;flex:1;min-width:0}
+.rv-chapter strong {font-size:15px;overflow-wrap:anywhere}
+.rv-shortcuts .rv-chapter {
+  background:#edf8ec;
+  color:#285640;
+  border-color:#9fc6ad;
+  box-shadow:0 2px #cce4d3;
+  gap:12px;
+}
+.rv-shortcuts .rv-chapter:before,[data-review-action="manual"]:before,[data-review-action="free"]:before {
+  content:"";
+  flex:none;
+  width:40px;
+  height:40px;
+  background:center/contain no-repeat url("room-book.webp");
+  image-rendering:pixelated;
+}
+.rv-shortcuts strong {font-size:17px}
+.rv-shortcuts span span {font-size:13px;font-weight:700}
+.rv-shortcuts .rv-chapter:nth-child(2) {background:#fffaf6;box-shadow:none;padding-block:6px}
+.rv-shortcuts .rv-chapter:nth-child(2):before {width:26px;height:26px}
+.rv-shortcuts .rv-chapter:nth-child(2) .rv-chapter-words {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rv-shortcuts .rv-chapter:nth-child(2) strong {font-size:15px}
+.rv-chapter:not(.rv-locked):after,[data-review-action="page-next"]:after,
+[data-review-action="page-prev"]:before,[data-review-action="choose"]:before {
+  content:"";
+  width:8px;
+  height:8px;
+  border:solid currentColor;
+  border-width:2px 2px 0 0;
+  flex:none;
+  margin-right:4px;
+  transform:rotate(45deg);
+}
+[data-review-action="page-prev"]:before,[data-review-action="choose"]:before {transform:rotate(-135deg);margin:0 0 0 4px}
 
-.rv-shortcuts,.rv-results{display:grid;gap:6px;min-width:0}
-.rv-shortcuts[hidden],.rv-pages[hidden],.rv-results:empty{display:none}
-.rv-filters,.rv-pages{display:flex;gap:6px}
-.rv-filters .rv-button,.rv-pages .rv-button{flex:1}
-.rv-filters .rv-button{font-size:14px;padding:8px 5px}
-.rv-filters .rv-button[aria-pressed="true"]{background:#f6dce5;border-color:#a86a81;color:#592e47}
-.rv-pages .rv-button:disabled{opacity:.5;cursor:default}
-.rv-search-label{font-size:14px;font-weight:850;margin:3px 0 -7px}
-.rv-search{width:100%;min-width:0;min-height:44px;background:white;border:1px solid #c9b0ba;border-radius:10px;padding:8px 10px;color:inherit;font:inherit;font-size:16px}
-.rv-search:focus-visible{outline:3px solid #397f78;outline-offset:2px}
-.rv-catalogue-status{font-size:13px;color:#664f61}
-.rv-chapter{min-width:0;flex-wrap:nowrap;gap:8px;text-align:start}
-.rv-chapter .rv-number{flex:none;min-width:24px;color:#755366;font-variant-numeric:tabular-nums}
-.rv-chapter .rv-chapter-words{flex:1;display:grid;gap:3px;min-width:0}
-.rv-chapter strong{color:#493348;font-size:15px;overflow-wrap:anywhere}
-.rv-chapter .rv-chapter-arabic{justify-self:start;font:normal 16px/1.35 'Noto Naskh Arabic','Geeza Pro',serif;color:#695465}
-.rv-chapter .rv-chapter-detail{flex-shrink:0;max-width:38%;text-align:end}
-.rv-fatiha .rv-chapter-words strong{font-size:17px}
-.rv-chapter .lock-glyph{width:16px;height:16px;flex:none}
-.rv-chapter.rv-fatiha .rv-read{max-width:52%;padding-inline:8px;text-align:center}
+/* Chapter selection */
+.rv-filters,.rv-pages,.rv-actions {display:flex;gap:6px;align-items:center}
+.rv-filters {border:1px solid #ead4d5;background:#f8eeeb;border-radius:14px;padding:3px}
+.rv-filters .rv-button,.rv-pages .rv-button,.rv-actions .rv-button {flex:1}
+.rv-filters .rv-button {font-size:14px;min-height:44px;padding:6px 2px;border-radius:11px;background:transparent;border-color:transparent}
+.rv-filters .rv-button[aria-pressed="true"] {background:#fff;border-color:#ce91a4;box-shadow:0 2px #efd1d9;color:#863859}
+.rv-search-wrap {position:relative}
+.rv-search-wrap:before,.rv-search-wrap:after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  color:#80596c;
+}
+.rv-search-wrap:before {top:calc(50% - 9px);left:14px;width:11px;height:11px;border:2px solid;border-radius:50%}
+.rv-search-wrap:after {top:calc(50% + 5px);left:25px;width:8px;background:currentColor;height:2px;transform:rotate(45deg)}
+.rv-search {
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  background:#fff;
+  border:1px solid #cfb8be;
+  border-radius:12px;
+  padding:8px 10px 8px 40px;
+  font:inherit;
+  font-size:16px;
+  color:inherit;
+}
+.rv-search::placeholder {color:#755e6c}
+.rv-catalogue-status,.rv-page-number {font-size:14px;color:#664f61}
+.rv-results {gap:0;border:1px solid #e6d3cd;border-radius:14px;background:#fff;scroll-margin-top:10px}
+.rv-results .rv-chapter {border:0;border-radius:0;padding:7px 10px;background:transparent;min-height:55px}
+.rv-results .rv-chapter + .rv-chapter {border-top:1px solid #f1e4dc}
+.rv-results .rv-chapter:first-child {border-top-left-radius:14px;border-top-right-radius:14px}
+.rv-results .rv-chapter:last-child {border-bottom-left-radius:14px;border-bottom-right-radius:14px}
+.rv-results .rv-chapter:focus-visible {outline-offset:-3px}
+.rv-results .rv-locked {background:#fffbf6}
+.rv-number,.rv-chapter-detail,.rv-position {font-size:13px;font-weight:750;color:#705567}
+.rv-number {flex:none;min-width:25px;color:#755366;font-variant-numeric:tabular-nums}
+.rv-chapter-arabic {justify-self:start;font:normal 17px/1.35 'Noto Naskh Arabic','Geeza Pro',serif;color:#695465}
+.rv-chapter-detail {flex-shrink:0;max-width:31%;text-align:end}
+.rv-chapter .lock-glyph,.rv-title .lock-glyph {width:24px;height:24px;flex:none;image-rendering:pixelated}
+.rv-pages {justify-content:space-between;gap:10px}
+.rv-pages .rv-button {padding-inline:6px;font-size:14px}
+.rv-pages .rv-button:disabled {opacity:.55;cursor:default}
+
+/* The dominant action shifts from listening to confirming a turn. */
+.rv-head,.mimi-review .rv-title {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rv-head {justify-content:space-between}
+.mimi-review .rv-title {font:900 20px/1.3 Nunito,system-ui,sans-serif;scroll-margin-top:10px}
+.rv-position {background:#e5f3e7;color:#335f50;border-radius:14px;padding:4px 10px}
+.rv-track {appearance:none;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden;background:#eee3e5;color:#79a98f}
+.rv-track::-webkit-progress-bar {background:#eee3e5}
+.rv-track::-webkit-progress-value {background:#79a98f;border-radius:4px}
+.rv-track::-moz-progress-bar {background:#79a98f;border-radius:4px}
+.rv-card {border-radius:14px;background:#fff;border:1px solid #e8d8ca;padding:12px 12px 0;min-width:0}
+.rv-arabic,.rv-basmala {font-family:'Noto Naskh Arabic','Geeza Pro','Traditional Arabic',serif;text-align:center;overflow-wrap:break-word}
+.rv-arabic {font-size:clamp(25px,5vw,32px);line-height:1.9;color:#3e3442}
+.rv-basmala {font-size:20px;line-height:1.9;color:#635b5e;margin-bottom:8px!important}
+.rv-meaning,.rv-source {font-size:14px;line-height:1.5;color:#685463}
+.rv-meaning summary,.rv-source summary {cursor:pointer;width:fit-content;padding:11px 0;min-height:44px}
+.rv-meaning p,.rv-source p {margin:0 0 12px}
+.rv-meaning {border-top:1px dashed #dbc8ba;margin-top:8px}
+.rv-instruction {font-weight:800;text-align:center}
+.rv-turn {display:grid;gap:8px}
+/* Keep listening and the next step within reach even on the longest verses. */
+@media(min-height:440px) {
+  .right:has(.rv-turn) {overflow:clip}
+  .rv-turn {
+    position:sticky;
+    bottom:0;
+    z-index:1;
+    padding-block:8px max(8px,env(safe-area-inset-bottom));
+    background:#fffcf7;
+  }
+}
+.rv-actions {gap:9px;margin-bottom:5px}
+.rv-actions .rv-button {min-height:55px;padding:8px 5px;font-size:16px}
+[data-review-action="manual"]:before,[data-review-action="free"]:before {width:24px;height:24px}
+[data-review-action="listen"]:before {
+  content:"";
+  width:0;
+  height:0;
+  flex:none;
+  border-style:solid;
+  border-width:9px 0 9px 14px;
+  border-color:transparent transparent transparent currentColor;
+}
+[data-review-action="listen"][aria-pressed="true"]:before {width:5px;height:18px;border:solid currentColor;border-width:0 5px}
+[data-review-action="confirm"]:before {
+  content:"";
+  width:16px;
+  height:8px;
+  border:solid currentColor;
+  border-width:0 0 3px 3px;
+  flex:none;
+  transform:translateY(-2px) rotate(-45deg);
+}
+.rv-footer {display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.rv-source a {color:#755067}
+.rv-footer .rv-button {border:0;background:transparent;padding:0;min-height:44px;font-size:14px;color:#755067}
+.rv-source summary {font-size:13px}
+
 @media(max-width:375px){
-  .rv-filters .rv-button{font-size:13px}
-  .rv-chapter{gap:5px;padding-inline:8px}
-  .rv-chapter .rv-chapter-detail{max-width:30%}
+  .rv-filters .rv-button {font-size:13px}
+  .rv-chapter {gap:6px}
+  .rv-actions .rv-button {gap:6px;font-size:15px}
+  .rv-pages {gap:6px}
 }

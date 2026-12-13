@@ -2,6 +2,7 @@
 const MimiBedtime = (() => {
   const key = 'care.sleep.v1';
   let resting = read();
+  let curtain;
   function read() {
     try { return mimiStorage.getItem(key) === '1'; }
     catch { return false; }
@@ -18,14 +19,14 @@ const MimiBedtime = (() => {
     return hour >= 19 || hour < 6;
   }
   function restingMessage() {
-    return night() ? 'Zzz… Je dors bien derrière mon rideau.' : 'Zzz… Je suis bien au chaud sur mon coussin.';
+    return night() ? 'Zzz… Bonne nuit !' : 'Zzz… Je suis bien sur mon coussin.';
   }
   function prepare() {
     if (resting) {
       phase = 'asleep';
       say(restingMessage(), 'sleepy', false);
     } else {
-      say(night() ? 'Je bâille… Tu fermes mon rideau pour la nuit ?' : 'Mon coussin est tout doux. On fait une petite sieste ?', 'gentle', false);
+      say('J’ai sommeil… Touche la lune pour fermer le rideau.', 'gentle', false);
     }
   }
   function birdName() {
@@ -36,9 +37,9 @@ const MimiBedtime = (() => {
     get('bird').setAttribute('aria-label', (wakeable ? 'Réveiller doucement ' : 'Caresser ')+birdName());
   }
   function begin() {
-    if (!set(true)) return;
+    if (section!=='sleep' || resting || !set(true)) return;
     syncBird();
-    step('asleep', night() ? 'Bonne nuit… À demain, incha Allah.' : 'Les rideaux sont tirés… À tout à l’heure !', 'sleepy', [523,392]);
+    step('asleep', night() ? 'Bonne nuit… À demain, incha Allah.' : 'Zzz… À tout à l’heure !', 'sleepy', [523,392]);
     get('panel').querySelector('.choice')?.focus({preventScroll:true});
   }
   function beginAutoNap(readingLater = false) {
@@ -52,7 +53,7 @@ const MimiBedtime = (() => {
   }
   function wake() {
     if (!resting || !set(false)) return;
-    const greeting = new Date().getHours() < 12 ? 'Salam ! Je m’étire… On commence la journée ensemble ?' : 'Salam ! Je m’étire doucement… On fait quoi ensemble ?';
+    const greeting = 'Salam ! J’ai bien dormi. On joue ?';
     if (section === 'home') {
       openSection('home');
       chime([587,740]);
@@ -64,17 +65,34 @@ const MimiBedtime = (() => {
     syncBird(); sparkle();
   }
   function select(destination) {
+    curtain?.remove();
     if (resting && destination !== 'home' && destination !== 'sleep') set(false);
   }
   function wakeButton() {
     const button = choose('Réveiller doucement '+birdName(), wake, true);
     button.classList.add('mimi-wake');
+    button.prepend(icon('heart'));
     return button;
   }
   function sleepPanel(box) {
-    if (phase === 'start') box.append(choose('Fermer le rideau', begin, true));
-    else if (resting) box.append(wakeButton());
-    else box.append(choose('Revenir dans sa chambre', () => openSection('home'), true));
+    box.classList.add('mimi-bedtime');
+    curtain?.remove();
+    if (phase === 'start') {
+      curtain=make('button',{type:'button',class:'mimi-curtain-target','aria-label':'Fermer le rideau de la fenêtre'});
+      curtain.append(icon('sleep'));
+      curtain.onclick=begin;
+      get('bird').closest('.view').append(curtain);
+      paintIcons(curtain);
+      const close=choose('Fermer le rideau',begin,true);
+      close.prepend(icon('sleep'));
+      box.append(close);
+    } else if (resting) {
+      box.append(wakeButton());
+    } else {
+      const back=choose('Retour à la chambre',()=>openSection('home'),true);
+      back.prepend(icon('home'));
+      box.append(back);
+    }
   }
   // Another tab may have tucked Mimi in while this room was in the background.
   window.addEventListener('storage', event => {

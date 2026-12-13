@@ -133,7 +133,7 @@ const MimiRoom = (() => {
   function suggestion(state) {
     if(!state.wantsQuran)readingLater=false;
     const need=MimiCare.needRequest(readingLater ? {...state,wantsQuran:false} : state);
-    if(need?.to==='review')return need;
+    if(need?.to==='review')return {...need,action:need.action==='Lire ensemble'?'Lire Al-Fâtiha':need.action};
     if(!noteLater && MimiLetter.hasNote(visitBegan)){
       return {to:'ayaNote',icon:'letter',line:'Aya nous a laissé un petit mot ! On l’ouvre ?',action:'Lire le mot d’Aya',bubble:true,pose:'happy'};
     }
@@ -142,8 +142,8 @@ const MimiRoom = (() => {
       const line={poire:'Tu te souviens de la poire ? On en apporte une à Aya ?',fraise:'Tu te souviens de la fraise ? On en apporte une à Aya ?',myrtilles:'Tu te souviens des myrtilles ? On en apporte à Aya ?'}[snack.fruit];
       return {to:'picnic',icon:'letter',line,action:'Préparer le panier',bubble:true,pose:'happy'};
     }
-    if(need?.to==='snack')return {...need,line:'J’ai faim ! On choisit un fruit dans mon panier ?'};
-    if(need?.to==='sleep')return {...need,line:'Je bâille… Je vais sur mon coussin.',pose:'gentle'};
+    if(need?.to==='snack')return {...need,line:'J’ai faim ! Tu me donnes un goûter ?',action:'À table !'};
+    if(need?.to==='sleep')return {...need,line:'Je bâille… On va au dodo ?',pose:'gentle',action:'Au dodo'};
     return need || {to:'peek',line:'Je me cache et tu me cherches ?',action:'Jouer à coucou-caché'};
   }
   function act(destination) {
@@ -195,7 +195,8 @@ const MimiRoom = (() => {
     say(next.line, next.pose || 'welcome', false);
     // Keep the requested action beside Mimi's words and clear of the touchable furniture.
     action.replaceChildren();
-    if (next.bubble) action.append(icon(next.icon || next.to));
+    const symbol=next.icon || ({wake:'sleep',peek:'heart',play:'bubbles'})[next.to] || next.to;
+    if(icons[symbol])action.append(icon(symbol));
     action.append(document.createTextNode(next.action));
     paintIcons(action);
     action.dataset.destination = next.to;
@@ -236,7 +237,8 @@ const MimiRoom = (() => {
     if (section !== 'home') return;
     const state = MimiCare.state();
     applyMeter(get('mimi-food-need'),state.fullness,state.hungerLabel,state.bellyLow);
-    applyMeter(get('mimi-review-need'),state.review,state.reviewLabel,state.wantsQuran);
+    const reading=state.review===100 ? (state.lastReviewedAt?'On a lu !':'On lit ?') : state.reviewLabel;
+    applyMeter(get('mimi-review-need'),state.review,reading,state.wantsQuran);
     bedsideFlower();
     if (!speak || MimiBedtime.asleep() || MimiRoomPrayer.visible() || round) return;
     if(document.querySelector('.view').dataset.intent==='hello' && (!state.wantsQuran || readingLater))return;
@@ -247,10 +249,16 @@ const MimiRoom = (() => {
     if (returning || (needsAttention && hintChanged)) showSuggestion(next,returning && !['picnic','ayaNote'].includes(next.to));
     else if(next.to==='review') KMCompanion.signalReading(get('bird'),state.lastReviewedAt);
   }
-  function needCard({id,title,action,iconName,destination}) {
+  function prop(destination){
+    if(destination==='review')return make('img',{src:document.querySelector('.room-book img').src,alt:'',class:'activity-prop'});
+    const basket=make('canvas',{width:48,height:42,class:'activity-prop','aria-hidden':'true'});
+    basket.getContext('2d').drawImage(document.querySelector('.room-fruit-basket'),0,0);
+    return basket;
+  }
+  function needCard({id,title,action,destination}) {
     const b=make('button',{class:'mimi-need-card need-'+destination,id,type:'button','data-action':action});
     const art=make('span',{class:'need-art','aria-hidden':'true'});
-    art.append(icon(iconName));
+    art.append(prop(destination));
     const details=make('span',{class:'need-details'});
     const label=make('span',{class:'need-label'},title);
     const status=make('strong',{class:'need-state'});
@@ -261,48 +269,62 @@ const MimiRoom = (() => {
     b.onclick=()=>openSection(destination);
     return b;
   }
+  function activity(id,label,art,action){
+    const button=make('button',{id,type:'button',class:'room-activity'});
+    button.append(art,make('span',{},label));
+    button.onclick=action;
+    return button;
+  }
+  function gameMenu(panel){
+    const menu=make('div',{class:'mimi-game-menu'});
+    const peek=round.kind==='peek';
+    const instruction=peek?'Touche la cachette où dépasse '+myClue()+'.':'Touche chaque bulle pour la faire éclater.';
+    menu.append(make('p',{class:'game-instruction'},instruction));
+    if(peek)menu.append(choose('Décorer ma cachette',()=>{
+      if(round.step>=3)return;
+      pausedPeek={step:round.step,target:round.target};
+      MimiDressing.open('room','pot');
+    }));
+    menu.append(choose('Arrêter le jeu',()=>{
+      openSection('home');
+      get(peek?'mimi-peek':'mimi-play')?.focus({preventScroll:true});
+    }));
+    panel.append(menu);
+  }
   function render(panel) {
-    if(round){
-      const game=make('div',{class:'mimi-game-menu'});
-      const peek=round.kind==='peek';
-      game.append(make('p',{class:'game-instruction'},peek?'Touche la cachette où dépasse '+myClue()+'.':'Touche les quatre bulles dans la chambre, une par une.'));
-      if(peek)game.append(choose('Décorer ma cachette',()=>{
-        if(round.step>=3)return;
-        pausedPeek={step:round.step,target:round.target};
-        MimiDressing.open('room','pot');
-      }));
-      game.append(choose('Arrêter le jeu',()=>{
-        stopPlay();enter();drawPanel();
-        MimiRoomPrayer.check();
-        get(peek?'mimi-peek':'mimi-play')?.focus({preventScroll:true});
-      }));
-      panel.append(game);
-      return;
-    }
-    const pick=make('button',{type:'button',class:'adopt-entry'},'Choisir mon compagnon');
-    pick.onclick=chooseCompanion;
+    if(round){gameMenu(panel);return;}
     const cards=make('div',{class:'mimi-needs'});
     cards.append(
-      needCard({id:'mimi-food-need',title:'Goûter de Mimi',action:'Nourrir mon compagnon',iconName:'snack',destination:'snack'}),
-      needCard({id:'mimi-review-need',title:'Coran',action:'Lire',iconName:'review',destination:'review'})
+      needCard({id:'mimi-food-need',title:'Goûter',action:'Donner à manger',destination:'snack'}),
+      needCard({id:'mimi-review-need',title:'Coran',action:'Lire ensemble',destination:'review'})
     );
-    const playButton=make('button',{type:'button',id:'mimi-play',class:'mimi-play'});
-    playButton.append(icon('bubbles'),document.createTextNode('Bulles'));
-    playButton.setAttribute('aria-label',completed?'Rejouer aux bulles':'Jouer aux bulles');
-    playButton.onclick=startPlay;
+    const actions=make('nav',{class:'room-activities',id:'activities','aria-label':'Activités de '+MimiNames.bird()});
+    const dress=activity('mimi-dress','Habiller',icon('dress'),()=>MimiDressing.open('mimi'));
+    dress.setAttribute('aria-label','Habiller '+MimiNames.bird());
+    const prayer=activity('mimi-pray','Prière',icon('pray'),()=>openSection('pray'));
+    const sleep=activity('mimi-sleep','Dodo',icon('sleep'),()=>openSection('sleep'));
+    actions.append(dress,prayer,sleep);
+    const games=make('div',{class:'room-activities room-games',role:'group','aria-label':'Jeux'});
+    const bubble=make('canvas',{'aria-hidden':'true'});
+    MimiProps.paintBubble(bubble);
+    const hideout=make('canvas',{width:96,height:81,'aria-hidden':'true'});
+    MimiFabric.paint(hideout.getContext('2d'),'pot',prefs.pot,0,0,96,81);
+    const hiding=make('span',{class:'hideout-art','aria-hidden':'true'});
+    hiding.append(make('img',{src:KMCompanion.src(prefs.companion),alt:''}),hideout);
+    const peek=activity('mimi-peek','Coucou',hiding,startPeek);
+    peek.setAttribute('aria-label',resumeLabel());
+    const pop=activity('mimi-play','Bulles',bubble,startPlay);
+    pop.setAttribute('aria-label',completed?'Rejouer aux bulles':'Jouer aux bulles');
+    const scarf=activity('mimi-scarf-link','Foulard',MimiScarf.art(),()=>openSection('scarf'));
+    scarf.setAttribute('aria-label','Jouer au foulard');
+    games.append(peek,pop,scarf);
     const links=make('div',{class:'mimi-room-links'});
-    const mail=make('button',{type:'button',id:'mimi-mail-link','aria-label':'Ouvrir le courrier d’Aya'});
-    mail.append(icon('letter'),document.createTextNode('Courrier'));
-    mail.onclick=()=>openSection('letter');
-    const peek=make('button',{type:'button',id:'mimi-peek',class:'mimi-play'});
-    peek.append(icon('heart'),document.createTextNode('Coucou-caché'));
-    peek.onclick=startPeek;
-    const scarf=make('button',{type:'button',id:'mimi-scarf-link','aria-label':'Jouer au foulard'});
-    scarf.append(MimiScarf.art(),document.createTextNode('Foulard'));
-    scarf.onclick=()=>openSection('scarf');
-    links.append(peek,playButton,scarf,mail,MimiAlbum.card());
-    panel.append(cards,links,pick);
-    // drawPanel's document fragment has already been attached.
+    const pick=activity('mimi-friends','Compagnon',make('img',{src:KMCompanion.src(prefs.companion),alt:''}),chooseCompanion);
+    pick.setAttribute('aria-label','Choisir mon compagnon');
+    const mail=activity('mimi-mail-link','Courrier',icon('letter'),()=>openSection('letter'));
+    mail.setAttribute('aria-label','Ouvrir le courrier d’Aya');
+    links.append(mail,MimiAlbum.card(),pick);
+    panel.append(cards,actions,games,links);
     refreshNeeds();
   }
   const clue=()=>KMCompanion.forms[prefs.companion]?.species==='Oiseau'?'houppe':'oreille';
@@ -329,8 +351,7 @@ const MimiRoom = (() => {
     view.append(row,make('span',{id:'mimi-bubble-score',class:'mimi-bubble-score','aria-label':'Cachettes trouvées'}));
     updateObjects();drawPanel();hideAgain();
     row.firstElementChild.focus({preventScroll:true});
-    const bounds=view.getBoundingClientRect();
-    if(bounds.top<0 || bounds.bottom>innerHeight)view.scrollIntoView({block:'center'});
+    window.scrollTo(0,0);
   }
   function hideAgain(){
     if(round?.kind!=='peek')return;
@@ -361,7 +382,7 @@ const MimiRoom = (() => {
     round.timer=setTimeout(()=>{
       if(round.step<3){hideAgain();return;}
       stopPlay();completed=true;MimiAlbum.keep('peek');
-      say('Trois coucous ! On rejoue ?','happy');sparkle();drawPanel();
+      showSuggestion({to:'peek',line:'Tu m’as trouvé trois fois !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
       MimiRoomPrayer.check();get('mimi-peek')?.focus({preventScroll:true});
     },950);
   }
@@ -388,8 +409,7 @@ const MimiRoom = (() => {
     room.classList.add('is-playing');updateObjects();
     say('Je vois une bulle ! Touche-la !','happy');chime([523,659]);
     showBubble();drawPanel();b.focus({preventScroll:true});
-    const bounds=room.getBoundingClientRect();
-    if(bounds.top<0 || bounds.bottom>window.innerHeight)room.scrollIntoView({block:'center'});
+    window.scrollTo(0,0);
   }
   function pop() {
     if(!round || section!=='home')return;
@@ -401,7 +421,7 @@ const MimiRoom = (() => {
     chime([659+round.step*50,831+round.step*48]);
     if(round.step===bubblesPerGame){
       stopPlay();completed=true;MimiAlbum.keep('bubbles');
-      say('Pop ! Quatre bulles ! On en refait ?','happy');sparkle();drawPanel();
+      showSuggestion({to:'play',line:'Pop ! Les quatre bulles ont éclaté !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
       MimiRoomPrayer.check();
       get('mimi-play')?.focus({preventScroll:true});
     }else{
@@ -507,5 +527,5 @@ const MimiRoom = (() => {
     window.addEventListener('pageshow',()=>refreshNeeds({speak:true}));
     setInterval(()=>{if(!document.hidden)refreshNeeds({speak:true})},60000);
   }
-  return {enter,showPinnedPhoto,render,leave,bind,updateObjects,act,callToPrayer,resumeLabel,postpone,visitStartedAt:()=>visitBegan};
+  return {enter,showPinnedPhoto,render,prop,leave,bind,updateObjects,act,callToPrayer,resumeLabel,postpone,visitStartedAt:()=>visitBegan};
 })();

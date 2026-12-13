@@ -1,0 +1,234 @@
+/* The room and the current activity share a single, predictable way back. */
+:root {
+  --mimi-header-height:calc(64px + env(safe-area-inset-top,0px));
+  --strawberry:#9b3b5f;
+  --gingham:repeating-linear-gradient(90deg,#eb9ba729 0 10px,transparent 10px 20px),
+    repeating-linear-gradient(#eb9ba729 0 10px,transparent 10px 20px),#fff6ed;
+  scroll-padding-top:var(--mimi-header-height);
+}
+body {
+  min-height:100vh;
+  background-color:#fff8e9;
+  background-image:radial-gradient(#edceae75 1px,transparent 1.4px);
+  background-size:18px 18px;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+#app {max-width:1130px;margin:auto;padding:0 28px 30px}
+.top {
+  position:sticky;top:0;z-index:20;
+  display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;
+  height:var(--mimi-header-height);padding-top:env(safe-area-inset-top,0px);
+  background:#fff8e9;
+}
+.top::before {content:'';position:absolute;inset:0 -8px;z-index:-1;background:inherit}
+.top .brand,.top .sound {
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+  font-size:15px;line-height:1.15;font-weight:850;color:#694354;
+  text-decoration:none;border:1px solid #deb7ac;border-radius:20px;
+  background:#fffcf6;box-shadow:0 2px #eed6c6;padding:6px 13px;
+}
+.top .brand {justify-self:start}
+.top .brand[hidden]{display:none}
+.top .brand .pixel {width:23px;height:23px}
+.top .brand:focus-visible {outline:3px solid #337991;outline-offset:2px}
+.return-glyph {font-size:27px;line-height:.7;margin-top:-3px}
+.top .title {
+  margin:0;display:flex;align-items:center;gap:8px;color:#643b50;
+  font-size:30px;font-weight:950;letter-spacing:-.05em;line-height:1.1;
+}
+.top .title .pixel {width:29px;height:29px;rotate:9deg}
+.top .sound {position:relative;justify-self:end;font-size:13px}
+.sound .pixel {width:22px;height:22px}
+.sound[aria-pressed=false]::after {
+  content:'';position:absolute;left:24px;width:2px;height:22px;
+  background:var(--strawberry);border-right:1px solid white;rotate:40deg;
+}
+.sound[aria-pressed=true] {background:#ebf9ed;border-color:#94bfa8}
+.layout {margin-top:7px;gap:18px;grid-template-columns:minmax(0,1.27fr) minmax(338px,1fr)}
+.left {position:sticky;top:calc(var(--mimi-header-height) + 7px)}
+/* The canvas has an intrinsic 512 px size. Keep it inside the hit area even in a short scene. */
+#bird {grid-template: minmax(0,1fr) / minmax(0,1fr)}
+.mimi-room-portrait {min-width:0;min-height:0}
+#sprite {display:block}
+.scene-card {background:#fffaf1;border-color:#885968;box-shadow:0 4px #edcdbb}
+.scene-head {min-height:48px;height:auto;gap:5px;padding:2px 9px;background:var(--gingham)}
+.scene-head .plaque {border:0;background:none;gap:7px;font-size:15px;color:#673c50;min-width:0;padding:0}
+.plaque .pixel {width:24px;height:24px}
+#mimi-decorate {display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 11px;background:#fffaf1;border:1px solid #c89199;border-radius:15px;font-size:14px}
+#mimi-decorate[hidden],#app:not([data-activity=home]) .scene-head {display:none}
+#mimi-decorate .pixel {width:22px;height:22px}
+.bubble-wrap {background:#fffaf1;padding:0;border-top:1px solid #be9589}
+.speech {
+  min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  background:none;border:0;padding:13px 15px 15px;
+}
+.speech:has(#mimi-room-action:not([hidden]))::before {
+  content:'';position:absolute;top:-7px;left:calc(50% - 6px);
+  width:12px;height:12px;background:#fffaf1;transform:rotate(45deg);
+  border-left:1px solid #be9589;border-top:1px solid #be9589;
+}
+.words {text-align:center;line-height:1.3}
+.words .speaker {font-size:15px;color:var(--strawberry);letter-spacing:0;font-weight:950}
+.words .speaker::after {content:' · '}
+.words .say {display:inline;font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.speech-actions {display:flex;align-items:stretch;justify-content:center;gap:8px}
+.speech-actions:has(#mimi-room-action[hidden]) {display:none}
+#mimi-room-action {
+  flex:1;width:auto;max-width:380px;justify-content:center;gap:9px;
+  min-height:48px;margin:0;padding:7px 10px;border-radius:16px;
+  font-size:17px;font-weight:900;line-height:1.15;text-align:center;
+  background:#a93e62;border-color:#973454;box-shadow:0 3px #7f2746;
+}
+#mimi-room-action .pixel {width:29px;height:29px}
+.speech-actions #mimi-picnic-later,.speech-actions #mimi-prayer-later {
+  margin:0;padding:4px 12px;border:1px solid #ca9ba0;border-radius:14px;
+  color:#733e53;background:white;font-size:14px;font-weight:850;min-height:44px;
+}
+.speech-actions #mimi-prayer-later[hidden] {display:none}
+.view:is([data-intent=snack],[data-intent=review],[data-intent=sleep]) .mimi-room-object::after {
+  width:16px;height:16px;background:#fff8a6;top:-6px;right:-1px;
+}
+.view[data-intent=snack] .room-snack,.view[data-intent=review] .room-book,
+.view[data-intent=sleep] .room-pillow {
+  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #fff490)
+}
+@media (prefers-reduced-motion:no-preference) {
+  .view[data-intent=snack] .room-snack::after,.view[data-intent=review] .room-book::after,
+  .view[data-intent=sleep] .room-pillow::after {animation:room-star 1.55s ease-in-out 3}
+  @keyframes room-star {50%{translate:0 -5px;scale:1.35}}
+}
+.right {border:1.5px solid #ddbcad;border-radius:22px;background:#fffdf9;box-shadow:0 4px #efdaca}
+.right:after {height:10px;background:var(--gingham)}
+.panel {padding:18px}
+.panel-heading {margin:0 0 14px;letter-spacing:-.035em;font-size:25px;overflow-wrap:anywhere}
+#panel :is(h2,h3)[tabindex="-1"]:focus {outline:0}
+#app:is([data-activity=home],[data-activity=game]) .panel-heading {display:none}
+#app[data-activity=home] .panel {display:grid;gap:14px}
+.mimi-needs {gap:10px}
+.mimi-need-card {grid-template-columns:42px minmax(0,1fr);gap:8px;border-radius:17px;min-height:86px;padding:10px}
+.need-art {display:grid;width:42px;height:48px;background:transparent}
+.need-art img,.need-art canvas {width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.need-label {font-size:17px;color:var(--ink);font-weight:950;line-height:1.15}
+.need-state {font-size:13px;font-weight:750;color:#654e58}
+.need-track {height:8px;margin-top:4px}
+.room-activities,.mimi-room-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.room-activity,.mimi-room-links button {
+  min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  margin:0;gap:5px;background:var(--tile,#fff9ed);color:#4d3647;
+  border:1.5px solid var(--rim,#e4c3a9);border-radius:16px;box-shadow:0 3px var(--base,#f2d9bf);
+  min-height:92px;padding:8px 3px;line-height:1.15;font-size:16px;font-weight:900;
+}
+#mimi-dress {--tile:#ffe9f0;--rim:#df9ab3;--base:#eab0c0}
+#mimi-pray {--tile:#e5f6ef;--rim:#99c6b7;--base:#bfdfcb}
+#mimi-sleep {--tile:#f1eafd;--rim:#c1abdf;--base:#d6c6ec}
+#mimi-peek {background:#fff2de;border-color:#e3ba8e;--base:#f2d4b0}
+#mimi-play {--tile:#e7f5ff;--rim:#9fc6df;--base:#bcdbee}
+#mimi-scarf-link {background:#ffedef;border-color:#e4aeb9;--base:#efc9cd}
+.room-activities canvas,#mimi-scarf-link .item-icon {width:48px;height:42px;object-fit:contain;image-rendering:pixelated}
+.mimi-room-links {border-top:1px dashed #ddbbaf;padding-top:12px;gap:4px}
+.mimi-room-links button {
+  border:none;box-shadow:none;background:none;min-height:65px;font-size:14px;font-weight:850;gap:5px;border-radius:14px;
+}
+.mimi-room-links .pixel,.mimi-room-links img {width:34px;height:32px;object-fit:contain;image-rendering:pixelated}
+.mimi-room-links img {scale:1.3;image-rendering:auto}
+.room-activities .hideout-art {display:grid;place-items:end center;height:42px;width:50px}
+.room-activities .hideout-art > * {grid-area:1/1}
+.room-activities .hideout-art img {height:46px;align-self:start;translate:0 -4px}
+.room-activities .hideout-art canvas {height:25px;z-index:1}
+.panel-heading .activity-prop,.mimi-album-photo .activity-prop {width:31px;height:30px;object-fit:contain;image-rendering:pixelated}
+.mimi-room-links .mimi-album-entry strong {font:inherit}
+@media (hover:hover) {
+  :is(.room-activities,.mimi-room-links,.mimi-needs) button:hover,.top :is(button,a):hover {filter:brightness(.965);text-decoration:underline}
+}
+:is(.room-activities,.mimi-room-links,.mimi-needs) button:active {transform:translateY(2px);box-shadow:none}
+.mimi-game-menu {display:grid;gap:10px}
+.mimi-game-menu p {margin:0}
+.mimi-album-page .memory-action {margin-top:auto;justify-content:center;padding:6px;font-size:14px;color:#7a304f;background:white;text-align:center}
+.mimi-album-page:not(.is-saved) p {margin-bottom:9px}
+.mimi-album-page:not(.is-saved) .pixel {width:34px;height:34px}
+.aya-empty-slot {width:32px;height:32px;background:#fff5da;border:2px dashed #a77854;border-radius:50%;margin:0 2px 2px}
+.aya-letter-title:has(.aya-basket-count) {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.aya-letter-title .aya-basket-count {flex:none;font-size:15px;margin:0;padding:4px 9px;border-radius:20px;background:#ffeed9}
+.aya-letter-content:has(.aya-basket) {gap:9px}
+.mimi-album-page:not(.is-saved) {position:relative}
+.mimi-album-page .memory-action::after {content:'';position:absolute;inset:0}
+.mimi-album-page .memory-action:active {transform:none;background:#fde8ec}
+@media (max-width:770px) {
+  #panel:has(.aya-basket,.aya-picnic-photo,.rv-turn) > .panel-heading {display:none}
+}
+@media (max-width:770px) and (max-height:660px) {
+  #app[data-activity=letter] .panel,#app[data-activity=review] .panel {padding-block:10px}
+}
+.aya-letter-primary:has(canvas) {display:flex;align-items:center;justify-content:center;gap:8px}
+.aya-letter-primary canvas {width:29px;height:26px;object-fit:contain;image-rendering:pixelated}
+@media(max-height:630px){.left{position:static}}
+@media(max-width:770px) {
+  :root {--mimi-header-height:calc(56px + env(safe-area-inset-top,0px))}
+  #app {max-width:530px;padding:0 12px 20px}
+  .top .title {font-size:24px;gap:5px}
+  .top .title canvas.pixel {width:23px;height:23px}
+  .top .brand,.top .sound {padding:6px 9px;gap:4px;font-size:14px}
+  .top .sound {width:44px;padding:0}
+  .top .sound span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .top .sound::after {left:20px}
+  .top .brand .pixel {width:20px;height:20px}
+  .layout {margin:3px 0 0;gap:12px}
+  .left {position:static}
+  .scene-head {min-height:46px;padding:1px 8px}
+  .scene-head .plaque {font-size:14px}
+  .scene-card,.right {border-radius:18px}
+  .speech {padding:10px 10px 12px;gap:7px}
+  .words .say,.words .speaker {font-size:15px}
+  #mimi-room-action {min-height:46px;font-size:16px}
+  .panel {padding:14px}
+  .panel-heading {font-size:21px;margin-bottom:12px}
+  #app[data-activity=home] .panel {padding:10px;gap:10px}
+  .mimi-need-card {padding:8px;min-height:70px;gap:6px;grid-template-columns:36px minmax(0,1fr)}
+  .need-art {width:36px;height:41px}
+  .need-label {font-size:16px}
+  .need-state {font-size:12px}
+  .room-activities,.mimi-needs {gap:8px}
+  .room-activities button {min-height:73px;padding:6px 2px;gap:3px;font-size:15px;border-radius:14px}
+  .room-activities canvas,#mimi-scarf-link .item-icon {width:40px;height:36px}
+  .room-activities .hideout-art {height:36px}
+  .room-activities .hideout-art img {height:39px}
+  .room-activities .hideout-art canvas {height:20px}
+  .mimi-room-links {padding-top:7px}
+  .mimi-room-links button {min-height:56px;padding:2px;font-size:13px}
+  .mimi-room-links .pixel,.mimi-room-links img {width:29px;height:29px}
+  #app:not([data-activity=home]) .speech {padding:8px 10px}
+  #app:not([data-activity=home]) .view {aspect-ratio:320/178}
+  #app:is([data-activity=album],[data-activity=review],[data-activity=letter],[data-activity=photo],[data-activity=pray]) .room {
+    object-fit:cover;object-position:50% 70%;
+  }
+  #app:is([data-activity=album],[data-activity=review],[data-activity=letter],[data-activity=photo],[data-activity=pray],[data-activity=dress],[data-activity=snack]) #bird {height:71%;bottom:11%}
+  #app:is([data-activity=album],[data-activity=review],[data-activity=letter],[data-activity=photo],[data-activity=pray]) .view {
+    max-height:clamp(122px,24svh,240px)
+  }
+}
+@media(max-width:770px) and (min-height:540px) {
+  #app[data-activity=dress] .left {position:sticky;top:var(--mimi-header-height);z-index:10;background:#fff8e9;padding-bottom:5px}
+  #app[data-activity=dress] .view {max-height:30svh}
+  html:has(#app[data-activity=dress]) {scroll-padding-top:calc(var(--mimi-header-height) + 30svh + 64px)}
+}
+@media(max-width:375px) {
+  #app {padding-inline:8px}
+  .top .brand {font-size:13px;padding:6px}
+  .top .brand .pixel {display:none}
+  .top .title {font-size:22px}
+  #app[data-activity=home] .panel {padding:9px;gap:10px}
+  .mimi-need-card {grid-template-columns:31px minmax(0,1fr);gap:5px;padding:6px}
+  .need-art {width:31px}
+  .need-label {font-size:15px}
+  .mimi-room-links button {overflow-wrap:anywhere}
+}
+@media(max-width:310px) {
+  .top .title .pixel {display:none}
+  .top .title {font-size:18px}
+  .top .brand {font-size:12px}
+  .room-activities,.mimi-room-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mimi-needs {grid-template-columns:1fr}
+}
+.km-iphone-back #room-back {margin-left:48px}
+.km-iphone-back #app:not([data-activity=home]) .top {grid-template-columns:1fr auto}
+.km-iphone-back #app:not([data-activity=home]) .title {display:none}

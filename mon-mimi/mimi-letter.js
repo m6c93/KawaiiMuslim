@@ -121,7 +121,13 @@
     host.setAttribute('aria-label','Le courrier d’Aya');panel.append(host);
     let busy=false;
     let message='';
-    function focus(target) {host.querySelector(target)?.focus({preventScroll:true});}
+    function focus(target) {
+      const current=host.querySelector(target);
+      current?.focus({preventScroll:true});
+      if(!current)return;
+      const rect=current.getBoundingClientRect();
+      if(rect.top<get('room-back').getBoundingClientRect().bottom || rect.bottom>innerHeight)current.scrollIntoView({block:'nearest'});
+    }
     async function perform(id,value,focusAfter) {
       if(busy)return;
       MimiMailVoice.stop();
@@ -140,10 +146,16 @@
       if(changed && id==='readNote' && value==='play'){openSection('scarf');return;}
       if(changed && id==='pin'){callbacks.onFrame();return;}
       if(!changed)message='Ton panier n’a pas pu être enregistré. Tu peux réessayer.';
-      if(changed && id==='accept')callbacks.onMood?.('On prépare le panier pour Aya ?','happy');
+      if(changed && id==='accept')callbacks.onMood?.('Choisis deux fruits pour Aya.','happy');
+      if(changed && id==='toggle'){
+        const count=model.summary().basket.length;
+        callbacks.onMood?.(['Choisis deux fruits.','Encore un fruit !','Le panier est prêt, on y va ?'][count],'happy');
+      }
       if(changed && id==='finish')callbacks.onMood?.('Salam Aya ! On a apporté de quoi partager !','happy');
       if(changed && id==='replay')callbacks.onMood?.('Qu’est-ce qu’on emporte cette fois ?','welcome');
-      draw();focus(focusAfter || '.aya-letter-title');
+      draw();
+      if(changed && id!=='toggle')window.scrollTo(0,0);
+      focus(focusAfter || '.aya-letter-title');
     }
     function draw() {
       const s=model.summary();
@@ -163,15 +175,19 @@
         const note=el('article','aya-letter-note');
         title.textContent='Une invitation au pique-nique';
         note.append(title,el('p',null,'Salam !'),el('p',null,'J’ai étalé ma nappe dans le jardin. Vous venez pique-niquer avec moi ? Apportez deux fruits à partager, j’ai gardé une place pour vous !'),el('span','aya-signature','Aya'));
-        content.append(note,action('Préparer le panier','accept',()=>perform('accept'),true));
+        const accept=action('Préparer le panier','accept',()=>perform('accept'),true);
+        accept.prepend(MimiRoom.prop('snack'));
+        content.append(note,accept);
       }else if(s.stage==='packing'){
         title.textContent='Le panier pour Aya';
         const basket=el('div','aya-basket');basket.setAttribute('aria-label','Panier');
         const items=el('div','aya-basket-fruits');
         s.basket.forEach(id=>items.append(fruitArt(id)));
+        for(let i=s.basket.length;i<2;i++)items.append(el('span','aya-empty-slot',''));
         basket.append(items);
-        const counter=el('p','aya-basket-count',s.basket.length+' / 2 fruits');
+        const counter=el('p','aya-basket-count',s.basket.length+' / 2');
         counter.setAttribute('aria-live','polite');
+        counter.setAttribute('aria-label',s.basket.length+' fruits sur 2');
         const picks=el('div','aya-fruit-picks');
         Object.entries(fruits).forEach(([id,label])=>{
           const selected=s.basket.includes(id);
@@ -182,8 +198,10 @@
           b.append(fruitArt(id),el('span',null,label));picks.append(b);
         });
         const depart=action('Partir au pique-nique','picnic',()=>perform('finish'),true);
+        depart.prepend(icon('heart'));
         depart.disabled=s.basket.length!==2;
-        content.append(title,el('p','aya-letter-intro','Choisis deux fruits différents à partager.'),basket,counter,picks,depart);
+        title.append(counter);
+        content.append(title,basket,picks,depart);
       }else{
         title.textContent='Le pique-nique avec Aya';
         const moment=model.photo(false);
@@ -194,11 +212,12 @@
         const treats=moment.basket.map(id=>thanks[id]).join(' et ');
         content.append(el('p','aya-letter-intro','« Bismillah ! Merci pour '+treats+' ! On partage ? » — Aya'));
         content.append(action('Accrocher la photo dans ma chambre','pin',()=>perform('pin',moment),true));
-        if(callbacks.onAlbum)content.append(action('Voir notre souvenir','album',callbacks.onAlbum,true));
+        if(callbacks.onAlbum)content.append(action('Voir notre souvenir','album',callbacks.onAlbum));
         content.append(action('Préparer un autre panier','replay',()=>perform('replay')));
       }
-      content.append(status,action('Retour à la chambre','exit',callbacks.onExit));
+      content.append(status);
       host.replaceChildren(content);
+      paintIcons(host);
     }
     draw();
     live={host,draw};

@@ -44,11 +44,11 @@ const MimiAtelier = (() => {
     status.textContent=MimiNames.bird()+' porte la tenue « '+look.name+' ».';
   }
   function showOutfits(panel){
-    const back=button('‹ Retour au dressing','dress-back',()=>MimiDressing.open('mimi'));
-    const title=make('h3',{class:'dress-object-title',tabindex:'-1'},'Tenues à essayer');
+    const back=button('‹ Habiller '+MimiNames.bird(),'dress-back',()=>MimiDressing.open('mimi'));
+    const title=make('h3',{class:'dress-object-title',tabindex:'-1'},'Idées de tenues');
     const rail=make('div',{class:'atelier-outfits',role:'group','aria-label':'Choisir une tenue à essayer'});
     const status=make('p',{class:'atelier-status',role:'status'});
-    const keepLabel='Garder cette tenue sur '+MimiNames.bird();
+    const keepLabel='Enfiler cette tenue';
     const apply=button(keepLabel,'choice primary atelier-apply',()=>wear(fitting,status,apply));
     apply.disabled=true;
     const cards=[];
@@ -62,6 +62,7 @@ const MimiAtelier = (() => {
         badge.hidden=allowed || !familyLook(entry);
       }
       parent.replaceChildren();
+      apply.hidden=!fitting;
       if(!fitting){apply.disabled=true;return;}
       const locked=!allowed && familyLook(fitting);
       const worn=Object.entries(fitting.pieces).every(([key,id])=>visibleStyle(key)===id);
@@ -87,10 +88,9 @@ const MimiAtelier = (() => {
     const selected=cards.find(([look])=>look===fitting);
     if(selected)selected[1].click();
     else {sync();status.textContent='Touche une tenue pour l’essayer.';}
-    panel.append(button('Composer ma tenue','dress-next',()=>MimiDressing.open('mimi')));
   }
   function showThemes(panel){
-    const back=button('‹ Sa chambre','dress-back',()=>MimiDressing.open('room'));
+    const back=button('‹ Décorer la chambre','dress-back',()=>MimiDressing.open('room'));
     const title=make('h3',{class:'dress-object-title',tabindex:'-1'},'Les ambiances');
     const options=make('div',{class:'atelier-themes',role:'group','aria-label':'Ambiance de la chambre'});
     const status=make('p',{class:'atelier-status',role:'status'});

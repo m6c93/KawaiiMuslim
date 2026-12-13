@@ -108,7 +108,7 @@
     currentBook();
     const host = make('section', {class:'looks-panel', 'aria-labelledby':'looks-heading'});
     const title = make('h3', {class:'dress-object-title', id:'looks-heading', tabindex:'-1'}, 'Mes tenues');
-    const back = button('‹ Personnaliser', 'dress-back', () => MimiDressing.open('mimi'));
+    const back = button('‹ Habiller ' + MimiNames.bird(), 'dress-back', () => MimiDressing.open('mimi'));
     const intro = make('p', {class:'looks-intro'});
     const grid = make('div', {class:'looks-grid'});
     const editor = make('div', {class:'looks-editor'});
@@ -207,7 +207,8 @@
         grid.replaceChildren(); editing = null; editor.replaceChildren();
         announce('Tes tenues ne peuvent pas être ouvertes pour le moment.'); return;
       }
-      intro.textContent = 'Garde tes trois tenues préférées pour ' + MimiNames.bird() + '.';
+      intro.textContent = state.slots.every(Boolean) ? 'Touche une tenue pour l’enfiler.' :
+        'Touche le + pour garder la tenue de ' + MimiNames.bird() + '.';
       grid.replaceChildren(...state.slots.map(card));
       if (editing && (state.form !== editing.snapshot.form || !same(state.wear, editing.snapshot.wear) ||
           !same(state.slots[editing.index], editing.snapshot.slots[editing.index]))) {

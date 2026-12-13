@@ -20,7 +20,7 @@ const MimiAlbum = (() => {
     peek: {
       title:'Coucou, te voilà !', picture:'happy.webp', stamp:'heart',
       caption:'Trois cachettes et trois coucous rien que pour toi !',
-      invitation:'Retrouve Mimi trois fois à coucou-caché dans sa chambre.'
+      invitation:'Retrouve Mimi trois fois.'
     },
     flower: {
       title: 'Notre première fleur', picture: 'welcome.webp', stamp: 'heart',
@@ -30,7 +30,7 @@ const MimiAlbum = (() => {
     picnic: {
       title:'Le pique-nique avec Aya', stamp:'letter',
       caption:'Aya nous avait gardé une place sur sa nappe. On a partagé les fruits de notre panier !',
-      invitation:'Ouvre le courrier d’Aya dans la chambre, puis prépare le panier avec Mimi.'
+      invitation:'Prépare un panier pour Aya.'
     },
     bouquet: {
       title: 'Un bouquet pour toi', stamp: 'garden',
@@ -119,9 +119,25 @@ const MimiAlbum = (() => {
   }
   function card() {
     const button = make('button',{type:'button',class:'mimi-album-entry'});
-    button.append(icon('review'),make('strong',{},'Souvenirs'),
+    button.append(icon('album'),make('strong',{},'Album'),
       make('span',{class:'mimi-album-count'},countLabel()),make('span',{'aria-hidden':'true'},'›'));
     button.onclick = () => openSection('album');
+    return button;
+  }
+  function invitation(kind){
+    const choices={
+      meal:['Donner un fruit','snack'],
+      review:['Lire ensemble','review'],
+      bubbles:['Jouer aux bulles','play'],
+      peek:['Jouer à coucou','peek'],
+      picnic:['Voir le courrier','letter']
+    };
+    const [label,destination]=choices[kind];
+    const button=choose(label,()=>{
+      if(destination==='peek' || destination==='play')openSection('home');
+      MimiRoom.act(destination);
+    });
+    button.classList.add('memory-action');
     return button;
   }
   function paintPages(spread) {
@@ -147,9 +163,16 @@ const MimiAlbum = (() => {
         const first=MimiFlowerMemories.collection().sort((a,b)=>a.first-b.first)[0];
         if (first) photo.append(MimiFlowerMemories.bouquetArt(first.ids));
       }
-      photo.append(icon(page.stamp));
+      if(!saved && (kind==='meal' || kind==='review')){
+        photo.append(MimiRoom.prop(kind==='meal'?'snack':'review'));
+      }else if(!saved && kind==='bubbles'){
+        const bubble=make('canvas',{class:'activity-prop'});
+        MimiProps.paintBubble(bubble);
+        photo.append(bubble);
+      }else photo.append(icon(page.stamp));
       note.append(photo,make('h3',{},page.title));
       note.append(make('p',{},(saved ? page.caption : page.invitation).replace(/\bMimi\b/g,()=>MimiNames.bird())));
+      if(!saved)note.append(invitation(kind));
       if(saved?.name)note.append(make('small',{class:'memory-companion'},'Avec '+saved.name));
       if (saved) {
         const date = saved.at ? new Date(saved.at) : null;
@@ -163,7 +186,7 @@ const MimiAlbum = (() => {
   function mount(panel) {
     const spread = make('div',{class:'mimi-album-spread'});
     paintPages(spread);
-    panel.append(spread,choose('Revenir dans la chambre',() => openSection('home')));
+    panel.append(spread);
   }
   return {bind,card,mount,keep};
 })();

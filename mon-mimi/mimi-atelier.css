@@ -12,5 +12,8 @@
 .atelier-sample[aria-pressed=true]::after{content:'✓';position:absolute;right:5px;top:5px;border-radius:5px;color:white;background:#85506a;font:800 13px/18px sans-serif;width:18px}
 .atelier-themes .atelier-sample canvas{width:88px;height:66px}
 .atelier-status{min-height:1.2em;margin:8px 0;color:#6b4357;text-align:center;font-size:.89rem}
-.atelier-apply{width:100%;min-height:44px}
+.atelier-apply{width:100%;min-height:46px}
+.atelier-apply[hidden]{display:none}
+.atelier-family-badge{font-size:.77rem;font-weight:750;color:#76465d}
+.atelier-family-action:empty{display:none}
 .atelier-apply:disabled{opacity:.63}
