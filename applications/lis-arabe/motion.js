@@ -7,7 +7,7 @@ function reduced(){return choice==='reduce'||media.matches}
 function sync(){
  const paused=reduced();
  root.classList.toggle('motion-reduced',paused);
- toggle.textContent=paused?'▷ Animer':'Ⅱ Animations';
+ toggle.textContent=paused?'Animer':'Animations';
  toggle.setAttribute('aria-label',paused?'Activer les animations':'Réduire les animations');
  toggle.hidden=media.matches;
  if(paused)document.getAnimations().forEach(a=>a.cancel());
