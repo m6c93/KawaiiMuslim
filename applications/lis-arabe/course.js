@@ -20,7 +20,7 @@ const requested=new URLSearchParams(location.search).get('etape');
 let stage=requested!==null && /^\d+$/.test(requested) && units[Number(requested)] ? Number(requested):null;
 if(!units[state.start])state.start=0;
 const levels=[
- {from:0,to:6,name:'Débutant',goal:'Lettres et voyelles',sample:'بَ'},
+ {from:0,to:6,name:'Débutant',goal:'Des lettres aux premiers mots',sample:'بَ'},
  {from:6,to:14,name:'En route',goal:'Formes et sons',sample:'بَاب'},
  {from:14,to:17,name:'Autonome',goal:'Mots et phrases',sample:'هٰذَا بَيْتٌ.'},
  {from:17,to:20,name:'Confirmé',goal:'Récits et déductions',sample:'بَعْدَ ذٰلِكَ'}
@@ -83,13 +83,19 @@ function home(){
   const result=info(next.id), locked=!allowed(next);
   const letter=next.tasks[0].letter;
   const title=letter!==undefined?L[letter][1]:next.title;
+  const purpose={
+    'letter-1':'Je passe du nom de la lettre au son « ba ».',
+    'letter-0':'Je lis mon premier mot avec Bâ et Alif.',
+    'letter-2':'Je lis un nouveau mot avec mes trois lettres.'
+  };
+  const goal=purpose[next.id] || next.goal;
   const stageName=plan.resume?'Reprendre':plan.complete?'Parcours terminé':plan.review?'Révision':level.name;
   let action=letter!==undefined?'Découvrir '+title:'Commencer';
   if(plan.review)action=result.missed?.length?'Reprendre mes erreurs':'Réviser';
   if(plan.resume)action='Reprendre';
   if(locked)action=access().status==='checking'?'Vérification…':'Voir l’accès Famille';
-  const levelMissions=missions.filter(m=>levelOf(m.unit)===level);
-  const count=levelMissions.filter(m=>info(m.id).passed).length;
+  const unitMissions=missions.filter(m=>m.unit===next.unit);
+  const count=unitMissions.filter(m=>info(m.id).passed).length;
   const model=next.tasks[0];
   const artwork=model.ar?.split(' ')[0] || model.forms?.[0].shapes[2];
   const startAt=plan.resume?state.resume.step+1:null;
@@ -97,7 +103,7 @@ function home(){
   A.innerHTML=`<section class="next-reading">
     <div class="next-copy"><strong class="eyebrow">${stageName} · ${startAt?'Étape '+Math.min(startAt,total)+' sur '+total:next.minutes}</strong>
       <h1 dir="auto">${esc(title)}</h1>
-      <p>${esc(next.goal)}</p>
+      <p>${esc(goal)}</p>
     </div>
     <div class="reading-art" aria-hidden="true">
       <span class="paper-sample arabic ${letter!==undefined?'single':next.unit>=15 || artwork.length>6?'phrase':''}" lang="ar">${esc(artwork)}</span>
@@ -106,8 +112,8 @@ function home(){
     <button class="primary" data-resume ${locked&&access().status==='checking'?'disabled':''}>${esc(action)} <span aria-hidden="true">→</span></button>
     ${locked?'<button class="quiet-link" data-free>Revoir les lettres gratuites</button>':''}
   </section>
-  <div class="path-heading"><h2>Mon niveau</h2><span>${count} / ${levelMissions.length} réussies</span></div>
-  ${meter(count,levelMissions.length)}
+  <div class="path-heading"><h2>Mon étape</h2><span>${count} / ${unitMissions.length} réussies</span></div>
+  ${meter(count,unitMissions.length)}
   <div class="levels">${levels.map(l=>`
     <details class="reading-level" ${level===l?'open':''} name="reading-level">
       <summary><span class="level-mark arabic" lang="ar">${esc(l.sample)}</span><span><strong>${l.name}</strong><small>${l.goal}</small></span></summary>
@@ -115,7 +121,7 @@ function home(){
         const done=unit.missions.filter(m=>info(m.id).passed).length;
         const closed=unit.id>0&&!access().full;
         return `<button data-unit="${unit.id}" ${unit.id===next.unit?'aria-current="step"':''}>
-          <span>${esc(unit.title)}</span><small>${closed?'<span aria-label="Famille">🔒</span>':done===unit.missions.length?'✓':done+' / '+unit.missions.length}</small>
+          <span>${esc(unit.id===0?'Mon premier mot':unit.title)}</span><small>${closed?'<span aria-label="Famille">🔒</span>':done===unit.missions.length?'✓':done+' / '+unit.missions.length}</small>
         </button>`;
       }).join('')}
     </details>`).join('')}</div>
@@ -129,7 +135,8 @@ function unitPage(i){
   const inProgress=u.missions.find(m=>m.id===state.resume?.id);
   const next=inProgress || u.missions.find(m=>!info(m.id).passed) || u.missions[0];
   A.innerHTML=`<button class="secondary" data-nav="home">‹ Parcours</button>
-    <h1>${esc(u.title)}</h1><p>${esc(u.goal)}</p>
+    <h1>${esc(i===0?'Mon premier mot':u.title)}</h1>
+    <p>${esc(i===0?'Avec Bâ et Alif, je lis بَاب. Puis j’essaie un autre mot avec Tâ.':u.goal)}</p>
     <div class="mission-list">${u.missions.map((m,j)=>`
       <button class="mission-card" data-mission="${m.id}" ${m===next?'aria-current="step"':''}>
         <span class="mission-number">${info(m.id).passed?'✓':j+1}</span>
@@ -154,7 +161,7 @@ function openMission(id,resume=false,review=false){
   const previous=info(id);
   const saved=resume && state.resume?.id===id && state.resume.review===review;
   session=saved?state.resume:{
-    id,step:0,review,answers:{},mistakes:{},oral:null,edition:3,
+    id,step:0,review,answers:{},mistakes:{},oral:null,edition:4,
     variant:previous.seen && !previous.variant ? 1:0
   };
   tasks=S.sequence(mission,session,previous);
@@ -169,13 +176,24 @@ function openMission(id,resume=false,review=false){
 function audioFor(t){if(t.kind==='fish')return letterAudio(t.n);if(t.kind==='vowelquiz')return soundFile(t.n,t.m);return t.audio||null}
 function audioButton(t,label='Écouter'){const f=audioFor(t);return f?`<button class="secondary task-audio" data-file="${f}"><span aria-hidden="true">▶</span> ${label}</button>`:''}
 function showTask(){window.KMPlay?.cleanup();stop();document.body.dataset.mode='lesson';const t=tasks[step];answered=t.kind==='card';attemptBad=!!session.mistakes[t.id];session.step=step;state.resume=session;persist();let body='';
-if(t.kind==='card'){
+if(['blend','decode','compare'].includes(t.kind)){
+ body='';
+}else if(t.kind==='card'){
  if(t.letter!==undefined)body=`${window.KMPlay.raft(t.letter)}<p class="teach-text">${esc(t.text)}</p>`;
  else body=`${t.ar?`<div class="arabic lesson-example ${t.ar.length>45?'reading-passage':t.oral || t.ar.length>13?'sentence-example':''}" lang="ar" dir="rtl">${esc(t.ar)}</div>`:''}${t.forms?`<div class="form-explorer">${t.forms.map(f=>`<div class="forms-row"><strong>${esc(f.name)}</strong><div dir="rtl">${f.shapes.map((s,i)=>`<span><b class="arabic" lang="ar">${esc(s)}</b><small>${['Seule','Début','Milieu','Fin'][i]}</small></span>`).join('')}</div></div>`).join('')}</div>`:''}<p class="teach-text">${esc(t.text)}</p>${t.parts&&!t.oral?`<div class="reading-parts" dir="rtl" aria-label="Morceaux dans le sens de lecture">${t.parts.map(p=>`<span class="arabic" lang="ar">${esc(p)}</span>`).join('')}</div>`:''}${audioButton(t)}${t.phon?`<button class="quiet-link" data-phon>Voir l’aide de lecture</button><p class="phon-help" hidden>${esc(t.phon)}<small>Repère approximatif : les sons arabes ne se notent pas tous en français.</small></p>`:''}${t.oral?'<div class="oral-controls"><button class="secondary" data-oral="alone">J’ai essayé de lire seul</button><button class="secondary" data-oral="help">J’ai lu avec de l’aide</button></div>':''}`;
 }else if(t.kind==='choice'){const listening=!!t.audio;body=`${t.ar?`<div class="arabic lesson-example ${t.ar.length>45?'reading-passage':t.ar.length>13?'sentence-example':''}" lang="ar" dir="rtl">${esc(t.ar)}</div>`:''}${audioButton(t, 'Écouter')}<div class="choice-grid ${t.latin?'latin-choices':t.options.some(x=>x.length>7)?'long-choices':''}" role="group" aria-label="Réponses">${shuffle(t.options).map(x=>`<button class="choice-tile ${t.latin?'':'arabic'}" ${t.latin?'':'lang="ar"'} data-choice="${esc(x)}" ${listening?'disabled data-listen-first':''}>${esc(x)}</button>`).join('')}</div>${listening?'<p class="listen-needed">Écoute d’abord, puis choisis.</p><button class="quiet-link" data-silent>Besoin d’une aide sans son ?</button>':''}`;
 }else{const pt={...t,kind:t.kind==='fish'?'quiz':t.kind,audio:t.audioOnly,audioAvailable:!!audioFor(t),guided:false};body=window.KMPlay.markup(pt);}
 A.innerHTML=`<section class="study lesson-screen course-lesson" data-kind="${t.kind}"><div class="lesson-top"><button class="secondary" data-exit aria-label="Faire une pause et retrouver ma mission">← Pause</button><span class="lesson-count">${step+1} / ${tasks.length}</span><button class="help-button" data-help aria-label="Demander un indice"><span class="mimi-sprite" aria-hidden="true"></span>Aide</button></div><div class="bar" role="progressbar" aria-label="Avancement de la mission" aria-valuemin="0" aria-valuemax="${tasks.length}" aria-valuenow="${step+1}"><i style="width:${(step+1)/tasks.length*100}%"></i></div><div class="mission-stage">${t.check?'Sans modèle':t.kind==='card'?'Découverte':'Entraînement'}<span>${session.review?'Révision':levelOf(current.unit).name}</span></div><h1>${esc(t.title)}</h1><div class="panel task-panel"><div class="task-content">${body}</div><div id="feedback" class="feedback" aria-live="polite"></div></div><div class="actions"><button class="primary" id="next" data-next ${answered?'':'disabled hidden'}>${answered?'Continuer →':'Continuer'}</button></div></section>`;
 if(['fish','vowelquiz','build','door'].includes(t.kind)){const pt={...t,kind:t.kind==='fish'?'quiz':t.kind,audio:t.audioOnly,audioAvailable:!!audioFor(t),guided:false};window.KMPlay.mount(A,pt,{complete:solve,wrong:markWrong,listen:n=>play(letterAudio(n)),speak:()=>play(audioFor(t))});if(t.kind==='fish'&&t.audioOnly){A.querySelectorAll('[data-token]').forEach(b=>{b.disabled=true;b.setAttribute('data-listen-first','')});const p=document.createElement('button');p.className='quiet-link';p.dataset.silent='';p.textContent='Besoin d’une aide sans son ?';A.querySelector('.task-content').append(p);}}
+const content=A.querySelector('.task-content');
+if(t.kind==='blend') window.KMDecoding.model(content,t,{play,solve});
+if(t.kind==='compare') window.KMDecoding.compare(content,t,{shuffle,play,solve,wrong:markWrong});
+if(t.kind==='decode') window.KMDecoding.test(content,t,{shuffle,play,solve,wrong:markWrong});
+if(session.edition===4 && t.ar){
+  const readFirst=current.unit>=14 && t.kind==='card' && (t.oral || current.unit===14);
+  const unseen=current.unit>=15 && t.check && t.kind==='choice' && tasks[step-1]?.ar!==t.ar;
+  if(readFirst || unseen)window.KMDecoding.firstRead(content,t);
+}
 if(t.gloss || t.vocalized){
   const support=document.createElement('button');
   support.className='quiet-link';
@@ -241,6 +259,8 @@ function complete(){
   window.dispatchEvent(new CustomEvent('km-arabic-view',{detail:{view}}));
   document.body.dataset.mode='finish';
   const r=info(current.id),plan=recommendation();
+  const reading=checks.find(t=>t.kind==='decode');
+  const success=reading && session.answers[reading.id]===true;
   const follow=plan.complete?'Voir mes progrès':!allowed(plan.mission)?'Découvrir la suite 🔒':actionFor(plan);
   const missed=checks.find(t=>r.missed.includes(t.id));
   const training=missed?.explain || 'Relis le modèle, puis essaie sans indice.';
@@ -249,6 +269,7 @@ function complete(){
     <h1>${r.passed?'Bien joué !':'Tu progresses !'}</h1>
     <div class="panel">
       <strong class="result-goal">${esc(current.title)}</strong>
+      ${success?'<div class="read-proof">Sons retrouvés sans aide<div dir="rtl" lang="ar">'+esc(reading.ar)+'</div></div>':''}
       <p>${r.score} / ${r.total} ${r.total===1?'réponse':'réponses'} sans erreur ni indice</p>
       ${meter(r.score,r.total)}
       <p>${r.passed?'Révision dans '+[1,3,7,14][r.streak-1]+(r.streak===1?' jour.':' jours.'):esc(training)}</p>
@@ -263,6 +284,7 @@ function help(){if(!current||view!=='lesson')return;markWrong();const t=tasks[st
 
 function parents(){
   modal('Apprendre à lire',`<p>Choisissez un niveau, puis une leçon. Le parcours continue à partir de cette étape. Les étapes précédentes restent disponibles.</p>
+    <p>Faites d’abord lire le mot à voix haute, puis touchez les sons dans l’ordre où vous les prononcez. Les lettres latines donnent un repère approximatif.</p>
     <p>Lisez de droite à gauche. Écoutez et répétez quand le bouton d’écoute apparaît. Les enregistrements couvrent les 28 lettres, 15 syllabes et 4 mots.</p>
     <p>En lecture autonome, cherchez les indices dans le texte avant de dévoiler les mots utiles ou les voyelles.</p>
     <p>Une erreur ou un indice pendant la vérification déclenche une reprise ciblée. Les vérifications réussies reviennent après 1, 3, 7 puis 14 jours.</p>
@@ -285,7 +307,7 @@ function progress(){
     <h2>Mon parcours</h2>
     <div class="mission-list">${units.map(unit=>{
       const done=unit.missions.filter(m=>info(m.id).passed).length;
-      return `<button class="mission-card" data-unit="${unit.id}"><span><strong>${esc(unit.title)}</strong>${meter(done,unit.missions.length)}</span><small>${done} / ${unit.missions.length}</small></button>`;
+      return `<button class="mission-card" data-unit="${unit.id}"><span><strong>${esc(unit.id===0?'Mon premier mot':unit.title)}</strong>${meter(done,unit.missions.length)}</span><small>${done} / ${unit.missions.length}</small></button>`;
     }).join('')}</div>
     <button class="quiet-link" data-parents>Comprendre les progrès</button>`;
 }
@@ -299,7 +321,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  }
  if(b.hasAttribute('data-unit')){const i=+b.dataset.unit;if(i>0&&!access().full)preview(i);else route('unit',i);return}
  if(b.dataset.mission){const saved=state.resume?.id===b.dataset.mission;openMission(b.dataset.mission,saved,saved&&state.resume.review);return}
- if(b.hasAttribute('data-choice')){answer(b.dataset.choice,b);return}if(b.hasAttribute('data-next')){if(!answered)return;if(++step<tasks.length)showTask();else complete();return}
+ if(b.hasAttribute('data-choice')){answer(b.dataset.choice,b);return}if(b.hasAttribute('data-next')){if(!answered || b.hidden)return;if(++step<tasks.length)showTask();else complete();return}
  if(b.hasAttribute('data-help')){help();return}if(b.hasAttribute('data-exit')){route('home');return}if(b.hasAttribute('data-parents')){parents();return}
  if(b.hasAttribute('data-follow')){
   const plan=recommendation();

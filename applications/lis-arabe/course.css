@@ -296,3 +296,45 @@ details summary {cursor:pointer;font-weight:900}
   *,*:before,*:after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 .motion-reduced *,.motion-reduced *:before,.motion-reduced *:after {animation:none!important;transition:none!important}
+
+/* Sound blending and independent reading */
+.course-lesson [hidden] {display:none!important}
+.decode-word {
+  width:100%;
+  border-radius:20px;
+  background:linear-gradient(180deg,#fff8e6 0 78%,#f6dfb1 78% 79%,#fff8e6 79%);
+  font-size:clamp(50px,14vw,76px);
+  text-align:center;
+  color:var(--ink);
+  padding:4px 8px;
+  animation:read-in .42s ease-out;
+}
+.decode-word + .decode-word {
+  font-size:40px;
+  color:#94395c;
+  background:#fde6ee;
+  width:fit-content;
+  min-width:90px;
+}
+.decode-caption {font-size:17px;font-weight:800;max-width:38ch;text-align:center;margin:0}
+.decode-sound {color:var(--mint);font-size:24px}
+.decode-line,.decode-keys {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;direction:ltr}
+.decode-slot {
+  border-radius:14px;
+  background:#e2f4e9;
+  color:#205946;
+  font-size:19px;
+  font-weight:900;
+  padding:9px 10px;
+  min-width:54px;
+  text-align:center;
+}
+.decode-keys .secondary {min-width:60px;font-size:20px;min-height:51px;line-height:1.2}
+.decode-keys .secondary:active {transform:translateY(3px)}
+.read-proof {background:#e8f6e8;color:#255a50;border-radius:20px;padding:12px}
+.read-proof [lang=ar] {font-size:44px}
+@keyframes read-in {from {transform:translateX(12px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.decode-word{animation:none}}
+
+.decode-keys [aria-pressed=true] {background:var(--mint);color:white;border-color:var(--mint)}
+.motion-reduced .decode-word {animation:none}
