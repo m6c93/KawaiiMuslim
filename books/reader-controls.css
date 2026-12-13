@@ -187,7 +187,10 @@ html.km-landscape-controls .reader, html.km-landscape-controls .topbar { display
   .km-landscape-controls .reader-dock #totalLabel { display:none; }
 }
 
-/* A portrait view uses the full width of a single illustration. */
+/* The cover opens automatically on phones. Do not flash a second open button. */
+.km-reader-clean #coverStage.opening-cover .open-book {visibility:hidden}
+.km-reader-clean #coverStage.opening-cover + .spread {box-shadow:none;outline:none}
+/* Fit the book inside the logical viewport after rotation. */
 .km-reader-clean:not(.km-landscape-controls) .reader #book {
   width:var(--page-fit-width,90vw) !important;height:var(--page-fit-height,65vh) !important;
   aspect-ratio:auto!important;

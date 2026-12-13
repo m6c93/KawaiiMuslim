@@ -53,6 +53,19 @@ body.book-ready {height:100dvh;min-height:0}
   .color-page{width:auto;min-height:40px;padding:8px}
 }
 </style>
+<link rel="stylesheet" href="/books/landscape-page.css?v=1">
+<script>
+  // Turn the colouring actions and the book together, outside the reader iframe.
+  const portraitPhone = matchMedia("screen and (orientation:portrait) and (max-width:540px) and (any-pointer:coarse)");
+  const fitColoringBook = () => document.documentElement.classList.toggle("km-landscape-page", portraitPhone.matches);
+  fitColoringBook();
+  portraitPhone.addEventListener("change", fitColoringBook);
+</script>
+<style>
+  .km-landscape-page .hint,.km-landscape-page .profile label { display:none }
+  .km-landscape-page .color-page { min-height:40px;padding:8px }
+  .km-landscape-page .action-side { min-width:0 }
+</style>
 <script src="/km-discovery.js?v=discovery-3" defer></script>
 <script defer src="/km-native-back.js"></script>
 </head>

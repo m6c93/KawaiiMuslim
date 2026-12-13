@@ -25,6 +25,16 @@ function readerColumns(width, height, ratio = 1) {
   return width >= 530 && width >= height * Math.max(1.05, ratio * 1.14) ? 2 : 1;
 }
 
+// A phone always opens like a physical book, including when its host is portrait-only.
+// Use the actual frame size so a landscape colouring wrapper is never turned twice.
+function readerViewport(w, h, ratio, presentation = false) {
+  const touch = window.navigator?.maxTouchPoints > 0 || window.matchMedia?.("(pointer: coarse)").matches;
+  const phone = !presentation && Boolean(touch) && Math.min(w, h) <= 540;
+  const turned = phone && h > w;
+  const width = turned ? h : w, height = turned ? w : h;
+  return {phone, turned, width, height, columns: phone || presentation ? 2 : readerColumns(w, h, ratio)};
+}
+
 function mountPictureReader(config) {
   const byId = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
@@ -45,7 +55,9 @@ function mountPictureReader(config) {
   const pageNumber = index => index + offset - (config.blankOpening ? 1 : 0);
   const pageLabel = index => pageNumber(index) === 0 ? "Page blanche" : "Page " + pageNumber(index);
   const ratio = config.pageRatio || 1;
-  let single = !embedded && readerColumns(innerWidth, innerHeight, ratio) === 1;
+  const initialView = readerViewport(innerWidth, innerHeight, ratio,
+    window.frameElement?.classList.contains("sample-real-reader"));
+  let single = !embedded && initialView.columns === 1;
   let sequence = bookPagination(count, config.blankOpening, single);
   const indices = n => sequence.indices(n);
   const bound = n => sequence.bound(n);
@@ -70,7 +82,9 @@ function mountPictureReader(config) {
   }
   if (params.has("page")) anchor = sequence.firstOnSpread(params.get("page"));
   if (params.has("leaf")) anchor = Number(params.get("leaf"));
-  let position = sequence.slot(anchor);
+  // A library tap is already an open request. Keep saved pages and explicit links intact.
+  const startOpen = initialView.phone && sequence.last > 0 && (!embedded || window.frameElement?.id === "bookFrame");
+  let position = sequence.slot(anchor) || (startOpen ? 1 : 0);
   book.classList.toggle("single-page", single);
   let sound = true;
   let drawerTrigger = null;
@@ -388,6 +402,7 @@ function mountPictureReader(config) {
   });
   render();
   document.dispatchEvent(new Event("km-reader-ready"));
+  if (startOpen && !single) paper?.reveal();
 }
 /* All positions are in the unscaled book's coordinates, even in forced landscape. */
 function bindBookGestures({book, cover, coverImage = book, spread, zoomButton, zoomIn, zoomOut, turn}) {
