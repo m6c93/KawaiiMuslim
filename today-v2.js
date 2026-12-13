@@ -1226,7 +1226,8 @@
     var nameKey = prefix + "names.bird.v1";
     var visitLabel = document.getElementById("mimiVisitLabel");
     var requestLink = document.getElementById("mimiRequestLink");
-    var roomHref = requestLink.href;
+    // Discovery mode can update the visit URL after this card first renders.
+    var visitLink = visitLabel.closest("a");
     var portrait = document.querySelector(".mon-mimi-pet");
     var meters = document.getElementById("mimiHomeNeeds");
     var revision = 0;
@@ -1235,7 +1236,7 @@
       var cue = profile.isCurrent() && prayerDay && prayerDay.cue;
       var line = cue ? cue.line : careSpeech.line;
       if (message.textContent !== line) message.textContent = line;
-      requestLink.href = cue ? roomHref + "#tapis" : careSpeech.href || roomHref + careSpeech.hash;
+      requestLink.href = !cue && careSpeech.play ? fly.href : visitLink.href + (cue ? "#tapis" : careSpeech.hash);
       var action = cue ? "Ouvrir le tapis de prière" : careSpeech.action;
       requestLink.setAttribute("aria-label", line + " " + action);
       if (!cue && careSpeech.hash === "#fatiha" && prayerVisible() &&
@@ -1285,7 +1286,7 @@
           return;
         }
         if (fly) {
-          careSpeech = {line:"On joue à Mimi Fly ensemble ?", href:fly.href, action:"Jouer à Mimi Fly"};
+          careSpeech = {line:"On joue à Mimi Fly ensemble ?", play:true, action:"Jouer à Mimi Fly"};
           paintMimiSpeech();
         } else speak("On joue aux bulles ensemble ?", "#bulles", "Jouer aux bulles");
       } catch {
