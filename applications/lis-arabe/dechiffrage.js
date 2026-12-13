@@ -115,10 +115,15 @@
       result[3]={...probe,kind:'compare',title:'Quel son lis-tu ?',clips};
     }
     const model = mission.unit===1 ? soundCard(mission.tasks[0].letter) : examples[mission.id];
-    if (model) result.splice(1,0,{
-      kind:'blend',id:mission.id+':blend',title:model.some(row=>row[3])?'Écoute et lis avec moi':'Assemble les sons',model,
-      explain:'Lis de droite à gauche. Le trait au-dessus donne « a ». Alif après ce trait prolonge le son.'
-    });
+    if (model) {
+      const nameAndSound=mission.id==='letter-1';
+      result.splice(1,0,{
+        kind:'blend',id:mission.id+':blend',model,nameAndSound,
+        title:nameAndSound?'De Bâ au son « ba »':model.some(row=>row[3])?'Écoute et lis avec moi':'Assemble les sons',
+        explain:nameAndSound?'Le petit trait au-dessus de Bâ ajoute un « a » court. Dis « ba ».':
+          'Lis de droite à gauche. Le trait au-dessus donne « a ». Alif après ce trait prolonge le son.'
+      });
+    }
     const data = probe(mission,variant);
     if (data) {
       const [word,sounds,extras,meaning,audio] = data;
@@ -210,8 +215,31 @@
     else children.push(element('p',task.meaning,'decode-caption'));
     root.replaceChildren(...children);
   }
-  function model(root,task,{play,solve}) {
-    let index=0;
+  function model(root,task,{play,solve,stop,position=0,remember}) {
+    // Keep the two forms in sight. Replaying a recording never changes
+    // the learner's position, and going on does not depend on audio.
+    if(task.nameAndSound){
+      const pair=element('div','','sound-pair');
+      for(const [index,[glyph,phon,,file]] of task.model.entries()){
+        const key=element('button','','sound-example');
+        key.type='button';
+        key.dataset.file=file;
+        key.setAttribute('aria-label',index?'Écouter le son court ba':'Écouter le nom de la lettre Bâ');
+        const label=element('strong',phon,'sound-label');
+        label.insertAdjacentHTML('afterbegin',window.KMLagoon.speaker);
+        const arabicText=element('span',glyph,'arabic');
+        arabicText.lang='ar';
+        arabicText.dir='rtl';
+        key.append(element('span',index?'Le son':'La lettre','sound-kind'),arabicText,label);
+        pair.append(key);
+      }
+      const notice=element('span','','sound-notice');
+      notice.setAttribute('role','status');
+      notice.hidden=true;
+      root.replaceChildren(pair,element('p','Le petit trait au-dessus ajoute un « a » court.','decode-caption'),notice);
+      return;
+    }
+    let index=Number.isInteger(position)&&position>=0&&position<task.model.length?position:0;
     function draw() {
       const [word,phon,detail,file] = task.model[index];
       const last=index===task.model.length-1;
@@ -228,9 +256,15 @@
         root.append(sound);
         listen(word,sound,file,play);
         if (last) solve();
-        else root.append(button('Suite →','primary',()=>{index++;draw();}));
+        else root.append(button('Suite →','primary',()=>{
+          stop?.();
+          index++;
+          remember?.(index);
+          draw();
+        }));
       });
-      root.replaceChildren(view.word,element('p',detail,'decode-caption'),advance);
+      root.replaceChildren(element('small','Exemple '+(index+1)+' sur '+task.model.length,'model-progress'),
+        view.word,element('p',detail,'decode-caption'),advance);
     }
     draw();
   }
