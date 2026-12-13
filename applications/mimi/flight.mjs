@@ -1,11 +1,20 @@
-import { Flight, X, METRE, STEP, centreRadius } from './flight-engine.mjs?v=4';
-import { home, portrait, scenery, crossing, surface, pickup, sprite, ribbon } from './adventure-art.mjs?v=4';
-import { wardrobe } from './wardrobe.mjs?v=4';
+import { Flight, X, METRE, STEP, centreRadius } from './flight-engine.mjs?v=6';
+import { scenery, crossing, surface, pickup, sprite, ribbon } from './adventure-art.mjs?v=6';
+import { wardrobe } from './wardrobe.mjs?v=6';
 
 const $ = id => document.getElementById(id);
 const world = $('world');
 const ctx = world.getContext('2d',{alpha:false});
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const load = name => {
+  const img = new Image();
+  img.src = 'assets/mimi-' + name + '.webp';
+  img.addEventListener('load', () => draw());
+  return img;
+};
+const background = load('world-parallax-background');
+const run = load('waddle-cycle-8f');
+const fly = load('flight-cycle-8f');
 const read = key => { try {return localStorage.getItem(key)} catch {return null} };
 const save = (key,n) => { try {localStorage.setItem(key,String(n))} catch {} };
 const bestKey = 'mimi-distance-normal';
@@ -17,8 +26,8 @@ let best = savedBest();
 let g = new Flight({emit,best});
 let paused = false, previous = 0, accumulated = 0, idle = 0, ended = 0;
 let width, height, scale, baseline, offset, dpr;
-let noteUntil = 0, shownWings = '', lastScore = -1;
-const closet=wardrobe({read,save,draw,best:()=>best,chime});
+let particles = [], noteUntil = 0, shownWings = '', lastScore = -1;
+const closet=wardrobe({sheet:fly,read,save,draw,best:()=>best,chime});
 const metres = distance => Math.floor(distance/METRE) + ' m';
 const wing = '<svg aria-hidden="true" viewBox="0 0 22 24"><path d="M3 19C0 7 11 8 19 2Q21 8 13 12L18 11Q18 15 11 16L14 17Q11 22 3 19Z"/></svg>';
 const params = new URLSearchParams(location.search);
@@ -77,11 +86,20 @@ $('buzz').onclick=()=>{
   buzz=!buzz;save('mimi-fly-buzz',buzz?'on':'off');
   vibrate(24);settings();
 };
-// The HUD stays out of the way. Only teach new gestures while they are useful.
-let message='';
-function note(text,seconds) {
-  message=text;
+let message='',kindShown='';
+function note(text,kind,seconds=1.05) {
+  message=text;kindShown=kind;
+  $('notice').textContent=text;
+  $('notice').dataset.kind=kind;
+  $('notice').hidden=false;
   noteUntil=g.time+seconds;
+}
+function burst(count, color) {
+  if(reduced.matches) return;
+  for(let i=0;i<count;i++){
+    particles.push({x:g.x+(Math.random()-.5)*36,y:g.feet-10,t:g.time,
+      dx:(Math.random()-.35)*175,dy:-50-Math.random()*130,color:i%2?color:'#fffdf5'});
+  }
 }
 function emit(type) {
   switch(type) {
@@ -90,19 +108,35 @@ function emit(type) {
     case 'jump': chime(g.flaps===g.capacity?423:638);break;
     case 'dive': chime(238);break;
     case 'land': vibrate(10);break;
-    case 'perfect': chime(680,906);vibrate();break;
-    case 'gold': note('Aile bonus !',.95);chime(523,659,784,1047);vibrate(24);break;
+    case 'perfect':
+      burst(3,'#ffd546');chime(680,906);vibrate();break;
+    case 'gold':
+      note('Aile bonus !',type,1.3);burst(5,'#ffce46');chime(523,659,784,1047);vibrate(24);break;
     case 'bounce': chime(580,840);break;
-    case 'coin': closet.earn();chime(925);break;
-    case 'shield': chime(590,863);break;
-    case 'flight': chime(523,659,784,1047);break;
-    case 'secret': chime(659,784,1047);break;
-    case 'glide': note('Prépare-toi !',g.rescue.duration);break;
-    case 'spring': chime(370,650,940);vibrate();break;
-    case 'protected': chime(659,784);break;
-    case 'medal': chime(523,659,784,1047);break;
-    case 'rescue': note('Mimi se rattrape !',g.rescue.duration);chime(330,440,660);vibrate(25);break;
-    case 'record': chime(587,784,988);break;
+    case 'coin':
+      closet.earn();chime(925);break;
+    case 'shield':
+      note('Bouclier !',type);burst(5,'#8de6ed');chime(590,863);break;
+    case 'flight':
+      note('Super vol · 5 s',type);burst(5,'#ffd23e');chime(523,659,784,1047);break;
+    case 'secret':
+      note('Passage secret !',type);burst(5,'#ffa9df');chime(659,784,1047);break;
+    case 'glide':
+      note('Prépare-toi !',type,g.rescue.duration);break;
+    case 'spring': burst(5,'#93ffda');chime(370,650,940);vibrate();break;
+    case 'protected':
+      note('Bouclier utilisé !','shield',g.rescue.duration);chime(659,784);break;
+    case 'world': break;
+    case 'medal':
+      note('★  '+g.medal+' m !',type,.9);
+      burst(5,'#ffce46');chime(523,659,784,1047);break;
+    case 'rescue':
+      note('Mimi se rattrape !',type,g.rescue.duration+.25);chime(330,440,660);vibrate(25);break;
+    case 'record':
+      if(g.state==='running' && !g.rescue && (kindShown!=='medal'||g.time>=noteUntil)) {
+        note('Record battu !',type,1.25);burst(5,'#ffce46');chime(587,784,988);
+      }
+      break;
     case 'finish':
       ended=performance.now();
       best=Math.max(best,savedBest(),g.distance);
@@ -130,7 +164,7 @@ function view() {
   } else if(mode==='over') {
     const left=Math.floor(best/METRE)+1-g.metres;
     $('heading').textContent=metres(g.distance);
-    $('subtitle').textContent=g.metres>Math.floor(g.best/METRE)?'Nouveau record !':left<=20?'Encore '+left+' m !':'Joli vol !';
+    $('subtitle').textContent=g.metres>Math.floor(g.best/METRE)?'Nouveau record !':left<=20?'À '+left+' m du prochain record !':'Joli vol !';
     $('play').querySelector('span').textContent='Rejouer';
     const tips={
       cloud:'Saute avant que le nuage disparaisse !',
@@ -146,7 +180,6 @@ function view() {
   }
   settings();
   previous=accumulated=0;
-  if(!running)draw();
 }
 function play(){
   if($('closet').open)return;
@@ -157,7 +190,7 @@ function play(){
   else {
     best=Math.max(best,savedBest());
     g=new Flight({emit,best});
-    noteUntil=0;message='';lastScore=-1;
+    particles=[];noteUntil=0;lastScore=-1;
     g.tap();
   }
   view();
@@ -228,51 +261,114 @@ function resize(){
   g.cover(width/scale);
   draw();
 }
+const colors=['#f9aac9','#a3e4d3','#ffcf9c','#c9bbff'];
 function sky(){
-  const scroll=g.distance*scale;
+  const span=Math.max(height*1.5,width);
+  const scroll=g.distance*.075*scale;
+  if(background.naturalWidth){
+    for(let i=Math.floor(scroll/span);i*span-scroll<width;i++){
+      ctx.save();
+      ctx.translate(Math.floor(i*span-scroll)+(i%2?span:0),0);
+      if(i%2)ctx.scale(-1,1);
+      ctx.drawImage(background,0,0,span+1,span/1.5);
+      ctx.restore();
+    }
+  } else {ctx.fillStyle='#d5b6fb';ctx.fillRect(0,0,width,height)}
+  const time=reduced.matches?0:g.state==='ready'?idle:g.time;
   const blend=g.world?Math.min(1,(g.distance/METRE-g.world*250)/16):1;
-  if(blend<1)scenery(ctx,width,height,g.world-1,scroll,1);
-  scenery(ctx,width,height,g.world,scroll,blend);
+  if(blend<1)scenery(ctx,width,height,g.world-1,scroll,time,1-blend);
+  scenery(ctx,width,height,g.world,scroll,time,blend);
+  // Soften the scenery directly behind the flight path. Leave the sprites untouched.
+  if(g.state==='running'){
+    const mist=ctx.createLinearGradient(0,height*.31,0,height);
+    mist.addColorStop(0,'#fff7fa00');
+    mist.addColorStop(.59,'#fff7fa45');
+    mist.addColorStop(1,'#fff7fa12');
+    ctx.fillStyle=mist;ctx.fillRect(0,0,width,height);
+  }
 }
-function landing(p){
+function rounded(x,y,w,h,r,fill,line=2){
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x,y,w,h,r);
+  else {
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle='#352134';ctx.lineWidth=line;ctx.stroke();
+}
+function star(x,y,r,fill){
+  ctx.fillStyle=fill;ctx.beginPath();
+  for(let i=0;i<8;i++){
+    const angle=Math.PI*i/4, len=i%2?r*.38:r;
+    ctx.lineTo(x+Math.sin(angle)*len,y-Math.cos(angle)*len);
+  }
+  ctx.closePath();ctx.fill();
+}
+function platform(p){
   const px=p.x-g.distance;
   if(px>width/scale||px+p.width<-offset/scale)return;
-  surface(ctx,p,px,g.time,centreRadius(p));
+  if(p.kind==='cloud'){surface(ctx,p,px,g.time);return}
+  const color=p.kind==='spring'?'#86edc1':colors[p.n%colors.length];
+  const r=centreRadius(p), mid=px+p.width/2;
+  const y=p.y;
+  rounded(px,y,p.width,23,9,color,3);
+  ctx.fillStyle='#fff7';ctx.fillRect(px+6,y+2,p.width-12,3);
+  rounded(mid-r,y-2,r*2,13,6,'#ffe390',1.8);
+  star(mid,y+4.5,5,'#fff');
+  surface(ctx,p,px,g.time);
+}
+function dotShield(t){
+  ctx.beginPath();ctx.arc(0,0,44+Math.sin(t*4),0,Math.PI*2);
+  ctx.strokeStyle='#356b93';ctx.lineWidth=5;ctx.stroke();
+  ctx.strokeStyle='#bafaf8';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#98ffff38';ctx.fill();
+  star(-32,-26,9,'white');
 }
 function drawBird(){
-  const t=reduced.matches?0:g.time;
+  if(g.state==='over'){
+    if(fly.naturalWidth){
+      const x=width>height?X:(width/2-offset)/scale;
+      const y=(height*.74-baseline)/scale;
+      ctx.save();ctx.translate(x,y);sprite(ctx,fly,true,2,closet.active,86);ctx.restore();
+      star(x-45,y-12,9,'#fff7b2');
+      star(x+41,y+7,7,'white');
+    }
+    return;
+  }
+  const resting=g.state==='ready';
+  const clock=resting?idle:g.time, t=clock*(resting?6:11);
+  const sheet=g.pad?run:fly;
+  const frame=resting && reduced.matches?0:Math.floor(t)%8;
   ctx.save();
-  ctx.translate(X,g.feet-34);
-  if(g.shield || g.rescue || g.flying) {
-    ctx.beginPath();ctx.arc(0,0,42,0,Math.PI*2);
-    ctx.fillStyle='#fffef64a';ctx.fill();
-    ctx.strokeStyle=g.shield?'#57b8bd':'#ffb576';ctx.lineWidth=2;ctx.stroke();
+  ctx.translate(X,g.feet-40);
+  if(g.shield){
+    dotShield(clock);
+  }
+  if(g.flying || g.secret){
+    for(let i=0;i<5;i++){
+      ctx.strokeStyle=['#fd90c8','#ffd778','#fff4ba','#79f3c1','#bba8ff'][i];
+      ctx.lineWidth=5;ctx.beginPath();
+      for(let j=0;j<=12;j++)ctx.lineTo(-j*10,(i-2)*4.6+7*Math.sin(clock*5-j*.35));
+      ctx.stroke();
+    }
     if(g.flying){
-      ctx.beginPath();ctx.arc(0,0,42,-Math.PI/2,Math.PI*2*(g.flightUntil-g.time)/5-Math.PI/2);
-      ctx.strokeStyle='#ffed85';ctx.lineWidth=4;ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,45,-Math.PI/2,Math.PI*2*(g.flightUntil-g.time)/5-Math.PI/2);
+      ctx.strokeStyle='#ffea69';ctx.lineWidth=4;ctx.stroke();
     }
   }
-  if(!reduced.matches && !g.pad)ctx.rotate(Math.max(-.16,Math.min(.24,g.vy*.00052)));
-  const run=!g.pad||reduced.matches?0:Math.sin(g.clock*19);
-  ctx.translate(0,-Math.abs(run)*1.7);
-  sprite(ctx,!g.pad,reduced.matches?.18:(g.pad?g.clock*3:t*3.35),closet.active,81);
-  ctx.restore();
-}
-function lesson(){
-  if(g.rescue||g.secret||g.flying)return '';
-  const bestMetres=g.best/METRE;
-  if(g.cue && bestMetres<50)return 'Saute !';
-  if(!g.hint)return '';
-  if(g.pad?.kind==='cloud' && bestMetres<150 && g.last.n===5)return 'Vite, saute !';
-  const p=g.next;
-  if(!p)return '';
-  if(p.crossing==='storm' && g.metres<320 && bestMetres<340){
-    return g.pad?'Saute puis plonge':g.hint.includes('Glisse')?'Glisse vers le bas ↓':'';
+  if(g.gold || g.rescue){
+    const glow=ctx.createRadialGradient(0,0,3,0,0,53);
+    glow.addColorStop(0,g.gold?'#fff764':'#ffb6d6');glow.addColorStop(1,'#ffffff00');
+    ctx.fillStyle=glow;ctx.fillRect(-53,-53,106,106);
   }
-  if(p.crossing==='high' && bestMetres<340 && g.metres<260)return g.pad?'Vise le passage':g.hint;
-  if(p.crossing==='double' && g.metres<620 && bestMetres<650)return g.pad?'Saute et vole deux fois':g.hint;
-  if(p.crossing==='long' && g.metres<90 && bestMetres<120)return g.pad?'Grand saut !':g.hint;
-  return '';
+  if(!reduced.matches){
+    if(!g.pad)ctx.rotate(Math.max(-.22,Math.min(.4,g.vy*.00065)));
+    const squash=Math.max(0,1-(g.time-g.landAt)/.14);
+    ctx.translate(0,5*squash);ctx.scale(1+.1*squash,1-.125*squash);
+  }
+  sprite(ctx,sheet,!g.pad,frame,closet.active);
+  ctx.restore();
 }
 function hud(){
   if(paused || g.state!=='running')return;
@@ -291,35 +387,37 @@ function hud(){
     wings.setAttribute('aria-label',g.flaps+' battements disponibles');
     [...wings.children].forEach((el,i)=>el.classList.toggle('used',i>=g.flaps));
   }
-  const current=lesson() || (g.time<noteUntil?message:'');
+  // One short cue at a time. Experienced players can follow the arrows.
+  const hint=g.cue && g.best<70*METRE?'Saute !':
+    (g.metres<300 || g.next?.crossing==='double' && g.metres<600)?g.hint:'';
+  const current=hint || (g.time<noteUntil?message:'');
   const notice=$('notice');
-  if(current && notice.textContent!==current)notice.textContent=current;
-  if(notice.hidden !== !current)notice.hidden=!current;
-}
-function menu(){
-  const wide=width>height, t=reduced.matches?0:idle;
-  home(ctx,width,height,t);
-  const size=wide?Math.min(height*.49,width*.29):Math.min(height*.272,width*.55,256);
-  const x=width*(wide?.217:.5);
-  const y=height*(wide?.47:.415);
-  portrait(ctx,x,y,size,t,closet.active,g.state==='over' && g.metres>Math.floor(g.best/METRE));
+  if(current && notice.textContent!==current){
+    notice.textContent=current;
+    notice.dataset.kind=hint?'hint':kindShown;
+  }
+  if(notice.hidden !== !current) notice.hidden=!current;
 }
 function draw(){
   if(!scale)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(paused || g.state!=='running'){menu();return}
   sky();
   ctx.translate(offset,baseline);ctx.scale(scale,scale);
   const showItems=g.state==='running'&&!g.secret&&!g.flying;
   for(let i=0;i<g.pads.length;i++){
     const p=g.pads[i];
-    landing(p);
+    platform(p);
     if(p.x-g.distance>width/scale+400 || !showItems)continue;
     const time=reduced.matches?0:g.time;
     crossing(ctx,p,g.pads[i-1],g.distance,time);
     for(const item of p.items)pickup(ctx,item,g.distance,time);
   }
   if(g.secret)ribbon(ctx,g,width/scale);
+  particles=particles.filter(p=>g.time-p.t<.51);
+  for(const p of particles){
+    const t=g.time-p.t;
+    star(p.x-g.distance+p.dx*t,p.y+p.dy*t+250*t*t,6*(1-t/.51),p.color);
+  }
   drawBird();hud();
 }
 function frame(now){
@@ -333,9 +431,9 @@ function frame(now){
     }
     g.cover(width/scale);
     draw();
-  } else if(!reduced.matches && !$('closet').open){
+  } else if(g.state==='ready' && !reduced.matches){
     idle+=delta;
-    if(Math.floor(idle*30)!==Math.floor((idle-delta)*30))draw();
+    if(Math.floor(idle*6)!==Math.floor((idle-delta)*6))draw();
   }
   requestAnimationFrame(frame);
 }

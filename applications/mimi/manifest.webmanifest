@@ -6,10 +6,10 @@
   "start_url": "/applications/mimi/",
   "scope": "/applications/mimi/",
   "display": "standalone",
-  "background_color": "#ffefbc",
-  "theme_color": "#ffefbc",
+  "background_color": "#fffaf1",
+  "theme_color": "#c3a6fa",
   "icons": [
-    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
-    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+    {"src":"icon-192.png?v=6","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png?v=6","sizes":"512x512","type":"image/png"}
   ]
 }

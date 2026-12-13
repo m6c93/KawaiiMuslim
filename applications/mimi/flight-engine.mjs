@@ -71,20 +71,24 @@ export function nextPad(prev,random){
   const y=level?prev.base:Math.max(base,prev.base+prev.motion+motion-52);
   const rise=prev.base+prev.motion-y+motion;
   const air=(JUMP+Math.sqrt(JUMP*JUMP-2*GRAVITY*rise))/GRAVITY;
-  const margin=Math.max(1,21-d.stage*4);
-  let gap=Math.min(v*air-margin,d.gap*(1+(random()-.5)*(m<60?.15:.46)));
-  let width=Math.max(80,d.width*(.90+.2*random()));
+  // Keep the first jump familiar. Redistribute part of each landing strip
+  // into its gap, capped by the flight time at the highest possible landing.
+  const margin=n===1?21:kind==='cloud' && m<150?18:Math.max(1,15-d.stage*4);
+  const reach=v*air-margin;
+  const span=d.gap*(1+(random()-.5)*(m<60?.15:.46));
+  let gap=Math.min(reach,span*(n===1?1:1.13));
+  let width=Math.max(80,d.width*(.90+.2*random())-Math.min(11,Math.max(0,gap-span)));
   let gate=0,lane=0,room=0;
   const up=crossing==='high'||crossing==='double';
   if(rest){gap*=.88;width=Math.max(width+38,140)}
   if(crossing==='long'){
-    gap=v*(1.015+.137*d.pressure+random()*.045);
-    width=Math.max(width,125-18*d.pressure);
+    gap=v*(1.105+.084*d.pressure+random()*.038);
+    width=Math.max(width-10,125-18*d.pressure);
   }
-  if(crossing==='wind'){gap=v*.978;width=Math.max(width,130)}
-  if(crossing==='spring'){gap=v*.904;width=Math.max(width,125)}
+  if(crossing==='wind'){gap=v*1.05;width=Math.max(width,130)}
+  if(crossing==='spring'){gap=v*.963;width=Math.max(width,125)}
   if(crossing==='storm'){
-    gap=v*(.34+random()*(.09+.13*d.pressure));
+    gap=v*(.37+random()*(.09+.11*d.pressure));
     width=v*(.86-.12*d.pressure);
     gate=prev.end+gap+v*(.42-.08*d.pressure);
   }
@@ -98,7 +102,7 @@ export function nextPad(prev,random){
   }
   if(kind==='cloud')width=v*(cloudLife(m)+.07);
   if(prev.kind==='cloud'){
-    gap=Math.max(.4*v,Math.min(gap,v*(air-.23)));
+    gap=Math.max(.4*v,Math.min(gap,v*(air-.21)));
     width=Math.max(width,128);
   }
   if(kind==='spring')width=Math.max(width,144);

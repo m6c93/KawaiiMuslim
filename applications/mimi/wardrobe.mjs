@@ -1,5 +1,5 @@
-import {outfits,sprite} from './adventure-art.mjs?v=4';
-import {medals,METRE} from './flight-engine.mjs?v=4';
+import {outfits,sprite} from './adventure-art.mjs?v=6';
+import {medals,METRE} from './flight-engine.mjs?v=6';
 
 const key='mimi-fly.costumes.v1';
 export function inventory(raw) {
@@ -25,7 +25,7 @@ export function equip(data,id) {
   data.active=id;
   return true;
 }
-export function wardrobe({read,save,draw,best,chime}){
+export function wardrobe({sheet,read,save,draw,best,chime}){
   const $=id=>document.getElementById(id);
   const dialog=$('closet');
   let data=inventory(read(key)),selected=data.active;
@@ -43,7 +43,7 @@ export function wardrobe({read,save,draw,best,chime}){
       canvas.width=canvas.height=176;
       const ctx=canvas.getContext('2d');
       ctx.translate(88,86);
-      sprite(ctx,true,.16,i,173);
+      sprite(ctx,sheet,true,4,i,178);
       const label=document.createElement('strong');
       label.textContent=name;
       const tag=document.createElement('span');
@@ -86,6 +86,7 @@ export function wardrobe({read,save,draw,best,chime}){
       sync();display();draw();chime(587,784,1047);
     }
   };
+  sheet.addEventListener('load',()=>{if(dialog.open)display()});
   addEventListener('storage',e=>{
     if(e.key===key){
       data=inventory(e.newValue);
