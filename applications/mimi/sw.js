@@ -1,8 +1,8 @@
-const CACHE = 'mimi-fly-adventure-v12';
+const CACHE = 'mimi-fly-infinite-v13';
 const HOME = '/applications/mimi/';
 const CORE = [
-  HOME, HOME+'flight.css?v=2', HOME+'flight.mjs?v=2', HOME+'flight-engine.mjs?v=2',
-  HOME+'wardrobe.mjs?v=2', HOME+'adventure-art.mjs?v=2',
+  HOME, HOME+'flight.css?v=3', HOME+'flight.mjs?v=3', HOME+'flight-engine.mjs?v=3',
+  HOME+'wardrobe.mjs?v=3', HOME+'adventure-art.mjs?v=3',
   HOME+'manifest.webmanifest', HOME+'icon-192.png', HOME+'icon-512.png',
   HOME+'assets/mimi-flight-cycle-8f.webp', HOME+'assets/mimi-waddle-cycle-8f.webp',
   HOME+'assets/mimi-world-parallax-background.webp',

@@ -1,6 +1,6 @@
-import { Flight, X, METRE, STEP, centreRadius, worlds } from './flight-engine.mjs?v=2';
-import { scenery, crossing, surface, pickup, sprite, ribbon, outfits } from './adventure-art.mjs?v=2';
-import { wardrobe } from './wardrobe.mjs?v=2';
+import { Flight, X, METRE, STEP, centreRadius } from './flight-engine.mjs?v=3';
+import { rush, scenery, crossing, surface, pickup, sprite, ribbon, outfits } from './adventure-art.mjs?v=3';
+import { wardrobe } from './wardrobe.mjs?v=3';
 
 const $ = id => document.getElementById(id);
 const world = $('world');
@@ -103,6 +103,8 @@ function burst(count, color) {
 }
 function emit(type) {
   switch(type) {
+    case 'up': chime(480,725);break;
+    case 'down': chime(510,295);break;
     case 'jump': chime(g.flaps===g.capacity?423:638);burst(4,'#ffb3cf');break;
     case 'dive': chime(238);break;
     case 'land': burst(5,'#f8b5d3');vibrate(10);break;
@@ -124,11 +126,9 @@ function emit(type) {
     case 'spring': burst(10,'#93ffda');chime(370,650,940);vibrate();break;
     case 'protected':
       note('Bouclier utilisé !','shield',g.rescue.duration);chime(659,784);break;
-    case 'world':
-      note(worlds[g.world%worlds.length]+' · '+g.world*250+' m',type,1.4);
-      break;
+    case 'world': break;
     case 'medal':
-      note('★  '+g.medal+' m'+(g.medal%250===0?' · '+worlds[g.world%worlds.length]:' !'),type,1.6);
+      note('★  '+g.medal+' m !',type,.9);
       burst(22,'#ffce46');chime(523,659,784,1047);break;
     case 'rescue':
       note('Mimi se rattrape !',type,g.rescue.duration+.25);chime(330,440,660);vibrate(25);break;
@@ -152,8 +152,12 @@ function view() {
   $('exit').hidden=running || !exit || !!window.webkit?.messageHandlers?.kmShell || matchMedia('(display-mode:standalone)').matches;
   $('notice').hidden=!running || g.time>=noteUntil;
   $('record').textContent=metres(best);
+  $('target').hidden=!running || !g.best || g.passed;
+  $('target').textContent='Record '+metres(g.best);
   $('loot').textContent=g.coins;
   if(running) {
+    lastScore=-1;
+    hud();
     world.focus({preventScroll:true});
   } else if(mode==='pause') {
     $('heading').textContent='Pause';
@@ -167,8 +171,11 @@ function view() {
     $('play').querySelector('span').textContent='Rejouer';
     const tips={
       cloud:'Saute avant que le nuage disparaisse !',
+      spark:'Saute au-dessus des éclairs !',
+      high:'Touche au sommet pour passer entre les nuages.',
+      double:'Bats deux fois des ailes pour monter plus haut.',
       storm:'Glisse vers le bas pour passer sous l’orage.',
-      long:'Sur un grand saut, retouche au sommet !'
+      long:'Touche encore en haut du saut !'
     };
     $('tip').textContent=tips[g.cause] || (g.metres<65?'Saute juste avant le bord.':
       g.metres<250?'Vole dans l’anneau arc-en-ciel !':'Trois centres de suite donnent une aile bonus.');
@@ -390,6 +397,11 @@ function hud(){
   if(paused || g.state!=='running')return;
   if(lastScore!==g.metres){
     $('score').textContent=metres(g.distance);
+    if(g.best){
+      const left=Math.floor(g.best/METRE)+1-g.metres;
+      if(left>0 && left<=30)$('target').textContent='Encore '+left+' m !';
+      if(left<=0)$('target').hidden=true;
+    }
     lastScore=g.metres;
   }
   const key=[g.heart,g.flaps,g.capacity].join('/');
@@ -418,6 +430,14 @@ function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   sky();
   ctx.translate(offset,baseline);ctx.scale(scale,scale);
+  if(g.state==='running' && g.metres>12){
+    ctx.save();
+    ctx.translate(-offset/scale,0);
+    ctx.globalAlpha=Math.min(1,(g.metres-12)/17);
+    rush(ctx,width/scale,(height-baseline)/scale,-baseline/scale,g.distance,
+      reduced.matches?0:g.time,g.pace,reduced.matches,!g.heart && g.feet>505);
+    ctx.restore();
+  }
   const showItems=g.state==='running'&&!g.secret&&!g.flying;
   for(let i=0;i<g.pads.length;i++){
     const p=g.pads[i];

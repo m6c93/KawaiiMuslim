@@ -1,5 +1,5 @@
-import {outfits,sprite} from './adventure-art.mjs?v=2';
-import {medals,METRE} from './flight-engine.mjs?v=2';
+import {outfits,sprite} from './adventure-art.mjs?v=3';
+import {medals,METRE} from './flight-engine.mjs?v=3';
 
 const key='mimi-fly.costumes.v1';
 export function inventory(raw) {

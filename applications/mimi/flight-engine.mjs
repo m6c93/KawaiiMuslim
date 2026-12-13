@@ -8,107 +8,124 @@ const FOOT = 16;
 export const medals = [100,300,500,1000,2000];
 export const worlds = ['Sakura','Soleil couchant','Nuit étoilée','Aurore boréale','Ciel de cristal','Aube dorée'];
 export const levels = [
-  // metres, speed, width, target gap, height change, motion
-  [0,   120, 233,  52, 18,  0],
-  [100, 145, 193,  82, 27,  0],
-  [250, 178, 153, 113, 40, 10],
-  [400, 197, 138, 139, 45, 14],
-  [600, 213, 122, 160, 50, 17],
-  [800, 228, 115, 176, 55, 20],
-  [1000,240, 110, 190, 56, 22],
-  [1500,252, 103, 200, 57, 25],
-  [2000,262,  98, 210, 58, 28]
+  // metres, horizontal distance per physics second, width, gap, rise, motion, pace
+  [0,   120, 214,  52, 18,  0, 1],
+  [45,  137, 171,  74, 25,  6, 1.025],
+  [95,  151, 143,  98, 36, 11, 1.10],
+  [175, 166, 125, 119, 43, 15, 1.18],
+  [300, 180, 112, 140, 50, 19, 1.27],
+  [500, 193, 102, 156, 53, 23, 1.35],
+  [800, 205,  94, 166, 56, 26, 1.42],
+  [1200,211,  88, 174, 58, 28, 1.46]
 ];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function difficulty(distance) {
-  const m = Math.max(0,distance / METRE);
-  let stage = 0;
-  while (stage + 1 < levels.length && m >= levels[stage + 1][0]) stage++;
-  const a = levels[stage], b = levels[stage + 1] || a;
-  const t = a === b ? 0 : (m - a[0]) / (b[0] - a[0]);
-  const mix = i => a[i] + (b[i] - a[i]) * t;
-  return {stage,t,speed:mix(1),width:mix(2),gap:mix(3),rise:mix(4),motion:mix(5)};
+  const m=Math.max(0,distance/METRE);
+  let stage=0;
+  while(stage+1<levels.length && m>=levels[stage+1][0])stage++;
+  const a=levels[stage],b=levels[stage+1]||a;
+  const t=a===b?0:(m-a[0])/(b[0]-a[0]);
+  const mix=i=>a[i]+(b[i]-a[i])*t;
+  // Continue increasing pressure past the last medal without ever requiring
+  // a faster reaction than the narrowest tested passage.
+  const tail=1-Math.exp(-Math.max(0,m-levels.at(-1)[0])/1100);
+  const pace=mix(6)+.09*tail;
+  const stride=mix(1)+6*tail;
+  return {stage,t,pace,stride,speed:stride*pace,width:mix(2)-6*tail,
+    gap:mix(3)+5*tail,rise:mix(4),motion:mix(5),pressure:clamp(m/800,0,1)};
 }
+const cloudLife=m=>Math.max(.34,.55-m*.00028);
 
-// A crossing belongs to the space BEFORE a pad. A surface (cloud, spring)
-// belongs to the pad itself. Leave room both to recognise a cue and to act.
-const cloudLife=m=>Math.max(.36,.54-(m-400)*.00014);
-export function nextPad(prev, random) {
+// Introduce each gesture on its own. Later runs use short, shuffled sequences.
+// Never put a high gate directly after a moving or crumbling takeoff.
+function pattern(prev,m,n,random) {
+  if(prev.kind==='spring')return 'springJump';
+  const intro=['','plain','spark','long','moving','cloud','rest','storm','spring','springJump','high','plain','rest','wind','storm'];
+  if(n<intro.length)return intro[n];
+  if(n%7===0)return 'rest';
+  const r=random(), hard=m>=360;
+  if(prev.kind==='cloud' || prev.motion)return 'spark';
+  if(m-prev.lastStorm>(hard?75:95))return 'storm';
+  if(m-prev.lastHigh>(hard?78:110))return hard && prev.lastDouble+125<m?'double':'high';
+  if(prev.crossing==='storm')return r<.42?'long':r<.7?'moving':'spark';
+  if(n%7!==6 && m-prev.lastSpring>200 && r>.58)return 'spring';
+  if(m-prev.lastWind>205 && r<.5)return 'wind';
+  if(r<.16)return 'cloud';
+  if(r<.32)return 'moving';
+  if(r<.52)return 'long';
+  if(r<.71)return 'spark';
+  if(r<.86)return 'storm';
+  return hard && r>.93?'double':'high';
+}
+export function nextPad(prev,random){
   const n=prev.n+1;
-  const d=difficulty(prev.end-X), v=d.speed;
-  const m=(prev.end-X)/METRE, expert=m>=1000;
-  const portal=n%18===6;
-  const rest=n%6===0;
-  const calm=rest || prev.rest || prev.crossing==='storm';
-  const roll=random();
-  let crossing='plain';
-  if(prev.kind==='spring') crossing='spring';
-  else if(!prev.motion && prev.kind==='solid' && !rest && m>=800 && (prev.lastStorm===0 || (m<1000 && m-prev.lastStorm>=82))) crossing='storm';
-  else if(!prev.motion && prev.kind==='solid' && !rest && m>=600 && prev.lastWind===0) crossing='wind';
-  else if(!prev.motion && prev.kind==='solid' && !rest && m>=475 && m-prev.lastLong>170 && m<800) crossing='long';
-  else if(!calm && !prev.motion && prev.kind==='solid' &&
-          (prev.crossing==='plain' || expert)){
-    if(m>=800 && (m-prev.lastStorm>115 || (expert && roll<.22))) crossing='storm';
-    else if(m>=600 && (m-prev.lastWind>205 || (expert && roll<.36))) crossing='wind';
-    else if(m>=280 && (m-prev.lastLong>(expert?135:185) || roll<.32)) crossing='long';
-  }
-  let kind='solid', motion=0;
-  const reserve=(m>=580 && !prev.lastWind) || (m>=780 && m<980 && m-prev.lastStorm>65);
-  if(!rest && !reserve && crossing==='plain'){
-    if(m>=600 && n%6!==5 && (m-prev.lastSpring>190 || (expert && roll>.87))) kind='spring';
-    else if(m>=400 && (m-prev.lastCloud>160 || roll<.24)) kind='cloud';
-    else if(m>=250 && !prev.motion && (m-prev.lastMove>130 || roll>.52)) motion=d.motion;
-  }
-  const base=clamp(prev.base+(n===1?-14:n===2?18:(random()*2-1)*d.rise),365,502);
-  const y=crossing==='plain'?Math.max(base,prev.base+prev.motion+motion-54):prev.base;
+  const d=difficulty(prev.end-X),v=d.stride,m=(prev.end-X)/METRE;
+  const plan=pattern(prev,m,n,random);
+  const rest=plan==='rest';
+  const kind=plan==='cloud'||plan==='spring'?plan:'solid';
+  const crossing=plan==='springJump'?'spring':
+    ['spark','long','wind','storm','high','double'].includes(plan)?plan:'plain';
+  const motion=plan==='moving'?d.motion:0;
+  const base=clamp(prev.base+(n===1?-14:(random()*2-1)*d.rise),370,500);
+  const level=['long','wind','storm','high','double','spring'].includes(crossing);
+  const y=level?prev.base:Math.max(base,prev.base+prev.motion+motion-52);
   const rise=prev.base+prev.motion-y+motion;
   const air=(JUMP+Math.sqrt(JUMP*JUMP-2*GRAVITY*rise))/GRAVITY;
-  const margin=d.stage<2?24:Math.max(1,18-d.stage*2.4);
-  const variation=m<100?.15:.52;
-  let gap=Math.min(v*air-margin,d.gap*(1+(random()-.5)*variation));
-  let width=Math.max(94,d.width*(.87+.26*random()));
-  if(rest){gap*=.76;width+=72}
-  if(portal)width=Math.max(width,205);
-  // Long arcs require an extra flap near the apex. Air currents and springs
-  // have dedicated exits. A low cloud always stands over a wide, flat runway.
+  const margin=Math.max(1,21-d.stage*4);
+  let gap=Math.min(v*air-margin,d.gap*(1+(random()-.5)*(m<60?.15:.46)));
+  let width=Math.max(80,d.width*(.90+.2*random()));
+  let gate=0,lane=0,room=0;
+  const up=crossing==='high'||crossing==='double';
+  if(rest){gap*=.88;width=Math.max(width+38,140)}
   if(crossing==='long'){
-    gap=v*(1.015+Math.min(.15,(m-280)/5500)+random()*.045);
-    width=Math.max(width,expert?132:155);
+    gap=v*(1.015+.137*d.pressure+random()*.045);
+    width=Math.max(width,125-18*d.pressure);
   }
-  if(crossing==='wind'){gap=v*.925;width=Math.max(width,154)}
-  if(crossing==='spring'){gap=v*.86;width=Math.max(width,159)}
-  if(crossing==='storm'){gap=v*.40;width=v*.84}
-  // A cloud can vanish before its far edge. Allow a normal takeoff from
-  // its crumbling surface even on the first frame of an early landing.
-  if(kind==='cloud')width=v*(cloudLife(m)+.075);
+  if(crossing==='wind'){gap=v*.978;width=Math.max(width,130)}
+  if(crossing==='spring'){gap=v*.904;width=Math.max(width,125)}
+  if(crossing==='storm'){
+    gap=v*(.34+random()*(.09+.13*d.pressure));
+    width=v*(.86-.12*d.pressure);
+    gate=prev.end+gap+v*(.42-.08*d.pressure);
+  }
+  if(up){
+    const twice=crossing==='double';
+    gap=v*(twice?1.35:1.04)+random()*10;
+    width=Math.max(width,132-19*d.pressure);
+    gate=prev.end+v*((twice?.765:.665)+random()*.075);
+    lane=y-(twice?131:86);
+    room=(twice?29:36)-9*d.pressure;
+  }
+  if(kind==='cloud')width=v*(cloudLife(m)+.07);
   if(prev.kind==='cloud'){
-    gap=Math.max(.42*v,Math.min(gap,v*(air-.23)));
-    width=Math.max(width,138);
+    gap=Math.max(.4*v,Math.min(gap,v*(air-.23)));
+    width=Math.max(width,128);
   }
-  if(kind==='spring')width=Math.max(width,148);
+  if(kind==='spring')width=Math.max(width,144);
   const x=prev.end+gap;
   const p={n,x,width,end:x+width,base:y,y,motion,phase:random()*Math.PI*2,
-    rest,kind,crossing,items:[],breakAt:Infinity,broken:false,gate:0,
-    lastStorm:crossing==='storm'?m:prev.lastStorm,
-    lastWind:crossing==='wind'?m:prev.lastWind,
-    lastLong:crossing==='long'?m:prev.lastLong,
-    lastSpring:kind==='spring'?m:prev.lastSpring,
-    lastCloud:kind==='cloud'?m:prev.lastCloud,
-    lastMove:motion?m:prev.lastMove};
+    rest,kind,crossing,items:[],breakAt:Infinity,broken:false,gate,lane,room,
+    lastStorm:crossing==='storm'?m:prev.lastStorm,lastHigh:up?m:prev.lastHigh,
+    lastDouble:crossing==='double'?m:prev.lastDouble,
+    lastWind:crossing==='wind'?m:prev.lastWind,lastSpring:kind==='spring'?m:prev.lastSpring};
   const item=(type,x,y)=>p.items.push({type,x,y,taken:false});
-  if(crossing==='storm'){
-    p.gate=x+.36*v;
+  if(crossing==='spark'){
+    // Keep the entire hazard in the gap, below the normal jump arc.
+    p.spark={x:prev.end+gap*.54,y:Math.max(prev.base+prev.motion,y)-13-10*d.pressure};
+    item('coin',p.spark.x,prev.base-105);
+  }else if(crossing==='storm'){
     item('coin',x+v*.16,y-36);
-    item('coin',x+v*.35,y-36);
-  } else if(crossing!=='plain'){
+    item('coin',gate,y-36);
+  }else if(up){
+    item('coin',gate,lane-39);
+  }else if(crossing!=='plain'){
     const lift=crossing==='long'?145:crossing==='spring'?151:130;
     for(let i=1;i<=3;i++)item('coin',prev.end+gap*i/4,y-42-lift*.77*Math.sin(Math.PI*i/4));
-  } else if(n===1 || n%3!==0){
-    item('coin',x+width*.48,y-40);
-  }
-  if(portal)item('portal',x+width*.4,y-168);
-  else if(n%18===12)item('flight',x+width*.44,y-163);
-  else if((n%18===3) && !p.gate)item('shield',x+width*.48,y-149);
+  }else if(n===1 || n%3!==0)item('coin',x+width*.48,y-40);
+  // Space out free rides. A single pickup must never carry an entire section.
+  if(rest && (n===12 || n%42===14 && n>14))item('portal',x+width*.4,y-167);
+  else if(rest && n%42===28)item('flight',x+width*.44,y-163);
+  else if((n===4 || n%42===35) && !p.gate)item('shield',x+width*.48,y-149);
   return p;
 }
 export function centreRadius(p){return Math.min(31,.19*p.width)}
@@ -118,12 +135,12 @@ export class Flight {
     this.random=random;
     this.best=best;
     this.state='ready';
-    this.distance=this.time=this.stage=this.world=0;
-    this.speed=levels[0][1];
+    this.distance=this.time=this.clock=this.stage=this.world=0;
+    this.speed=levels[0][1];this.pace=1;this.warned=0;
     this.feet=486;
     this.vy=0;
     this.start={n:0,x:-45,end:320,width:365,base:486,y:486,motion:0,phase:0,kind:'solid',
-      crossing:'plain',items:[],lastMove:125,lastCloud:240,lastSpring:410,lastWind:0,lastLong:100,lastStorm:0};
+      crossing:'plain',items:[],lastSpring:0,lastWind:0,lastHigh:0,lastDouble:0,lastStorm:0};
     this.pad=this.last=this.start;
     this.pads=[this.pad];
     this.cover(1050);
@@ -156,12 +173,20 @@ export class Flight {
     if(this.pad?.kind==='spring')return 'Rebond automatique';
     const p=this.next;
     if(!p || this.x<this.last.end-this.speed*.75) return '';
+    if(p.lane){
+      if(this.pad)return p.crossing==='double'?'Saute et vole deux fois !':'Vise le passage !';
+      if(p.crossing==='double' && this.flaps===this.capacity-1)return 'Encore une fois ↑';
+      if(this.flaps===this.capacity && this.vy>=-165)return 'Vole ↑';
+    }
     if(p.crossing==='long'){
       if(this.pad)return 'Grand saut !';
       if(this.flaps===this.capacity && this.vy>=-105)return 'Touche encore !';
     }
     if(p.crossing==='storm' && this.x<p.gate && !this.dive){
-      return this.pad?'Saute puis plonge !':'Glisse vers le bas ↓';
+      // Give a little lead time for the swipe, without inviting a dive into the gap.
+      if(this.pad)return 'Saute puis plonge !';
+      if(this.x>p.x-this.speed*.22)return 'Glisse vers le bas ↓';
+      return 'Prépare-toi à plonger !';
     }
     if(p.crossing==='wind') return 'Courant ascendant';
     return '';
@@ -181,7 +206,7 @@ export class Flight {
       this.vy=spring?-458:-JUMP;
       this.flaps=this.capacity;
     }else{
-      if(!this.flaps){this.bufferUntil=this.time+.11;return}
+      if(!this.flaps){this.bufferUntil=this.time+Math.max(.035,.1-this.metres*.00022);return}
       this.flaps--;
       this.vy=clamp(this.vy-153,-375,-183);
     }
@@ -204,7 +229,7 @@ export class Flight {
     this.landAt=this.time;
     this.lateUntil=0;
     if(p.kind==='cloud' && !Number.isFinite(p.breakAt)){
-      p.breakAt=this.time+cloudLife(this.metres);
+      p.breakAt=this.time+cloudLife(this.metres)/this.pace;
     }
     const fresh=p.n>this.landings;
     this.landings=Math.max(this.landings,p.n);
@@ -220,7 +245,7 @@ export class Flight {
       else if(!rescued)this.emit('land');
     }
     this.flaps=this.capacity;
-    if(this.dive && perfect && !p.gate && p.kind==='solid'){
+    if(this.dive && perfect && p.rest && !this.next?.gate){
       this.vy=-437;
       this.pad=null;
       this.flapAt=this.time;
@@ -234,7 +259,7 @@ export class Flight {
   // ramp leads back to the middle of a safe platform on the normal route.
   openSecret(p){
     this.cover(2000);
-    const dest=this.pads.find(q=>q.n>=p.n+3 && q.kind==='solid' && !q.motion && !q.gate);
+    const dest=this.pads.find(q=>q.n>=p.n+2 && q.kind==='solid' && !q.motion && (!q.gate || q.lane));
     if(!dest)return;
     const start=this.x, end=dest.x+dest.width*.34, y=Math.max(240,p.y-103);
     this.secret={start,end,y,dest,items:[]};
@@ -275,8 +300,9 @@ export class Flight {
   }
   recover(type){
     this.cover(1800);
-    const dest=this.pads.find(p=>p.n>this.last.n && !p.broken && !p.gate &&
-      p.kind==='solid' && p.x+p.width*.25>=this.x+36);
+    // A short recovery still lands on the first reachable pad, before the next hazard.
+    const dest=this.pads.find(p=>p.n>this.last.n && !p.broken && (!p.gate || p.lane) &&
+      p.kind==='solid' && p.x+p.width*.25>=this.x+10);
     const advance=dest.x+dest.width*.25-this.x;
     this.rescue={type,dest,start:this.time,from:this.feet,distance:this.distance,
       advance,duration:clamp(advance/this.speed,.7,1.55)};
@@ -297,10 +323,10 @@ export class Flight {
       this.feet=this.pad.y;
       this.flaps=this.capacity;
       if(this.pad.kind==='spring' && this.x>=this.pad.end-22){this.tap();return}
-      if(this.pad.broken || this.x>this.pad.end+FOOT){
+      if(this.pad.broken || this.x>this.pad.end+Math.max(5,FOOT-this.metres*.04)){
         this.pad=null;
         this.vy=15;
-        this.lateUntil=this.time+.125;
+        this.lateUntil=this.time+Math.max(.035,.125-this.metres*.00038);
       }
     }else{
       const before=this.feet;
@@ -309,7 +335,8 @@ export class Flight {
       this.feet+=this.vy*dt;
       if(this.feet<204){this.feet=204;this.vy=Math.max(0,this.vy)}
       if(this.vy>=0) {
-        const p=this.pads.find(p=>!p.broken && this.x+FOOT>=p.x && this.x-FOOT<=p.end &&
+        const reach=Math.max(8,FOOT-this.metres*.022);
+        const p=this.pads.find(p=>!p.broken && this.x+reach>=p.x && this.x-reach<=p.end &&
           before<=p.y+1.5 && this.feet>=p.y);
         if(p)this.land(p);
         else if(this.feet>Math.max(544,this.last.y+90)){
@@ -318,18 +345,31 @@ export class Flight {
         }
       }
     }
-    const storm=this.pads.find(p=>p.gate && Math.abs(p.gate-this.x)<29 && this.feet<p.y-17);
-    if(storm){this.miss('storm');return}
+    for(const p of this.pads){
+      if(p.gate && p.n>this.warned && p.gate>this.x && p.gate-this.x<1.07*this.speed){
+        this.warned=p.n;this.emit(p.lane?'up':'down');
+      }
+      if(p.gate && Math.abs(p.gate-this.x)<(p.lane?17:28)){
+        if(p.lane ? Math.abs(this.feet-p.lane)>p.room : this.feet<p.y-17){
+          this.miss(p.crossing);return;
+        }
+      }
+      if(p.spark && Math.abs(p.spark.x-this.x)<37 &&
+          Math.hypot(p.spark.x-this.x,p.spark.y-this.feet+39)<35){
+        this.miss('spark');return;
+      }
+    }
     this.collect();
   }
   step(dt=STEP){
     if(this.state!=='running')return;
     this.time+=dt;
     const d=difficulty(this.distance);
-    this.speed=d.speed;this.stage=d.stage;
+    this.pace=d.pace;this.speed=d.speed;this.stage=d.stage;
+    this.clock+=dt*this.pace;
     this.cover(1050);
     for(const p of this.pads){
-      if(p.motion)p.y=p.base+p.motion*Math.sin(1.95*this.time+p.phase);
+      if(p.motion)p.y=p.base+p.motion*Math.sin(2.1*this.clock+p.phase);
       if(this.time>=p.breakAt)p.broken=true;
     }
     if(this.rescue){
@@ -350,7 +390,7 @@ export class Flight {
           this.secret=null;
           this.land(dest,true);
         }
-      }else this.move(dt);
+      }else this.move(dt*this.pace);
     }
     if(this.state!=='running')return;
     if(this.world!==Math.floor(this.metres/250)){

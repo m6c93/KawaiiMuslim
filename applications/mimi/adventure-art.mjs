@@ -196,26 +196,65 @@ function puff(c,x,y,w,color){
   c.quadraticCurveTo(x,y+15,x,y+5);
   c.fillStyle=color;c.fill();c.lineWidth=2.7;c.strokeStyle=ink;c.stroke();
 }
+function stormColumn(c,x,bottom,time){
+  const storm=c.createLinearGradient(0,0,0,bottom);
+  storm.addColorStop(0,'#70509800');storm.addColorStop(1,'#574678db');
+  c.fillStyle=storm;c.fillRect(x-25,0,50,bottom);
+  for(let i=0;i<6;i++){
+    const left=x-20+(i*19)%43;
+    const start=25+(i*47+time*95)%Math.max(1,bottom-40);
+    line(c,[[left,start],[left-2,start+13]],'#fbefff96',2);
+  }
+  line(c,[[x-6,bottom-70],[x+6,bottom-47],[x-4,bottom-43],[x+7,bottom-20]],'#ffe99f',4);
+  puff(c,x-40,bottom-14,80,'#69549d');
+  line(c,[[x-2,bottom-26],[x-14,bottom-8],[x-3,bottom-8],[x-8,bottom+4],[x+15,bottom-15],[x+3,bottom-15],[x+9,bottom-26]],'#ffdf64',2,true);
+}
+function arrows(c,x,y,dir,count){
+  for(let i=0;i<count;i++){
+    const top=y+dir*i*15;
+    const shape=[[x-10,top],[x,top+dir*9],[x+10,top]];
+    line(c,shape,ink,8);
+    line(c,shape,dir<0?'#99ffe6':'#ffe38b',4);
+  }
+}
+function spark(c,x,y,t){
+  c.save();
+  c.translate(x,y);
+  c.rotate(t*2.7);
+  const pts=[];
+  for(let i=0;i<20;i++){
+    const r=i%2?16:25;
+    pts.push([r*Math.cos(i*Math.PI/10),r*Math.sin(i*Math.PI/10)]);
+  }
+  line(c,pts,'#ff778a',2.4,true);
+  c.rotate(-t*2.7);
+  dot(c,0,0,15,'#513764',1.8);
+  line(c,[[1,-11],[-8,2],[-1,2],[-4,12],[9,-3],[2,-3],[6,-11]],'#ffdf73',1.4,true);
+  c.restore();
+}
 export function crossing(c,p,prev,scroll,time){
   const x=p.x-scroll,y=p.y;
+  if(p.spark)spark(c,p.spark.x-scroll,p.spark.y,time);
   if(p.gate){
     const gate=p.gate-scroll;
-    // Show the entire blocked column. Its bottom edge matches the safe lane.
-    const top=30, bottom=y-107;
-    const storm=c.createLinearGradient(0,top,0,bottom);
-    storm.addColorStop(0,'#70509800');storm.addColorStop(1,'#574678db');
-    c.fillStyle=storm;c.fillRect(gate-29,top,58,bottom-top);
-    for(let i=0;i<6;i++){
-      const left=gate-21+(i*19)%45;
-      const start=top+80+(i*47+time*95)%(bottom-top-87);
-      line(c,[[left,start],[left-2,start+13]],'#fbefff96',2);
-    }
-    line(c,[[gate-6,bottom-87],[gate+6,bottom-59],[gate-4,bottom-56],[gate+7,bottom-29]],'#ffe99f',4);
-    puff(c,gate-44,y-100,88,'#8471b6');
-    line(c,[[gate-2,y-108],[gate-14,y-85],[gate-3,y-85],[gate-8,y-69],[gate+15,y-92],[gate+3,y-92],[gate+9,y-108]],'#ffdf64',2,true);
-    for(const dy of [-165,-151]){
-      line(c,[[gate-54,y+dy],[gate-44,y+dy+9],[gate-34,y+dy]],ink,8);
-      line(c,[[gate-54,y+dy],[gate-44,y+dy+9],[gate-34,y+dy]],cream,4);
+    if(p.lane){
+      // The collision uses Mimi's centre, with room for her body above and below it.
+      const centre=p.lane-39,half=p.room+28;
+      stormColumn(c,gate,centre-half,time);
+      const floor=centre+half;
+      const column=c.createLinearGradient(0,floor,0,floor+230);
+      column.addColorStop(0,'#71549ce0');column.addColorStop(1,'#796ab400');
+      c.fillStyle=column;c.fillRect(gate-24,floor,48,230);
+      puff(c,gate-38,floor+28,76,'#7c65a8');
+      spark(c,gate,floor+25,time);
+      for(const edge of [centre-half,centre+half]){
+        line(c,[[gate-24,edge],[gate+24,edge]],ink,6);
+        line(c,[[gate-24,edge],[gate+24,edge]],'#a8ffe9',3);
+      }
+      arrows(c,gate-40,centre+10,-1,p.crossing==='double'?2:1);
+    }else{
+      stormColumn(c,gate,y-75,time);
+      arrows(c,gate-45,y-158,1,2);
     }
   }
   if(!prev)return;
@@ -270,4 +309,37 @@ export function ribbon(c,game,w){
     line(c,points.map(([x,y])=>[x,i===0?y:y+3.5*i-8.75]),color,i===0?19:4);
   }
   for(const item of route.items)pickup(c,item,game.distance,game.time);
+}
+
+// A rolling storm below the landing line and faster parallax along the edges.
+// Keep the corridor in front of Mimi free of foreground decoration.
+export function rush(c,w,h,top,scroll,time,pace,reduced,risk){
+  c.save();
+  const edge=563;
+  const sea=c.createLinearGradient(0,edge-20,0,h);
+  sea.addColorStop(0,risk?'#df7995cf':'#7653a6a6');
+  sea.addColorStop(1,'#443071de');
+  c.fillStyle=sea;
+  c.beginPath();c.moveTo(-100,h);
+  const drift=reduced?0:scroll*.68;
+  for(let i=0;i<w/48+5;i++){
+    const x=i*48-100-(drift%48);
+    const y=edge+6*Math.sin(x/54+time*2.2);
+    c.lineTo(x,y);c.quadraticCurveTo(x+24,y-31,x+48,y+2);
+  }
+  c.lineTo(w+120,h);c.fill();
+  for(let i=0;i<w/105+2;i++){
+    const x=i*105-65-(drift%105);
+    const y=edge+20+6*Math.cos(time*2+i);
+    line(c,[[x+3,y],[x-9,y+14],[x+2,y+14],[x-4,y+27]],'#ffeea6a0',3.3);
+  }
+  if(!reduced){
+    c.globalAlpha=Math.min(.59,(pace-1)*1.12);
+    for(let i=0;i<13;i++){
+      const x=w+70-(i*149+scroll*(1.1+i%3*.25))%(w+180);
+      const y=i%2?top+48+(i*89)%136:edge+24+(i*31)%89;
+      line(c,[[x,y],[x+22+(pace-1)*(i%4+1)*29,y]],'#fffaf3',i%3+1);
+    }
+  }
+  c.restore();
 }
