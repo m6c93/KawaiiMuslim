@@ -3,16 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#c3a6fa">
+  <meta name="theme-color" content="#ffefbc">
   <meta name="description" content="Mimi Fly, la course infinie. Saute, vole et plonge sous les orages pour battre ton record de distance.">
   <title>Mimi Fly</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="flight.css?v=3">
-  <link rel="preload" href="assets/mimi-world-parallax-background.webp" as="image">
+  <link rel="stylesheet" href="flight.css?v=4">
   <script defer src="/km-activity-return.js?v=family-nav-2"></script>
-  <script type="module" src="flight.mjs?v=3"></script>
+  <script type="module" src="flight.mjs?v=4"></script>
 </head>
 <body>
   <main id="game" data-view="ready" aria-label="Mimi Fly">
@@ -24,12 +23,10 @@
       <button id="pause" class="chip" aria-label="Mettre en pause" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="5" d="M8 5v14m8-14v14"/></svg>
       </button>
-      <div id="loot" hidden>0</div>
       <div id="score" hidden>0 m</div>
-      <div id="target" hidden></div>
       <div id="best" class="chip">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5H2q0 7 6 7m10-7h4q0 7-6 7M12 15v5m-4 1h8"/><path fill="#ffcf60" d="M6 3h12v4q0 8-6 8T6 7Z"/></svg>
-        <span>Record<b id="record">0 m</b></span>
+        <span><span class="sr">Record </span><b id="record">0 m</b></span>
       </div>
       <div id="tools" class="chip" hidden>
         <svg id="heart" viewBox="0 0 24 24" aria-label="Un cœur de secours" role="img"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>
@@ -39,9 +36,23 @@
     <div id="notice" role="status" hidden></div>
     <section id="card" aria-labelledby="heading">
       <div id="headline" aria-live="polite">
-        <span id="endless"><span aria-hidden="true">∞</span> Course infinie</span>
-        <h1 id="heading">Mimi Fly</h1>
-        <p id="subtitle">Vole le plus loin possible !</p>
+        <h1 id="heading"><span class="sr">Mimi Fly</span><svg aria-hidden="true" class="wordmark" viewBox="0 0 376 110" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="376" height="110" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+   <path id="wordmark" d="M17 69 L24 25 Q25 17 30 24 L46 53 L62 22 Q66 16 68 23 L77 65
+   M99 39 L100 65 M97 17 L97 17.4
+   M123 65 L123 38 M123 47 C132 28 150 29 151 47 L151 64 M151 48 C159 29 177 30 178 47 L179 65
+   M202 38 L201 64 M203 16 L203 16.4
+   M242 65 L245 20 L277 21 M244 44 L267 44
+   M300 17 L297 65
+   M324 37 Q320 66 337 65 Q355 65 357 40 M358 36 L355 67 C353 87 339 93 323 84"/>
+ </defs>
+ <use xlink:href="#wordmark" stroke="#673b45" stroke-width="31" transform="translate(0 3)"/>
+ <use xlink:href="#wordmark" stroke="#673b45" stroke-width="31"/>
+ <use xlink:href="#wordmark" stroke="#fffdf5" stroke-width="26"/>
+ <use xlink:href="#wordmark" stroke="#f4749a" stroke-width="16"/>
+ <path d="M23 41 L25 26 M97 16 h.5 M130 37 Q136 32 141 34 M202 15 h.5 M246 17 L260 17 M298 18 l-1 9 M321 38 l0 6" stroke="#ffbed2" stroke-width="3.6"/>
+</svg></h1>
+        <p id="subtitle">Course infinie</p>
       </div>
       <button id="play" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>
