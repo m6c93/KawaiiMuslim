@@ -71,6 +71,13 @@ const phonetic=new Map(Object.entries({
   'al-bayt':'الْبَيْت','l-bayt':'لْبَيْت','bayt':'بَيْت',
   'hâdhâ':'هَاذَا','hidhâ':'هِذَا','houdhou':'هُذُ','dhâ':'ذَا','dhi':'ذِ','dhou':'ذُ'
 }));
+// Preserve case. Bâ is a letter name, bâ a long syllable and ba a short one.
+L.forEach((_,n)=>{
+  for(const s of vowels.soundsFor(n)){
+    phonetic.set(s.phon,s.ar);
+    phonetic.set(s.longPhon,s.extended);
+  }
+});
 function voiceButton(value,label){
   const n=nameIndex(value);
   const sound=phonetic.get(value)||value;
@@ -78,20 +85,26 @@ function voiceButton(value,label){
   return `<button class="voice-key" ${dataset} aria-label="${esc(label)}">${icon}</button>`;
 }
 function instructions(t){
-  if(t.kind==='vowels'||t.kind==='longSounds')return A.querySelector('.single-caption').textContent+' Touche la carte pour réécouter.';
+  if(t.kind==='vowels'){
+    const sound=t.sounds.find(s=>s.key===session.vowelLast);
+    return sound.clue+'. Touche la carte, écoute et répète le son.';
+  }
+  if(t.kind==='longSounds')return session.stretch%2
+    ? 'Touche la carte et tiens la voyelle pendant deux temps.'
+    : 'Touche la carte et répète le son en un temps.';
   if(t.kind==='dictation'&&!answered)return t.explain;
   if(t.kind==='vowelFish'&&!answered)return 'Touche le haut-parleur, puis pêche le poisson qui porte le son que tu as entendu.';
   if(t.kind==='vowelMark'&&!answered)return 'Écoute, puis touche le signe qui donne ce son à la lettre.';
-  if(t.nameAndSound)return 'La lettre s’appelle Bâ. Avec le petit trait au-dessus, on lit ba. Touche les deux cartes pour écouter, puis passe à la pêche.';
+  if(t.nameAndSound)return 'Touche la première carte pour entendre le nom de la lettre. Touche la deuxième pour entendre le son avec la voyelle.';
   if(t.kind==='oral' && answered)return oralLabels[session.transfer]+'. Tu peux réécouter et relire.';
   if(answered && t.kind!=='card')return 'Bien joué. Touche le grand bouton pour continuer.';
   if(t.kind==='oral')return 'Lis à haute voix, puis choisis si tu es seul ou si un adulte peut t’écouter.';
   if(t.kind==='card' && t.letter!==undefined)return 'Touche la voile et répète le nom de la lettre. '+t.text.split('.')[0]+'.';
   if(t.kind==='fish')return t.audioOnly?'Touche le haut-parleur sous la mer. Trouve la lettre que tu entends sur un des poissons.':t.title+'. Touche le poisson qui porte cette lettre.';
   if(t.kind==='build'||t.kind==='door')return t.title+'. Touche les lettres dans le bon ordre, en commençant à droite.';
-  if(t.kind==='vowelquiz')return A.querySelector('.play-instruction').textContent+'. Touche le signe qui convient.';
+  if(t.kind==='vowelquiz')return 'Écoute le son, puis touche le signe qui convient.';
   if(t.kind==='contrast')return (A.querySelector('.review-question')?.textContent||'Observe les deux réponses que tu avais confondues.')+' Écoute-les puis réessaie sans aide.';
-  if(t.kind==='blend')return (A.querySelector('.decode-caption')?.textContent||'Commence à droite.')+' Écoute le modèle et répète.';
+  if(t.kind==='blend')return 'Commence à droite. Écoute le modèle et répète chaque son.';
   if(t.kind==='decode'||t.kind==='compare')return A.querySelector('[data-try-reading]')?'Commence à droite. Lis à haute voix. Ensuite, touche le grand bouton pour vérifier.':'Écoute les sons, choisis et vérifie ta réponse.';
   if(A.querySelector('[data-reveal-reading]'))return 'Essaie de lire tout seul, de droite à gauche. Puis touche le bouton pour continuer.';
   if(t.kind==='card')return t.title+'. '+(t.text||'Lis de droite à gauche.').replace(/[\u0600-\u06ff]+/gu,'');
@@ -232,7 +245,7 @@ function play(file,button,events={}){
   const notice=A.querySelector('.sound-notice');
   if(notice)notice.hidden=true;
   const id=playingId;
-  audio.src='audio/mama-v4/'+file+'.mp3';
+  audio.src='audio/mama-v4/'+file+'.mp3?v=ar2';
   audio.play().then(()=>{
     if(id!==playingId)return;
     events.start?.();
@@ -606,7 +619,8 @@ function parents(){
     <p>Chaque lettre se travaille seule. Écoutez un son à la fois, puis les prolongations sur deux temps. Les jeux entre lettres et la première lecture de mot arrivent après la dictée individuelle de la troisième lettre.</p>
     <p>La dictée demande d’écrire une lettre isolée à la fois, de droite à gauche. L’ardoise vérifie les tracés, leur sens et les points selon le cahier J’écris. Le clavier vérifie la lettre choisie. Le modèle et les essais corrigés sont distingués des réponses justes du premier coup. Le dessin ne quitte pas l’appareil.</p>
     <p>Faites d’abord lire le mot à voix haute, puis touchez les sons dans l’ordre où vous les prononcez. Les lettres latines donnent un repère approximatif.</p>
-    <p>Lisez de droite à gauche. Écoutez et répétez quand le bouton d’écoute apparaît. Les enregistrements couvrent les 28 lettres, 15 syllabes courtes et 4 mots. Pour ces 15 syllabes, la voyelle enregistrée a été allongée pour la démonstration du son long. Pour les autres exemples et les consignes, la voix de votre appareil prend le relais quand elle est disponible. La prononciation de synthèse peut varier, surtout sur les sons isolés.</p>
+    <p>Lisez de droite à gauche. Touchez la carte pour écouter, puis répétez. Comptez un temps pour une voyelle courte et deux pour une voyelle longue.</p>
+    <p>Les 28 noms de lettres, 69 sons courts, 69 sons longs et 4 mots ont leur propre fichier audio. Les syllabes utilisent une voix de synthèse arabe. Pour les 15 autres paires et les textes, la voix arabe de l’appareil peut prendre le relais. Sa prononciation peut varier.</p>
     <p>En lecture autonome, cherchez les indices dans le texte avant de dévoiler les mots utiles ou les voyelles.</p>
     <p>Une erreur ou un indice pendant la vérification déclenche une reprise ciblée. Les vérifications réussies reviennent après 1, 3, 7 puis 14 jours.</p>
     <p>Le score mesure les réponses aux exercices. Pour la prononciation, faites-vous écouter par une personne arabophone.</p>

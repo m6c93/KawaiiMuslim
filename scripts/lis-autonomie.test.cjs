@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {createHash} = require('node:crypto');
 const path = require('node:path');
 const vm = require('node:vm');
 
@@ -175,21 +176,27 @@ test('Arabic and French use their own voices and missing Arabic never falls back
   assert.match(missing.messages[0],/arabe indisponible/);
 });
 
-test('all 62 letter, short vowel, extended vowel and word clips take priority over speech synthesis', () => {
+test('all letter, short vowel, extended vowel and word clips take priority over speech synthesis', () => {
   const {clips, spoken} = audioHarness([{lang:'ar-SA',localService:true}]);
   const files = fs.readdirSync(path.join(dir,'audio/mama-v4')).filter(f => f.endsWith('.mp3'));
-  assert.equal(files.length,62);
+  assert.equal(files.length,28+2*69+4);
+  const hashes = new Set();
   for (const file of files) {
+    const data = fs.readFileSync(path.join(dir,'audio/mama-v4',file));
+    assert.ok(data.length > 1500,file);
+    hashes.add(createHash('sha256').update(data).digest('hex'));
     const [type,number,vowel] = file.slice(0,-4).split('-');
     const index = Number(number)-1;
     const text = type === 'letter' ? window.ReadArabic.letters[index][0] :
-      type === 'long' ? window.ReadArabic.letters[index][0]+{a:'َا',u:'ُو',i:'ِي'}[vowel] :
+      type === 'long' ? (index===0 ? {a:'آ',u:'أُو',i:'إِي'}[vowel] :
+        window.ReadArabic.letters[index][0]+{a:'َا',u:'ُو',i:'ِي'}[vowel]) :
       type === 'sound' ? window.KMCurriculum.syllables[index].forms['aiu'.indexOf(vowel)] :
       units[14].missions[index].tasks[0].ar;
     assert.ok(voices.ar(text+'؟'),file);
     assert.equal(clips.at(-1)+'.mp3',file);
   }
-  assert.equal(clips.length,62);
+  assert.equal(hashes.size,files.length);
+  assert.equal(clips.length,files.length);
   assert.equal(spoken.length,0);
 });
 
