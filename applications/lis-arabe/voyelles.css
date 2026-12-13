@@ -1,0 +1,140 @@
+/* The three tiles keep the same footprint during discovery and replay. */
+.vowel-name,.vowel-phon {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  color:#644454;background:#fffdf9;border-radius:28px;font-weight:900;
+}
+.vowel-name {padding:2px 16px 2px 12px;border:1px solid #e1c2b8;box-shadow:0 3px #f4e3d9}
+.vowel-name .arabic {font-size:34px;line-height:1.26;padding-inline:4px 8px}
+.vowel-name svg,.vowel-phon svg {width:19px;height:19px;flex:none}
+.vowel-trio,.mark-options {
+  width:min(100%,440px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(7px,2.4vw,14px);
+}
+.vowel-tile {
+  position:relative;display:grid;justify-items:center;align-content:center;
+  padding:6px 2px 12px;min-width:0;border-radius:18px;border:1.5px solid #e4c8bd;
+  background:#fff5e8;box-shadow:0 4px #f3deca;
+}
+.vowel-tile[aria-pressed=true] {
+  border-color:#4c9a7e;background:#e7f7ed;
+  box-shadow:0 4px #b4dbca,inset 0 0 0 1px #4c9a7e;
+}
+.vowel-tile.explored:after {
+  content:"";position:absolute;top:7px;right:7px;
+  width:9px;height:5px;border:solid #2c735b;border-width:0 0 2px 2px;
+  transform:rotate(-45deg);
+}
+.vowel-phon {min-height:32px;max-width:100%;padding:3px 8px;line-height:1.25;font-size:17px}
+.vowel-tile[aria-pressed=true] .vowel-phon {background:#256654;color:#fff}
+.vowel-tile.voice-active {outline:2px solid #34725e;outline-offset:1px}
+.vowel-caption {display:grid;gap:2px;font-size:16px;line-height:1.4;text-wrap:balance}
+.vowel-caption strong {color:#265c51;font-weight:900}
+/* Keep the action in place if speech becomes unavailable between sounds. */
+.vowel-caption span,[data-kind=vowels] .sound-notice {
+  display:grid;place-items:center;min-height:36px;
+}
+[data-kind=vowels] .sound-notice {font-size:14px;color:var(--rose);line-height:1.25;text-wrap:balance}
+[data-kind=vowels] .sound-notice[hidden],
+.vowel-caption:has(+.sound-notice:not([hidden])) span {display:none}
+.vowel-caption:has(+.sound-notice:not([hidden])) {margin-bottom:calc(2px - var(--vowel-gap))}
+.lesson-screen[data-kind=vowels] .task-content {--vowel-gap:14px;gap:var(--vowel-gap)}
+.vowel-form,.vowel-form>.arabic {
+  position:relative;display:grid;place-items:center;
+  font-size:clamp(48px,15vw,80px);line-height:1.73;font-weight:700;
+}
+.vowel-form {width:100%}
+.vowel-tile .vowel-form {margin-bottom:6px}
+/* Use the same mark and dot positions as the syllables in the lagoon. */
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.motion-reduced) .vowel-form[data-vowel] .lag-syllable::after {
+    --entry:-.3em;
+    animation:vowel-flight .72s cubic-bezier(.27,.66,.28,1) both;
+  }
+  html:not(.motion-reduced) .vowel-form[data-vowel=i] .lag-syllable::after {--entry:.25em}
+}
+@keyframes vowel-flight {
+  0% {translate:0 var(--entry);scale:1.7;opacity:0}
+  18% {opacity:1}
+  55% {translate:0 0;scale:1.27}
+  77% {scale:.88}
+  100% {translate:0 0;scale:1}
+}
+.syllable-prompt.secondary {
+  color:#6f3850;border-color:#dfaabd;background:#fff0f2;
+  padding:9px 16px;max-width:100%;line-height:1.35;box-shadow:0 3px #f1ced5;
+}
+.syllable-prompt.secondary svg {flex:none}
+.syllable-prompt.voice-active {background:#fdefbe;color:#774826}
+.syllable-prompt.silent-prompt {color:#235946;background:#eaf8ee;border-color:#b1d6c6;box-shadow:0 3px #d4e9dc}
+.vowel-pond {width:100%}
+[data-kind=vowelFish] .lag-correction+p {text-wrap:balance}
+.vowel-pond .lag-fish .lag-syllable[data-mark="ِ"] {translate:0 -.07em}
+@media (min-height:781px) {
+  .vowel-pond .lag-scene {max-width:min(510px,calc(125svh - 650px))}
+}
+.mark-target {
+  width:min(100%,340px);background:#fff5e4;border-radius:18px;
+  font-size:clamp(69px,19vw,93px);
+}
+.mark-target>.arabic {font-size:inherit}
+.mark-options {width:min(100%,340px)}
+.mark-key.secondary {min-width:0;padding:0 6px;background:#fff8f8;color:#883851}
+.mark-key .arabic {line-height:1.43;font-size:clamp(46px,13vw,60px)}
+.mark-key .lag-syllable {width:1em}
+.mark-key .lag-syllable::before {transform:translateY(-.04em)}
+.mark-key .lag-syllable[data-mark="َ"]::after {top:calc(50% - .29em)}
+.mark-key .lag-syllable[data-mark="ُ"]::after {top:calc(50% - .46em)}
+.mark-key .lag-syllable[data-mark="ِ"]::after {top:calc(50% + .35em)}
+.mark-key[data-sign=i] .lag-syllable::before {transform:translateY(-.21em)}
+.mark-key:disabled {color:#956c72;background:#f4efec;box-shadow:none}
+.mark-key[aria-pressed=true] {background:#dff4e8;color:#19543d;border-color:#78bba2;box-shadow:0 3px #b1dbca}
+.mark-tip {font-size:16px;line-height:1.42;text-wrap:balance}
+@media (max-width:430px) {
+  .vowel-caption strong {min-height:2.8em;display:grid;align-items:center}
+}
+@media (max-width:360px) {
+  .vowel-phon {font-size:16px;gap:4px;padding-inline:5px}
+  .vowel-phon svg {width:16px;height:16px}
+  .vowel-caption,.mark-tip {font-size:15px}
+}
+@media (max-height:680px) {
+  .lesson-screen:is([data-kind=vowels],[data-kind=vowelFish],[data-kind=vowelMark]) {gap:7px}
+  .lesson-screen[data-kind=vowels] .task-content {--vowel-gap:9px}
+  .lesson-screen:is([data-kind=vowelFish],[data-kind=vowelMark]) .task-content {gap:8px}
+  body[data-mode="lesson"] .lesson-screen:is([data-kind=vowels],[data-kind=vowelFish],[data-kind=vowelMark]) .task-panel {padding:8px}
+  .vowel-name .arabic {font-size:30px}
+  .vowel-tile .vowel-form,.vowel-tile .vowel-form>.arabic {font-size:clamp(46px,15vw,55px)}
+  .mark-target {font-size:52px}
+  .mark-key .arabic {font-size:40px}
+  body[data-mode=lesson] [data-kind=vowelMark] .feedback:not(:empty) {
+    padding:6px;margin-top:7px;font-size:14px;line-height:1.36;
+  }
+}
+@media (max-height:780px) {
+  .lesson-screen[data-kind=vowelFish] h1 {font-size:clamp(20px,3vw,26px)}
+  .vowel-pond .lag-scene {max-width:clamp(232px,calc(100svh - 336px),420px)}
+  .vowel-pond .lag-fish .lag-syllable {font-size:12cqw}
+  body[data-mode=lesson] [data-kind=vowelFish] .feedback:not(:empty) {
+    padding:6px;margin-top:7px;font-size:14px;line-height:1.36;
+  }
+  [data-kind=vowelFish] .task-content:has([data-vowel-silent]) {
+    display:grid;grid-template-columns: minmax(0,1.55fr) minmax(0,1fr);
+    justify-items:center;max-width:420px;margin-inline:auto;
+  }
+  .vowel-pond {grid-area:2/1/3/-1}
+  [data-kind=vowelFish] .syllable-prompt {font-size:15px;padding-inline:6px}
+  [data-kind=vowelFish] .quiet-link {font-size:14px;padding:2px;line-height:1.2;text-wrap:balance}
+  [data-kind=vowelFish] .lag-sound-pair button {padding:2px 6px}
+  [data-kind=vowelFish] .lag-sound-pair .lag-syllable {font-size:30px}
+  [data-kind=vowelFish] .lag-correction+p {margin-top:5px;font-size:14px;line-height:1.3}
+}
+@media (forced-colors:active) {
+  .vowel-form .lag-syllable,.mark-key .lag-syllable,.vowel-pond .lag-syllable {
+    forced-color-adjust:none;
+  }
+  :is(.vowel-form,.mark-key,.vowel-pond) .lag-syllable::before {color:ButtonText}
+  :is(.vowel-form,.mark-key,.vowel-pond) .lag-syllable::after {background-color:ButtonText}
+  :is(.vowel-form,.mark-key,.vowel-pond) .lag-syllable[data-mark="ُ"]::after {
+    background-color:transparent;
+  }
+}

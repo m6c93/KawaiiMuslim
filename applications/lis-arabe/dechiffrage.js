@@ -44,6 +44,20 @@
     'tanwin-2':[['جَ|مَ|لٌ','ja ma loun','la lin','un chameau'],['قَ|مَ|رٌ','qa ma roun','ra rin','une lune']],
     'special-madda':[['آ|دَم','â dam','a mi','Adam'],['آ|مَ|نَ','â ma na','a ni','il a cru']]
   };
+  // From edition 6 each alphabet checkpoint actually uses today's letter.
+  // The distractors only draw on sounds already modelled at this point.
+  const alphabetReadings = {
+    'letter-1':[readings['letter-1'][0],['بِ','bi','ba bou','Le trait du bas donne le son « i ».','sound-02-i']],
+    'letter-0':[readings['letter-0'][0],['بَا','bâ','ba bi','Alif prolonge le son « a ».']],
+    'letter-6':[['خَا|بَ','khâ ba','kha bi','il a été déçu'],['خَ|بَا','kha bâ','ḥa ba','le feu a faibli']],
+    'letter-9':[readings['letter-9'][0],['رَ|بِ|حَ','ra bi ḥa','da ba','il a gagné']],
+    'letter-12':[readings['letter-12'][0],['شَ|رِ|بَ','cha ri ba','sa ra','il a bu']],
+    'letter-16':[['حَ|ظَ|رَ','ḥa ẓa ra','ṭa ḥi','il a interdit'],['حُ|ظِ|رَ','ḥou ẓi ra','ṭi ḥa','il a été interdit']],
+    'letter-19':[readings['letter-19'][0],['رَ|فَ|عَ','ra fa ʿa','fi gha','il a levé']],
+    'letter-22':[['جَ|لَ|سَ','ja la sa','li cha','il s’est assis'],['دَ|خَ|لَ','da kha la','ḥa lou','il est entré']],
+    'letter-25':[['ذَ|هَ|بَ','dha ha ba','da ḥa','il est parti'],['هَ|رَ|بَ','ha ra ba','ḥa bi','il s’est enfui']],
+    'letter-27':[['يَ|بِ|سَ','ya bi sa','ta ba','il a séché'],['يَد','yad','ya yi','une main']]
+  };
   // Keep the final consonant in the same syllable. Pronouncing an isolated
   // consonant via a device voice can produce the name of the letter instead.
   const words = [
@@ -103,7 +117,7 @@
       [example+'بَ',sounds[index]+' · ba',clue+' Enchaîne les deux sons.']
     ];
   }
-  function extend(mission, tasks, variant) {
+  function extend(mission, tasks, variant, edition=5) {
     const result = tasks.slice();
     if (mission.unit>=2 && mission.unit<=4 && !variant) {
       // Read the Arabic sign first, then compare the three recorded syllables.
@@ -124,7 +138,8 @@
           'Lis de droite à gauche. Le trait au-dessus donne « a ». Alif après ce trait prolonge le son.'
       });
     }
-    const data = probe(mission,variant);
+    const data = edition>=6 && alphabetReadings[mission.id] ?
+      alphabetReadings[mission.id][variant] : probe(mission,variant);
     if (data) {
       const [word,sounds,extras,meaning,audio] = data;
       const chunks = word.split('|');
@@ -140,13 +155,26 @@
       // Mix the new letter with earlier ones, alternating its position.
       const prior=index - (variant ? 2 : 1);
       const pair=(index%2===0) !== Boolean(variant) ? [prior,index] : [index,prior];
-      const syllables=pair.map(n=>window.ReadArabic.letters[n][0]+'َ');
-      const parts=pair.map(n=>sounds[n]);
-      const near=mission.tasks[1].pool.find(n=>n!==index && n!==2 && n!==0);
+      let parts,syllables,extras;
+      if (edition>=6) {
+        // Change just one short vowel. First vary a familiar letter, then
+        // ask the learner to apply the other sign to the new consonant.
+        const varied=variant?index:prior;
+        const ending=(index+variant)%2?'i':'ou';
+        parts=pair.map(n=>n===varied?sounds[n].slice(0,-1)+ending:sounds[n]);
+        syllables=parts.map(sound=>cues.get(sound));
+        const near=mission.tasks[1].pool.find(n=>n>0 && n<index && !pair.includes(n));
+        extras=[sounds[varied],sounds[near]||sounds[index].slice(0,-1)+(ending==='i'?'ou':'i')];
+      } else {
+        syllables=pair.map(n=>window.ReadArabic.letters[n][0]+'َ');
+        parts=pair.map(n=>sounds[n]);
+        const near=mission.tasks[1].pool.find(n=>n!==index && n!==2 && n!==0);
+        extras=[sounds[near]||'ba','ba','ta'];
+      }
       result.push({
         kind:'decode',id:mission.id+':decode',title:'Lis les deux sons',check:true,
         ar:syllables.join(''),chunks:syllables,parts,
-        options:[...new Set([...parts,sounds[near]||'ba','ba','ta'])].slice(0,4),
+        options:[...new Set([...parts,...extras])].slice(0,4),
         meaning:'Tu as enchaîné deux sons de droite à gauche.',
         explain:'Lis « '+parts.join(' · ')+' » en commençant à droite.'
       });

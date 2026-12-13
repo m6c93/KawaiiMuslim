@@ -36,12 +36,12 @@
     const all=voices();
     return !all.length||all.some(voice=>matches(voice,language));
   }
-  function speak(text,language,button){
+  function speak(text,language,button,events={}){
     if (!text || !api) return false;
     const clip=language==='ar'&&recording(text);
-    if (clip) {api.play(clip,button);return true;}
+    if (clip) {api.play(clip,button,events);return true;}
     api.stop();
-    const missing=()=>api.notify(language==='ar'?
+    const missing=()=>events.fail?events.fail():api.notify(language==='ar'?
       'Voix arabe indisponible sur cet appareil. Tu peux continuer sans son.':
       'La voix française est indisponible sur cet appareil.');
     if (!available(language)) {missing();return false;}
@@ -65,7 +65,7 @@
         if(active!==speech)return;
         cancel();missing();
       };
-      speech.onstart=()=>{if(active===speech)clearTimeout(timeout)};
+      speech.onstart=()=>{if(active===speech){clearTimeout(timeout);events.start?.()}};
       speech.onend=finish;
       speech.onerror=fail;
       timeout=setTimeout(fail,6000);
@@ -74,6 +74,6 @@
     }catch{cancel();missing();return false;}
   }
   window.KMVoix={recording,available,cancel,connect:callbacks=>{api=callbacks},
-    ar:(text,button)=>speak(text,'ar',button),
-    fr:(text,button)=>speak(text,'fr',button)};
+    ar:(text,button,events)=>speak(text,'ar',button,events),
+    fr:(text,button,events)=>speak(text,'fr',button,events)};
 })();

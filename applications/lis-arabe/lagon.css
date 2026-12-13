@@ -171,3 +171,70 @@ body[data-mode="lesson"] .task-panel:has(.lag-scene) {padding:7px}
 }
 .lag-jump.drag-ghost .arabic {font-size:clamp(34px,11vw,54px)}
 .lag-scene .lag-glyph.sound-active {background-color:transparent!important;box-shadow:none}
+
+/* WebKit can displace the dots of vocalized Arabic letters so that they
+   overlap a vowel. Keep the actual syllable in the DOM and draw the three
+   short vowels above or below the unmarked consonant, with room for dots. */
+.lag-syllable[data-base] {
+  position:relative;
+  display:grid;
+  place-items:center;
+  font-family:'Noto Naskh Arabic','Geeza Pro',Naskh,Tahoma,Arial,sans-serif;
+  color:transparent;
+  font-weight:700;
+}
+.lag-syllable[data-base]::before {
+  content:attr(data-base);
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  color:#392440;
+}
+.lag-syllable[data-base]::after {
+  content:'';
+  position:absolute;
+  inset:auto;
+  width:.36em;
+  height:.085em;
+  border-radius:.04em;
+  top:calc(50% - .59em);
+  transform:rotate(-23deg);
+  background:#ad1946;
+}
+.lag-syllable[data-mark="ِ"]::after {top:calc(50% + .61em)}
+.lag-syllable[data-mark="ُ"]::after {
+  top:calc(50% - .70em);
+  transform:none;
+  width:.32em;
+  height:.32em;
+  background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='none' stroke='%23ad1946' stroke-width='6' stroke-linecap='round' d='M4 28C16 26 26 21 26 11C26 1 14 2 14 11Q14 19 27 19'/%3E%3C/svg%3E");
+}
+.lag-syllable[data-mark="ِ"]::before {transform:translateY(-.1em)}
+.lag-syllable:not([data-mark="ِ"])::before {transform:translateY(.08em)}
+.lag-syllable:not([data-mark="ِ"]):is([data-base="ف"],[data-base="غ"],[data-base="ط"],[data-base="ظ"],[data-base="ل"],[data-base="ك"])::before {transform:translateY(.16em)}
+.lag-syllable[data-base="أ"]::before {transform:translateY(.33em)}
+.lag-syllable[data-base="ي"][data-mark="ِ"]::before {transform:translateY(-.15em)}
+.lag-syllable[data-mark="ِ"]:is([data-base="ف"],[data-base="ت"],[data-base="ث"],[data-base="ك"],[data-base="د"],[data-base="ذ"],[data-base="ه"],[data-base="ط"],[data-base="ظ"])::after {top:calc(50% + .37em)}
+.lag-syllable:not([data-mark="ِ"]):is([data-base="ب"],[data-base="ج"],[data-base="ح"],[data-base="د"],[data-base="ر"],[data-base="س"],[data-base="ص"],[data-base="ع"],[data-base="م"],[data-base="ه"],[data-base="و"],[data-base="ي"])::after {margin-top:.14em}
+.lag-fish .lag-syllable {
+  position:absolute;
+  font-size:clamp(30px,12.5cqw,65px);
+}
+.lag-syllables .lag-net.filled .lag-syllable {
+  color:transparent;
+  width:22cqw;
+  height:22cqw;
+  line-height:1;
+}
+.lag-sound-pair {gap:10px}
+.lag-sound-pair button {
+  display:grid;
+  grid-template-columns:20px auto;
+  gap:0 6px;
+  min-width:90px;
+  justify-content:center;
+  padding:4px 10px 6px;
+}
+.lag-sound-pair small {grid-area:1/1/2/3;font-size:13px;font-weight:850}
+.lag-sound-pair .lag-syllable {font-size:35px;line-height:1.55}
