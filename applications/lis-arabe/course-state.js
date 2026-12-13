@@ -41,7 +41,9 @@
         transfer:status(saved.transfer), contrast:pair(saved.contrast),
         modelPosition:Number.isInteger(saved.modelPosition)?saved.modelPosition:0,
         silent:Array.isArray(saved.silent)?saved.silent.filter(id=>typeof id==='string'):[],
-        variant:saved.variant===1 ? 1:0, edition:[3,4,5,6].includes(saved.edition) ? saved.edition : 2,
+        variant:saved.variant===1 ? 1:0, edition:[3,4,5,6,7].includes(saved.edition) ? saved.edition : 2,
+        known:Array.isArray(saved.known)?saved.known.filter(n=>Number.isInteger(n)&&n>=0&&n<28):[],
+        stretch:Number.isInteger(saved.stretch)&&saved.stretch>=0&&saved.stretch<6?saved.stretch:0,
         seed:Number.isSafeInteger(saved.seed) && saved.seed>=0 ? saved.seed%100000000:0,
         vowelsSeen:Array.isArray(saved.vowelsSeen)?saved.vowelsSeen.filter(v=>['a','u','i'].includes(v)):[],
         vowelLast:['a','u','i'].includes(saved.vowelLast)?saved.vowelLast:null,
@@ -70,7 +72,7 @@
     if (session.edition>=4) source = window.KMDecoding.extend(mission,source,session.variant,session.edition);
     if (session.edition>=6 && mission.unit<2) {
       source=window.KMVowels.sequence(mission,source,session,previous);
-      if(!session.review)source.push(...window.KMDictee.tasks(mission,session));
+      if(session.edition===6 && !session.review)source.push(...window.KMDictee.tasks(mission,session));
     }
     if (session.review) {
       const checks = source.filter(task => task.check);
@@ -80,7 +82,8 @@
     }
     // Preserve step numbers for already started lessons.
     if (session.edition>=5) {
-      if(session.review && previous?.contrast) {
+      if(session.review && previous?.contrast && (session.edition<7 || mission.unit>=2 ||
+        window.KMVowels.safeContrast(mission,session,previous.contrast))) {
         source.unshift({kind:'contrast',title:'Deux repères à distinguer',
           id:mission.id+':contrast',...previous.contrast});
       }

@@ -175,20 +175,21 @@ test('Arabic and French use their own voices and missing Arabic never falls back
   assert.match(missing.messages[0],/arabe indisponible/);
 });
 
-test('all 47 recorded letters, syllables and words take priority over speech synthesis', () => {
+test('all 62 letter, short vowel, extended vowel and word clips take priority over speech synthesis', () => {
   const {clips, spoken} = audioHarness([{lang:'ar-SA',localService:true}]);
   const files = fs.readdirSync(path.join(dir,'audio/mama-v4')).filter(f => f.endsWith('.mp3'));
-  assert.equal(files.length,47);
+  assert.equal(files.length,62);
   for (const file of files) {
     const [type,number,vowel] = file.slice(0,-4).split('-');
     const index = Number(number)-1;
     const text = type === 'letter' ? window.ReadArabic.letters[index][0] :
+      type === 'long' ? window.ReadArabic.letters[index][0]+{a:'َا',u:'ُو',i:'ِي'}[vowel] :
       type === 'sound' ? window.KMCurriculum.syllables[index].forms['aiu'.indexOf(vowel)] :
       units[14].missions[index].tasks[0].ar;
     assert.ok(voices.ar(text+'؟'),file);
     assert.equal(clips.at(-1)+'.mp3',file);
   }
-  assert.equal(clips.length,47);
+  assert.equal(clips.length,62);
   assert.equal(spoken.length,0);
 });
 

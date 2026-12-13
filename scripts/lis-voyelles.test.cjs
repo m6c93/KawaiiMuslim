@@ -132,3 +132,74 @@ test('dictées use the 28 recorded names and resume in the same order with the s
     assert.deepEqual(resumed.letters,last.letters);
   }
 });
+
+test('Bâ and Alif each stay alone, followed by short and long vowels before the individual dictation',()=>{
+  const plan=state.sequence(alphabet[0],{edition:7,variant:0,seed:0,known:[]});
+  assert.deepEqual(Array.from(plan,t=>t.kind),['card','vowels','vowelFish','vowelMark','decode','longSounds','choice','dictation']);
+  assert.deepEqual(Array.from(plan[5].sounds,s=>[s.ar,s.extended]),[['بَ','بَا'],['بُ','بُو'],['بِ','بِي']]);
+  assert.deepEqual(Array.from(window.KMVowels.soundsFor(0),s=>s.extended),['آ','أُو','إِي']);
+  for(const m of alphabet.slice(0,2))for(const variant of variants)for(let seed=0;seed<6;seed++){
+    // Even on a later repeat these two lessons are always independent.
+    const steps=state.sequence(m,{edition:7,variant,seed,known:letters.map((_,n)=>n)});
+    const n=m.tasks[0].letter;
+    const forms=window.KMVowels.soundsFor(n);
+    assert.ok(!steps.some(t=>t.mixed||t.kind==='fish'||t.kind==='blend'||t.latin));
+    assert.deepEqual(Array.from(steps.at(-1).letters),[n]);
+    assert.deepEqual(steps[2].pool,forms.map(s=>s.ar));
+    assert.deepEqual(steps[4].options,forms.map(s=>s.phon));
+    assert.deepEqual(Array.from(steps[6].options),[forms[(seed+variant)%3].ar,forms[(seed+variant)%3].extended]);
+  }
+});
+
+test('every alphabet lesson finishes its own dictation before mixing only previously introduced letters',()=>{
+  const known=[];
+  for(const [index,m] of alphabet.entries()){
+    const n=m.tasks[0].letter;
+    const alone=state.sequence(m,{edition:7,variant:0,known:[]});
+    assert.ok(!alone.some(t=>t.mixed),m.id);
+    for(const variant of variants){
+      const session={id:m.id,edition:7,variant,step:5,stretch:3,known,seed:304};
+      const saved=state.createState({version:2,resume:session},ids);
+      assert.equal(saved.resume.stretch,3);
+      const tasks=state.sequence(m,saved.resume);
+      const solo=tasks.findIndex(t=>t.kind==='dictation');
+      assert.deepEqual(Array.from(tasks[solo].letters),[n]);
+      assert.ok(tasks.slice(0,solo+1).every(t=>!t.mixed));
+      assert.ok(tasks.slice(solo+1).every(t=>t.mixed));
+      assert.equal(new Set(tasks.map(t=>t.id)).size,tasks.length);
+      assert.equal(tasks.filter(t=>t.mixed&&t.kind==='fish').length,index>=2?1:0);
+      for(const task of tasks.slice(solo+1)){
+        const pool=[...known,n];
+        for(const letter of task.pool||task.letters||[])assert.ok(pool.includes(letter),task.id);
+        for(const text of [task.ar,...Object.values(task.spoken||{}),...(task.model||[]).map(row=>row[0])]){
+          for(const glyph of text||'')if(/[ء-ي]/u.test(glyph)){
+            assert.ok(pool.some(i=>letters[i][0]===glyph),task.id+' '+text);
+          }
+        }
+      }
+      if(index===2){
+        assert.ok(tasks.some(t=>t.kind==='decode'&&t.ar==='بَاب'));
+        assert.equal(tasks.at(-1).letters.length,3);
+      }
+    }
+    known.push(n);
+  }
+});
+
+test('old mistakes cannot bring Tâ or Thâ back into a Bâ review',()=>{
+  const previous={contrast:{expected:'Bâ',chosen:'Thâ'},missed:['letter-1:3']};
+  const retry=state.sequence(alphabet[0],{edition:7,variant:1,review:true,known:[]},previous);
+  assert.ok(retry.length>0&&retry.every(t=>t.check&&!t.mixed&&!t.latin));
+  assert.ok(!retry.some(t=>t.kind==='contrast'));
+});
+
+test('deferred audio stays a listening task on every later shuffle',()=>{
+  const m=alphabet[0];
+  for(const key of keys)for(let seed=0;seed<6;seed++){
+    const missed=[m.id+':vowel-'+key];
+    const retry=state.sequence(m,{edition:7,variant:1,review:true,seed},{audioLater:true,missed});
+    assert.equal(retry.length,1);
+    assert.equal(retry[0].kind,'vowelFish');
+    assert.equal(retry[0].vowel,key);
+  }
+});
