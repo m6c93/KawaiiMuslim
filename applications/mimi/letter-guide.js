@@ -10,7 +10,8 @@
   guide.innerHTML = `<span class="flight-glyph" lang="ar" dir="rtl"></span>
     <span class="flight-copy"><small></small><strong></strong></span>
     <button type="button" class="flight-listen">Écouter</button>
-    <button type="button" class="flight-practice">Défis</button>
+    <span class="flight-replay" hidden></span>
+    <button type="button" class="flight-practice" aria-label="Défis de lettres">Défis</button>
     <span class="flight-audio-status" role="status"></span>`;
   const glyph = guide.querySelector('.flight-glyph');
   const label = guide.querySelector('small');
@@ -18,10 +19,29 @@
   const listen = guide.querySelector('button');
   const practice = guide.querySelector('.flight-practice');
   const audioStatus = guide.querySelector('[role=status]');
+  const replay = guide.querySelector('.flight-replay');
   const audio = new Audio();
+  let sounding;
+  function stopSound() {
+    audio.pause();
+    sounding?.removeAttribute('data-playing');
+    sounding = null;
+    audioStatus.textContent = '';
+  }
+  audio.addEventListener('ended', stopSound);
+  function hear(index, control) {
+    stopSound();
+    sounding = control;
+    control.dataset.playing = 'true';
+    audio.src = '/brand/books/colorie-ecris-apprends/audio/letter-' + String(index + 1).padStart(2, '0') + '.mp3';
+    audio.play().catch(error => {
+      if (error.name === 'AbortError' || sounding !== control) return;
+      stopSound();
+      audioStatus.textContent = 'Son indisponible';
+    });
+  }
   const requested = new URLSearchParams(location.search).get('mode') === 'letters';
   let pendingLetters = requested;
-  let firstLesson = requested;
   const standalone = () => document.documentElement.classList.contains('km-mimi-layout');
   function adaptReturn() {
     const back = document.getElementById('kmGameExit');
@@ -30,42 +50,57 @@
     if (url.pathname !== '/Applications.dc.html') return;
     url.hash = 'mon-coin-arabe';
     back.href = url.href;
-    back.textContent = '‹ Mon coin d’arabe';
     back.setAttribute('aria-label','Revenir à mon coin d’arabe');
   }
   document.addEventListener('DOMContentLoaded',adaptReturn,{once:true});
-  let lastState = '', startCount = 0, lastCount = -1, letterIndex = 0, timer;
-  let sharedChange = false;
+  let lastState = '', letterIndex = 0, caught = 0;
+  const recent = [];
 
-  // Mimi Fly saves its next letter and completed alphabet rounds after each pickup.
-  function readCount() {
+  // Use only this game's pickups. Reading storage on a timer also counted other tabs.
+  window.addEventListener('mimi-fly-caught', event => {
+    if (lastState !== 'running') return;
+    const index = event.detail;
+    if (!Number.isInteger(index) || !letters[index]) return;
+    caught++;
+    recent.push(index);
+    if (recent.length > 5) recent.shift();
+    label.textContent = caught === 1 ? '1 lettre' : caught + ' lettres';
+    glyph.textContent = recent.map(i => letters[i][0]).join(' ');
+    guide.hidden = false;
+  });
+  function nextLetter() {
     try {
-      const saved = JSON.parse(localStorage.getItem('mimi-fly-alphabet') || '{}');
-      const index = Number(saved?.index), rounds = Number(saved?.rounds);
-      if (!Number.isInteger(index) || index < 0 || index >= letters.length) return 0;
-      return (Number.isSafeInteger(rounds) && rounds > 0 ? rounds : 0) * letters.length + index;
+      const index = Number(JSON.parse(localStorage.getItem('mimi-fly-alphabet'))?.index);
+      return Number.isInteger(index) && letters[index] ? index : 0;
     } catch { return 0; }
   }
-  function render(count) {
-    lastCount = count;
-    const caught = Math.max(0, count - startCount);
-    if (lastState === 'running') {
-      guide.hidden = caught === 0;
-      if (!caught) return;
-      label.textContent = caught === 1 ? '1 lettre attrapée' : caught + ' lettres attrapées';
-      const recent = [];
-      for (let n = count - Math.min(caught, 5); n < count; n++) recent.push(letters[n % letters.length][0]);
-      glyph.textContent = recent.join(' ');
-      return;
+  function render() {
+    const review = lastState === 'over' && recent.length > 0;
+    letterIndex = review ? recent.at(-1) : nextLetter();
+    guide.hidden = false;
+    replay.replaceChildren();
+    replay.hidden = !review || recent.length < 2;
+    guide.classList.toggle('has-replay', !replay.hidden);
+    if (!replay.hidden) {
+      for (const index of recent) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.lang = 'ar';
+        button.dir = 'rtl';
+        button.textContent = letters[index][0];
+        button.setAttribute('aria-label', 'Écouter la lettre ' + letters[index][1]);
+        button.onclick = () => {
+          letterIndex = index;
+          hear(index, button);
+        };
+        replay.append(button);
+      }
     }
-    const replay = lastState === 'over' && caught > 0;
-    letterIndex = (replay ? count - 1 : count) % letters.length;
     const [arabic, nickname] = letters[letterIndex];
     glyph.textContent = arabic;
     name.textContent = nickname;
-    label.textContent = replay ? 'Tu as attrapé' : 'Attrape la lettre';
+    label.textContent = review ? 'Tu as attrapé' : 'Attrape la lettre';
     listen.setAttribute('aria-label', 'Écouter la lettre ' + nickname);
-    guide.hidden = false;
   }
   function sync() {
     const frame = column.querySelector('.game-frame');
@@ -85,36 +120,21 @@
     if (mode.classList.contains('active')) {
       state = frame.classList.contains('status-running') ? 'running' : frame.classList.contains('status-over') ? 'over' : 'ready';
     }
-    // A public embedded sample still opens the original game directly.
-    if (firstLesson && state==='ready' && standalone()) {
-      firstLesson=false;
-      window.MimiLetterSchool?.open();
-    }
-    practice.hidden=!standalone() || !window.MimiLetterSchool;
+    // Both entry points start on the arcade. Lessons are strictly opt-in.
+    practice.hidden = !standalone() || !window.MimiLetterSchool;
     if (state === lastState) return;
-    clearInterval(timer);
-    audio.pause();
-    audioStatus.textContent = '';
-    const previousState = lastState;
+    stopSound();
     lastState = state;
     guide.dataset.phase = state;
-    if (state === 'normal') { guide.hidden = true; return; }
-    const count = readCount();
-    if (state === 'ready' || (state === 'running' && previousState !== 'ready')) {
-      startCount = count;
-      sharedChange = false;
+    if (state !== 'over') {
+      caught = 0;
+      recent.length = 0;
+      replay.hidden = true;
+      replay.replaceChildren();
+      guide.classList.remove('has-replay');
     }
-    if (sharedChange && state==='running') { guide.hidden = true; return; }
-    if (sharedChange) startCount = count;
-    render(count);
-    if (state === 'running') {
-      // Same-tab writes have no storage event. Sample only during a visible flight.
-      timer = setInterval(() => {
-        if (document.hidden) return;
-        const current = readCount();
-        if (!sharedChange && current !== lastCount) render(current);
-      }, 350);
-    }
+    guide.hidden = state === 'normal' || state === 'running';
+    if (!guide.hidden) render();
   }
   // Space activates the focused mode button. Flight shortcuts belong to the game itself.
   column.addEventListener('keydown', event => {
@@ -125,29 +145,14 @@
   for (const type of ['pointerdown', 'pointerup', 'keydown']) {
     guide.addEventListener(type, event => event.stopPropagation());
   }
-  practice.addEventListener('click',event=>{
-    event.stopPropagation();
-    audio.pause();
-    const lastPickup=lastState==='over' && lastCount>startCount && !sharedChange;
-    window.MimiLetterSchool?.open(practice,lastPickup?letters[letterIndex][0]:null);
+  practice.addEventListener('click', () => {
+    stopSound();
+    window.MimiLetterSchool?.open(practice, recent.length ? letters[letterIndex][0] : null);
   });
-  listen.addEventListener('click', event => {
-    event.stopPropagation();
-    audioStatus.textContent = '';
-    audio.src = '/brand/books/colorie-ecris-apprends/audio/letter-' + String(letterIndex + 1).padStart(2, '0') + '.mp3';
-    audio.play().catch(error => {
-      if (error.name !== 'AbortError') audioStatus.textContent = 'Son indisponible';
-    });
-  });
+  listen.addEventListener('click', () => hear(letterIndex, listen));
   new MutationObserver(sync).observe(column, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'width']});
-  // A second tab can play the same legacy game. Its pickups do not belong to this flight.
-  window.addEventListener('storage', event => {
-    if ((event.key === null || event.key === 'mimi-fly-alphabet') && lastState !== 'normal') {
-      sharedChange = true;
-      if (lastState === 'running') guide.hidden = true;
-    }
-  });
-  window.addEventListener('pagehide', () => audio.pause());
+  window.addEventListener('pagehide', stopSound);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopSound(); });
   document.addEventListener('DOMContentLoaded',sync,{once:true});
   window.addEventListener('pageshow', sync);
   sync();
