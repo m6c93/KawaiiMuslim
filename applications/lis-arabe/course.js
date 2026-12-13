@@ -245,7 +245,7 @@ function play(file,button,events={}){
   const notice=A.querySelector('.sound-notice');
   if(notice)notice.hidden=true;
   const id=playingId;
-  audio.src='audio/mama-v4/'+file+'.mp3?v=ar2';
+  audio.src='audio/mama-v4/'+file+'.mp3?v=ar3';
   audio.play().then(()=>{
     if(id!==playingId)return;
     events.start?.();

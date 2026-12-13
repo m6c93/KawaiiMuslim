@@ -234,7 +234,7 @@
     if (file) {
       const hear = control('▶  Écouter',async () => {
         sound.pause();
-        sound.src = '/applications/lis-arabe/audio/mama-v4/' + file + '.mp3?v=ar2';
+        sound.src = '/applications/lis-arabe/audio/mama-v4/' + file + '.mp3?v=ar3';
         hear.classList.add('playing');
         sound.onended = () => hear.classList.remove('playing');
         try { await sound.play(); }

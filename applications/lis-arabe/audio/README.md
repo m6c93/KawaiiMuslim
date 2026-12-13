@@ -19,9 +19,10 @@ des phonèmes, l’isolation des sons, le réglage de l’attaque et des transit
 l’ajustement de la durée des voyelles et la normalisation du volume.
 
 Les six paires de ض et ظ utilisent la première prise de Maman V4
-(voix « mama aya » avec Eleven v4 en arabe). Chaque voyelle longue a été
-prolongée de 100 ms au milieu de la voyelle, en conservant l’attaque de
-la consonne et la fin du son. Les sons courts sont inchangés.
+(voix « mama aya » avec Eleven v4 en arabe). La partie voisée des sons longs
+dure environ deux fois celle des sons courts. Seul le cœur de la voyelle a été
+allongé, de 215 à 240 ms par rapport à la prise originale. L’attaque de la
+consonne, la fin de la syllabe et les sons courts sont conservés.
 
 Les 9 paires en attente de vérification humaine sont répertoriées dans `voix.js`.
 Conserver les deux durées d’une même paire ensemble.

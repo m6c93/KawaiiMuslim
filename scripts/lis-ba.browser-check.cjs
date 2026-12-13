@@ -197,7 +197,8 @@ async function check(browser) {
       await listen('long-'+(n+1)+'-'+key);
       await short(letter+mark+extension);
       const longer=await page.locator('#pronunciationAudio').evaluate(audio=>audio.duration);
-      assert.ok(longer > duration + 0.15, letter+mark+' should have a distinct long vowel');
+      assert.ok(longer >= duration + 0.30, letter+mark+' should have a distinct long vowel');
+      await page.waitForFunction(()=>document.getElementById('pronunciationAudio').ended);
     }
   }
   assert.deepEqual(errors, []);
