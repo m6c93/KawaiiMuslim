@@ -52,6 +52,7 @@ function voiceButton(value,label){
   return `<button class="voice-key" ${dataset} aria-label="${esc(label)}">${icon}</button>`;
 }
 function instructions(t){
+  if(t.nameAndSound)return 'La lettre s’appelle Bâ. Avec le petit trait au-dessus, on lit ba. Touche les deux cartes pour écouter, puis passe à la pêche.';
   if(t.kind==='oral' && answered)return oralLabels[session.transfer]+'. Tu peux réécouter et relire.';
   if(answered && t.kind!=='card')return 'Bien joué. Touche le grand bouton pour continuer.';
   if(t.kind==='oral')return 'Lis à haute voix, puis choisis si tu es seul ou si un adulte peut t’écouter.';
@@ -198,7 +199,23 @@ function play(file,button){
   stop();
   playingButton=button;
   button?.classList.add('voice-active');
-  const id=playingId;audio.src='audio/mama-v4/'+file+'.mp3';audio.play().then(()=>{if(id!==playingId || view!=='lesson' || audioFor(tasks[step]||{})!==file)return;A.querySelectorAll('[data-listen-first]').forEach(b=>{b.disabled=false;b.removeAttribute('data-listen-first')});A.querySelector('.listen-needed')?.setAttribute('hidden','');}).catch(e=>{if(id!==playingId||e.name==='AbortError')return;releaseButton();notify('Le son ne démarre pas. Réessaie ou utilise l’aide sans son.');});}
+  const notice=A.querySelector('.sound-notice');
+  if(notice)notice.hidden=true;
+  const id=playingId;
+  audio.src='audio/mama-v4/'+file+'.mp3';
+  audio.play().then(()=>{
+    if(id!==playingId || view!=='lesson' || audioFor(tasks[step]||{})!==file)return;
+    A.querySelectorAll('[data-listen-first]').forEach(b=>{b.disabled=false;b.removeAttribute('data-listen-first')});
+    A.querySelector('.listen-needed')?.setAttribute('hidden','');
+  }).catch(e=>{
+    if(id!==playingId)return;
+    releaseButton();
+    if(notice){
+      notice.hidden=false;
+      notice.textContent='Son indisponible. Tu peux continuer.';
+    }else if(e.name!=='AbortError')notify('Le son ne démarre pas. Réessaie ou utilise l’aide sans son.');
+  });
+}
 function letterAudio(n){return 'letter-'+String(n+1).padStart(2,'0')}
 function soundFile(n,m){return 'sound-'+String(n+1).padStart(2,'0')+'-'+['a','i','u'][['َ','ِ','ُ'].indexOf(m)]}
 function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
@@ -258,7 +275,7 @@ function home(){
   const goal=purpose[next.id] || next.goal;
   const stageName=plan.resume?'Reprendre':plan.complete?'Parcours terminé':plan.review?'Révision':level.name;
   let action=letter!==undefined?'Découvrir '+title:'Commencer';
-  if(plan.review)action=result.missed?.length?'Reprendre mes erreurs':'Réviser';
+  if(plan.review)action=result.audioLater?'Reprendre l’écoute':result.missed?.length?'Reprendre mes erreurs':'Réviser';
   if(plan.resume)action='Reprendre';
   if(locked)action=access().status==='checking'?'Vérification…':'Voir l’accès Famille';
   const unitMissions=missions.filter(m=>m.unit===next.unit);
@@ -329,7 +346,7 @@ function openMission(id,resume=false,review=false){
   const previous=info(id);
   const saved=resume && state.resume?.id===id && state.resume.review===review;
   session=saved?state.resume:{
-    id,step:0,review,answers:{},mistakes:{},oral:null,edition:5,
+    id,step:0,review,answers:{},mistakes:{},oral:null,edition:5,modelPosition:0,silent:[],
     variant:previous.seen && !previous.variant ? 1:0
   };
   tasks=S.sequence(mission,session,previous);
@@ -353,7 +370,7 @@ function audioButton(t,label='Écouter'){
   if(!file&&!(t.kind==='card'&&text))return '';
   return `<button class="secondary task-audio" ${file?'data-file="'+file+'"':'data-pronounce="'+esc(text)+'"'}>${icon} ${label}</button>`;
 }
-function showTask(){window.KMPlay?.cleanup();stop();document.body.dataset.mode='lesson';const t=tasks[step];answered=t.kind==='card';attemptBad=!!session.mistakes[t.id];session.step=step;state.resume=session;persist();let body='';
+function showTask(fromNext=false){window.KMPlay?.cleanup();stop();document.body.dataset.mode='lesson';const t=tasks[step];answered=t.kind==='card'||!!t.nameAndSound;attemptBad=!!session.mistakes[t.id];session.step=step;state.resume=session;persist();let body='';
 if(['blend','decode','compare','oral','contrast'].includes(t.kind)){
  body='';
 }else if(t.kind==='card'){
@@ -368,7 +385,18 @@ if(t.kind==='contrast')contrast(content,t);
 if(t.kind==='oral')window.KMOral.render(content,t,{
   listen:V.ar,finish:status=>{session.transfer=status;solve();}
 });
-if(t.kind==='blend') window.KMDecoding.model(content,t,{play,solve});
+if(tasks[step+1]?.nameAndSound)$('next').textContent='Écouter le son « ba » →';
+if(t.kind==='blend'){
+  window.KMDecoding.model(content,t,{
+    play,solve,stop,position:session.modelPosition,
+    remember:index=>{session.modelPosition=index;persist()}
+  });
+  if(t.nameAndSound){
+    $('next').textContent='Passer à la pêche →';
+    // Only the explicit “Écouter” gesture starts playback, never a resume.
+    if(fromNext)play(t.model[1][3],content.querySelector('.sound-example:last-child'));
+  }
+}
 if(t.kind==='compare') window.KMDecoding.compare(content,t,{shuffle,play,solve,wrong:markWrong});
 if(t.kind==='decode') window.KMDecoding.test(content,t,{shuffle,play,solve,wrong:markWrong});
 if(session.edition>=4 && t.ar){
@@ -421,7 +449,7 @@ function solve(){
   const feedback=$('feedback');
   feedback.dataset.state='correct';
   feedback.textContent=attemptBad && task.check?'Tu as trouvé ! On reverra ce point.':'Bravo !';
-  if(task.kind==='oral')feedback.textContent='';
+  if(task.kind==='oral'||task.kind==='blend')feedback.textContent='';
   if(task.explain && task.kind==='choice' && !attemptBad)feedback.textContent+=' '+task.explain;
   A.querySelector('[data-silent]')?.remove();
   A.querySelector('[data-reading-aid]')?.remove();
@@ -447,7 +475,7 @@ function answer(value,btn){
 }
 function complete(){
   const checks=tasks.filter(t=>t.check),previous=info(current.id);
-  state.results[current.id]=S.result(previous,checks,session.answers,Date.now(),session.oral||previous.oral,session.variant);
+  state.results[current.id]=S.result(previous,checks,session.answers,Date.now(),session.oral||previous.oral,session.variant,session.silent);
   const result=state.results[current.id];
   result.transfer=session.transfer||previous.transfer||null;
   result.contrast=session.contrast||(result.passed?null:previous.contrast)||null;
@@ -464,7 +492,8 @@ function complete(){
   const book=stories.find(book=>book.unit===current.unit && !state.stories[book.id]);
   const follow=plan.complete?'Voir mes progrès':!allowed(plan.mission)?'Découvrir la suite 🔒':actionFor(plan);
   const missed=checks.find(t=>r.missed.includes(t.id));
-  const training=missed?.explain || 'Relis le modèle, puis essaie sans indice.';
+  const proceed=r.passed || (r.audioLater && plan.mission.id!==current.id);
+  const training=r.audioLater?'Tu peux continuer. L’écoute reste à revoir dans Progrès.':missed?.explain || 'Relis le modèle, puis essaie sans indice.';
   A.innerHTML=`<section class="study finish">
     ${current.tasks[0].letter!==undefined?window.KMLagoon.vignette(esc(current.tasks[0].ar)):'<div class="finish-mimi mimi-sprite" aria-hidden="true"></div>'}
     <h1>${r.passed?'Bien joué !':'Tu progresses !'}</h1>
@@ -477,7 +506,8 @@ function complete(){
       ${r.contrast?focusNote(r.contrast):''}
       <p>${r.passed?'Révision dans '+[1,3,7,14][r.streak-1]+(r.streak===1?' jour.':' jours.'):esc(training)}</p>
     </div>
-    <button class="primary" ${r.passed?'data-follow':'data-retry'}>${r.passed?esc(follow):'Revoir '+r.missed.length+(r.missed.length===1?' point':' points')} →</button>
+    <button class="primary" ${proceed?'data-follow':'data-retry'}>${proceed?esc(follow):'Revoir '+r.missed.length+(r.missed.length===1?' point':' points')} →</button>
+    ${r.audioLater && proceed?'<button class="secondary" data-retry>Réessayer avec le son</button>':''}
     ${book && r.passed && access().full?`<button class="secondary" data-story="${book.id}">Lire « ${esc(book.title)} »</button>`:''}
     <button class="quiet-link" data-nav="home">Retour au parcours</button></section>`;
   window.scrollTo(0,0);
@@ -539,7 +569,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  }
  if(b.hasAttribute('data-unit')){const i=+b.dataset.unit;if(i>0&&!access().full)preview(i);else route('unit',i);return}
  if(b.dataset.mission){const saved=state.resume?.id===b.dataset.mission;openMission(b.dataset.mission,saved,saved&&state.resume.review);return}
- if(b.hasAttribute('data-choice')){answer(b.dataset.choice,b);return}if(b.hasAttribute('data-next')){if(!answered || b.hidden)return;if(++step<tasks.length)showTask();else complete();return}
+ if(b.hasAttribute('data-choice')){answer(b.dataset.choice,b);return}if(b.hasAttribute('data-next')){if(!answered || b.hidden)return;session.modelPosition=0;if(++step<tasks.length)showTask(true);else complete();return}
  if(b.hasAttribute('data-help')){help();return}if(b.hasAttribute('data-exit')){route('home');return}if(b.hasAttribute('data-parents')){parents();return}
  if(b.hasAttribute('data-follow')){
   const plan=recommendation();
@@ -549,7 +579,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(b.hasAttribute('data-retry')){openMission(current.id,false,true);return}
  if(b.hasAttribute('data-review')){const m=due()[0];if(m)openMission(m.id,false,true);return}
  if(b.hasAttribute('data-phon')){A.querySelector('.phon-help').hidden=false;b.hidden=true;return}if(b.hasAttribute('data-oral')){session.oral=b.dataset.oral;persist();b.textContent='✓ '+b.textContent;A.querySelectorAll('[data-oral]').forEach(x=>x.disabled=true);return}
- if(b.hasAttribute('data-silent')){markWrong();A.querySelector('.listen-needed')?.setAttribute('hidden','');const t=tasks[step];A.querySelectorAll('[data-listen-first]').forEach(x=>{x.disabled=false;x.removeAttribute('data-listen-first')});$('feedback').textContent=t.kind==='fish'?'Trouve '+L[t.n][1]+'. Cette réponse sera comptée avec aide.':t.explain+' Cette réponse sera comptée avec aide.';b.hidden=true;return}
+ if(b.hasAttribute('data-silent')){
+   if(!attemptBad && !answered)session.silent.push(tasks[step].id);
+   markWrong();A.querySelector('.listen-needed')?.setAttribute('hidden','');const t=tasks[step];A.querySelectorAll('[data-listen-first]').forEach(x=>{x.disabled=false;x.removeAttribute('data-listen-first')});$('feedback').textContent=t.kind==='fish'?'Trouve '+L[t.n][1]+'. Cette réponse sera comptée avec aide.':t.explain+' Cette réponse sera comptée avec aide.';b.hidden=true;return}
  if(b.hasAttribute('data-free')){b.closest('dialog')?.close();route('unit',0);return}if(b.hasAttribute('data-refresh')){b.closest('dialog')?.close();window.KMArabicRefresh?.();return}
  if(b.hasAttribute('data-letter')){
   const n=Number(b.dataset.letter),m=byId.get('letter-'+n);

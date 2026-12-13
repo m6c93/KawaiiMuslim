@@ -29,7 +29,7 @@
         checkedAt:Number(r.checkedAt)||0, due:Number(r.due)||0, streak:Math.max(0, Math.min(4, Number(r.streak)||0)),
         oral:r.oral==='alone'||r.oral==='help' ? r.oral : null,
         missed:Array.isArray(r.missed) ? r.missed.filter(key => typeof key==='string') : [],
-        variant:r.variant===1 ? 1:0
+        variant:r.variant===1 ? 1:0, audioLater:r.audioLater===true&&!r.passed
       };
     }
     const saved = raw.resume;
@@ -38,6 +38,8 @@
       state.resume = {
         id:saved.id, step:saved.step, review:!!saved.review, answers:{}, mistakes:{}, oral:saved.oral || null,
         transfer:status(saved.transfer), contrast:pair(saved.contrast),
+        modelPosition:Number.isInteger(saved.modelPosition)?saved.modelPosition:0,
+        silent:Array.isArray(saved.silent)?saved.silent.filter(id=>typeof id==='string'):[],
         variant:saved.variant===1 ? 1:0, edition:[3,4,5].includes(saved.edition) ? saved.edition : 2
       };
       for (const [k,v] of Object.entries(saved.answers||{})) if (typeof v==='boolean') state.resume.answers[k]=v;
@@ -46,13 +48,16 @@
     return state;
   }
 
-  function result(previous, checks, answers, now, oral=null, variant=0) {
+  function result(previous, checks, answers, now, oral=null, variant=0, silent=[]) {
     const missed = checks.filter(t => answers[t.id] !== true).map(t => t.id);
     const total = checks.length;
     const passed = total>0 && !missed.length;
     const streak = passed ? Math.min(4,(previous?.streak||0)+1):0;
     const due = passed ? now + [1,3,7,14][streak-1]*86400000 : now;
-    return {seen:true, passed, score:total-missed.length, total, checkedAt:now, due, streak, oral, missed, variant};
+    // Audio skipped by choice stays uncredited and available in Progrès.
+    // A genuine mistake still needs the ordinary targeted retry.
+    const audioLater=missed.length>0 && missed.every(id=>silent.includes(id));
+    return {seen:true, passed, score:total-missed.length, total, checkedAt:now, due, streak, oral, missed, variant, audioLater};
   }
 
   function sequence(mission, session, previous) {
@@ -79,16 +84,19 @@
     const passed = mission => state.results[mission.id]?.passed;
     const start = stage ?? state.start;
     const path = missions.filter(mission => mission.unit >= start);
-    const next = path.find(mission => !passed(mission));
+    const deferred = mission => state.results[mission.id]?.audioLater;
+    const next = path.find(mission => !passed(mission) && !deferred(mission));
     // A placement should always introduce the requested unit, even with older reviews due.
     if (stage !== null && next?.unit !== stage) return {mission:path[0], review:true};
-    const retry = due.find(mission => mission.unit === next?.unit && !passed(mission));
+    const retry = due.find(mission => mission.unit === next?.unit && !passed(mission) && !deferred(mission));
     if (retry) return {mission:retry, review:true};
     // Keep previously learned units in rotation. Offer at most one spaced review
     // between new lessons and give a re-read no power to move the learner back.
-    const spaced = due.find(mission => passed(mission) || mission.unit < start);
+    const spaced = due.find(mission => !deferred(mission) && (passed(mission) || mission.unit < start));
     if (spaced && stage === null && (!state.lastReview || !next)) return {mission:spaced, review:true};
     if (next) return {mission:next};
+    const listening=path.find(deferred);
+    if (listening)return {mission:listening, review:true};
     return {mission:path[0], review:true, complete:true};
   }
   window.KMCourseState={createState,result,sequence,plan};

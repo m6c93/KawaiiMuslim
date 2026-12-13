@@ -191,3 +191,41 @@ test('all 47 recorded letters, syllables and words take priority over speech syn
   assert.equal(clips.length,47);
   assert.equal(spoken.length,0);
 });
+
+test('Bâ presents the name and the short syllable together before fishing in either variant', () => {
+  for (const variant of variants) {
+    const [, pair, next] = state.sequence(missions[0], {edition:5, variant});
+    assert.ok(pair.nameAndSound);
+    assert.equal(pair.model[0][0], 'ب');
+    assert.equal(pair.model[1][0], 'بَ');
+    assert.equal(pair.model[0][3], 'letter-02');
+    assert.equal(pair.model[1][3], 'sound-02-a');
+    assert.equal(next.kind, 'fish');
+  }
+});
+
+test('only an explicitly skipped listening check may be left for later, even after a reload', () => {
+  const [ba, alif] = missions;
+  const checks = state.sequence(ba, {edition:5,variant:0}).filter(t => t.check);
+  const sound = checks.find(t => t.audioOnly);
+  const answers = Object.fromEntries(checks.map(t => [t.id, t !== sound]));
+  const silent = [sound.id];
+  const profile = state.createState({version:2, resume:{id:ba.id, step:3, edition:5, silent}}, ids);
+  const saved = state.result(null, checks, answers, 100, null, 0, profile.resume.silent);
+  assert.equal(saved.passed, false);
+  assert.equal(saved.score, checks.length-1);
+  const restored = state.createState({version:2, results:{[ba.id]:saved}}, ids);
+  const pending = restored.results[ba.id];
+  assert.equal(pending.audioLater, true);
+  assert.equal(state.plan(missions,[ba],restored,null).mission.id, alif.id);
+  const retry = state.sequence(ba, {edition:5,variant:1,review:true}, pending);
+  assert.equal(retry.length, 1);
+  assert.equal(retry[0].id, sound.id);
+  const done = state.result(pending, retry, {[sound.id]:true}, 200);
+  assert.ok(done.passed && !done.audioLater);
+  for (const [responses, skip] of [[answers,[]],[{...answers,[checks.at(-1).id]:false},silent]]) {
+    restored.results[ba.id] = state.result(null,checks,responses,100,null,0,skip);
+    const plan = state.plan(missions,[ba],restored,null);
+    assert.ok(plan.review && plan.mission.id === ba.id);
+  }
+});

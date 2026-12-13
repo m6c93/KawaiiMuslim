@@ -31,3 +31,37 @@
   .task-content .decode-caption {font-size:15px}
   .task-content .decode-keys button.secondary {min-height:44px;font-size:17px}
 }
+
+.sound-pair {
+  width:min(100%,420px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(10px,3vw,18px);
+}
+.sound-example {
+  width:100%;padding:13px 3px;display:grid;justify-items:center;align-content:center;
+  border-radius:20px;border:1.5px solid #dcbba5;
+  color:#754937;background:#fff2db;box-shadow:0 4px #f4dcc4;
+}
+.sound-example:last-child {color:#265c51;background:#e6f7ed;border-color:#95cbba;box-shadow:0 4px #c5e1d7}
+.sound-example .arabic {
+  font-size:clamp(62px,18vw,82px);font-weight:700;line-height:1.52;
+  padding-inline:9px;color:var(--ink);
+}
+.sound-example:last-child .arabic {
+  background:linear-gradient(to bottom,#b12d5f 35%,var(--ink) 35%);
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.sound-kind {font-size:15px}
+.sound-label {display:inline-flex;align-items:center;gap:6px;background:#fffdf9;border-radius:22px;padding:5px 13px;font-size:19px}
+.sound-pair .voice-active {outline:3px solid currentColor;outline-offset:1px}
+.sound-example.voice-active .sound-label {color:white;background:#723a54}
+.sound-example.voice-active:last-child .sound-label {background:#256654}
+.sound-pair+.decode-caption {max-width:30ch;margin-top:8px;text-wrap:balance}
+.sound-pair+.decode-caption+.sound-notice {font-size:14px;color:var(--rose)}
+.model-progress {font-weight:900;color:var(--mint)}
+@media(max-height:620px){
+  .sound-example {padding-block:8px}
+  .sound-example .arabic {font-size:60px}
+}
+@media (forced-colors:active) {
+  .sound-example:last-child .arabic {color:ButtonText;background:none}
+}
