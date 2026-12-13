@@ -1,0 +1,32 @@
+.conte {max-width:580px;margin:0 auto;text-align:center}
+.conte-head {display:flex;align-items:center;justify-content:space-between}
+.conte h1 {font-size:clamp(23px,5vw,32px);line-height:1.25;margin:18px 0}
+.conte-card {padding:clamp(14px,4vw,25px)}
+.conte-card .conte-instruction {color:var(--ink);font-weight:850;font-size:17px;outline:none}
+.conte-art {display:flex;justify-content:center;margin-top:8px}
+.conte-book {width:clamp(68px,11svh,112px);overflow:visible}
+.conte-stamp {animation:conte-rise .57s ease-out both}
+@keyframes conte-rise {from{opacity:0;transform:translateY(12px) rotate(3deg)}to{opacity:1;transform:translateY(0)}}
+.motion-reduced .conte-stamp {animation:none}
+@media (prefers-reduced-motion:reduce) {.conte-stamp {animation:none}}
+.conte-card [lang=ar] {color:var(--ink);text-wrap:balance;font-size:clamp(30px,8.5vw,44px);line-height:1.85}
+.conte-card .conte-line {margin:14px auto 20px}
+.conte-card .conte-clue {font-size:clamp(24px,6.6vw,32px)}
+.conte-controls,.conte-options {display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.conte-card .primary {width:100%;scroll-margin-bottom:105px}
+.conte-tools,.conte-words {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.conte-tools button {flex:1 1 auto;padding:8px;gap:4px;font-size:15px}
+.conte-tools button[aria-expanded=true],.conte-tools button[aria-pressed=true],.conte-gloss {background:#fff0d6;color:#62452b}
+.conte-gloss {padding:10px 12px;border-radius:12px}
+.conte-options button {padding:10px 12px}
+.conte-card .conte-words button {min-width:52px;padding:1px 11px;font-size:clamp(24px,6.6vw,34px)}
+.conte-card button:disabled:not(.conte-right) {color:var(--quiet);box-shadow:none;background:#f3ece7}
+.conte-card button.conte-right,.conte-feedback {background:#def4e8;color:var(--mint);border-color:#7bb99d}
+.conte-feedback {padding:12px;border-radius:15px}
+.conte-feedback:empty {display:none}
+.conte-feedback strong {display:block;margin-bottom:4px}
+@media (max-height:700px) {
+  .conte-book {width:55px}
+  .conte h1 {margin:10px 0}
+  .conte-card .conte-line {margin:6px auto 14px}
+}

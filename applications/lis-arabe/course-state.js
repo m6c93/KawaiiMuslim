@@ -1,14 +1,30 @@
 (() => {
   'use strict';
+  const status=value=>['confirmed','retry','solo','help'].includes(value)?value:null;
+  function pair(value){
+    const safe=text=>typeof text==='string' && text.trim() && text.length<=120;
+    if(!value || !safe(value.expected) || !safe(value.chosen) || value.chosen===value.expected)return null;
+    const result={chosen:value.chosen,expected:value.expected,count:Math.max(1,Math.min(99,Number(value.count)||1))};
+    if(safe(value.prompt)) {
+      result.prompt=value.prompt;
+      result.variant=value.variant===1?1:0;
+    }
+    return result;
+  }
   function createState(raw, ids) {
     const known = new Set(ids);
-    const state = {version:2, results:{}, resume:null, start:0, lastReview:false};
+    const state = {version:2, results:{}, stories:{}, resume:null, start:0, lastReview:false};
     if (raw?.version !== 2) return state;
+    for(const story of window.KMHistoires?.stories||[]){
+      const record=raw.stories?.[story.id];
+      if(record?.total===2 && [0,1,2].includes(record.correct))state.stories[story.id]={correct:record.correct,total:2};
+    }
     state.lastReview = raw.lastReview===true;
     if (Number.isInteger(raw.start) && raw.start >= 0) state.start = raw.start;
     for (const [id, r] of Object.entries(raw.results || {})) {
       if (!known.has(id) || !r || typeof r !== 'object') continue;
       state.results[id] = {
+        transfer:status(r.transfer), contrast:pair(r.contrast),
         seen:!!r.seen, passed:!!r.passed, score:Math.max(0,Number(r.score)||0), total:Math.max(0,Number(r.total)||0),
         checkedAt:Number(r.checkedAt)||0, due:Number(r.due)||0, streak:Math.max(0, Math.min(4, Number(r.streak)||0)),
         oral:r.oral==='alone'||r.oral==='help' ? r.oral : null,
@@ -21,7 +37,8 @@
       // Continue an older in-flight lesson with its original prompts and order.
       state.resume = {
         id:saved.id, step:saved.step, review:!!saved.review, answers:{}, mistakes:{}, oral:saved.oral || null,
-        variant:saved.variant===1 ? 1:0, edition:[3,4].includes(saved.edition) ? saved.edition : 2
+        transfer:status(saved.transfer), contrast:pair(saved.contrast),
+        variant:saved.variant===1 ? 1:0, edition:[3,4,5].includes(saved.edition) ? saved.edition : 2
       };
       for (const [k,v] of Object.entries(saved.answers||{})) if (typeof v==='boolean') state.resume.answers[k]=v;
       for (const [k,v] of Object.entries(saved.mistakes||{})) if (v===true) state.resume.mistakes[k]=true;
@@ -40,12 +57,23 @@
 
   function sequence(mission, session, previous) {
     let source = session.edition===2 ? mission.tasks : window.KMReadingPractice.tasksFor(mission,session.variant);
-    if (session.edition===4) source = window.KMDecoding.extend(mission,source,session.variant);
-    if (!session.review) return source;
-    const checks = source.filter(task => task.check);
-    if (session.edition===2 || !previous?.missed?.length) return checks;
-    const focus = checks.filter(task => previous.missed.includes(task.id));
-    return focus.length ? focus : checks;
+    if (session.edition>=4) source = window.KMDecoding.extend(mission,source,session.variant);
+    if (session.review) {
+      const checks = source.filter(task => task.check);
+      const focus = session.edition!==2 && previous?.missed?.length ?
+        checks.filter(task => previous.missed.includes(task.id)) : [];
+      source=focus.length ? focus : checks;
+    }
+    // Preserve step numbers for already started lessons.
+    if (session.edition===5) {
+      if(session.review && previous?.contrast) {
+        source.unshift({kind:'contrast',title:'Deux repères à distinguer',
+          id:mission.id+':contrast',...previous.contrast});
+      }
+      const oral=window.KMOral.task(mission,session.variant);
+      if(oral && (!session.review || !previous?.missed?.length || ['help','retry'].includes(previous.transfer)))source.push(oral);
+    }
+    return source;
   }
   function plan(missions, due, state, stage) {
     const passed = mission => state.results[mission.id]?.passed;
