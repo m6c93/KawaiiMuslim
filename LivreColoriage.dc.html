@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" class="km-landscape-page">
+<html lang="fr">
 <head>
 <script src="./km-access-gate.js?v=guest-nav-fix-20260830"></script>
 <script>
@@ -42,7 +42,17 @@ html.direct-resume .direct-resume-screen{position:fixed;inset:0;z-index:100;disp
 .direct-resume-screen strong{font:800 24px "Baloo 2",cursive}
 .direct-resume-screen small{display:block;margin-top:6px;color:#ddd9f4;font-weight:700}
 </style>
-<link rel="stylesheet" href="/books/landscape-page.css?v=1">
+<style>
+body.book-ready {height:100dvh;min-height:0}
+@media (orientation:landscape) and (max-height:540px) {
+  .colorbar{padding:4px max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .colorbar-inner{display:flex;align-items:center;gap:8px}
+  .action-side{flex:1}
+  .hint,.profile label{display:none}
+  .page-actions{flex-wrap:nowrap;overflow-x:auto}
+  .color-page{width:auto;min-height:40px;padding:8px}
+}
+</style>
 <script src="/km-discovery.js?v=discovery-3" defer></script>
 <script defer src="/km-native-back.js"></script>
 </head>
@@ -102,7 +112,10 @@ html.direct-resume .direct-resume-screen{position:fixed;inset:0;z-index:100;disp
   const sourceKey=pageIndex=>`book-coloring:${slug}:page:${pageIndex}`;
   const selectedChild=()=>activeChildId||childSelect.value||"";
   const currentPosition=()=>{
-    try{return frame.contentDocument.querySelector('input[type="range"]')?.value||"0"}catch(error){return"0"}
+    try {
+      const progress=frame.contentDocument.getElementById("progress");
+      return progress?.dataset.readingSpread || progress?.value || "0";
+    } catch {return "0"}
   };
   const isBookAsset = value => {
     try { const u = new URL(value); return u.origin === location.origin && /^\/shared-book-assets\/[a-f0-9]+\.(?:jpe?g|png|webp)$/i.test(u.pathname); }
@@ -163,7 +176,7 @@ html.direct-resume .direct-resume-screen{position:fixed;inset:0;z-index:100;disp
     if(!page||!selectedChild())return;
     const artwork=matchingArtwork(page.pageIndex);
     const position=currentPosition();
-    const returnParams=new URLSearchParams({book:slug,title,position:String(position),child:selectedChild()});
+    const returnParams=new URLSearchParams({book:slug,title,position:String(position),leaf:String(page.pageIndex),child:selectedChild()});
     if(guestMode){returnParams.set("guest","1");returnParams.set("previewPages",String(previewPageLimit||2))}
     const returnUrl=`LivreColoriage.dc.html?${returnParams.toString()}`;
     const payload={slug,pageNumber:String(page.pageIndex),imageSrc:page.imageSrc,sourceKey:sourceKey(page.pageIndex),returnUrl,title};
@@ -244,7 +257,7 @@ html.direct-resume .direct-resume-screen{position:fixed;inset:0;z-index:100;disp
         responsiveStyle.textContent="html,body{width:100%;max-width:100%;overflow-x:hidden} @media(max-width:650px){header{min-width:0} main{min-width:0} figure{max-width:100%}}";
         doc.head.appendChild(responsiveStyle);
       }
-      if(previewPageLimit){
+      if(previewPageLimit && !doc.documentElement.hasAttribute("data-picture-reader")){
         const view=frame.contentWindow;
         const progress=doc.getElementById("progress");
         const nextButton=doc.getElementById("nextBtn");
@@ -299,6 +312,7 @@ html.direct-resume .direct-resume-screen{position:fixed;inset:0;z-index:100;disp
           scheduleRefresh();
         },350);
       }
+      doc.addEventListener("km-reader-position",scheduleRefresh,true);
       doc.addEventListener("click",scheduleRefresh,true);
       doc.addEventListener("keyup",scheduleRefresh,true);
       scheduleRefresh();
@@ -321,6 +335,8 @@ html.direct-resume .direct-resume-screen{position:fixed;inset:0;z-index:100;disp
     : allowed[slug];
   const frameUrl=new URL("books/"+frameFile,location.href);
   if(restorePosition)frameUrl.searchParams.set("page",restorePosition);
+  const targetLeaf=resumePage || params.get("leaf");
+  if(targetLeaf && /^\d+$/.test(targetLeaf))frameUrl.searchParams.set("leaf",targetLeaf);
   if(previewPageLimit){
     frameUrl.searchParams.set("embed","1");
     frameUrl.searchParams.set("guest","1");

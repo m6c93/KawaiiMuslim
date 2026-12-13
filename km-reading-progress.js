@@ -122,8 +122,8 @@
     const payload = () => ({
       slug: range.dataset.readingSlug || bookSlug(),
       title: range.dataset.readingTitle || bookTitle(),
-      position: Number(range.value),
-      total: Number(range.max) || 1
+      position: Number(range.dataset.readingFinished === "true" ? range.dataset.readingCount : range.dataset.readingIndex ?? range.value),
+      total: Number(range.dataset.readingCount ?? range.max) || 1
     });
     let moved = false;
     let restoring = true;
@@ -152,10 +152,23 @@
     const remote = await restore({slug:payload().slug});
     restoring = false;
     if (childId !== activeChild()?.id) return;
-    if (!moved && !params.has("page") && remote && Number(remote.position) > Number(range.value)) {
-      range.value = Math.min(Number(range.max) || 1, Number(remote.position));
-      range.dispatchEvent(new Event("input", { bubbles: true }));
-    } else if (moved || !remote || Number(remote.position) !== Number(range.value)) {
+    const local = payload();
+    const saved = Number(remote?.position);
+    const total = Number(remote?.total_positions);
+    const exact = Boolean(range.dataset.readingCount);
+    // Previous versions counted pairs. Compare old and new positions in the same units.
+    const legacy = exact && total !== local.total && total === Math.ceil(local.total / 2);
+    const comparable = legacy ? Math.ceil(local.position / 2) : local.position;
+    if (!moved && !params.has("page") && !params.has("leaf") && remote && saved > comparable) {
+      if (exact) {
+        range.dispatchEvent(new CustomEvent("km-reader-restore", {
+          detail:{position:saved, total:legacy ? total : local.total}
+        }));
+      } else {
+        range.value = Math.min(Number(range.max) || 1, saved);
+        range.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    } else if (moved || !remote || saved !== local.position || legacy) {
       queueSave(payload(), childId);
     }
   };

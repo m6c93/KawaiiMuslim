@@ -47,6 +47,9 @@ async function start() {
     standardFontDataUrl:PDFJS_BASE + "standard_fonts/", wasmUrl:PDFJS_BASE + "wasm/"});
   loading.onProgress = ({loaded, total}) => { if (total) message.textContent = "Ouverture du livre · " + Math.min(100, Math.round(loaded * 100 / total)) + " %"; };
   const pdf = await loading.promise;
+  const sample = await pdf.getPage(Math.min(pdf.numPages, 2));
+  const size = sample.getViewport({scale:1});
+  const pageRatio = Math.max(.45, Math.min(2, size.width / size.height));
   const cache = new Map();
   let rewardChecked = false;
   const fileName = url.pathname.split("/").pop();
@@ -87,7 +90,7 @@ async function start() {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(storagePath));
   const progressSlug = "pdf:" + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   mountPictureReader({
-    title, pageSource, slug:"pdf:" + storagePath, progressSlug, numberOffset:1,
+    title, pageSource, pageRatio, slug:"pdf:" + storagePath, progressSlug, numberOffset:1,
     pages:Array.from({length:pdf.numPages - 1}, (_, i) => i + 2),
     loadImage(img, index, thumb) {
       if (!thumb) { paint(img, index, false); return; }
