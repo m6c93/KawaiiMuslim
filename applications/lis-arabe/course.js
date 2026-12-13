@@ -105,10 +105,10 @@ function home(){
       <h1 dir="auto">${esc(title)}</h1>
       <p>${esc(goal)}</p>
     </div>
-    <div class="reading-art" aria-hidden="true">
+    ${letter!==undefined?window.KMLagoon.vignette(esc(artwork)):`<div class="reading-art" aria-hidden="true">
       <span class="paper-sample arabic ${letter!==undefined?'single':next.unit>=15 || artwork.length>6?'phrase':''}" lang="ar">${esc(artwork)}</span>
       <span class="mimi-sprite"></span>
-    </div>
+    </div>`}
     <button class="primary" data-resume ${locked&&access().status==='checking'?'disabled':''}>${esc(action)} <span aria-hidden="true">→</span></button>
     ${locked?'<button class="quiet-link" data-free>Revoir les lettres gratuites</button>':''}
   </section>
@@ -265,7 +265,7 @@ function complete(){
   const missed=checks.find(t=>r.missed.includes(t.id));
   const training=missed?.explain || 'Relis le modèle, puis essaie sans indice.';
   A.innerHTML=`<section class="study finish">
-    <div class="finish-mimi mimi-sprite" aria-hidden="true"></div>
+    ${current.tasks[0].letter!==undefined?window.KMLagoon.vignette(esc(current.tasks[0].ar)):'<div class="finish-mimi mimi-sprite" aria-hidden="true"></div>'}
     <h1>${r.passed?'Bien joué !':'Tu progresses !'}</h1>
     <div class="panel">
       <strong class="result-goal">${esc(current.title)}</strong>
