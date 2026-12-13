@@ -52,7 +52,7 @@
     back.href = url.href;
     back.setAttribute('aria-label','Revenir à mon coin d’arabe');
   }
-  document.addEventListener('DOMContentLoaded',adaptReturn,{once:true});
+  adaptReturn();
   let lastState = '', letterIndex = 0, caught = 0;
   const recent = [];
 
@@ -153,7 +153,6 @@
   new MutationObserver(sync).observe(column, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'width']});
   window.addEventListener('pagehide', stopSound);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopSound(); });
-  document.addEventListener('DOMContentLoaded',sync,{once:true});
   window.addEventListener('pageshow', sync);
   sync();
 })();
