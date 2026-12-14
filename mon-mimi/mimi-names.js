@@ -44,7 +44,7 @@ const MimiNames = (() => {
     const birdName = bird();
     const room = custom('room');
     const plaque = get('mimi-room-name'), speaker = document.querySelector('.speaker');
-    if (plaque) plaque.textContent = room || defaults.room;
+    if (plaque) plaque.textContent = room || "Mon Mimi";
     if (speaker) speaker.textContent = birdName;
     get('activities')?.setAttribute('aria-label','Activités de '+birdName);
     for(const [key,line] of [['snack','Ouvrir le panier à goûter de '],['sleep','Coucher ']]){
