@@ -2,7 +2,10 @@
 const MimiAtelier = (() => {
   const outfits=MimiFinishes.outfits;
   let fitting=null,refreshSelection=null,visit=0;
-  function reset(){fitting=null;refreshSelection=null;++visit;}
+  function reset(){
+    fitting=null;refreshSelection=null;++visit;
+    get('outfit-actions')?.remove();
+  }
   function refresh(){refreshSelection?.();}
   const pieces=()=>fitting?.pieces;
   function button(text,style,handler){
@@ -47,7 +50,19 @@ const MimiAtelier = (() => {
     apply.disabled=true;
     const cards=[];
     const parent=make('div',{class:'atelier-family-action'});
-    panel.append(back,title,rail,status,apply,parent);
+    panel.append(back,title,rail);
+    get('outfit-actions')?.remove();
+    const dock=make('div',{id:'outfit-actions',class:'fit-bar'});
+    const cancel=button('Ma tenue','fit-cancel',()=>{
+      const focus=cards.find(([look])=>look===fitting)?.[1];
+      ++visit;fitting=null;sync();
+      say('Voilà ma tenue !','welcome',false);
+      focus?.focus({preventScroll:true});
+    });
+    cancel.setAttribute('aria-label','Revenir à ma tenue');
+    dock.append(cancel,apply,parent);
+    get('drawer').append(dock);
+    panel.append(status);
     function sync(){
       if(!apply.isConnected)return;
       const allowed=MimiFamily.allowed();
@@ -56,13 +71,15 @@ const MimiAtelier = (() => {
         badge.hidden=allowed || !familyLook(entry);
       }
       parent.replaceChildren();
+      dock.hidden=!fitting;
+      if(!fitting){status.textContent='Touche une tenue pour l’essayer.';}
       apply.hidden=!fitting;
       if(!fitting){apply.disabled=true;return;}
       const locked=!allowed && familyLook(fitting);
       const worn=Object.entries(fitting.pieces).every(([key,id])=>visibleStyle(key)===id);
       apply.disabled=locked || worn;
       apply.textContent=locked?'Tenue Famille':worn?'Tenue portée':keepLabel;
-      if(locked)apply.prepend(MimiFamily.lock());
+      apply.hidden=locked;
       if(locked)parent.append(MimiFamily.parentAction());
       status.textContent=worn?'Je porte déjà cette tenue !':'J’essaie la tenue « '+fitting.name+' ».';
     }
@@ -71,13 +88,9 @@ const MimiAtelier = (() => {
       const option=button('','atelier-sample',()=>{
         fitting=look;++visit;
         sync();
-        say(look.line,'welcome',false);
-        // Keep the action in view after tapping either row, without moving the full page.
+        say((!MimiFamily.allowed() && familyLook(look)?'Essai · '+look.name:look.line),'welcome',false);
         requestAnimationFrame(()=>{
-          if(fitting!==look || !apply.isConnected)return;
-          const action=parent.lastElementChild || apply;
-          const extra=action.getBoundingClientRect().bottom+8-panel.getBoundingClientRect().bottom;
-          if(extra>0)panel.scrollTop+=Math.ceil(extra);
+          if(fitting===look && option.isConnected)option.scrollIntoView({block:'nearest'});
         });
       });
       const pic=make('canvas',{'aria-hidden':'true'});
@@ -98,27 +111,36 @@ const MimiAtelier = (() => {
     const options=make('div',{class:'atelier-themes',role:'group','aria-label':'Ambiance de la chambre'});
     const status=make('p',{class:'atelier-status',role:'status'});
     panel.append(back,title,options,status);
+    let lastPick=0;
     for(const theme of MimiRoomThemes.options){
-      const item=button('','atelier-sample',()=>{
+      const item=button('','atelier-sample',async()=>{
+        const ticket=++lastPick;
         if(!mimiCanStore())return;
-        if(MimiRoomThemes.locked(theme.id))return;
+        if(MimiRoomThemes.locked(theme.id)){
+          MimiDressing.tryOn('roomTheme',theme.id,theme.label,item);
+          return;
+        }
+        if(theme.family){
+          const allowed=await MimiFamily.refresh(true);
+          if(!item.isConnected || lastPick!==ticket || allowed!=='allowed' || !mimiCanStore())return;
+        }
+        MimiDressing.clearSample();
         prefs.roomTheme=theme.id;
         const saved=save('roomTheme');
         for(const b of options.children)b.setAttribute('aria-pressed',String(b===item));
         drawRoom();say(theme.message,'happy',false);chime([660,784]);
         status.textContent=theme.label+(saved?'':' · Pour cette visite');
       });
-      item.disabled=MimiRoomThemes.locked(theme.id);
-      if(item.disabled){
+      if(MimiRoomThemes.locked(theme.id)){
         item.append(MimiFamily.lock());
-        item.setAttribute('aria-label',theme.label+' · Collection Famille');
+        item.setAttribute('aria-label',theme.label+' · Essayer · Collection Famille');
       }
       item.dataset.theme=theme.id;
       item.setAttribute('aria-pressed',String(prefs.roomTheme===theme.id));
-      const art=make('canvas',{width:64,height:48,'aria-hidden':'true'});MimiRoomThemes.preview(art,theme.id);
+      const art=make('canvas',{width:64,height:48,'aria-hidden':'true'});MimiScenery.themeSample(art,theme.id);
       item.append(art,make('span',{},theme.label));options.append(item);
     }
-    if(!MimiFamily.allowed())panel.append(MimiFamily.parentAction());
+
   }
   return {reset,pieces,showOutfits,showThemes,refresh};
 })();

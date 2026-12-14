@@ -5,7 +5,9 @@ const MimiFinishes = (() => {
     ['miel','Miel doux','#dbaa58'], ['tilleul','Tilleul','#b2be72'],
     ['eucalyptus','Eucalyptus','#80ac90'], ['lagon','Lagon','#6cb5b6'],
     ['bleu','Bleu brume','#8eaad2'], ['iris','Iris','#ab94c9'],
-    ['mure','Mûre','#b67ca6'], ['caramel','Caramel','#bd9475']
+    ['mure','Mûre','#b67ca6'], ['caramel','Caramel','#bd9475'],
+    ['azur','Vagues azur','#4898b7'], ['orchidee','Pétales d’orchidée','#955bae'],
+    ['grenade','Cerises','#c34365'], ['sauge','Jardin de sauge','#408872']
   ];
   const rgb=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
   function mix(a,b,amount){
@@ -129,6 +131,14 @@ const MimiFinishes = (() => {
       ['ivoire','Ivoire','#e2cdbd',0], ['herbier','Herbier','#a5c4a4',46], ['constellations','Constellations','#b9accc',50]]}
   };
   addTo(groups);
+  const prints=['pastel-azur','pastel-orchidee','pastel-grenade','pastel-sauge'];
+  for(const key of ['scarf','curtain','pillow','cushion','wall','plumage']){
+    for(const id of prints){
+      const finish=byId.get(id);
+      const hue=['Azur','Orchidée','Grenade','Sauge'][prints.indexOf(id)];
+      groups[key].items.push([id,key==='plumage'?hue:finish.name,finish.color,0]);
+    }
+  }
   const sakuraId='collection-sakura';
   const sakura={crest:'Houppe fleurie',scarf:'Foulard Sakura',curtain:'Rideaux cerisiers'};
   const color='#df95ac';
@@ -144,7 +154,19 @@ const MimiFinishes = (() => {
     {id:'lune', name:'Nuit étoilée', line:'Tu as vu ma petite lune ?',
       pieces:{scarf:'pastel-iris',crest:'pastel-iris',accessory:'pastel-iris',satchel:'pastel-iris',ribbons:'pastel-bleu'}},
     {id:'courrier', name:'Courrier d’Aya', line:'Une lettre pour Aya ! Je la glisse dans mon sac.',
-      pieces:{scarf:'pastel-tilleul',crest:'nature',accessory:'pastel-petale',satchel:'pastel-caramel',ribbons:'pastel-corail'}}
+      pieces:{scarf:'pastel-tilleul',crest:'nature',accessory:'pastel-petale',satchel:'pastel-caramel',ribbons:'pastel-corail'}},
+    {id:'lagon',name:'Plage azur',line:'Tu entends les vagues ?',
+      pieces:{scarf:'pastel-azur',crest:'pastel-lagon',accessory:'aucun',satchel:'pastel-lagon',ribbons:'pastel-lagon'}},
+    {id:'orchidee',name:'Bal des fleurs',line:'J’ai mis mes petits pétales !',
+      pieces:{scarf:'pastel-orchidee',crest:'pastel-petale',accessory:'pastel-corail',satchel:'pastel-corail',ribbons:'pastel-iris'}},
+    {id:'cerise',name:'Cerise',line:'Une petite touche de rouge !',
+      pieces:{scarf:'pastel-grenade',crest:'pastel-corail',accessory:'aucun',satchel:'pastel-mure',ribbons:'pastel-mure'}},
+    {id:'papillon',name:'Papillon',line:'Un papillon sur mon foulard !',
+      pieces:{scarf:'pastel-sauge',crest:'pastel-tilleul',accessory:'aucun',satchel:'pastel-tilleul',ribbons:'pastel-eucalyptus'}},
+    {id:'miel',name:'Soleil doré',line:'Ma couronne brille au soleil !',
+      pieces:{scarf:'pastel-miel',crest:'pastel-miel',accessory:'aucun',satchel:'aucun',ribbons:'pastel-miel'}},
+    {id:'nuage',name:'Ciel de coton',line:'Mon petit sac est doux comme un nuage.',
+      pieces:{scarf:'pastel-bleu',crest:'pastel-bleu',accessory:'aucun',satchel:'pastel-bleu',ribbons:'aucun'}}
   ];
   // The first two are free and the third is shown with a lock in the quick picker.
   const quick={
@@ -172,6 +194,6 @@ const MimiFinishes = (() => {
     }
     return outfit;
   }
-  return {modelType,modelArt,starter,quick,outfits,needsFamily,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  return {modelType,modelArt,prints,starter,quick,outfits,needsFamily,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;
