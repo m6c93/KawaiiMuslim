@@ -226,21 +226,9 @@ const MimiRoom = (() => {
   function callToPrayer(cue) {
     showSuggestion({to:'pray',line:cue.line,action:'Ouvrir le tapis de prière',bubble:true,pose:'gentle'});
   }
-  function applyMeter(button,percent,status,low) {
-    if (!button) return;
-    button.classList.toggle('is-low',low);
-    button.querySelector('.need-fill').style.width = percent+'%';
-    button.querySelector('.need-state').textContent = status;
-    const caption = button.querySelector('.need-label').textContent;
-    const action = button.dataset.action;
-    button.setAttribute('aria-label',caption+', '+status+', jauge à '+percent+' %. '+action);
-  }
   function refreshNeeds({speak=false}={}) {
     if (section !== 'home') return;
     const state = MimiCare.state();
-    applyMeter(get('mimi-food-need'),state.fullness,state.hungerLabel,state.bellyLow);
-    const reading=state.review===100 ? (state.lastReviewedAt?'On a lu !':'On lit ?') : state.reviewLabel;
-    applyMeter(get('mimi-review-need'),state.review,reading,state.wantsQuran);
     bedsideFlower();
     if (!speak || MimiBedtime.asleep() || MimiRoomPrayer.visible() || round) return;
     if(document.querySelector('.view').dataset.intent==='hello' && (!state.wantsQuran || readingLater))return;
@@ -256,20 +244,6 @@ const MimiRoom = (() => {
     const basket=make('canvas',{width:48,height:42,class:'activity-prop','aria-hidden':'true'});
     basket.getContext('2d').drawImage(document.querySelector('.room-fruit-basket'),0,0);
     return basket;
-  }
-  function needCard({id,title,action,destination}) {
-    const b=make('button',{class:'mimi-need-card need-'+destination,id,type:'button','data-action':action});
-    const art=make('span',{class:'need-art','aria-hidden':'true'});
-    art.append(prop(destination));
-    const details=make('span',{class:'need-details'});
-    const label=make('span',{class:'need-label'},title);
-    const status=make('strong',{class:'need-state'});
-    const meter=make('span',{class:'need-track','aria-hidden':'true'});
-    meter.append(make('i',{class:'need-fill'}));
-    details.append(label,status,meter);
-    b.append(art,details);
-    b.onclick=()=>openSection(destination);
-    return b;
   }
   function activity(id,label,art,action){
     const button=make('button',{id,type:'button',class:'room-activity'});
@@ -289,23 +263,26 @@ const MimiRoom = (() => {
     }));
     menu.append(choose('Arrêter le jeu',()=>{
       openSection('home');
-      get(peek?'mimi-peek':'mimi-play')?.focus({preventScroll:true});
+      get('mimi-games')?.focus({preventScroll:true});
     }));
     panel.append(menu);
   }
   function render(panel) {
     if(round){gameMenu(panel);return;}
-    const cards=make('div',{class:'mimi-needs'});
-    cards.append(
-      needCard({id:'mimi-food-need',title:'Goûter',action:'Donner à manger',destination:'snack'}),
-      needCard({id:'mimi-review-need',title:'Coran',action:'Lire ensemble',destination:'review'})
-    );
-    const actions=make('nav',{class:'room-activities',id:'activities','aria-label':'Activités de '+MimiNames.bird()});
-    const dress=activity('mimi-dress','Habiller',icon('dress'),()=>MimiDressing.open('mimi'));
-    dress.setAttribute('aria-label','Habiller '+MimiNames.bird());
-    const prayer=activity('mimi-pray','Prière',icon('pray'),()=>openSection('pray'));
-    const sleep=activity('mimi-sleep','Dodo',icon('sleep'),()=>openSection('sleep'));
-    actions.append(dress,prayer,sleep);
+    if(section==='home'){refreshNeeds();return;}
+    if(section==='more'){
+      const links=make('div',{class:'mimi-room-links'});
+      const pick=activity('mimi-friends','Compagnon',make('img',{src:KMCompanion.src(prefs.companion),alt:''}),chooseCompanion);
+      const prayer=activity('mimi-pray','Prière',icon('pray'),openPrayerMat);
+      const sleep=activity('mimi-sleep',MimiBedtime.asleep()?'Réveil':'Dodo',icon('sleep'),()=>openSection('sleep'));
+      const mail=activity('mimi-mail-link','Courrier',icon('letter'),()=>openSection('letter'));
+      const garden=activity('mimi-garden','Jardin',icon('garden'),()=>openSection('garden'));
+      const decor=activity('mimi-decorate','Décorer',icon('brush'),()=>MimiDressing.open('room'));
+      links.append(prayer,sleep,decor,garden,mail,MimiAlbum.card(),pick);
+      panel.append(links);
+      return;
+    }
+    const play=kind=>{openSection('home');act(kind);};
     const games=make('div',{class:'room-activities room-games',role:'group','aria-label':'Jeux'});
     const bubble=make('canvas',{'aria-hidden':'true'});
     MimiProps.paintBubble(bubble);
@@ -313,24 +290,15 @@ const MimiRoom = (() => {
     MimiFabric.paint(hideout.getContext('2d'),'pot',prefs.pot,0,0,96,81);
     const hiding=make('span',{class:'hideout-art','aria-hidden':'true'});
     hiding.append(make('img',{src:KMCompanion.src(prefs.companion),alt:''}),hideout);
-    const peek=activity('mimi-peek','Coucou',hiding,startPeek);
+    const peek=activity('mimi-peek','Coucou',hiding,()=>play('peek'));
     peek.setAttribute('aria-label',resumeLabel());
-    const pop=activity('mimi-play','Bulles',bubble,startPlay);
+    const pop=activity('mimi-play','Bulles',bubble,()=>play('play'));
     pop.setAttribute('aria-label',completed?'Rejouer aux bulles':'Jouer aux bulles');
     const scarf=activity('mimi-scarf-link','Foulard',MimiScarf.art(),()=>openSection('scarf'));
     scarf.setAttribute('aria-label','Jouer au foulard');
     games.append(peek,pop,scarf);
-    const links=make('div',{class:'mimi-room-links'});
-    const pick=activity('mimi-friends','Compagnon',make('img',{src:KMCompanion.src(prefs.companion),alt:''}),chooseCompanion);
-    pick.setAttribute('aria-label','Choisir mon compagnon');
-    const mail=activity('mimi-mail-link','Courrier',icon('letter'),()=>openSection('letter'));
-    mail.setAttribute('aria-label','Ouvrir le courrier d’Aya');
-    const garden=activity('mimi-garden','Jardin',icon('garden'),()=>openSection('garden'));
-    links.append(garden,mail,MimiAlbum.card(),pick);
-    panel.append(cards);
     if(window.MimiFlyLink)panel.append(MimiFlyLink.create('mon-mimi'));
-    panel.append(actions,games,links);
-    refreshNeeds();
+    panel.append(games);
   }
   const clue=()=>KMCompanion.forms[prefs.companion]?.species==='Oiseau'?'houppe':'oreille';
   const myClue=()=>clue()==='oreille'?'mon oreille':'ma houppe';
@@ -388,7 +356,7 @@ const MimiRoom = (() => {
       if(round.step<3){hideAgain();return;}
       stopPlay();completed=true;MimiAlbum.keep('peek');
       showSuggestion({to:'peek',line:'Tu m’as trouvé trois fois !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
-      MimiRoomPrayer.check();get('mimi-peek')?.focus({preventScroll:true});
+      MimiRoomPrayer.check();get('mimi-games')?.focus({preventScroll:true});
     },950);
   }
   function showBubble() {
@@ -428,7 +396,7 @@ const MimiRoom = (() => {
       stopPlay();completed=true;MimiAlbum.keep('bubbles');
       showSuggestion({to:'play',line:'Pop ! Les quatre bulles ont éclaté !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
       MimiRoomPrayer.check();
-      get('mimi-play')?.focus({preventScroll:true});
+      get('mimi-games')?.focus({preventScroll:true});
     }else{
       const lines=['','Pop ! Une autre !','Celle-ci brille !','Encore une bulle !'];
       say(lines[round.step],'happy');showBubble();
