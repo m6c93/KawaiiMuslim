@@ -144,10 +144,16 @@ function emit(type) {
         note('Record battu !',type,1.25);burst(5,'#ffce46');chime(587,784,988);
       }
       break;
-    case 'finish':
+    case 'finish': {
       ended=performance.now();
       best=Math.max(best,savedBest(),g.distance);
+      // Only a completed flight from the room feeds that child's play meter.
+      const profile=window.KMActivityProgress;
+      if(fromRoom && profile?.scope && profile.isCurrent()){
+        save('kmw.monmimi.profile:'+profile.scope+':care.play.v1', Date.now());
+      }
       save(bestKey,best);chime(523,392);vibrate(26);view();break;
+    }
   }
 }
 function view() {

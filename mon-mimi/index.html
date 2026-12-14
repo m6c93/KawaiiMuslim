@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="mimi-food.css?v=marguerite1"><link rel="stylesheet" href="mimi-review.css?v=marguerite1"><link rel="stylesheet" href="mimi-album.css?v=marguerite1"><link rel="stylesheet" href="mimi-props.css?v=marguerite1"><link rel="stylesheet" href="mimi-names.css?v=marguerite1"><link rel="stylesheet" href="mimi-room.css?v=marguerite1"><link rel="stylesheet" href="mimi-room-travel.css?v=marguerite1"><link rel="stylesheet" href="mimi-letter.css?v=marguerite1"><script defer src="/km-native-back.js?v=header2"></script>
 <link rel="stylesheet" href="mimi-navigation.css?v=marguerite1">
 <link rel="stylesheet" href="/applications/mimi/flight-link.css?v=1">
-<link rel="stylesheet" href="mimi-immersive.css?v=petales3">
+<link rel="stylesheet" href="mimi-immersive.css?v=jauges1">
 </head>
 <body><main id="app" data-activity="home">
 <canvas id="scenery" aria-hidden="true"></canvas>
@@ -29,11 +29,11 @@
   <button type="button" class="extra" id="mimi-more" data-section="more" aria-label="Plus d’activités" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 32 12" width="25" aria-hidden="true"><circle cx="5" cy="6" r="3.5"/><circle cx="16" cy="6" r="3.5"/><circle cx="27" cy="6" r="3.5"/></svg></button></div>
 </header>
 <nav id="activities" aria-label="Activités de Mimi">
-  <button type="button" data-section="snack" id="mimi-food-need"><span>Manger</span></button>
+  <button type="button" data-section="snack" id="mimi-food-need"><span>Manger</span><i class="need-bar" aria-hidden="true"></i></button>
   <button type="button" data-section="dress" id="mimi-dress"><span>Habiller</span></button>
-  <button type="button" data-section="wash" id="mimi-wash"><span>Laver</span></button>
-  <button type="button" data-section="review" id="mimi-review-need"><span>Coran</span></button>
-  <button type="button" data-section="games" id="mimi-games"><span>Jouer</span></button>
+  <button type="button" data-section="wash" id="mimi-wash"><span>Laver</span><i class="need-bar" aria-hidden="true"></i></button>
+  <button type="button" data-section="review" id="mimi-review-need"><span>Coran</span><i class="need-bar" aria-hidden="true"></i></button>
+  <button type="button" data-section="games" id="mimi-games"><span>Jouer</span><i class="need-bar" aria-hidden="true"></i></button>
 </nav>
 <div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="stage-frame">
 <div class="view"><canvas class="room" id="room" width="320" height="206" aria-hidden="true"></canvas><button type="button" id="room-window" aria-label="Aller au jardin" title="Jardin"></button>
@@ -614,13 +614,13 @@ function step(next,msg,sprite,notes){
 
 </script>
 <script src="mimi-bedtime.js?v=marguerite1"></script><script src="/km-family-access.js?v=family-1"></script><script src="mimi-family.js?v=marguerite1"></script><script src="mimi-prayer-reminders.js?v=marguerite1"></script><script src="mimi-prayer-ui.js?v=marguerite1"></script>
-<script src="food-pixels.js?v=petales2"></script><script src="mimi-care.js?v=petales2"></script><script src="mimi-food.js?v=petales2"></script>
+<script src="food-pixels.js?v=petales2"></script><script src="mimi-care.js?v=jauges1"></script><script src="mimi-food.js?v=petales2"></script>
 <script src="mimi-props.js?v=petales2"></script><script src="mimi-review.js?v=marguerite1"></script><script src="mimi-garden.js?v=marguerite1"></script><script src="mimi-flower-memories.js?v=marguerite1"></script>
-<script src="mimi-garden-panel.js?v=marguerite1"></script><script src="mimi-letter.js?v=marguerite1"></script><script src="mimi-mail-voice.js?v=marguerite1"></script><script src="mimi-album.js?v=marguerite1"></script><script src="mimi-names.js?v=marguerite1"></script><script src="mimi-adopt.js?v=marguerite1"></script><script src="mimi-lookbook.js?v=duo1"></script><script src="mimi-atelier.js?v=petales2"></script><script src="mimi-dressing.js?v=atelier1"></script><script src="mimi-workshop.js?v=petales2"></script><script src="mimi-room-prayer.js?v=marguerite1"></script><script src="mimi-scarf.js?v=petales2"></script><script src="mimi-room-travel.js?v=marguerite1"></script>
+<script src="mimi-garden-panel.js?v=marguerite1"></script><script src="mimi-letter.js?v=marguerite1"></script><script src="mimi-mail-voice.js?v=marguerite1"></script><script src="mimi-album.js?v=marguerite1"></script><script src="mimi-names.js?v=marguerite1"></script><script src="mimi-adopt.js?v=marguerite1"></script><script src="mimi-lookbook.js?v=duo1"></script><script src="mimi-atelier.js?v=petales2"></script><script src="mimi-dressing.js?v=atelier1"></script><script src="mimi-workshop.js?v=petales2"></script><script src="mimi-room-prayer.js?v=marguerite1"></script><script src="mimi-scarf.js?v=jauges1"></script><script src="mimi-room-travel.js?v=marguerite1"></script>
 <script src="/applications/mimi/flight-link.js?v=1"></script>
-<script src="mimi-room.js?v=petales2"></script>
-<script src="mimi-stage.js?v=petales2"></script>
-<script src="mimi-bath.js?v=marguerite1"></script>
+<script src="mimi-room.js?v=jauges1"></script>
+<script src="mimi-stage.js?v=jauges1"></script>
+<script src="mimi-bath.js?v=jauges1"></script>
 <script src="mimi-moments.js?v=petales2"></script>
 <script>MimiStage.bind();restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){

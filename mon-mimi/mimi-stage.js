@@ -5,6 +5,17 @@ const MimiStage=(()=>{
   let originButton, lastPage, lastSky;
 
   const art={snack:0,dress:1,wash:13,review:2,games:3};
+  function level(id,value,label){
+    const button=get(id);
+    button.style.setProperty('--level',value+'%');
+    button.setAttribute('aria-label',label+', '+value+' sur 100');
+  }
+  function updateLevels(state){
+    level('mimi-food-need',state.fullness,'Manger · '+state.hungerLabel+' · Satiété');
+    level('mimi-wash',state.cleanliness,'Laver · Propreté');
+    level('mimi-review-need',state.review,'Coran · '+(state.wantsQuran?'Envie de lire':'Lire ensemble'));
+    level('mimi-games',state.fun,'Jouer · Amusement');
+  }
   function sticker(name){
     return MimiArt.icon(make('canvas',{class:'activity-icon','aria-hidden':'true'}),'icons',art[name]);
   }
@@ -77,5 +88,5 @@ const MimiStage=(()=>{
     originButton=null;
     return target?.isConnected && !target.disabled && target.getClientRects().length?target:null;
   }
-  return {bind,draw,sky,navigate,syncPanel,origin};
+  return {bind,draw,sky,navigate,syncPanel,origin,updateLevels};
 })();

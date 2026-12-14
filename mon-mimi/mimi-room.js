@@ -207,10 +207,9 @@ const MimiRoom = (() => {
     showSuggestion({to:'pray',line:cue.line,action:'Ouvrir le tapis de prière',bubble:true,pose:'gentle'});
   }
   function refreshNeeds({speak=false}={}) {
-    if (section !== 'home') return;
     const state = MimiCare.state();
-    get('mimi-food-need').setAttribute('aria-label','Manger · '+state.hungerLabel);
-    get('mimi-review-need').setAttribute('aria-label','Coran · '+(state.wantsQuran?'Envie de lire':'Lire ensemble'));
+    MimiStage.updateLevels(state);
+    if (section !== 'home') return;
     bedsideFlower();
     if (!speak || MimiBedtime.asleep() || MimiRoomPrayer.visible() || round) return;
     if(document.querySelector('.view').dataset.intent==='hello' && (!state.wantsQuran || readingLater))return;
@@ -358,6 +357,7 @@ const MimiRoom = (() => {
     view.classList.add('peek-found');say('Coucou ! Me voilà !','peek',false);chime([659,831]);
     round.timer=setTimeout(()=>{
       if(round.step<3){hideAgain();return;}
+      MimiCare.completePlay();
       stopPlay();completed=true;MimiAlbum.keep('peek');
       showSuggestion({to:'peek',line:'Tu m’as trouvé trois fois !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
       MimiRoomPrayer.check();get('mimi-room-action')?.focus({preventScroll:true});
@@ -397,6 +397,7 @@ const MimiRoom = (() => {
     round.step++;
     chime([659+round.step*50,831+round.step*48]);
     if(round.step===bubblesPerGame){
+      MimiCare.completePlay();
       stopPlay();completed=true;MimiAlbum.keep('bubbles');
       showSuggestion({to:'play',line:'Pop ! Les quatre bulles ont éclaté !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
       MimiRoomPrayer.check();
@@ -497,7 +498,8 @@ const MimiRoom = (() => {
         updateObjects();refreshNeeds({speak:true});
       }
     });
-    document.addEventListener('mimi-care-change',()=>refreshNeeds({speak:true}));
+    document.addEventListener('mimi-care-change',event=>refreshNeeds({speak:!['bath','play'].includes(event.detail?.kind)}));
+    refreshNeeds();
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){hiddenAt=Date.now();MimiRoomTravel.clear();return;}
       if(hiddenAt && (Date.now()-hiddenAt>=1800000 || new Date(hiddenAt).toDateString()!==new Date().toDateString())){
