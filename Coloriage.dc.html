@@ -367,7 +367,7 @@
     </div>
   </section>
   <img id="printOutput" alt="">
-  <div class="toast" id="toast" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
   <script src="./km-auth.js"></script>
@@ -705,6 +705,15 @@
       }
       ctx.restore();
     };
+    function fillShape(action,area) {
+      drawCtx.save();
+      drawCtx.clip(area.path);
+      drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
+      drawCtx.globalAlpha=action.pressure;
+      drawCtx.fillStyle=KMPaint.paint(drawCtx,action,area);
+      drawCtx.fillRect(0,0,drawCanvas.width,drawCanvas.height);
+      drawCtx.restore();
+    }
     const applyBucket = action => {
       const width = drawCanvas.width;
       const height = drawCanvas.height;
@@ -712,6 +721,16 @@
       const fillAlpha = Math.round(255*(Number.isFinite(action.pressure) ? action.pressure : .55));
       const overlay = drawCtx.getImageData(0,0,width,height);
       const paintRuns = runs => {
+        if(action.effect && action.effect!=="plain"){
+          // A blank drawing takes its edges from the child's own strokes.
+          const area={path:new Path2D(),top:height,bottom:0};
+          for(const [a,b] of runs){
+            const row=Math.floor(a/width);
+            area.path.rect(a%width,row,b-a+1,1);
+            area.top=Math.min(area.top,row);area.bottom=Math.max(area.bottom,row+1);
+          }
+          return fillShape(action,area);
+        }
         runs.forEach(([start,end]) => {
           for (let index=start;index<=end;index++) {
             const p = index*4;
@@ -780,24 +799,15 @@
         if (x > runStart) runs.push([y*width+runStart,y*width+x-1]);
       }
       Object.defineProperty(action,"_runs",{value:runs,writable:true,configurable:true});
+      if(action.effect && action.effect!=="plain")return paintRuns(runs);
       drawCtx.putImageData(overlay,0,0);
     };
     const drawStroke = stroke => {
       if (!stroke) return;
       // Old drafts keep their original, unrestricted strokes and composite fills.
-      const area=stroke.lockRegion && regionAt ? regionAt(stroke.seed[0],stroke.seed[1]) : null;
+      const area=stroke.lockRegion && regionAt && stroke.seed ? regionAt(stroke.seed[0],stroke.seed[1]) : null;
       if (stroke.lockRegion && !area) return;
-      if (stroke.type === "fill") {
-        if (!area && (!stroke.effect || stroke.effect==="plain")) return applyBucket(stroke);
-        drawCtx.save();
-        if(area)drawCtx.clip(area.path);
-        drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
-        drawCtx.globalAlpha=stroke.pressure;
-        drawCtx.fillStyle=KMPaint.paint(drawCtx,stroke,area);
-        drawCtx.fillRect(0,0,drawCanvas.width,drawCanvas.height);
-        drawCtx.restore();
-        return;
-      }
+      if (stroke.type === "fill") return area ? fillShape(stroke,area) : applyBucket(stroke);
       if (stroke.type === "sticker") {
         drawCtx.save();
         drawCtx.globalAlpha = Number.isFinite(stroke.pressure) ? stroke.pressure : 1;
@@ -1117,6 +1127,11 @@
     }
     stage.addEventListener("pointerdown", event => {
       if (!editingReady || finishing || event.button !== 0) return;
+      if(drawCanvas.hidden){
+        drawCanvas.hidden=false;
+        document.getElementById("compareButton").textContent="Voir l’original";
+        event.preventDefault();return;
+      }
       event.preventDefault();
       try { stage.setPointerCapture(event.pointerId); } catch {}
       activePointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
@@ -1145,7 +1160,7 @@
       activePointer = event.pointerId;
       if (activeTool === "bucket" && !erasing) {
         pendingTap = {type:"fill",x:point[0],y:point[1],color,pressure,safe:safeMode,
-          effect:regionAt?effect:"plain",lockRegion,seed};
+          effect,lockRegion,seed};
         return;
       }
       if (activeTool === "sticker" && !erasing) {
@@ -1266,6 +1281,10 @@
     });
     function syncTools() {
       setPanMode(false);
+      if(drawCanvas.hidden && initialized){
+        drawCanvas.hidden=false;
+        document.getElementById("compareButton").textContent="Voir l’original";
+      }
       lastTap=null;
       tools.sync(effect,activeTool,erasing);
       for (const button of editorApp.querySelectorAll("[data-tool],[data-color],#eraserButton")) {
@@ -1293,7 +1312,10 @@
       if (activeTool === "sticker" && selectedSticker) {
         editSticker({size:Math.max(30,size*3)});
       }
-      document.querySelectorAll("[data-size]").forEach(item => item.classList.toggle("active",item===button));
+      document.querySelectorAll("[data-size]").forEach(item => {
+        item.classList.toggle("active",item===button);
+        item.setAttribute("aria-pressed",String(item===button));
+      });
     });
     document.getElementById("pressureRange").addEventListener("input",event => {
       pressure = Number(event.target.value) / 100;
@@ -1396,7 +1418,7 @@
     }
     document.getElementById("finishButton").addEventListener("click", async event => {
       if (!editingReady || finishing || activePointers.size) return;
-      if(!strokes.length){toast("Ajoute une couleur avant de terminer !");return;}
+      if(!strokes.some(s=>!s.eraser)){toast("Ajoute une couleur avant de terminer !");return;}
       finishing = true;
       const button = event.currentTarget;
       button.disabled = true; button.setAttribute("aria-busy","true");

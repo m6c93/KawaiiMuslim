@@ -111,8 +111,8 @@ export function studio({getColor,setEffect}){
 export function saveRibbon(base,drawing,child){
   try{
     const profile=window.KMActivityProgress;
-    if(!profile?.isCurrent() || !child || !['child:'+child,'parent:'].some(s=>
-        s==='parent:'?profile.scope?.startsWith(s):profile.scope===s))
+    if(!profile?.isCurrent() || !child ||
+        (profile.scope!=='child:'+child && !profile.scope?.startsWith('parent:')))
       return {message:'Ton dessin est dans ta galerie. Ouvre ton profil enfant pour créer un nœud à porter.'};
     const mini=document.createElement('canvas');
     mini.width=mini.height=256;
