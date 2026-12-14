@@ -75,6 +75,7 @@ const MimiStage=(()=>{
     const unit=box.width/320, h=box.height/unit;
     const x0=Math.round((box.left-area.left)/unit), y0=Math.round((box.top-area.top)/unit);
     const width=Math.ceil(area.width/unit), height=Math.ceil(area.height/unit);
+    if(width>4096||height>4096)return;
     if(scene.width!==width)scene.width=width;
     if(scene.height!==height)scene.height=height;
     const ctx=scene.getContext('2d');
@@ -135,6 +136,15 @@ const MimiStage=(()=>{
       if(app.dataset.activity==='home')originButton=event.target.closest('button');
     },true);
     get('mimi-room-action').addEventListener('click',()=>originButton=get('mimi-room-action'),true);
+    get('room-window').onclick=()=>openSection('garden');
+    get('room-rug').onclick=()=>openSection('pray');
+    const panel=get('panel');
+    panel.addEventListener('focusin',event=>{
+      const item=event.target;
+      const rect=item.getBoundingClientRect(),box=panel.getBoundingClientRect();
+      if(rect.height<=box.height && (rect.top<box.top || rect.bottom>box.bottom))
+        item.scrollIntoView({block:'nearest'});
+    });
     const resize=()=>draw(sky());
     const observer=new ResizeObserver(resize);
     observer.observe(app);observer.observe(view);observer.observe(get('drawer'));
@@ -142,5 +152,10 @@ const MimiStage=(()=>{
     document.addEventListener('visibilitychange',checkTime);
     setInterval(checkTime,60000);
   }
-  return {bind,draw,sky,navigate,syncPanel,origin:()=>originButton?.isConnected && !originButton.hidden?originButton:null};
+  function origin(){
+    const target=originButton;
+    originButton=null;
+    return target?.isConnected && !target.disabled && target.getClientRects().length?target:null;
+  }
+  return {bind,draw,sky,navigate,syncPanel,origin};
 })();

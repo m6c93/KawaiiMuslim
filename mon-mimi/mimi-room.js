@@ -229,6 +229,8 @@ const MimiRoom = (() => {
   function refreshNeeds({speak=false}={}) {
     if (section !== 'home') return;
     const state = MimiCare.state();
+    get('mimi-food-need').setAttribute('aria-label','Manger · '+state.hungerLabel);
+    get('mimi-review-need').setAttribute('aria-label','Coran · '+(state.wantsQuran?'Envie de lire':'Lire ensemble'));
     bedsideFlower();
     if (!speak || MimiBedtime.asleep() || MimiRoomPrayer.visible() || round) return;
     if(document.querySelector('.view').dataset.intent==='hello' && (!state.wantsQuran || readingLater))return;
@@ -356,7 +358,7 @@ const MimiRoom = (() => {
       if(round.step<3){hideAgain();return;}
       stopPlay();completed=true;MimiAlbum.keep('peek');
       showSuggestion({to:'peek',line:'Tu m’as trouvé trois fois !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
-      MimiRoomPrayer.check();get('mimi-games')?.focus({preventScroll:true});
+      MimiRoomPrayer.check();get('mimi-room-action')?.focus({preventScroll:true});
     },950);
   }
   function showBubble() {
@@ -396,7 +398,7 @@ const MimiRoom = (() => {
       stopPlay();completed=true;MimiAlbum.keep('bubbles');
       showSuggestion({to:'play',line:'Pop ! Les quatre bulles ont éclaté !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
       MimiRoomPrayer.check();
-      get('mimi-games')?.focus({preventScroll:true});
+      get('mimi-room-action')?.focus({preventScroll:true});
     }else{
       const lines=['','Pop ! Une autre !','Celle-ci brille !','Encore une bulle !'];
       say(lines[round.step],'happy');showBubble();

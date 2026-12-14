@@ -17,25 +17,27 @@
 <link rel="stylesheet" href="mimi-food.css?v=chambre3"><link rel="stylesheet" href="mimi-review.css?v=chambre3"><link rel="stylesheet" href="mimi-album.css?v=amis1"><link rel="stylesheet" href="mimi-props.css?v=dressing2"><link rel="stylesheet" href="mimi-names.css"><link rel="stylesheet" href="mimi-room.css?v=chambre3"><link rel="stylesheet" href="mimi-room-travel.css?v=1"><link rel="stylesheet" href="mimi-letter.css?v=amis1"><script defer src="/km-native-back.js?v=header2"></script>
 <link rel="stylesheet" href="mimi-navigation.css?v=family-1">
 <link rel="stylesheet" href="/applications/mimi/flight-link.css?v=1">
-<link rel="stylesheet" href="mimi-stage.css?v=1">
+<link rel="stylesheet" href="mimi-immersive.css?v=bain2">
 </head>
 <body><main id="app" data-activity="home">
 <canvas id="scenery" aria-hidden="true"></canvas>
 <header class="top">
   <a class="brand" id="kmHome" data-km-native-back href="/Application.dc.html?section=today" target="_top" aria-label="Retour à l’accueil de Kawaii Muslim World"><span class="return-glyph" aria-hidden="true">‹</span>Accueil</a>
-  <h1 class="title"><span id="mimi-room-name" hidden>Sa chambre</span>Mon Mimi<canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas></h1>
+  <h1 class="title"><span id="mimi-room-name">Mon Mimi</span><canvas class="pixel" data-icon="bow" width="16" height="16" aria-hidden="true"></canvas></h1>
   <div class="top-tools"><button class="sound" id="sound" type="button" aria-pressed="false"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Son coupé</span></button>
-  <button type="button" class="extra" data-section="more" aria-label="Plus d’activités" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 32 12" width="25" aria-hidden="true"><circle cx="5" cy="6" r="3.5"/><circle cx="16" cy="6" r="3.5"/><circle cx="27" cy="6" r="3.5"/></svg></button></div>
+  <button type="button" class="extra" id="mimi-more" data-section="more" aria-label="Plus d’activités" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 32 12" width="25" aria-hidden="true"><circle cx="5" cy="6" r="3.5"/><circle cx="16" cy="6" r="3.5"/><circle cx="27" cy="6" r="3.5"/></svg></button></div>
 </header>
 <nav id="activities" aria-label="Activités de Mimi">
-  <button type="button" data-section="snack" id="mimi-eat"><span>Manger</span></button>
+  <button type="button" data-section="snack" id="mimi-food-need"><span>Manger</span></button>
   <button type="button" data-section="dress" id="mimi-dress"><span>Habiller</span></button>
   <button type="button" data-section="wash" id="mimi-wash"><span>Laver</span></button>
-  <button type="button" data-section="review" id="mimi-read"><span>Coran</span></button>
+  <button type="button" data-section="review" id="mimi-review-need"><span>Coran</span></button>
   <button type="button" data-section="games" id="mimi-games"><span>Jouer</span></button>
 </nav>
 <div class="layout"><div class="left"><section class="scene-card" aria-label="La chambre de Mimi"><div class="stage-frame">
-<div class="view"><canvas class="room" id="room" width="320" height="206" aria-hidden="true"></canvas><button type="button" class="bird" id="bird" aria-label="Caresser Mimi"><canvas id="sprite" width="320" height="320"></canvas></button><span class="effect" aria-hidden="true">♥</span>
+<div class="view"><canvas class="room" id="room" width="320" height="206" aria-hidden="true"></canvas><button type="button" id="room-window" aria-label="Aller au jardin" title="Jardin"></button>
+<button type="button" id="room-rug" aria-label="Ouvrir la prière sur le tapis" title="Prière"></button>
+<button type="button" class="bird" id="bird" aria-label="Caresser Mimi"><canvas id="sprite" width="320" height="320"></canvas></button><span class="effect" aria-hidden="true">♥</span>
 <button type="button" id="mimi-mail-envelope" aria-label="Ouvrir le courrier d’Aya" hidden><canvas class="pixel" data-icon="letter" width="16" height="16" aria-hidden="true"></canvas></button>
 <button type="button" id="mimi-wall-photo" aria-label="Regarder la photo du pique-nique au mur" hidden></button>
 <button type="button" id="mimi-picnic-basket" aria-label="Préparer le panier pour Aya"></button>
@@ -56,7 +58,7 @@
   </div>
 </div></section></div>
 <section class="right" id="drawer" aria-labelledby="sheet-label" hidden>
-  <div class="sheet-head"><span id="sheet-label" tabindex="-1"></span>
+  <div class="sheet-head"><h2 id="sheet-label" tabindex="-1"></h2>
     <button type="button" id="room-back" aria-label="Fermer et revenir à la chambre" hidden>
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 4L16 16M4 16L16 4"/></svg>
     </button>
@@ -740,8 +742,8 @@ function drawPanel(readFatiha=false){
   updateNavigation();
   MimiProps.apply(prefs);
   const panel=get('panel');panel.replaceChildren();
-  const titles={games:'Mes jeux',more:get('mimi-room-name').textContent,wash:'Le bain',garden:'Mon jardin',scarf:'Le jeu du foulard',photo:'Notre photo au mur',home:'Avec '+MimiNames.bird(),album:'Nos souvenirs',letter:'Le courrier d’Aya',dress:'Personnaliser',snack:'À table',review:'Lire le Coran',pray:'La prière',sleep:'Au dodo'};
-  const heading=make('h2',{class:'panel-heading'});
+  const titles={games:'Mes jeux',more:'Dans ma chambre',wash:'Le bain',garden:'Mon jardin',scarf:'Le jeu du foulard',photo:'Notre photo au mur',home:'Avec '+MimiNames.bird(),album:'Nos souvenirs',letter:'Le courrier d’Aya',dress:'Personnaliser',snack:'À table',review:'Lire le Coran',pray:'La prière',sleep:'Au dodo'};
+  const heading=make('h2',{class:'panel-heading','aria-hidden':'true'});
   let symbol;
   if(section==='scarf')symbol=MimiScarf.art();
   else if(['games','wash','more'].includes(section))symbol=icon({games:'bubbles',wash:'bubbles',more:'home'}[section]);
@@ -796,10 +798,10 @@ function step(next,msg,sprite,notes){
 <script src="mimi-bedtime.js?v=chambre3"></script><script src="/km-family-access.js?v=family-1"></script><script src="mimi-family.js?v=family-1"></script><script src="mimi-prayer-reminders.js?v=amis1"></script><script src="mimi-prayer-ui.js?v=chambre3"></script>
 <script src="food-pixels.js"></script><script src="mimi-care.js?v=trajets1"></script><script src="mimi-food.js?v=chambre3"></script>
 <script src="mimi-props.js?v=dressing2"></script><script src="mimi-review.js?v=family-1"></script><script src="mimi-garden.js?v=family-1"></script><script src="mimi-flower-memories.js?v=1"></script>
-<script src="mimi-garden-panel.js?v=family-1"></script><script src="mimi-letter.js?v=chambre3"></script><script src="mimi-mail-voice.js?v=chambre3"></script><script src="mimi-album.js?v=chambre3"></script><script src="mimi-names.js?v=trajets1"></script><script src="mimi-adopt.js?v=chambre3"></script><script src="mimi-lookbook.js?v=chambre3"></script><script src="mimi-atelier.js?v=family-1"></script><script src="mimi-dressing.js?v=family-1"></script><script src="mimi-workshop.js?v=stage1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=chambre3"></script><script src="mimi-room-travel.js?v=1"></script>
+<script src="mimi-garden-panel.js?v=family-1"></script><script src="mimi-letter.js?v=chambre3"></script><script src="mimi-mail-voice.js?v=chambre3"></script><script src="mimi-album.js?v=chambre3"></script><script src="mimi-names.js?v=chambre-1"></script><script src="mimi-adopt.js?v=chambre3"></script><script src="mimi-lookbook.js?v=chambre3"></script><script src="mimi-atelier.js?v=family-1"></script><script src="mimi-dressing.js?v=family-1"></script><script src="mimi-workshop.js?v=stage1"></script><script src="mimi-room-prayer.js?v=priere2"></script><script src="mimi-scarf.js?v=chambre3"></script><script src="mimi-room-travel.js?v=1"></script>
 <script src="/applications/mimi/flight-link.js?v=1"></script>
 <script src="mimi-room.js?v=stage1"></script>
-<script src="mimi-stage.js?v=1"></script>
+<script src="mimi-stage.js?v=bain2"></script>
 <script src="mimi-bath.js?v=1"></script>
 <script>MimiStage.bind();restoreDressing();MimiAlbum.bind();MimiRoomPrayer.bind();MimiRoom.bind();MimiWorkshop.bind();MimiNames.bind();soundUI();paintIcons();
 function openPrayerMat(){
