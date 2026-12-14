@@ -72,6 +72,13 @@ const MimiAtelier = (() => {
         fitting=look;++visit;
         sync();
         say(look.line,'welcome',false);
+        // Keep the action in view after tapping either row, without moving the full page.
+        requestAnimationFrame(()=>{
+          if(fitting!==look || !apply.isConnected)return;
+          const action=parent.lastElementChild || apply;
+          const extra=action.getBoundingClientRect().bottom+8-panel.getBoundingClientRect().bottom;
+          if(extra>0)panel.scrollTop+=Math.ceil(extra);
+        });
       });
       const pic=make('canvas',{'aria-hidden':'true'});
       option.dataset.look=look.id;

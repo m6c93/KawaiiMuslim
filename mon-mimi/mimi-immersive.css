@@ -322,7 +322,15 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
 #app .atelier-outfits .atelier-sample{grid-column:span 2}
 #app .atelier-outfits .atelier-sample:nth-child(-n+2){grid-column:span 3}
 #app .atelier-outfits .atelier-sample[aria-pressed=true]:has(.atelier-family-badge:not([hidden]))::after{display:none}
-#app .atelier-outfits .atelier-sample canvas:not(.lock-glyph){max-height:clamp(64px,10vh,100px)}
+#app .atelier-outfits .atelier-sample canvas:not(.lock-glyph){max-height:clamp(54px,8.5vh,94px)}
+#app .atelier-outfits .atelier-family-badge{
+  position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;
+  font-size:0;background:#fffdf5;box-shadow:0 1px 3px #64352e38;
+}
+#app .atelier-outfits .atelier-family-badge .lock-glyph{width:18px;height:18px;margin:2px}
+#app .atelier-outfits .atelier-sample{padding-block:3px 6px;gap:2px}
+#app .atelier-outfits{margin-bottom:5px}
+#app .atelier-outfits + .atelier-status{margin:5px 0}
 #app .atelier-family-badge[hidden]{display:none}
 @media (max-width:365px){
   #app .dress-choice > .lock-glyph{width:18px;height:18px;top:1px;right:1px}
