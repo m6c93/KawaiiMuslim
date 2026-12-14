@@ -11,11 +11,20 @@
   };
   // The reader, home and activities share the same parent offer and checkout.
   const offers = {
-    home: ['Tout Kawaii Muslim World', 'Partagez un livre le soir, retrouvez les leçons d’arabe et suivez les progrès de chaque enfant dans son profil.', '/brand/mobile/aya-mimi-welcome.webp'],
+    home: ['Une activité pour chaque moment', 'Un livre avant de dormir, une lettre à tracer ou un coloriage à inventer. Tout est réuni dans une seule appli pour la famille.', '/brand/mobile/aya-mimi-welcome.webp'],
+    bow: ['Le nœud de Mimi', 'Choisissez les couleurs et les motifs. Une fois le dessin terminé, Mimi peut porter cette création dans son dressing sur cet appareil.', '/mon-mimi/atelier-noeud.svg'],
+    drawing: ['Dessin libre', 'Une feuille blanche pour inventer un dessin avec les feutres, les tampons et les motifs de l’Atelier.', '/brand/mobile/aya-mimi-atelier.webp'],
+    paper: ['Du papier à la galerie', 'Ajoutez une photo du dessin réalisé sur papier pour le retrouver avec les coloriages du même profil.', '/brand/mobile/aya-mimi-atelier.webp'],
+    print: ['Un coloriage sur papier', 'Choisissez une page à imprimer et préparez les crayons pour une activité sans écran.', '/brand/mobile/cover-hijabi-girls.webp'],
+    'aya-armure-de-lumiere': ['Aya et l’Armure de Lumière','Accompagnez Aya dans son aventure en donnant des couleurs à chaque scène du livre.', '/brand/mobile/coloring-armure-lumiere.webp'],
+    'exploration-espace': ['Exploration de l’espace','Retrouvez les planètes du système solaire dans un album à colorier, sur écran ou sur papier.', '/brand/mobile/cover-exploration-espace.webp'],
+    'animaux-du-coran': ['Les animaux du Coran','Découvrez les animaux cités dans le Coran et choisissez ensemble les couleurs de chaque illustration.', '/brand/mobile/cover-animaux-coran.webp'],
+    'aliments-dans-le-coran': ['Les aliments dans le Coran','Explorez les aliments cités dans le Coran au fil des pages de cet album à colorier.', '/brand/mobile/cover-aliments-coran.webp'],
+    'bubble-tea-time-hijabi': ['Bubble Tea Time Hijabi','Imaginez des tenues colorées et décorez-les avec les motifs vichy, sakura ou paillettes.', '/brand/mobile/coloring-bubble-tea.webp'],
     tawakkul: ['La suite de Tawakkul', 'Vous venez de lire les 5 premières pages. Poursuivez l’histoire d’Aya et Mimi et retrouvez tous les livres de la bibliothèque.', '/brand/discovery/tawakkul-1.jpg'],
     miracles: ['Les miracles du Coran', 'Continuez après ces 5 pages et explorez ensemble les 15 signes de la création dans le livre complet.', '/brand/mobile/library-cover.webp'],
     invocations: ['Les invocations du quotidien', 'Retrouvez toutes les cartes, écoutez les invocations et gardez les fiches à imprimer. L’invocation de la semaine reste gratuite.', '/books/invocations-decouverte/image-01.jpeg'],
-    hijabi: ['Tout l’atelier créatif', 'Après ces deux coloriages, explorez les autres albums, dessinez librement et imprimez vos dessins.', '/brand/mobile/cover-hijabi-girls.webp'],
+    hijabi: ['Tout l’atelier créatif', 'Retrouvez les six albums, le dessin libre et les pages à imprimer. Les deux premiers dessins restent gratuits.', '/brand/mobile/cover-hijabi-girls.webp'],
     letters: ['Après Alif, Bâ et Tâ', 'Découvrez les 25 lettres suivantes. Puis passez aux syllabes, aux dictées et aux premières histoires à déchiffrer.', '/brand/app-illustrations/lettres.webp'],
     quran: ['Le jardin des 114 sourates', 'Après Al-Fâtiha, écoutez et répétez les autres sourates et accompagnez votre enfant dans ses révisions.', '/brand/app-illustrations/coran.webp'],
     mimi: ['Les collections de Mimi', 'Retrouvez les tenues assorties, la collection Sakura et de nouvelles ambiances pour la chambre. Les soins restent gratuits.', '/mon-mimi/collection-sakura.png'],
@@ -23,52 +32,113 @@
     prophets: ['Les 25 prophètes en famille', 'Après Adam, Idris et Nuh, découvrez les 22 autres histoires. Retrouvez aussi les récitations et les cartes à télécharger.', '/brand/app-illustrations/prophetes.webp'],
     flight: ['Les voyages de Mimi Fly', 'Deux tenues et deux paysages supplémentaires sont inclus dans la formule Famille. La course et les records restent gratuits.', '/applications/mimi/icon-192.png']
   };
-  function openUnlock(context) {
+  // The tour uses only public discovery pages and covers.
+  const tour = [
+    ['/brand/discovery/tawakkul-2.jpg','Un extrait de Tawakkul'],
+    ['/brand/discovery/hijabi-1.jpg','Une page à colorier de Hijabi Girls'],
+    ['/applications/salah/art/sit.webp','Les gestes de la prière'],
+    ['/brand/app-illustrations/lettres.webp','Les 28 lettres, les sons et les dictées'],
+    ['/brand/app-illustrations/coran.webp','Écouter et répéter les 114 sourates'],
+    ['/mon-mimi/mimi-accueil.webp','La chambre et les tenues de Mimi']
+  ];
+  const albums = ['aya-armure-de-lumiere','exploration-espace','animaux-du-coran','aliments-dans-le-coran','bubble-tea-time-hijabi'];
+  function preview(sheet,key,art,title){
+    const wrap=sheet.querySelector('.km-preview'), img=wrap.querySelector('img');
+    const intro=key==='home' ? tour : [[art,title], ...tour.filter(([src])=>src!==art)];
+    const frames=albums.includes(key) || key==='hijabi' ?
+      [[art,title],...['hijabi',...albums].filter(k=>k!==key).map(k=>[offers[k][2],offers[k][0]])] :
+      key==='bow' ? [[art,title],['/mon-mimi/mimi-accueil.webp','Retrouvez la création dans le dressing de Mimi'],...tour.slice(0,2)] : intro;
+    let index=0, timer;
+    const play=wrap.querySelector('.km-play');
+    function show(i) {
+      index=(i+frames.length)%frames.length;
+      const [src,caption]=frames[index];
+      img.hidden=false;
+      img.onerror=()=>{img.hidden=true;};
+      img.src=src;img.alt=caption;
+      img.getAnimations?.().forEach(a=>a.cancel());
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        img.animate?.([{opacity:0.3,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
+      wrap.querySelector('figcaption').textContent=(index+1)+' / '+frames.length+' · '+caption;
+    }
+    function stop(){
+      clearInterval(timer);timer=null;
+      play.textContent='Lancer la démo ▶';
+    }
+    play.onclick=()=>{
+      if(timer){stop();return;}
+      play.textContent='Pause Ⅱ';
+      show(index+1);
+      timer=setInterval(()=>{if(!sheet.open || document.hidden){stop();return;}show(index+1);if(index===0)stop();},2900);
+    };
+    wrap.querySelector('.km-back').onclick=()=>{stop();show(index-1);};
+    wrap.querySelector('.km-forward').onclick=()=>{stop();show(index+1);};
+    sheet.addEventListener('close',stop,{once:true});
+    show(0);
+  }
+  function openUnlock(context,selected) {
     const book = location.pathname.match(/\/books\/([a-z]+)-decouverte\.html$/);
     const key = Object.hasOwn(offers,context) ? context : book?.[1] || 'home';
-    const [title,copy,art] = offers[key] || offers.home;
+    let [title,copy,art] = offers[key] || offers.home;
+    if(selected?.title && key==='home'){
+      title=String(selected.title).slice(0,100);
+      copy=selected.coloring ? 'Retrouvez ce dessin dans l’Atelier et imprimez-le pour le colorier sur papier.' : 'Retrouvez ce livre en entier et poursuivez la lecture à votre rythme dans la bibliothèque.';
+      if(selected.art)art=selected.art;
+    }
     let sheet = document.getElementById('km-discovery-unlock');
     if (!sheet) {
       sheet = document.createElement('dialog'); sheet.id = 'km-discovery-unlock';
       sheet.setAttribute('aria-labelledby','km-unlock-title');
-      sheet.innerHTML = '<button type="button" class="km-unlock-close" aria-label="Fermer" autofocus>×</button><div class="km-unlock-content"><span class="family-kicker">ESPACE PARENTS</span><img alt=""><h2 id="km-unlock-title"></h2><p class="family-copy"></p></div><div class="km-unlock-actions"><a class="km-unlock-primary" target="_top"></a><p class="km-unlock-price"></p><button type="button" class="km-unlock-continue">Continuer gratuitement</button></div>';
+      sheet.innerHTML = '<button type="button" class="km-unlock-close" aria-label="Fermer" autofocus>×</button><div class="km-unlock-content"><h2 id="km-unlock-title"></h2><figure class="km-preview"><div><button class="km-back" type="button" aria-label="Aperçu précédent">‹</button><img alt=""><button class="km-forward" type="button" aria-label="Aperçu suivant">›</button></div><figcaption></figcaption><button class="km-play" type="button">Lancer la démo ▶</button></figure><p class="family-copy"></p></div><div class="km-unlock-actions"><a class="km-unlock-primary" target="_top"></a><p class="km-unlock-price"></p><button type="button" class="km-unlock-continue">Continuer gratuitement</button></div>';
       document.body.appendChild(sheet);
       sheet.querySelector('.km-unlock-close').onclick = sheet.querySelector('.km-unlock-continue').onclick = () => sheet.close();
       sheet.addEventListener('click', e => { if(e.target === sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close();} });
     }
-    const image=sheet.querySelector('img');
-    image.hidden=false;
-    image.onerror=()=>{ image.hidden=true; };
-    image.src=art;
+    if(sheet.open)return;
+    preview(sheet,selected?.title && key==='home'?'item':key,art,title);
     sheet.querySelector('#km-unlock-title').textContent=title;
     sheet.querySelector('.family-copy').textContent=copy;
     const action=sheet.querySelector('.km-unlock-primary');
     const price=sheet.querySelector('.km-unlock-price');
-    action.href='/Inscription.dc.html?essai=1&origine='+key+'#signupForm';
+    action.href='/Inscription.dc.html?essai=1#signupForm';
     action.textContent='Essayer 7 jours gratuitement';
-    price.textContent='Puis 4,99 € par mois pour 1 enfant. Renouvellement automatique. Annulable avant le 8ᵉ jour.';
+    price.textContent='Puis 4,99 € par mois pour 1 enfant. Renouvellement automatique. Carte demandée. Annulation possible avant le 8ᵉ jour.';
     if (isAppleTrial()) {
       action.href='#essai-apple';
       action.textContent='Voir les formules Apple';
       price.textContent='7 jours gratuits pour les nouveaux abonnés éligibles. Prix et renouvellement affichés avant confirmation.';
       window.KMApple?.products?.().then(({products})=>{
         const product=products.find(item=>item.id==='com.kawaiimuslimworld.family1.monthly');
-        if(!product?.price)return;
+        if(!product?.price || !sheet.open)return;
         const trial=product.isEligibleForIntroOffer!==false;
         price.textContent=(trial?'7 jours gratuits si éligible, puis ':'')+product.price+' par mois pour 1 enfant. Renouvellement automatique.';
       }).catch(()=>{});
     } else if(window.KMAuth?.getSession) {
       window.KMAuth.getSession().then(session=>{
-        if(session && !isAppleTrial()){
+        if(session && !isAppleTrial() && sheet.open){
           action.href='/Compte.dc.html?abonnement=requis';
           action.textContent='Voir mes formules';
           price.textContent='À partir de 4,99 € par mois pour 1 enfant. Essai selon éligibilité.';
         }
       }).catch(()=>{});
     }
-    if(!sheet.open) sheet.showModal();
+    sheet.showModal();
+    sheet.querySelector('.km-unlock-content').scrollTop=0;
   }
-  window.KMDiscovery = {openUnlock};
+  function fromCard(trigger){
+    const title=trigger.dataset.offerTitle || trigger.getAttribute('aria-label')?.replace(/^Découvrir /,'');
+    const source=trigger.parentElement?.querySelector('img')?.src;
+    const slug=trigger.dataset.offerSlug || albums.find(k=>offers[k][0].replace(/[’']/g,'')===title?.replace(/[’']/g,''));
+    openUnlock(Object.hasOwn(offers,slug)?slug:'home',{title,art:source,coloring:trigger.dataset.offerType==='drawing'});
+  }
+  window.KMDiscovery = {openUnlock,fromCard};
+  window.addEventListener('click',e=>{
+    if(e.defaultPrevented || e.button!==0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
+    const link=e.target.closest?.('.km-guest-signup.km-trial-link,.discovery-trial,.ios-home-trial');
+    if(!link)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    openUnlock('home');
+  },true);
   document.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-family-offer]');
     if(!button)return;
@@ -161,18 +231,19 @@
       html.km-reader-turned #km-discovery-unlock img{width:58px;height:58px;margin:6px auto}
       html.km-reader-turned #km-discovery-unlock p{font-size:14px}
       html.km-reader-turned #km-discovery-unlock .km-unlock-close{top:0;right:0;width:36px;height:36px}
+    #km-discovery-unlock h2{margin:5px 25px 10px}
+    #km-discovery-unlock .km-preview{margin:0 0 8px;padding:8px 4px 0;background:#fff0ce;border-radius:20px}
+    #km-discovery-unlock .km-preview>div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+    #km-discovery-unlock .km-preview img{width:100%;height:clamp(92px,21dvh,168px);margin:0 auto 6px;object-fit:contain}
+    #km-discovery-unlock .km-preview button{height:44px;background:transparent;border:0;border-radius:15px;box-shadow:none;padding:0;color:#76415b;font:800 30px/1 Nunito,system-ui}
+    #km-discovery-unlock .km-preview button:hover{background:#fffcf5}
+    #km-discovery-unlock .km-preview .km-play{font-size:14px;padding:0 9px}
+    #km-discovery-unlock .km-preview figcaption{font-size:13px;font-weight:800}
+    #km-discovery-unlock .km-preview img[hidden]{display:block!important;visibility:hidden}
+    #km-discovery-unlock .km-unlock-close{position:absolute;top:3px;right:4px;width:44px;height:44px}
+    @media(max-height:540px){#km-discovery-unlock .km-preview img{height:76px}#km-discovery-unlock .km-preview{margin:0}}
         `;document.head.appendChild(style);
     openRequestedOffer();
-    if(guest) {
-      const card=document.querySelector('#family-home');
-      if(card){
-        card.hidden=false;
-        if(isAppleTrial()){
-          card.querySelector('small').textContent='7 jours gratuits si éligible · Voir les tarifs Apple';
-          card.querySelector('button').textContent='Voir les formules Apple';
-        }
-      }
-    }
     if(decodeURIComponent(location.pathname)==='/Connexion.dc.html'){
       const form=document.getElementById('loginForm');
       if(form&&!document.getElementById('km-discovery-entry')){
@@ -189,7 +260,7 @@
       let path=decodeURIComponent(u.pathname);
       if(path==='/books/colorie-ecris-apprends')path+='.html';
       if(routes[path]){e.preventDefault();e.stopImmediatePropagation();location.href=routes[path]+'?guest=1';}
-      else if(path==='/LivreColoriage.dc.html'){e.preventDefault();e.stopImmediatePropagation();if(u.searchParams.get('book')==='hijabi-girls')location.href='/books/hijabi-decouverte.html?guest=1';else openUnlock();}
+      else if(path==='/LivreColoriage.dc.html'){e.preventDefault();e.stopImmediatePropagation();if(u.searchParams.get('book')==='hijabi-girls')location.href='/books/hijabi-decouverte.html?guest=1';else openUnlock(u.searchParams.get('book'));}
       else if(u.hash==='#tarifs'||link.classList.contains('km-guest-pill')){e.preventDefault();e.stopImmediatePropagation();openUnlock();}
       else if(path==='/books/colorie-ecris-apprends.html'||path==='/applications/coran/'||path==='/applications/coran/index.html'){if(u.searchParams.get('guest')!=='1'){e.preventDefault();e.stopImmediatePropagation();u.searchParams.set('guest','1');location.href=u.href;}}
     },true);

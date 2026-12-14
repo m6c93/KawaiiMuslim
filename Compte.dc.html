@@ -262,7 +262,7 @@
 
     const appleTrialIntro = "7 jours gratuits sur les 3 formules pour les nouveaux abonnés éligibles, puis renouvellement au tarif mensuel indiqué. Apple affiche tes conditions avant confirmation.";
     const renderSignedOutOffer = async () => {
-      document.getElementById("hello").textContent = "L’espace des parents";
+      document.getElementById("hello").textContent = "Mon compte";
       document.getElementById("email").textContent = "Un écran qui vous veut du bien, à partager en famille.";
       document.getElementById("roleBadge").hidden = true;
       document.getElementById("logout").hidden = true;
@@ -423,7 +423,7 @@
         document.getElementById("restoreApple").hidden = false;
         document.getElementById("appleTerms").hidden = false;
         subscriptionIntro.textContent = subscribed ? "Ton accès famille est actif. Retrouve tes livres et activités avec tes profils enfants." : appleTrialIntro;
-        billingNote.textContent = context.subscription?.provider === "stripe" ? "Abonnement souscrit sur le site · Gestion depuis ton espace parent sur le site" : "Paiement Apple · Renouvellement mensuel · Annulation dans tes réglages Apple";
+        billingNote.textContent = context.subscription?.provider === "stripe" ? "Abonnement souscrit sur le site · Gestion depuis « Mon compte » sur le site" : "Paiement Apple · Renouvellement mensuel · Annulation dans tes réglages Apple";
         document.getElementById("familyPrice").textContent = subscribed ? "Accès famille actif" : "Choisis ta formule Apple";
         const back = document.getElementById("appleOfferBack");
         back.href = "Profils.dc.html";
@@ -432,6 +432,18 @@
 
       }
       if (!subscribed) return;
+      const end = new Date(context.subscription.current_period_end || '');
+      if (Number.isFinite(end.getTime()) && end.getTime()>Date.now()) {
+        const deadline = end.toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"});
+        if (context.subscription.status === 'trialing') {
+          document.getElementById("subscriptionStatus").textContent = "Essai en cours";
+          subscriptionIntro.textContent = context.subscription.cancel_at_period_end
+            ? "Fin de l’essai le "+deadline+". Le renouvellement est déjà désactivé."
+            : "Fin de l’essai le "+deadline+". Renouvellement automatique ensuite. Tu peux annuler avant cette date dans « Gérer mon abonnement ».";
+        } else if (context.subscription.provider === "apple") {
+          subscriptionIntro.textContent="Fin de la période Apple en cours le "+deadline+". Vérifie le renouvellement dans tes abonnements Apple.";
+        }
+      }
 
       context.readingProgress = await KMAuth.listReadingProgress();
       const quranResults = await Promise.allSettled([

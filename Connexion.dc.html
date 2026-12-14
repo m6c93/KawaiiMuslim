@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./responsive.css?v=tablet-20260818">
   <link rel="stylesheet" href="./account.css?v=family-profiles-20260819">
-<script src="/km-discovery.js?v=inline-purchase-1" defer></script>
+<script src="/km-discovery.js?v=discovery-1412" defer></script>
 </head>
 <body>
   <div class="account-shell">
@@ -40,7 +40,7 @@
         <h1>Heureuse de te retrouver 🌙</h1>
         <p>Reconnecte-toi pour retrouver les profils de tes enfants, vos progrès et tous vos petits souvenirs.</p>
         <div class="story-points">
-          <div class="story-point"><span>👩‍👧‍👦</span> Un espace parent et des profils enfants</div>
+          <div class="story-point"><span>👩‍👧‍👦</span> Un compte et des profils enfants</div>
           <div class="story-point"><span>☁️</span> Une progression retrouvée sur tous tes appareils</div>
           <div class="story-point"><span>🔒</span> Des données protégées et privées</div>
         </div>
@@ -81,6 +81,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
   <script src="./km-auth.js?v=parent-access-2"></script>
+  <script src="./km-confirm-email.js?v=1"></script>
   <script>
     const form = document.getElementById("loginForm");
     const message = document.getElementById("message");
@@ -168,6 +169,7 @@
         message.textContent = KMAuth.friendlyError(error);
         submitButton.disabled = false;
         submitButton.textContent = "Entrer dans mon univers";
+        if (error?.code === "email_not_confirmed" || /email not confirmed/i.test(error?.message||"")) window.KMShowConfirmation?.();
       }
     });
 

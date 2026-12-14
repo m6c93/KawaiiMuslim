@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   if (!window.KMActivityProgress) { const progress=document.createElement("script"); progress.src="/km-activity-progress.js?v=1"; document.head.appendChild(progress); }
-  var discoveryScript=document.createElement("script");discoveryScript.src="/km-discovery.js?v=family-1";document.head.appendChild(discoveryScript);
+  var discoveryScript=document.createElement("script");discoveryScript.src="/km-discovery.js?v=discovery-1412";document.head.appendChild(discoveryScript);
 
   var shellChild = new URLSearchParams(window.location.search).get("kmShell") === "1";
   var localPreview = /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)
@@ -77,7 +77,7 @@
       var guestActions = document.createElement("nav");
       guestActions.className = "km-guest-actions";
       guestActions.setAttribute("aria-label", "Connexion et inscription");
-      guestActions.innerHTML = '<div class="km-guest-actions-inner"><span class="km-guest-brand">Kawaii Muslim World</span><a class="km-guest-login" href="/Connexion.dc.html">Se connecter</a><a class="km-guest-signup km-trial-link" href="/Inscription.dc.html?essai=1#signupForm" aria-label="7 jours gratuits si éligible. Créer mon compte"><b>7 jours gratuits</b><small>S’inscrire →</small></a></div>';
+      guestActions.innerHTML = '<div class="km-guest-actions-inner"><span class="km-guest-brand">Kawaii Muslim World</span><a class="km-guest-login" href="/Connexion.dc.html">Se connecter</a><a class="km-guest-signup km-trial-link" href="/Inscription.dc.html?essai=1#signupForm" aria-label="7 jours gratuits si éligible. Découvrir l’offre famille"><b>7 jours gratuits</b><small>Découvrir →</small></a></div>';
       if (window.KMApple || window.webkit?.messageHandlers?.kmShell) {
         if (currentKey !== "today" && items.some(item => item.key === currentKey)) {
           guestActions.classList.add("km-section-trial");

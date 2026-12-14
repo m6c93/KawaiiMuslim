@@ -36,8 +36,8 @@
     <main class="auth-layout">
       <section class="auth-story">
         <span class="story-kicker">Bienvenue dans la famille</span>
-        <h1>Un compte parent, plusieurs petits univers 🌸</h1>
-        <p>Crée ton espace familial, puis ajoute un profil pour chaque enfant. Chacun retrouvera sa progression.</p>
+        <h1>Une histoire ce soir, une activité demain</h1>
+        <p>Retrouve les histoires d’Aya, les leçons d’arabe, la prière et les coloriages au même endroit.</p>
         <div class="story-points">
           <div class="story-point"><span>👩</span> Le parent garde le contrôle du compte</div>
           <div class="story-point"><span>🐤</span> Chaque enfant possède son propre profil</div>
@@ -68,7 +68,7 @@
           <p class="privacy-note" id="signupBillingNote">0 € pendant 7 jours. Une carte sera demandée à l’étape suivante. Sans annulation, le premier paiement aura lieu au 8ᵉ jour.</p>
           <details id="webOfferTerms">
             <summary>Conditions de l’offre et de l’essai</summary>
-            <p>Tu peux annuler depuis l’espace parent avant le 8ᵉ jour. Ensuite, l’abonnement est renouvelé chaque mois au tarif de ta formule.</p>
+            <p>Tu peux annuler depuis « Mon compte » avant le 8ᵉ jour. Ensuite, l’abonnement est renouvelé chaque mois au tarif de ta formule.</p>
             <a href="presentation.html#tarifs" target="_blank" rel="noopener">Voir les formules et les conditions de l’essai</a>
           </details>
           <p class="privacy-note"><a id="appleEula" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener" hidden>Conditions d’utilisation de l’application Apple</a>
@@ -83,6 +83,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
   <script src="./km-auth.js?v=parent-access-2"></script>
+  <script src="./km-confirm-email.js?v=1"></script>
   <script>
     const form = document.getElementById("signupForm");
     const message = document.getElementById("message");
@@ -102,13 +103,31 @@
       "3": "family_3_children"
     }[query.get("children")];
     const requestedPlan = query.get("plan");
-    const planCode = planOptions[requestedPlan]
+    let planCode = Object.hasOwn(planOptions, requestedPlan)
       ? requestedPlan
       : legacyPlan || "family_1_child";
     selectedPlan.innerHTML = `<span>Offre choisie</span><strong>${planOptions[planCode].label}</strong><small>0 € aujourd’hui · puis ${planOptions[planCode].price} après 7 jours · annulable avant la fin de l’essai</small>`;
 
     const billingNote = document.getElementById("signupBillingNote");
     billingNote.textContent = `0 € pendant 7 jours. Une carte bancaire sera demandée. Sans annulation avant le 8ᵉ jour, l’abonnement se renouvelle à ${planOptions[planCode].price}.`;
+    if (!window.KMApple && !window.webkit?.messageHandlers?.kmShell) {
+      const options = document.createElement('select');
+      options.className='field-select';
+      options.setAttribute('aria-label','Nombre de profils enfants');
+      options.style.cssText='max-width:100%;min-height:44px;font-size:16px';
+      for(const [code,info] of Object.entries(planOptions)) options.add(new Option(info.label,code));
+      options.value=planCode;
+      selectedPlan.querySelector('span').textContent='Ma formule';
+      selectedPlan.querySelector('strong').replaceWith(options);
+      options.onchange=()=>{
+        planCode=options.value;
+        const price=planOptions[planCode].price;
+        selectedPlan.querySelector('small').textContent='0 € aujourd’hui · puis '+price+' après 7 jours';
+        billingNote.textContent='Une carte bancaire sera demandée. Sans annulation avant la fin des 7 jours, renouvellement automatique à '+price+'.';
+      };
+      form.addEventListener('submit',()=>{if(form.checkValidity())options.disabled=true;});
+      new MutationObserver(()=>{ options.disabled=submitButton.disabled; }).observe(submitButton,{attributes:true,attributeFilter:['disabled']});
+    }
     if (window.KMApple) {
       document.getElementById("webOfferTerms").hidden = true;
       document.getElementById("appleEula").hidden = false;
@@ -155,6 +174,8 @@
       if (appleOnlyRoute && !window.KMApple) return;
       message.className = "form-message";
       message.textContent = "";
+      if (form.classList.contains("km-awaiting") || submitButton.disabled) return;
+      if (!form.reportValidity()) return;
       if (password.value.length < 8) {
         message.textContent = "Choisis un mot de passe d’au moins 8 caractères.";
         return;
@@ -185,10 +206,12 @@
         message.className = "form-message success";
         message.textContent = window.KMApple ? "Ton compte est créé. Confirme ton adresse dans l’e-mail reçu, puis connecte-toi dans l’application." : "Ton compte est créé. Confirme ton adresse dans l’e-mail reçu : le paiement sécurisé s’ouvrira ensuite automatiquement.";
         submitButton.textContent = "E-mail envoyé ✓";
+        window.KMShowConfirmation?.(planCode);
       } catch (error) {
         message.textContent = KMAuth.friendlyError(error);
         submitButton.disabled = false;
-        submitButton.textContent = "Créer mon espace familial";
+        submitButton.textContent = window.KMApple ? "Créer mon compte" : "Continuer vers l’essai gratuit";
+        if (error?.code === "email_not_confirmed" || /email not confirmed/i.test(error?.message||"")) window.KMShowConfirmation?.(planCode);
       }
     });
   </script>

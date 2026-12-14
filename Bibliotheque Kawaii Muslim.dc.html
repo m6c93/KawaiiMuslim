@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="./responsive.css?v=tablet-20260818">
 <script src="./support.js"></script>
   <link rel="stylesheet" href="./km-bottom-nav.css?v=mimi-flight-1">
-  <script src="./km-bottom-nav.js?v=family-1"></script>
+  <script src="./km-bottom-nav.js?v=discovery-1412"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
   <link rel="stylesheet" href="/library-catalog.css?v=leaf-1">
@@ -318,15 +318,6 @@
         <div class="km-library-announcement" style="margin-bottom:22px; padding:13px 18px; border:1px solid rgba(240,181,63,.45); border-radius:16px; color:#fff5cf; background:rgba(240,181,63,.13); font-size:13px; font-weight:700;">📣 {{ announcement }}</div>
       </sc-if>
 
-      <!-- PARENT SPACE -->
-      <sc-if value="{{ parentSpace }}" hint-placeholder-val="{{ false }}">
-        <div class="km-library-parent-summary" style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:30px;">
-          <div style="background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:20px 24px;"><p style="font-family:'Baloo 2',cursive; font-weight:800; font-size:26px; color:#F0B53F; margin:0;">3 livres</p><p style="font-size:12.5px; color:#C9CBE6; margin:6px 0 0;">lus cette semaine par Aya</p></div>
-          <div style="background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:20px 24px;"><p style="font-family:'Baloo 2',cursive; font-weight:800; font-size:26px; color:#F0AECA; margin:0;">42 min</p><p style="font-size:12.5px; color:#C9CBE6; margin:6px 0 0;">de lecture partagée</p></div>
-          <a href="Boutique.dc.html" style="display:block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px 24px;text-decoration:none;color:inherit;transition:transform .2s,border-color .2s;"><p style="font-family:'Baloo 2',cursive;font-weight:800;font-size:26px;color:#8FD2E4;margin:0;">⭐ {{ starBalance }}</p><p style="font-size:12.5px;color:#C9CBE6;margin:6px 0 0;">étoiles de {{ starChildName }} · Voir la boutique</p></a>
-        </div>
-      </sc-if>
-
       <!-- FILTERS -->
       <div class="km-library-categories" data-km-reveal style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
         <span class="km-filter-chip" style="background:#E27FAE; color:#fff; font-weight:700; font-size:13px; padding:9px 20px; border-radius:22px; white-space:nowrap;">Tous les livres</span>
@@ -371,7 +362,7 @@
                 </sc-if>
               </sc-if>
               <sc-if value="{{ book.locked }}" hint-placeholder-val="{{ false }}">
-                    <button type="button" class="km-library-lock" aria-label="Accès Premium pour {{ book.title }}" onClick="{{ openPaywall }}" style="position:absolute; inset:0; cursor:pointer; background:rgba(20,26,60,.5); display:flex; align-items:center; justify-content:center;">
+                    <button type="button" class="km-library-lock" data-offer-title="{{ book.title }}" data-offer-slug="{{ book.offerSlug }}" aria-label="Découvrir {{ book.title }}" onClick="{{ openPaywall }}" style="position:absolute; inset:0; cursor:pointer; background:rgba(20,26,60,.5); display:flex; align-items:center; justify-content:center;">
                   <span style="width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 6px 16px rgba(0,0,0,.3);">🔒</span>
                 </button>
                 <span style="position:absolute; bottom:10px; left:10px; background:rgba(240,181,63,.95); color:#3a2b06; font-weight:700; font-size:10.5px; letter-spacing:.5px; padding:5px 11px; border-radius:14px; text-transform:uppercase;">Premium</span>
@@ -418,7 +409,7 @@
                 <span style="position:absolute; bottom:10px; left:10px; background:rgba(125,130,165,.9); color:#fff; font-weight:700; font-size:10.5px; padding:5px 11px; border-radius:14px; text-transform:uppercase;">Bientôt</span>
               </sc-if>
               <sc-if value="{{ page.locked }}" hint-placeholder-val="{{ false }}">
-                <button type="button" class="km-library-lock" aria-label="Accès Premium pour {{ page.title }}" onClick="{{ openPaywall }}" style="position:absolute; inset:0; cursor:pointer; background:rgba(20,26,60,.45); display:flex; align-items:center; justify-content:center;">
+                <button type="button" class="km-library-lock" data-offer-title="{{ page.title }}" data-offer-type="drawing" aria-label="Découvrir {{ page.title }}" onClick="{{ openPaywall }}" style="position:absolute; inset:0; cursor:pointer; background:rgba(20,26,60,.45); display:flex; align-items:center; justify-content:center;">
                   <span style="width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 6px 16px rgba(0,0,0,.3);">🔒</span>
                 </button>
               </sc-if>
@@ -434,19 +425,15 @@
     <sc-if value="{{ showGate }}" hint-placeholder-val="{{ true }}">
       <div class="km-profile-gate" style="position:absolute; inset:0; z-index:20; background:radial-gradient(130% 100% at 50% -10%, rgba(51,65,154,.86), rgba(20,26,60,.96)); backdrop-filter:blur(8px); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px;">
         <div style="width:78px; height:78px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 0 0 3px rgba(255,255,255,.2); margin-bottom:18px; animation:kmFloat 4s ease-in-out infinite;"><img src="brand/mobile/mascot-nour.webp" alt="Mimi" style="width:96px; height:auto; margin-top:6px;" /></div>
-        <h2 style="font-family:'Baloo 2',cursive; font-weight:800; font-size:34px; margin:0 0 8px; text-align:center;">Qui lit ce soir ? 🌙</h2>
-        <p style="font-size:15px; color:#C9CBE6; margin:0 0 36px; text-align:center;">Choisis ton profil pour ouvrir la bibliothèque.</p>
+        <h2 style="font-family:'Baloo 2',cursive; font-weight:800; font-size:34px; margin:0 0 8px; text-align:center;">Mes profils</h2>
+        <p style="font-size:15px; color:#C9CBE6; margin:0 0 36px; text-align:center;">Ouvre tes profils pour choisir qui va lire.</p>
         <div class="km-profile-choices" style="display:flex; gap:26px;">
           <button type="button" class="km-profile-card" onClick="{{ chooseEnfant }}" style="cursor:pointer; width:240px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:26px; padding:32px; text-align:center; transition:transform .15s;" style-hover="transform:translateY(-6px); background:rgba(255,255,255,.12);">
             <div style="width:104px; height:104px; border-radius:50%; margin:0 auto 18px; background:linear-gradient(150deg,#FBDDEA,#F0AECA); display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 12px 28px rgba(226,127,174,.4);"><img src="brand/mobile/mascot-nour.webp" alt="enfant" style="width:124px; height:auto; margin-top:8px;" /></div>
-            <p style="font-family:'Baloo 2',cursive; font-weight:800; font-size:22px; margin:0 0 4px;">Aya</p>
-            <p style="font-size:12.5px; color:#C9CBE6; margin:0;">Espace enfant</p>
+            <p style="font-family:'Baloo 2',cursive; font-weight:800; font-size:22px; margin:0 0 4px;">Mes profils</p>
+            <p style="font-size:12.5px; color:#C9CBE6; margin:0;">Choisir un profil</p>
           </button>
-          <button type="button" class="km-profile-card" onClick="{{ chooseMaman }}" style="cursor:pointer; width:240px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:26px; padding:32px; text-align:center; transition:transform .15s;" style-hover="transform:translateY(-6px); background:rgba(255,255,255,.12);">
-            <div style="width:104px; height:104px; border-radius:50%; margin:0 auto 18px; background:linear-gradient(150deg,#C9D2FF,#7C8BE0); display:flex; align-items:center; justify-content:center; font-size:48px; box-shadow:0 12px 28px rgba(124,139,224,.4);">🌸</div>
-            <p style="font-family:'Baloo 2',cursive; font-weight:800; font-size:22px; margin:0 0 4px;">Maman</p>
-            <p style="font-size:12.5px; color:#C9CBE6; margin:0;">Espace parent</p>
-          </button>
+
         </div>
       </div>
     </sc-if>
@@ -653,6 +640,7 @@ class Component extends DCLogic {
       const isPreview = Boolean(b.preview);
       return {
         ...b,
+        offerSlug: coloringSlug,
         cardId: 'livre-' + normalizedTitle.replace(/ +/g, '-'),
         sub: isDiscovery ? (discoveryId === "invocations" ? "5 premières pages offertes · la suite avec Premium" : discoveryId === "hijabi" ? "2 coloriages offerts · à garder sur cet appareil" : "5 premières pages offertes") : b.sub,
         url: guestMode && isPreview ? "Safe%20Place.dc.html?guest=1" : isDiscovery ? `books/${discoveryId}-decouverte.html?guest=1` : isMiraclesBook
@@ -751,7 +739,6 @@ class Component extends DCLogic {
       showPaywall: this.state.showPaywall,
       requestedChildren,
       familyPrice,
-      parentSpace: (this.props.parentSpace ?? true) && isMaman,
       greeting: isMaman ? 'Assalamou alaykoum \uD83C\uDF38' : 'Assalamou alaykoum, petit lecteur ! \uD83C\uDF19',
       sub: isMaman ? "L'espace lecture de votre famille."
         : guestMode ? "Quel livre veux-tu lire ?"
@@ -766,10 +753,12 @@ class Component extends DCLogic {
       coloringChooser: workshopUrl + '#choisir',
       coloringGallery: workshopUrl + '#galerie',
       chooseEnfant: () => { window.location.href = 'Profils.dc.html'; },
-      chooseMaman: () => { window.location.href = 'Profils.dc.html'; },
       switchProfile: () => { window.location.href = guestMode ? 'Connexion.dc.html' : 'Profils.dc.html'; },
       openPaywall: event => {
-        if (guestMode) return window.KMDiscovery.openUnlock();
+        if (guestMode) {
+          if (window.KMDiscovery?.fromCard && event?.currentTarget?.dataset.offerTitle) return window.KMDiscovery.fromCard(event.currentTarget);
+          return window.KMDiscovery?.openUnlock();
+        }
         this.offerTrigger = event.currentTarget;
         this.setState({ showPaywall: true }, () => document.getElementById('libraryOffer')?.showModal());
       },

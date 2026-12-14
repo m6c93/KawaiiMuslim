@@ -1,0 +1,31 @@
+#kmWeek[hidden],#kmWeek [hidden],#kmPreferences [hidden],#kmPreferences:not([open]){display:none!important}
+#kmPersonalize,.week-edit,.week-close,.week-reset,.week-choices button,.week-days button{font:800 14px/1.2 Nunito,sans-serif;cursor:pointer;min-height:44px;background:transparent;color:#793a55;border:none}
+#kmPersonalize{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border-radius:50%;width:44px;margin-left:4px;color:#795467}
+#kmPersonalize:hover,#kmPersonalize:focus-visible,.week-close:hover{background:#ffefd2}
+#kmWeek,#kmPreferences{box-sizing:border-box;font:650 15px/1.4 Nunito,system-ui,sans-serif;color:#553b48;background:#fff9ed;border:1px solid #e8d6b7;border-radius:24px}
+#kmWeek{scroll-margin:100px;padding:12px 20px 16px;display:grid;grid-template-columns:110px 1fr auto;grid-template-areas:"art top top" "art idea start" "art days start";gap:6px 20px;align-items:center;min-width:0;background:linear-gradient(115deg,#fff1bf,#fffaf1 75%)}
+#kmWeek img{grid-area:art;width:100%;height:auto;max-height:125px;object-fit:contain;border-radius:15px}
+#kmWeek .week-top{grid-area:top;display:flex;align-items:center;justify-content:space-between}
+#kmWeek .week-label{font-weight:900;color:#795327}
+#kmWeek .week-text{grid-area:idea}
+#kmWeek h2,#kmPreferences h2{color:#553b48;font:800 24px/1.14 'Baloo 2',Nunito,sans-serif;margin:0}
+#kmWeek p,#kmPreferences p{margin:4px 0 0}
+#kmWeek a{grid-area:start;background:#386b5a;color:white;border-radius:15px;text-align:center;padding:12px 20px;text-decoration:none;font-weight:850}
+#kmWeek .week-days{grid-area:days;display:grid;width:min(100%,327px);grid-template-columns:repeat(7,1fr);gap:3px}
+#kmWeek .week-days button{position:relative;background:#fffdf9;border:1px solid #e1cbbd;border-radius:13px;font-size:16px;min-width:0;padding:0}
+#kmWeek .week-days [aria-pressed=true],#kmPreferences [aria-pressed=true]{background:#874162;color:#fff;border-color:#874162}
+#kmWeek .week-days [aria-current]::after{content:"";position:absolute;bottom:3px;left:calc(50% - 2px);background:currentColor;width:4px;height:4px;border-radius:100%}
+#kmPreferences{width:min(430px,calc(100% - 22px));max-height:calc(100dvh - 26px);padding:20px;box-shadow:0 12px 42px #3e274126;overflow:auto;overscroll-behavior:contain;margin:auto}
+#kmPreferences::backdrop{background:#3a254a70}
+#kmPreferences h2{margin:6px 34px 10px 0}
+#kmPreferences .week-close{position:absolute;top:10px;right:9px;width:44px;font-size:26px;border-radius:50%}
+.week-choices{display:grid;gap:7px;margin-top:14px}
+.week-choices button{display:flex;align-items:center;text-align:left;background:#fff;border:1px solid #eadbd7;border-radius:16px;gap:13px;padding:6px 12px;font-size:16px}
+.week-choices img{border-radius:11px;object-fit:contain}
+.week-reset{display:block;margin:10px auto 0;text-decoration:underline}
+@media(max-width:680px){
+ #kmWeek{grid-template-columns:62px minmax(0,1fr);grid-template-areas:"top top" "art idea" "days days" "start start";padding:6px 14px 14px;gap:8px 10px;font-size:14px}
+ #kmWeek h2{font-size:20px}
+ #kmWeek .week-days{margin:0 auto}
+}
+@media(max-width:360px){#kmPersonalize{margin:0;width:38px}#kmWeek{padding-inline:9px}.world-destinations .child-section-title #worldTitle{font-size:20px}}

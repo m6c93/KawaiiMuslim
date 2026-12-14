@@ -100,7 +100,7 @@
     }
   </style>
   <link rel="stylesheet" href="./km-bottom-nav.css?v=mimi-flight-1">
-  <script src="./km-bottom-nav.js?v=family-1"></script>
+  <script src="./km-bottom-nav.js?v=discovery-1412"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
   <style>
@@ -315,7 +315,7 @@
         action.addEventListener("click", event => {
           event.preventDefault();
           event.stopImmediatePropagation();
-          if (window.KMDiscovery) window.KMDiscovery.openUnlock('hijabi');
+          if (window.KMDiscovery) window.KMDiscovery.openUnlock(action.id==='openDrawing'?'drawing':action.id==='openScan'?'paper':'print');
           else location.assign("/Compte.dc.html?abonnement=requis");
         },true);
       });
@@ -355,7 +355,7 @@
       ["aliments-dans-le-coran","Les aliments dans le Coran","cover-aliments-coran"],
       ["bubble-tea-time-hijabi","Bubble Tea Time Hijabi","coloring-bubble-tea"]
     ];
-    function card(title,image,href,style){
+    function card(title,image,href,style,offerKey){
       const el=document.createElement(href?"a":"button");
       if(href)el.href=href;
       else{
@@ -363,7 +363,7 @@
         const lock=document.createElement("span");
         lock.className="album-lock";lock.setAttribute("aria-hidden","true");lock.textContent="🔒";
         el.append(lock);
-        el.onclick=()=>window.KMDiscovery ? KMDiscovery.openUnlock("hijabi") : location.assign("/Compte.dc.html?abonnement=requis");
+        el.onclick=()=>window.KMDiscovery ? KMDiscovery.openUnlock(offerKey) : location.assign("/Compte.dc.html?abonnement=requis");
       }
       el.className=style;
       const cover=new Image();
@@ -386,7 +386,7 @@
       shelf.classList.toggle("four",choices.length===4);
       shelf.replaceChildren(...choices.map(item=>{
         const link=guestMode && item===bow ? null : editorLink(item.source,item.title);
-        const tile=card(item.title,item.image,link,"drawing-choice");
+        const tile=card(item.title,item.image,link,"drawing-choice",item===bow?"bow":"hijabi");
         if(item===bow)tile.dataset.bow="true";
         return tile;
       }));
@@ -395,7 +395,7 @@
         if(selectedChildId)params.set("child",selectedChildId);
         const link=guestMode ? (book==="hijabi-girls"?"/books/hijabi-decouverte.html?guest=1":null)
           : "LivreColoriage.dc.html?"+params;
-        return card(title,"/brand/mobile/"+cover+".webp",link,"album");
+        return card(title,"/brand/mobile/"+cover+".webp",link,"album",book);
       }));
     };
     const takeReturningChild = () => {

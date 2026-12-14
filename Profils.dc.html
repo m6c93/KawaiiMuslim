@@ -38,7 +38,7 @@
         <strong>Kawaii Muslim</strong>
       </a>
       <div class="nav-links">
-        <a class="nav-link" href="Compte.dc.html">⚙️ <span>Mon compte</span></a>
+        <a class="nav-link" href="Compte.dc.html" aria-label="Mon compte">⚙️ <span>Mon compte</span></a>
         <button class="ghost-button" id="logout" type="button">Déconnexion</button>
       </div>
     </nav>
@@ -47,7 +47,7 @@
       <header class="page-head">
         <div>
           <h1 class="page-title">Qui utilise Kawaii Muslim ?</h1>
-          <p>Choisis ton espace. Chaque profil garde sa propre progression.</p>
+          <p>Choisis un profil enfant. Les réglages sont dans « Mon compte ».</p>
         </div>
         <span class="badge" id="familyOffer">Chargement de l’offre…</span>
       </header>
@@ -127,9 +127,7 @@
 
     const choose = selection => {
       KMAuth.setActiveProfile(selection);
-      const target = selection?.type === "parent"
-        ? "Compte.dc.html?v=parent-dashboard-1"
-        : sessionStorage.getItem("km-after-profile") || "Aujourd%27hui.dc.html";
+      const target = sessionStorage.getItem("km-after-profile") || "Aujourd%27hui.dc.html";
       sessionStorage.removeItem("km-after-profile");
       window.location.href = target;
     };
@@ -140,7 +138,7 @@
       const attempts = waitForActivation ? 8 : 1;
       for (let attempt = 0; attempt < attempts; attempt += 1) {
         subscription = await KMAuth.getSubscription();
-        if (!subscription || activeBillingStatuses.has(subscription.status)) break;
+        if (!waitForActivation || activeBillingStatuses.has(subscription?.status)) break;
         if (attempt < attempts - 1) await wait(700);
       }
       const active = activeBillingStatuses.has(subscription?.status);
@@ -150,30 +148,28 @@
         ? Number(subscription.child_limit || 1)
         : context.children.length;
       familyOffer.textContent = active
-        ? `1 parent + ${childLimit} enfant${childLimit > 1 ? "s" : ""}`
+        ? `${childLimit} profil${childLimit > 1 ? "s" : ""} enfant${childLimit > 1 ? "s" : ""}`
         : subscription?.status === "incomplete"
           ? "Activation de l’abonnement…"
           : context.children.length
-            ? `Compte parent + ${context.children.length} profil${context.children.length > 1 ? "s" : ""} existant${context.children.length > 1 ? "s" : ""}`
-            : "Compte parent · abonnement requis";
+            ? `${context.children.length} profil${context.children.length > 1 ? "s" : ""} existant${context.children.length > 1 ? "s" : ""}`
+            : "Choisir ma formule";
+      if (active && subscription.status === 'trialing' && Date.parse(subscription.current_period_end)>Date.now()) {
+        const date = new Date(subscription.current_period_end).toLocaleDateString('fr-FR',{day:'numeric', month:'long'});
+        familyOffer.textContent = 'Essai jusqu’au '+date+(subscription.cancel_at_period_end?' · arrêt programmé':' · renouvellement automatique');
+      }
       return active;
     };
 
     const renderProfiles = () => {
-      const cards = [{
-        type: "parent",
-        id: null,
-        name: context.profile.full_name || "Espace parent",
-        avatar: context.profile.avatar || "🌸",
-        label: "Compte parent"
-      }, ...context.children.map(child => ({
+      const cards = context.children.map(child => ({
         type: "child",
         id: child.id,
         name: child.name,
         avatar: child.avatar,
         gender: child.gender === "boy" ? "boy" : "girl",
         label: `Profil ${child.gender === "boy" ? "garçon" : "fille"} · ${child.age_group} ans`
-      }))];
+      }));
 
       const remainingSlots = Math.max(0, childLimit - context.children.length);
       const profileCards = cards.map(card => `
@@ -193,6 +189,13 @@
         </button>
       `).join("");
       profiles.innerHTML = profileCards + emptyCards;
+      if (!activeBillingStatuses.has(subscription?.status) && context.profile.role === "parent" && !new URLSearchParams(location.search).has("session_id")) {
+        const resume = document.createElement('a');
+        resume.className = 'primary-button pink';
+        resume.href = 'Compte.dc.html?abonnement=requis';
+        resume.textContent = 'Voir les formules et reprendre mon inscription';
+        profiles.prepend(resume);
+      }
 
       const hasTeamAccess = ["admin", "support", "content_admin"].includes(context.profile.role);
       teamZone.hidden = !hasTeamAccess;
@@ -232,9 +235,9 @@
       renderProfiles();
       if (paymentReturn && active && context.children.length < childLimit) {
         message.className = "form-message success";
-        message.textContent = `Paiement confirmé. Tu peux maintenant créer ${childLimit - context.children.length} profil${childLimit - context.children.length > 1 ? "s" : ""} enfant.`;
+        message.textContent = `Accès activé. Tu peux maintenant créer ${childLimit - context.children.length} profil${childLimit - context.children.length > 1 ? "s" : ""} enfant.`;
       } else if (paymentReturn && !active) {
-        message.textContent = "Le paiement est confirmé. L’activation des profils se termine, actualise dans quelques secondes.";
+        message.textContent = "Vérification en cours. Actualise la page dans quelques secondes avant de recommencer.";
       }
     };
 

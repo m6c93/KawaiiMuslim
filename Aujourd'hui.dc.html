@@ -17,11 +17,13 @@
   <link rel="stylesheet" href="./today-child-home.css?v=family-1">
   <link rel="stylesheet" href="/applications/mimi/flight-link.css?v=1">
   <link rel="stylesheet" href="./prayer-card.css?v=mimi-outfit-2">
-  <script defer src="./km-bottom-nav.js?v=family-1"></script>
+  <script defer src="./km-bottom-nav.js?v=discovery-1412"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="./km-config.js"></script>
   <script defer src="./km-auth.js?v=child-gender-1"></script>
+  <link rel="stylesheet" href="/km-week.css?v=1">
+  <script defer src="/km-week.js?v=1"></script>
   <link rel="stylesheet" href="./weekly-invocation.css?v=gentle-training-2">
   <link rel="stylesheet" href="./weekly-prophet.css?v=20261014-2">
 
@@ -102,6 +104,14 @@
     </header>
 
     <main class="child-home">
+      <section id="kmWeek" hidden aria-label="Ma semaine découverte">
+        <div class="week-top"><span class="week-label"></span><button type="button" class="week-edit" aria-haspopup="dialog">Modifier</button></div>
+        <img alt="">
+        <div class="week-text" aria-live="polite"><h2></h2><p class="week-idea"></p>
+          <p class="week-volatile" hidden>Ce choix dure le temps de cette visite.</p></div>
+        <div class="week-days" role="group" aria-label="Choisir le jour"></div>
+        <a target="_top">Commencer →</a>
+      </section>
       <section class="mon-mimi-entry" id="mon-mimi" aria-labelledby="mimiHomeTitle">
         <img class="mon-mimi-pet" data-mimi-portrait="welcome" src="/mon-mimi/mimi-accueil.webp" width="80" height="80" alt="" decoding="async">
         <h2 data-companion-title id="mimiHomeTitle">Mon Mimi</h2>
@@ -232,7 +242,7 @@
       <section class="world-destinations" id="worldDestinations" aria-labelledby="worldTitle">
         <div class="child-section-title">
           <p>OÙ VEUX-TU ALLER ?</p>
-          <h2 id="worldTitle">Choisis ton activité</h2>
+          <h2 id="worldTitle">Choisis ton activité<button id="kmPersonalize" type="button" title="Personnaliser mon accueil" aria-label="Personnaliser mon accueil" aria-haspopup="dialog" aria-controls="kmPreferences"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" height="21" stroke-linecap="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></h2>
           <a class="prophet-shortcut" href="#weeklyProphet">Prophète de la semaine <span aria-hidden="true">↓</span></a>
         </div>
         <div class="destination-grid">
@@ -252,23 +262,7 @@
         </div>
       </section>
 
-      <aside id="family-home" aria-labelledby="family-heading" hidden>
-        <div class="family-books" aria-hidden="true">
-          <img src="/brand/mobile/cover-hijabi-girls.webp" alt="" loading="lazy" width="82" height="82">
-          <img src="/brand/discovery/tawakkul-1.jpg" alt="" loading="lazy" width="92" height="92">
-        </div>
-        <div class="family-pitch">
-          <span>POUR LES PARENTS</span>
-          <h2 id="family-heading">Tout Kawaii Muslim World en famille</h2>
-          <p>Les livres en entier, les collections de Mimi, les 28 lettres arabes et les 114 sourates. Un profil pour chaque enfant, sans publicité.</p>
-        </div>
-        <div class="family-start">
-          <button type="button" class="km-trial-link" data-family-offer="home" aria-haspopup="dialog">Essayer 7 jours gratuitement</button>
-          <small>Puis 4,99 € par mois pour 1 enfant</small>
-        </div>
-      </aside>
-
-      <section class="child-hero" aria-labelledby="childWelcomeTitle">
+<section class="child-hero" aria-labelledby="childWelcomeTitle">
         <div class="child-hero-copy">
           <p class="child-eyebrow" data-boy-text="AVEC ADAM &amp; MIMI">AVEC AYA &amp; MIMI</p>
           <h2 id="childWelcomeTitle">Ton monde<br>t’attend, <span id="todayWelcomeName">toi</span></h2>
@@ -297,6 +291,14 @@
   <script defer src="./mon-mimi/mimi-prayer-cue.js?v=1"></script>
   <script defer src="/applications/mimi/flight-link.js?v=1"></script>
   <script defer src="./today-v2.js?v=mimi-fly2"></script>
+<dialog id="kmPreferences" aria-labelledby="kmPrefTitle">
+  <button type="button" class="week-close" aria-label="Fermer">×</button>
+  <h2 id="kmPrefTitle">Personnaliser mon accueil</h2>
+  <p>Choisissez une première activité. Une idée différente apparaîtra chaque jour en haut de l’accueil, sur une semaine qui se répète.</p>
+  <div class="week-choices"></div>
+  <p>Ce choix reste sur cet appareil. Vous pouvez revenir à l’accueil classique à tout moment.</p>
+  <button type="button" class="week-reset" hidden>Rétablir l’accueil classique</button>
+</dialog>
 <dialog class="dua-dialog" id="duaPractice" aria-labelledby="duaPracticeTitle" aria-describedby="duaPracticeCoach">
   <button type="button" class="close" aria-label="Fermer l’entraînement">×</button>
   <p class="part"></p>
