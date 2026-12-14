@@ -76,7 +76,7 @@ html,body {height:100%;min-height:0;overflow:hidden;padding:0;overscroll-behavio
 #app .layout {
   flex:1;min-height:0;display:flex;align-items:stretch;flex-direction:column;margin:0;gap:0;
 }
-#app .left {
+#app[data-activity] .left {
   flex:1;min-height:0;width:100%;position:static;background:none;padding:0;
 }
 #app .scene-card {
@@ -226,4 +226,14 @@ html,body {height:100%;min-height:0;overflow:hidden;padding:0;overscroll-behavio
   #app[data-activity=home] .room-nav {width:min(380px,calc(100% - 155px - var(--edge-l) - var(--edge-r)));gap:5px}
   #app[data-activity=home]:not([data-menu]) .speech-actions {flex-shrink:1}
   #app .right .mimi-room-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Fit long labels to the sheet itself when it sits beside the room. */
+#room-sheet {container-type:inline-size}
+@container (max-width:379px) {
+  #app .right .mimi-room-links {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #app .right .mimi-room-links button {
+    flex-direction:row;gap:6px;min-height:47px;font-size:13px;
+  }
 }
