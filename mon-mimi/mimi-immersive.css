@@ -255,7 +255,7 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
 }
 #app[data-activity=home] #room-window,
 #app[data-activity=home] .view:has(#mimi-prayer-mat[hidden]) #room-rug{display:block}
-#room-window{left:6.25%;top:calc(26% - min(15cqw,20cqh));width:24%;height:min(30cqw,40cqh)}
+#room-window{z-index:1;left:8%;top:calc(26% - min(12cqw,16cqh));width:19%;height:min(24cqw,32cqh)}
 #room-rug{left:27%;bottom:7%;width:46%;height:13%;border-radius:50%;z-index:1}
 #room-window:is(:hover,:focus-visible),#room-rug:is(:hover,:focus-visible){background:#fff7d844}
 #drawer{container-type:inline-size}
@@ -272,3 +272,10 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
   #app[data-activity=home] .bubble-wrap{padding-bottom:calc(30px + var(--safe-b))}
   #app .view .room-pillow{width:22%;bottom:4%}
 }
+@container (max-height:240px){
+  #app .view #mimi-mail-envelope{left:-1%;top:0;width:44px}
+}
+#app .view.editing-room #bird:not([data-travel-to]){--size:min(41cqw,62cqh)}
+#app .view.editing-room .dress-zone{z-index:2}
+#app .view.editing-room .mimi-room-object{z-index:3}
+#app .view[data-intent=pray] #mimi-prayer-mat{min-width:50px;z-index:2}
