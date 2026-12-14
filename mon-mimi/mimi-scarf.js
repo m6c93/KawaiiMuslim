@@ -25,7 +25,7 @@ const MimiScarf = (() => {
     if(!toy || timer)return;
     const view=document.querySelector('.view');
     view.classList.remove('scarf-finished');
-    say(game.reply,'happy',false);chime([587,784]);
+    say(game.reply,game.scene==='fly'?'fly':'happy',false);chime([587,784]);
     view.classList.add('scarf-moving');
     timer=setTimeout(()=>{
       timer=null;

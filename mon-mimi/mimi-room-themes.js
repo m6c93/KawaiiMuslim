@@ -1,4 +1,4 @@
-/* Room decorations share their pixel artwork with the dressing-room swatches. */
+/* Draw the themed furniture at the resolution of the stage or its fitting-room sample. */
 const MimiRoomThemes = (() => {
   const options = [
     {id:'chambre', label:'Chambre douillette', message:'On retrouve notre chambre douillette !'},
@@ -9,24 +9,21 @@ const MimiRoomThemes = (() => {
   ];
   const resolve = id => options.some(option => option.id === id) ? id : 'chambre';
 
-  function pixels(ctx, x, y) {
-    function rect(left, top, width, height, color) {
-      ctx.fillStyle = color;
-      ctx.fillRect(x + left, y + top, width, height);
+  function brushes(ctx,x,y){
+    function rect(left,top,w,h,color){
+      ctx.beginPath();
+      ctx.roundRect(x+left,y+top,w,h,Math.min(w,h,3)*.28);
+      ctx.fillStyle=color;ctx.fill();
     }
-    function line(x1, y1, x2, y2, color, size=1) {
-      const steps = Math.max(Math.abs(x2-x1), Math.abs(y2-y1), 1);
-      for (let i=0; i<=steps; i++) {
-        rect(Math.round(x1+(x2-x1)*i/steps), Math.round(y1+(y2-y1)*i/steps), size, size, color);
-      }
+    function line(x1,y1,x2,y2,color,size=1){
+      ctx.beginPath();ctx.moveTo(x+x1,y+y1);ctx.lineTo(x+x2,y+y2);
+      ctx.lineWidth=size;ctx.lineCap='round';ctx.strokeStyle=color;ctx.stroke();
     }
-    function oval(cx, cy, rx, ry, color) {
-      for (let dy=-ry; dy<=ry; dy++) {
-        const dx = Math.round(rx*Math.sqrt(1-dy*dy/(ry*ry)));
-        rect(cx-dx, cy+dy, 2*dx+1, 1, color);
-      }
+    function oval(cx,cy,rx,ry,color){
+      ctx.beginPath();ctx.ellipse(x+cx,y+cy,rx,ry,0,0,2*Math.PI);
+      ctx.fillStyle=color;ctx.fill();
     }
-    return {rect, line, oval};
+    return {rect,line,oval};
   }
 
   // A low bookcase with an arched cornice, clothbound spines and a little brass star.
@@ -145,9 +142,9 @@ const MimiRoomThemes = (() => {
     const theme=resolve(id);
     if(theme==='chambre')return;
     ctx.save();
-    props[theme](pixels(ctx,15,108));
+    props[theme](brushes(ctx,15,108));
     // Keep the middle of the stage, the child's photo and the book hotspot clear.
-    accents[theme](pixels(ctx,theme==='lecture'?212:216,theme==='lecture'?104:77));
+    accents[theme](brushes(ctx,theme==='lecture'?212:216,theme==='lecture'?104:77));
     ctx.restore();
   }
 
@@ -155,7 +152,7 @@ const MimiRoomThemes = (() => {
     const theme=resolve(id);
     if(theme==='chambre')return;
     ctx.save();
-    const {rect,oval,line}=pixels(ctx,27,22);
+    const {rect,oval,line}=brushes(ctx,27,22);
     const night=sky==='nuit', sunset=sky==='soir';
     if(theme==='verger'){
       rect(0,57,66,17,night?'#6c8481':'#97bc91');
@@ -191,12 +188,13 @@ const MimiRoomThemes = (() => {
   }
 
   function preview(canvas,id) {
+    canvas.width=256;canvas.height=192;
     const ctx=canvas.getContext('2d');
     const theme=resolve(id);
     ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height);
     const scale=Math.min(canvas.width/64,canvas.height/48);
     ctx.translate((canvas.width-64*scale)/2,(canvas.height-48*scale)/2);
-    ctx.scale(scale,scale);props[theme](pixels(ctx,0,0));ctx.restore();
+    ctx.scale(scale,scale);props[theme](brushes(ctx,0,0));ctx.restore();
   }
   // Observatoire and Bord de mer were once both part of the free catalogue.
   function locked(id){

@@ -422,6 +422,16 @@ const MimiPortrait = (() => {
   async function paint(c,poseName,outfit,current,options) {
     const previous=movablePortraits.get(c);
     if(previous){cancelAnimationFrame(previous.frame);movablePortraits.delete(c);}
+    if(typeof MimiArt!=='undefined' && !Object.hasOwn(collars,outfit.companion)){
+      // A missed WebP download should never leave the companion invisible.
+      try{await MimiArt.load(poseName in MimiArt.poses?poseName:'gentle');}
+      catch{if(current())return legacyPortrait(c,poseName,outfit,current,options);return;}
+      if(current())return MimiArt.paint(c,poseName,outfit,current,options,dressPortrait);
+      return;
+    }
+    return legacyPortrait(c,poseName,outfit,current,options);
+  }
+  async function legacyPortrait(c,poseName,outfit,current,options){
     if (!Object.hasOwn(assets,poseName)) poseName='welcome';
     if(Object.hasOwn(collars,outfit.companion))return paintPet(c,poseName,outfit,current,options);
     const data = assets[poseName];

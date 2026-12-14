@@ -17,7 +17,7 @@ const MimiAdopt=(()=>{
       container.replaceChildren();
       for(const [key,text] of options){
         const b=make('button',{type:'button',class:'pet-choice','aria-pressed':String(match(key))});
-        b.append(make('img',{src:KMCompanion.src(key),alt:'',width:72,height:72}),make('span',{},text));
+        b.append(companionSample(key),make('span',{},text));
         b.onclick=()=>select(key);container.append(b);
       }
     }

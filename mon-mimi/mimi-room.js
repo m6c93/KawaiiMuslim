@@ -16,28 +16,6 @@ const MimiRoom = (() => {
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     let onScreen=true, timer, generation=0, painted=-1;
 
-    // Flex the tips of the open-wing drawing. Both hinges are inside the plumage;
-    // the face, flower and feet remain on the stationary part of this 512 px pose.
-    const leftWing=new Path2D();
-    leftWing.rect(0,0,136,303);
-    const rightWing=new Path2D('M390 219 L400 213 L410 204 L420 200 L428 197 L432 184 L437 162 H512 V365 H390 Z');
-    function wingbeat(ctx,body,progress){
-      ctx.drawImage(body,0,0);
-      if(progress>=1)return;
-      const bend=.4*Math.sin(progress*Math.PI*2)**2;
-      for(const [outline,hinge,slope] of [[leftWing,136,-bend],[rightWing,390,bend]]){
-        ctx.save();
-        ctx.clip(outline);
-        ctx.clearRect(0,0,body.width,body.height);
-        ctx.restore();
-        ctx.save();
-        ctx.transform(1,slope,0,1,0,-slope*hinge);
-        ctx.clip(outline);
-        ctx.drawImage(body,0,0);
-        ctx.restore();
-      }
-    }
-
     function clear() {
       generation++;
       clearTimeout(timer);
@@ -47,7 +25,7 @@ const MimiRoom = (() => {
     }
     function available() {
       return section==='home' && !round && onScreen && !document.hidden && !reduced.matches &&
-        bird.dataset.travelPhase!=='moving';
+        bird.dataset.travelPhase!=='moving' && !['reading','prayer','hug'].includes(scenePose());
     }
     async function move() {
       if(!available())return;
@@ -73,7 +51,7 @@ const MimiRoom = (() => {
       gesture.style.transformOrigin=base.transformOrigin;
       bird.dataset.roomGesture=species==='Oiseau'?'flutter':species==='Chat'?'stretch':'nod';
       gesture.hidden=false;
-      MimiPortrait.animateWearables(gesture,'hop',species==='Oiseau' ? wingbeat : undefined);
+      MimiPortrait.animateWearables(gesture,'hop');
       timer=setTimeout(()=>{
         gesture.hidden=true;
         delete bird.dataset.roomGesture;
@@ -194,11 +172,12 @@ const MimiRoom = (() => {
     const action = get('mimi-room-action');
     const view = document.querySelector('.view');
     if(returning && next.to!=='review')next={to:'hello',icon:'heart',line:'Salam ! Ça me fait plaisir de te revoir.',action:'Saluer '+MimiNames.bird(),bubble:true,pose:'happy'};
-    say(next.line, next.pose || 'welcome', false);
+    const activityPose={snack:'hunger',sleep:'yawn',review:'reading',ayaNote:'mail',picnic:'mail',fly:'gentle',peek:'gentle',pray:'prayer',hello:'welcome'};
+    say(next.line,activityPose[next.to] || next.pose || 'gentle',false);
     // Keep the requested action beside Mimi's words and clear of the touchable furniture.
     action.replaceChildren();
     const symbol=next.icon || ({wake:'sleep',peek:'heart',play:'bubbles'})[next.to] || next.to;
-    if(icons[symbol])action.append(icon(symbol));
+    if(Object.hasOwn(icons,symbol))action.append(icon(symbol));
     action.append(document.createTextNode(next.action));
     paintIcons(action);
     action.dataset.destination = next.to;
@@ -242,10 +221,10 @@ const MimiRoom = (() => {
     else if(next.to==='review') KMCompanion.signalReading(get('bird'),state.lastReviewedAt);
   }
   function prop(destination){
-    if(destination==='review')return make('img',{src:document.querySelector('.room-book img').src,alt:'',class:'activity-prop'});
-    const basket=make('canvas',{width:48,height:42,class:'activity-prop','aria-hidden':'true'});
-    basket.getContext('2d').drawImage(document.querySelector('.room-fruit-basket'),0,0);
-    return basket;
+    const c=make('canvas',{class:'activity-prop','aria-hidden':'true'});
+    if(destination==='review')MimiScenery.updateObject(c,5,'bookCover',prefs.bookCover);
+    else MimiArt.icon(c,'decor',3);
+    return c;
   }
   function activity(id,label,art,action){
     const button=make('button',{id,type:'button',class:'room-activity'});
@@ -274,7 +253,7 @@ const MimiRoom = (() => {
     if(section==='home'){refreshNeeds();return;}
     if(section==='more'){
       const links=make('div',{class:'mimi-room-links'});
-      const pick=activity('mimi-friends','Compagnon',make('img',{src:KMCompanion.src(prefs.companion),alt:''}),chooseCompanion);
+      const pick=activity('mimi-friends','Compagnon',companionSample(prefs.companion),chooseCompanion);
       const prayer=activity('mimi-pray','Prière',icon('pray'),openPrayerMat);
       const sleep=activity('mimi-sleep',MimiBedtime.asleep()?'Réveil':'Dodo',icon('sleep'),()=>openSection('sleep'));
       const mail=activity('mimi-mail-link','Courrier',icon('letter'),()=>openSection('letter'));
@@ -291,7 +270,8 @@ const MimiRoom = (() => {
     const hideout=make('canvas',{width:96,height:81,'aria-hidden':'true'});
     MimiFabric.paint(hideout.getContext('2d'),'pot',prefs.pot,0,0,96,81);
     const hiding=make('span',{class:'hideout-art','aria-hidden':'true'});
-    hiding.append(make('img',{src:KMCompanion.src(prefs.companion),alt:''}),hideout);
+    if(KMCompanion.forms[prefs.companion]?.species==='Oiseau')hiding.append(companionSample(prefs.companion,'peek'));
+    else hiding.append(make('img',{src:KMCompanion.src(prefs.companion),alt:''}),hideout);
     const peek=activity('mimi-peek','Coucou',hiding,()=>play('peek'));
     peek.setAttribute('aria-label',resumeLabel());
     const pop=activity('mimi-play','Bulles',bubble,()=>play('play'));
@@ -299,7 +279,12 @@ const MimiRoom = (() => {
     const scarf=activity('mimi-scarf-link','Foulard',MimiScarf.art(),()=>openSection('scarf'));
     scarf.setAttribute('aria-label','Jouer au foulard');
     games.append(peek,pop,scarf);
-    if(window.MimiFlyLink)panel.append(MimiFlyLink.create('mon-mimi'));
+    if(window.MimiFlyLink){
+      const link=MimiFlyLink.create('mon-mimi');
+      const art=link.querySelector('img');
+      if(art)art.src=MimiArt.path('fly');
+      panel.append(link);
+    }
     panel.append(games);
   }
   const clue=()=>KMCompanion.forms[prefs.companion]?.species==='Oiseau'?'houppe':'oreille';
@@ -348,12 +333,12 @@ const MimiRoom = (() => {
     const view=document.querySelector('.view');
     if(index!==round.target){
       view.querySelectorAll('.mimi-hideouts button')[index].dataset.empty='';
-      say('Psst… Regarde où dépasse '+myClue()+' !','welcome',false);
+      say('Psst… Regarde où dépasse '+myClue()+' !','pout',false);
       return;
     }
     round.revealing=true;round.step++;
     get('mimi-bubble-score').textContent=round.step+' / 3';
-    view.classList.add('peek-found');say('Coucou ! Me voilà !','happy',false);chime([659,831]);
+    view.classList.add('peek-found');say('Coucou ! Me voilà !','peek',false);chime([659,831]);
     round.timer=setTimeout(()=>{
       if(round.step<3){hideAgain();return;}
       stopPlay();completed=true;MimiAlbum.keep('peek');
@@ -382,7 +367,7 @@ const MimiRoom = (() => {
     const hud=make('span',{class:'mimi-bubble-score',id:'mimi-bubble-score','aria-label':'Bulles éclatées'});
     const room=document.querySelector('.view');room.append(hud,b);MimiProps.paintBubble(artwork);
     room.classList.add('is-playing');updateObjects();
-    say('Je vois une bulle ! Touche-la !','happy');chime([523,659]);
+    say('Je vois une bulle ! Touche-la !','bubbles');chime([523,659]);
     showBubble();drawPanel();b.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
@@ -441,14 +426,18 @@ const MimiRoom = (() => {
       if(intent==='snack' || intent==='sleep'){
         const target=view.querySelector(intent==='snack'?'.room-snack':'.room-pillow');
         if(!target.hidden){
-          MimiRoomTravel.go(intent,intent==='sleep'?settleOnPillow:syncMotion);
-          if(!moving && get('bird').dataset.travelPhase==='moving')syncMotion();
+          MimiRoomTravel.go(intent,()=>{
+            drawSprite();
+            if(intent==='sleep')settleOnPillow();
+            else syncMotion();
+          });
+          if(!moving && get('bird').dataset.travelPhase==='moving'){drawSprite();syncMotion();}
           return;
         }
       }
     }
     MimiRoomTravel.clear();
-    if(moving)syncMotion();
+    if(moving){drawSprite();syncMotion();}
   }
   function updateObjects() {
     const shown=section==='home' && !round;
