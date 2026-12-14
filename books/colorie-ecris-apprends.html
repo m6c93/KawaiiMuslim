@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fffcf7">
 <title>J’écris en arabe — Kawaii Muslim World</title>
 <link rel="icon" href="../brand/assets/logo-kawaii-muslim.png">
-<link rel="stylesheet" href="arabic-journey.css?v=gestes1">
+<link rel="stylesheet" href="arabic-journey.css?v=studio1">
 <link rel="stylesheet" href="landscape-page.css?v=1">
 <script>if (new URLSearchParams(location.search).get('from') === 'library') document.documentElement.classList.add('km-landscape-page');</script>
 <script src="../km-access-gate.js?v=arabic-journey-1"></script>
@@ -14,7 +14,8 @@
 <script src="arabic-journey-strokes.js?v=gestes1" defer></script>
 <script src="arabic-journey-trace.js?v=gestes1" defer></script>
 <script src="arabic-journey-board.js?v=gestes1" defer></script>
-<script src="arabic-journey.js?v=gestes1" defer></script>
+<script src="/km-paint.js?v=1" defer></script>
+<script src="arabic-journey.js?v=studio1" defer></script>
 </head>
 <body>
 <header class="app-header">
@@ -53,7 +54,12 @@
   <div class="drawing-tools">
     <div id="colorTools" class="color-tools">
       <div id="palette" class="palette" role="group" aria-label="Choisir une couleur"></div>
-      <div class="tool-choice" role="group" aria-label="Outil de coloriage"><button id="fillTool" aria-pressed="true">Remplir</button><button id="penTool" aria-pressed="false">Crayon</button></div>
+      <div class="tool-choice" role="group" aria-label="Outil de coloriage"><button id="fillTool" aria-pressed="true">Remplir</button><button id="penTool" aria-pressed="false">Crayon</button><button id="rubTool" aria-pressed="false">Gomme</button></div>
+      <select aria-label="Motif du coloriage" id="letterEffect">
+        <option value="plain">Uni</option><option value="glitter">Paillettes</option><option value="gradient">Dégradé</option>
+        <option value="water">Aquarelle</option><option value="checks">Vichy</option><option value="flowers">Sakura</option>
+        <option value="stars">Étoiles</option><option value="hearts">Cœurs</option>
+      </select>
     </div>
     <div id="writeTools" class="tool-choice" role="group" aria-label="Mode d’écriture">
       <button id="guidedTool" aria-pressed="true">Avec modèle</button>

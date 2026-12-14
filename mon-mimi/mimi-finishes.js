@@ -131,6 +131,17 @@ const MimiFinishes = (() => {
       ['ivoire','Ivoire','#e2cdbd',0], ['herbier','Herbier','#a5c4a4',46], ['constellations','Constellations','#b9accc',50]]}
   };
   addTo(groups);
+  // A drawing is an additional family model. Do not count it as a starter
+  // or make a previous child's artwork available when profiles change.
+  let paintedBow=null;
+  try {
+    const src=window.KMMimiProfileStore?.storage.getItem('atelier.ribbon.v1');
+    if(src && src.length<450000 && /^data:image\/png;base64,[a-zA-Z0-9+/]+=*$/.test(src)){
+      paintedBow=src;
+      groups.ribbons.items.splice(1,0,['atelier-noeud','Mon nœud','#f5a9c5',0]);
+    }
+  } catch {}
+
   const prints=['pastel-azur','pastel-orchidee','pastel-grenade','pastel-sauge'];
   for(const key of ['scarf','curtain','pillow','cushion','wall','plumage']){
     for(const id of prints){
@@ -194,6 +205,6 @@ const MimiFinishes = (() => {
     }
     return outfit;
   }
-  return {modelType,modelArt,prints,starter,quick,outfits,needsFamily,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,mix,rgb};
+  return {paintedBow,modelType,modelArt,prints,starter,quick,outfits,needsFamily,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,mix,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;

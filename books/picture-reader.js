@@ -162,13 +162,17 @@ function mountPictureReader(config) {
       const button = document.createElement("button");
       button.type = "button"; button.className = "book-page-action";
       const coloring = config.pageAction === "color";
-      button.textContent = coloring ? "🎨 Colorier" : "⇩";
-      button.setAttribute("aria-label", (coloring ? "Colorier" : "Télécharger") + " · " + pageLabel(index));
+      let resume=false;
+      if(coloring){
+        try{resume=!!JSON.parse(localStorage.getItem("km-guest-coloring:discovery-coloring:hijabi:"+index))?.strokes?.length;}catch{}
+      }
+      button.textContent = coloring ? (resume?"✏️ Continuer":"🎨 Colorier") : "⇩";
+      button.setAttribute("aria-label", (coloring ? (resume?"Continuer":"Colorier") : "Télécharger") + " · " + pageLabel(index));
       button.addEventListener("click", event => {
         event.stopPropagation();
         if (coloring) {
           const q = new URLSearchParams({guest:"1", src:"discovery-coloring:hijabi:" + index,
-            title:"Hijabi Girls · Coloriage " + index, format:"image", return:"/books/hijabi-decouverte.html?guest=1"});
+            title:"Hijabi Girls · Coloriage " + index, format:"image", return:"/books/hijabi-decouverte.html?guest=1&leaf="+index});
           location.assign("/Coloriage.dc.html?" + q);
         } else {
           const link = document.createElement("a"); link.href = pages[index - 1];

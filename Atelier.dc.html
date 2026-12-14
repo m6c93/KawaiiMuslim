@@ -177,6 +177,32 @@
       .back span { display:inline; }
       .art-copy { padding:8px; }
     }
+    .album-heading {display:flex;align-items:center;justify-content:space-between;margin:16px 0 7px;gap:6px}
+    .album-heading h2 {margin:0;font:800 clamp(20px,4vw,27px)/1.12 "Baloo 2",sans-serif}
+    .album-heading a {display:flex;align-items:center;gap:4px;min-height:44px;font-weight:900;color:#803d60;font-size:14px;white-space:nowrap}
+    #albumStrip {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,16px);padding:4px 2px 6px}
+    #albumStrip a,#albumStrip button {position:relative;display:flex;flex-direction:column;align-items:center;padding:0;gap:7px;min-width:0;background:transparent;color:inherit;text-decoration:none;border:0;cursor:pointer;font:800 14px/1.18 "Nunito",sans-serif;text-align:center}
+    #albumStrip img {background:#fffaf2;width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:12px;border:1px solid #ecdde3;box-shadow:0 3px 4px #57374714}
+    .album-lock {position:absolute;right:4px;top:4px;display:grid;place-items:center;background:#fffcf5;border:1px solid #eddbbf;border-radius:50%;width:30px;height:30px;font-size:15px}
+    #albumStrip :focus-visible,#choisir a:focus-visible {outline:3px solid #904c78;outline-offset:1px}
+    #drawingChoices .drawing-choice {position:relative;color:inherit;font:inherit;cursor:pointer;padding:0}
+    #drawingChoices .drawing-choice > img {height:clamp(92px,25vw,166px)}
+    #drawingChoices .drawing-choice[data-bow] img {background:#fff6d7;}
+    #drawingChoices .drawing-choice[data-bow] strong {background:#fff2bf}
+    #gallery .art-card[data-finished] .art-preview {border:6px solid #f5d0dc;border-radius:18px;background:#fff;}
+    #gallery .art-card[data-finished]:nth-child(3n+2) .art-preview {border-color:#c5e7ee}
+    #gallery .art-card[data-finished]:nth-child(3n) .art-preview {border-color:#ffebaf}
+    @media(min-width:650px){#drawingChoices.four {grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:649px){
+      #drawingChoices.four {grid-template-columns:repeat(2,minmax(0,1fr))}
+      #albumStrip {display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:2px;scrollbar-width:thin}
+      #albumStrip > * {flex:0 0 30%;scroll-snap-align:start;font-size:13px}
+    }
+    @media(orientation:landscape) and (max-height:550px){
+      #drawingChoices .drawing-choice>img {height:78px}
+      #albumStrip img {max-height:105px}
+      #drawingChoices .drawing-choice strong {font-size:13px;}
+    }
   </style>
 </head>
 <body data-km-section="workshop">
@@ -201,11 +227,15 @@
       <section id="choisir" aria-labelledby="choiceHeading">
         <h2 id="choiceHeading">Choisis ton dessin</h2>
         <div class="drawing-choices" id="drawingChoices"></div>
+        <div class="album-heading">
+          <h2 id="albumTitle">Mes livres à colorier</h2>
+          <a id="catalogLink" href="Bibliotheque%20Kawaii%20Muslim.dc.html#coloriages">Tout voir <span aria-hidden="true">→</span></a>
+        </div>
+        <div id="albumStrip" role="group" aria-labelledby="albumTitle"></div>
         <details class="more-activities">
           <summary>Plus d’activités</summary>
           <div class="hero-actions">
             <button class="big-action" data-guest-lock id="openDrawing" type="button"><span class="icon" aria-hidden="true">✏️</span><strong>Dessin libre</strong></button>
-            <a class="big-action" id="catalogLink" href="Bibliotheque%20Kawaii%20Muslim.dc.html#coloriages"><span class="icon" aria-hidden="true">📚</span><strong>Tous les coloriages</strong></a>
             <a class="big-action" data-guest-lock href="Bibliotheque%20Kawaii%20Muslim.dc.html#coloriages"><span class="icon" aria-hidden="true">🖨️</span><strong>Imprimer un dessin</strong></a>
             <button class="big-action" data-guest-lock id="openScan" type="button"><span class="icon" aria-hidden="true">📸</span><strong>Ajouter un dessin sur papier</strong></button>
           </div>
@@ -315,7 +345,33 @@
       {slug:"abeille-coran",title:"L’abeille du Coran"},
       {slug:"tapis-priere",title:"Le tapis de prière"}
     ].map(item => ({source:`builtin-coloring:${item.slug}`,title:item.title,image:`/brand/assets/coloring-${item.slug}.png`}));
-    const choices = guestMode ? discoveryChoices : memberChoices;
+    const bow={title:"Le nœud de Mimi",source:"builtin-coloring:mimi-noeud",image:"/mon-mimi/atelier-noeud.svg"};
+    const choices = [...(guestMode ? discoveryChoices : memberChoices),bow];
+    const albums = [
+      ["hijabi-girls","Hijabi Girls","cover-hijabi-girls"],
+      ["aya-armure-de-lumiere","Aya et l’Armure de Lumière","coloring-armure-lumiere"],
+      ["exploration-espace","Exploration de l’espace","cover-exploration-espace"],
+      ["animaux-du-coran","Les animaux du Coran","cover-animaux-coran"],
+      ["aliments-dans-le-coran","Les aliments dans le Coran","cover-aliments-coran"],
+      ["bubble-tea-time-hijabi","Bubble Tea Time Hijabi","coloring-bubble-tea"]
+    ];
+    function card(title,image,href,style){
+      const el=document.createElement(href?"a":"button");
+      if(href)el.href=href;
+      else{
+        el.type="button";el.setAttribute("aria-label",title+" · réservé aux abonnés");
+        const lock=document.createElement("span");
+        lock.className="album-lock";lock.setAttribute("aria-hidden","true");lock.textContent="🔒";
+        el.append(lock);
+        el.onclick=()=>window.KMDiscovery ? KMDiscovery.openUnlock("hijabi") : location.assign("/Compte.dc.html?abonnement=requis");
+      }
+      el.className=style;
+      const cover=new Image();
+      cover.alt="";cover.loading="lazy";cover.decoding="async";cover.src=image;
+      const label=document.createElement("strong");label.textContent=title;
+      el.append(cover,label);
+      return el;
+    }
 
     const editorLink = (source,title,draftId) => {
       const query = new URLSearchParams({src:source,title,format:"image",atelier:"1"});
@@ -326,9 +382,21 @@
       return "Coloriage.dc.html?" + query;
     };
     const renderChoices = () => {
-      document.getElementById("drawingChoices").innerHTML = choices.map(item =>
-        `<a class="drawing-choice" href="${escapeHtml(editorLink(item.source,item.title))}"><img loading="lazy" decoding="async" src="${item.image}" alt=""><strong>${escapeHtml(item.title)}</strong></a>`
-      ).join("");
+      const shelf=document.getElementById("drawingChoices");
+      shelf.classList.toggle("four",choices.length===4);
+      shelf.replaceChildren(...choices.map(item=>{
+        const link=guestMode && item===bow ? null : editorLink(item.source,item.title);
+        const tile=card(item.title,item.image,link,"drawing-choice");
+        if(item===bow)tile.dataset.bow="true";
+        return tile;
+      }));
+      document.getElementById("albumStrip").replaceChildren(...albums.map(([book,title,cover])=>{
+        const params=new URLSearchParams({book,title});
+        if(selectedChildId)params.set("child",selectedChildId);
+        const link=guestMode ? (book==="hijabi-girls"?"/books/hijabi-decouverte.html?guest=1":null)
+          : "LivreColoriage.dc.html?"+params;
+        return card(title,"/brand/mobile/"+cover+".webp",link,"album");
+      }));
     };
     const takeReturningChild = () => {
       try {
@@ -443,7 +511,7 @@
       resume.hidden = !latestDraft;
       if (latestDraft) {
         resume.href = resumeLink(latestDraft);
-        document.getElementById("resumeTitle").textContent = latestDraft.title;
+        document.getElementById("resumeTitle").textContent = galleryTitle(latestDraft);
       }
       const filters = document.getElementById("filters");
       filters.hidden = !artworks.some(item => item.status === "completed") || !latestDraft;
@@ -464,7 +532,7 @@
         const page = albumPageNumber(item.source_url);
         const action = isDraft ? `<a class="art-button" href="${escapeHtml(resumeLink(item))}">Continuer</a>`
           : `<button class="art-button" type="button" data-view="${escapeHtml(item.id)}">${image ? "Voir mon dessin" : "Mon dessin"}</button>`;
-        return `<article class="art-card">
+        return `<article class="art-card" ${isDraft ? "" : "data-finished"}>
           <div class="art-preview">${preview ? `<img loading="lazy" decoding="async" src="${escapeHtml(preview)}" alt="">` : `<div class="book-placeholder"><span class="book-icon" aria-hidden="true">${page ? "📖" : "🖍️"}</span>${page ? `<span>Page ${page}</span>` : ""}</div>`}
             <span class="art-badge ${isDraft ? "draft" : ""}">${isDraft ? "À continuer" : item.kind === "paper" ? "Sur papier" : "Terminé"}</span>
           </div>

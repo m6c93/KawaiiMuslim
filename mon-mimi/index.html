@@ -73,9 +73,9 @@
 <script src="/km-companion.js?v=3"></script>
 <script src="mimi-progress.js?v=marguerite1"></script>
 <script src="mimi-state.js?v=marguerite1"></script>
-<script src="mimi-finishes.js?v=petales2"></script>
+<script src="mimi-finishes.js?v=atelier1"></script>
 <script src="mimi-fabric.js?v=marguerite1"></script><script src="mimi-room-themes.js?v=petales2"></script>
-<script src="mimi-illustrations.js?v=petales2"></script><script src="mimi-scenery.js?v=petales2"></script>
+<script src="mimi-illustrations.js?v=atelier1"></script><script src="mimi-scenery.js?v=petales2"></script>
 <script src="mimi-portrait.js?v=petales2"></script>
 <script src="mimi-clock.js?v=marguerite1"></script>
 <script src="mimi-time.js?v=marguerite1"></script>
@@ -616,7 +616,7 @@ function step(next,msg,sprite,notes){
 <script src="mimi-bedtime.js?v=marguerite1"></script><script src="/km-family-access.js?v=family-1"></script><script src="mimi-family.js?v=marguerite1"></script><script src="mimi-prayer-reminders.js?v=marguerite1"></script><script src="mimi-prayer-ui.js?v=marguerite1"></script>
 <script src="food-pixels.js?v=petales2"></script><script src="mimi-care.js?v=petales2"></script><script src="mimi-food.js?v=petales2"></script>
 <script src="mimi-props.js?v=petales2"></script><script src="mimi-review.js?v=marguerite1"></script><script src="mimi-garden.js?v=marguerite1"></script><script src="mimi-flower-memories.js?v=marguerite1"></script>
-<script src="mimi-garden-panel.js?v=marguerite1"></script><script src="mimi-letter.js?v=marguerite1"></script><script src="mimi-mail-voice.js?v=marguerite1"></script><script src="mimi-album.js?v=marguerite1"></script><script src="mimi-names.js?v=marguerite1"></script><script src="mimi-adopt.js?v=marguerite1"></script><script src="mimi-lookbook.js?v=duo1"></script><script src="mimi-atelier.js?v=petales2"></script><script src="mimi-dressing.js?v=petales2"></script><script src="mimi-workshop.js?v=petales2"></script><script src="mimi-room-prayer.js?v=marguerite1"></script><script src="mimi-scarf.js?v=petales2"></script><script src="mimi-room-travel.js?v=marguerite1"></script>
+<script src="mimi-garden-panel.js?v=marguerite1"></script><script src="mimi-letter.js?v=marguerite1"></script><script src="mimi-mail-voice.js?v=marguerite1"></script><script src="mimi-album.js?v=marguerite1"></script><script src="mimi-names.js?v=marguerite1"></script><script src="mimi-adopt.js?v=marguerite1"></script><script src="mimi-lookbook.js?v=duo1"></script><script src="mimi-atelier.js?v=petales2"></script><script src="mimi-dressing.js?v=atelier1"></script><script src="mimi-workshop.js?v=petales2"></script><script src="mimi-room-prayer.js?v=marguerite1"></script><script src="mimi-scarf.js?v=petales2"></script><script src="mimi-room-travel.js?v=marguerite1"></script>
 <script src="/applications/mimi/flight-link.js?v=1"></script>
 <script src="mimi-room.js?v=petales2"></script>
 <script src="mimi-stage.js?v=petales2"></script>
@@ -630,6 +630,7 @@ function openPrayerMat(){
 function openRoomLink() {
   const routes={'#bain':'wash','#jeux':'games','#jardin':'garden','#gouter':'snack','#lire':'review','#fatiha':'fatiha','#dodo':'sleep'};
   if(location.hash==='#tapis')openPrayerMat();
+  else if(location.hash==='#mon-noeud')MimiDressing.open('mimi','ribbons','models');
   else if(location.hash==='#tenues')MimiDressing.open('mimi',null,'outfits');
   else if(location.hash==='#compagnon')chooseCompanion();
   else if(location.hash==='#foulard')openSection('scarf');
@@ -649,6 +650,7 @@ document.addEventListener('km-family-access',()=>{
   if(section==='garden')drawPanel();
 });
 window.addEventListener('storage',event=>{
+  if(mimiLogicalKey(event.key)==='atelier.ribbon.v1' && mimiCanStore()){location.reload();return;}
   if(event.key!==null && mimiLogicalKey(event.key)!==dressingStorage)return;
   restoreDressing();soundUI();drawSprite();drawRoom();
   MimiWorkshop.update();if(section==='dress')MimiDressing.sync();

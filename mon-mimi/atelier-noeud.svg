@@ -1,0 +1,16 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+ <defs>
+  <g id="half">
+   <path d="M253 211C217 250 163 285 87 313Q62 324 80 341L130 372L133 429Q135 454 159 439C213 398 237 332 264 244Z"/>
+   <path fill="none" d="M126 369Q181 331 206 306"/>
+   <path d="M249 196C177 99 53 60 41 125Q34 156 44 185C28 226 26 286 66 302Q124 331 233 252Z"/>
+   <path fill="none" d="M218 209Q173 175 118 170M220 235Q146 255 118 247"/>
+   <path d="M47 187Q57 248 69 249Q80 258 93 251Q56 276 47 187Z" fill="#373040" stroke="none"/>
+  </g>
+ </defs>
+ <g fill="#fff" stroke="#382d3b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+  <use xlink:href="#half"/><use xlink:href="#half" transform="translate(512) scale(-1 1)"/>
+  <rect x="203" y="165" width="106" height="109" rx="37"/>
+  <path d="M256 252C244 241 217 222 224 204Q234 186 256 205Q279 186 288 204C295 222 268 241 256 252Z" stroke-width="6"/>
+ </g>
+</svg>

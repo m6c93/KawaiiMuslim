@@ -1,0 +1,89 @@
+/* A compact case along the short edge leaves the paper unobstructed. */
+#editorApp { --surface:#fffdf9; --ink:#492f43; --accent:#853f60; --line:#ead9d8; }
+#editorApp .stage { background-color:#f8f2e8; background-image:radial-gradient(#e9dfd6 .8px,transparent 1px);background-size:16px 16px; }
+#editorApp .paper {border-radius:8px;box-shadow:0 2px 3px #8c64411a,0 6px 24px #99654015;}
+#editorApp .paint-view-tools {background:#fffaf2;gap:2px;flex-wrap:nowrap}
+#editorApp .paint-view-tools button {padding:2px 6px;font-size:13px}
+#editorApp :is(#zoomIn,#zoomOut) {font-size:20px}
+#editorApp .paint-view-tools output {font-size:12px}
+#editorApp #caseToggle {min-width:44px;padding:5px;color:#76475d;background:#fff0c8;border-color:#f6dfa3}
+#editorApp #caseToggle[aria-expanded=false] {background:#fce2ed;border-color:#c9809f}
+#editorApp.case-closed .paint-workspace {grid-template-columns: minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#editorApp.case-closed .paint-sheet {grid-area:1/1}
+#editorApp .paint-tools {background:#fffdf9;box-shadow:0 -4px 20px #4e253108;min-width:0;align-content:safe center}
+#editorApp .paint-modes {grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,450px);gap:4px;}
+#editorApp .paint-mode {flex-direction:column;gap:3px;min-height:51px;font-size:clamp(10px,2.95vw,12px);padding:4px 1px;font-weight:800;letter-spacing:-.25px;}
+#editorApp .paint-mode .paint-icon {width:23px;height:23px}
+#editorApp .paint-mode.active {background:#fce2ec; color:#853454;border-color:#d991af;}
+#editorApp #paintEffects.active {background:#ede6fd;border-color:#ad96d0;color:#663c90}
+#editorApp #paintCase .color {min-height:54px;align-items:end;overflow:visible}
+#editorApp #paintCase .color::before {
+  width:29px;height:41px;border:0;border-radius:4px;outline:0;
+  background:linear-gradient(to right,#30172421,transparent 25%,#fff5 27% 38%, transparent 40% 72%,#40253325 73%),
+    linear-gradient(var(--color) 20%,#f8dbb5 21% 32%,var(--color) 33% 83%,#fff9 84% 89%,var(--color) 90%),var(--color);
+  clip-path:polygon(50% 0,100% 34%,100% 100%,0 100%,0 34%);transition:transform .16s ease;
+}
+#editorApp #paintCase .color {filter:drop-shadow(0 1px 1px #59344944)}
+#editorApp #paintCase .color.active::before {transform:translateY(-8px)}
+#editorApp #paintCase .color.active::after {display:grid;place-items:center;bottom:13px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:white;color:#492f43;font-size:14px;text-shadow:none}
+#editorApp .palette-more .palette-plus {width:34px;height:34px;border:5px solid transparent;
+  background:linear-gradient(white,white) padding-box,conic-gradient(#f581a5,#ffc46e,#8bd4ad,#85b9eb,#b38ddd,#f581a5) border-box;}
+#editorApp .palette-more .palette-more-label {font-size:10px;}
+#moreOptions[data-panel="colors"],#moreOptions[data-panel="motifs"] {width:min(384px,calc(100vw - 20px));margin:auto auto max(10px,var(--edge-bottom));}
+#moreOptions::backdrop {background:#3c23353d;}
+#moreOptions .paint-options-head h2 {font-size:20px}
+#editorApp #paintExtraColors h3 {margin-top:3px;}
+#paintExtraColors .color::before {width:32px;height:32px;}
+#editorApp #paintExtraColors .color.active::after {color:#302134;text-shadow:0 0 3px white}
+#effectGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+#editorApp #effectGrid button {flex-direction:column;overflow:hidden;padding:5px 5px 8px;min-width:0}
+#effectGrid canvas {width:100%;height:auto;border-radius:8px;}
+#effectsBox p {font-size:13px;line-height:1.45;margin:6px 0 0;color:#68495c}
+#editorApp .paint-options-body {gap:8px}
+#editorApp #stickers {gap:3px}
+#editorApp #stickers button {font-size:18px;padding:4px}
+#editorApp #safeModeButton.active {background:#def4e9;color:#25644b;border-color:#98cbb6;}
+.toast {pointer-events:none;bottom:auto;top:calc(109px + env(safe-area-inset-top,0px));right:50%;transform:translateX(50%);width:max-content;max-width:min(90vw,340px);font-size:14px}
+#bravo {box-sizing:border-box;padding:16px 20px 20px;max-width:min(400px,94vw);max-height:90dvh;overflow:auto;text-align:center;border:0;border-radius:28px;color:#513449;background:#fff9ed;font:800 16px/1.3 "Nunito",system-ui,sans-serif}
+#bravo::backdrop {background:#41233670}
+#bravo h2 {margin:0 auto 12px;font:800 24px/1.15 "Baloo 2",system-ui,sans-serif;}
+#bravo #happyMimi {width:min(128px,16dvh);animation:bravo-mimi .68s ease-out;}
+#bravo #finishedPreview {max-width:90%;max-height:33dvh;background:white;box-shadow:0 4px 12px #542e4220;border-radius:12px;border:6px solid #f4cbdb;}
+#bravo p {font-size:14px}
+#bravo div {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px;}
+#bravo a {display:grid;place-items:center;flex:1;min-height:48px;min-width:116px;padding:8px;background:#41775f;color:white;text-decoration:none;border-radius:15px;}
+#bravo a+a {background:#8c4365;}
+@keyframes bravo-mimi {0%{transform:translateY(12px)}40%{transform:translateY(-7px) rotate(-6deg)}70%{transform:rotate(5deg)}}
+@media(min-width:700px),(orientation:landscape) and (min-width:440px){
+  #editorApp .paint-modes {grid-template-columns:1fr;margin-top:6px}
+  #editorApp .paint-mode {flex-direction:row;gap:6px;font-size:13px;min-height:44px;}
+  #editorApp #paintCase .color {min-height:51px}
+  #editorApp #paintCase .palette-more {margin-top:3px}
+  #moreOptions[data-panel="colors"],#moreOptions[data-panel="motifs"] {margin:auto auto auto max(12px,var(--edge-left));}
+  #editorApp .paint-tools {box-shadow:3px 0 15px #5527390b;}
+}
+@media(max-width:540px){
+  #editorApp #undoButton {width:44px;min-width:44px;padding:4px;}
+  #editorApp #undoButton .paint-label-compact {display:none;}
+  #editorApp #finishButton {font-size:12px;padding-inline:7px;gap:3px}
+  #editorApp .paint-heading small {font-size:10px;}
+  #editorApp .paint-action .paint-icon {width:19px;height:19px;}
+}
+@media(max-width:360px){
+  #editorApp #finishButton .paint-icon {display:none}
+  #editorApp .paint-mode {font-size:10px}
+  #editorApp .paint-view-tools button {padding:2px 4px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:555px) and (min-width:440px){
+  #editorApp:not(.case-closed) .paint-workspace {grid-template-columns:calc(164px + var(--edge-left)) minmax(0,1fr);}
+  #editorApp .paint-modes {grid-template-columns:1fr 1fr;gap:3px;}
+  #editorApp .paint-mode {font-size:12px;min-height:44px;padding:3px;flex-direction:column;gap:0}
+  #editorApp .paint-mode .paint-icon {display:block;width:19px;height:19px}
+  #editorApp #paintMore {grid-column:1/-1;flex-direction:row;}
+  #editorApp .paint-colors {grid-template-columns:repeat(3,minmax(0,1fr));gap:0;}
+  #editorApp #paintCase .color {min-height:44px}
+  #editorApp #paintCase .color::before {height:35px;width:25px;}
+  #editorApp .paint-tools {gap:0;padding-block:2px}
+  #editorApp #paintCase .palette-more {margin:0}
+}
+@media(prefers-reduced-motion:reduce){#bravo #happyMimi{animation:none}#editorApp #paintCase .color::before{transition:none}}

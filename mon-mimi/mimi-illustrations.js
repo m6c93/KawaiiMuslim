@@ -66,6 +66,15 @@ const MimiArt = (()=>{
     return frames.get(key);
   }
   function piece(group,id){
+    if(group==='ribbons' && id==='atelier-noeud' && MimiFinishes.paintedBow){
+      if(!frames.has(id))frames.set(id,new Promise((resolve,reject)=>{
+        const image=new Image();
+        image.onload=()=>resolve(image);
+        image.onerror=reject;
+        image.src=MimiFinishes.paintedBow;
+      }));
+      return frames.get(id);
+    }
     if(group==='crest' && id==='collection-sakura')return tile('pins',15);
     const index=pieces[group]?.indexOf(id);
     if(!(index>=0))return null;

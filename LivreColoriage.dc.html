@@ -50,7 +50,7 @@ body.book-ready {height:100dvh;min-height:0}
   .action-side{flex:1}
   .hint,.profile label{display:none}
   .page-actions{flex-wrap:nowrap;overflow-x:auto}
-  .color-page{width:auto;min-height:40px;padding:8px}
+  .color-page{width:auto;min-height:44px;padding:8px}
 }
 </style>
 <link rel="stylesheet" href="/books/landscape-page.css?v=1">
@@ -63,7 +63,7 @@ body.book-ready {height:100dvh;min-height:0}
 </script>
 <style>
   .km-landscape-page .hint,.km-landscape-page .profile label { display:none }
-  .km-landscape-page .color-page { min-height:40px;padding:8px }
+  .km-landscape-page .color-page { min-height:44px;padding:8px }
   .km-landscape-page .action-side { min-width:0 }
 </style>
 <script src="/km-discovery.js?v=family-1" defer></script>
@@ -84,7 +84,7 @@ body.book-ready {height:100dvh;min-height:0}
   <div class="colorbar-inner" id="colorbarInner">
     <div class="profile" id="profileChooser"><label for="childSelect">Coloriages de</label><select id="childSelect" aria-label="Choisir l’enfant"></select></div>
     <div class="action-side">
-      <p class="hint">Choisis une page. Ses couleurs seront sauvegardées automatiquement.</p>
+      <p class="hint">Choisis ta page. Tes couleurs se gardent automatiquement.</p>
       <div class="page-actions" id="pageActions" aria-live="polite"><span class="empty-action">Ouvre le livre pour choisir une page.</span></div>
     </div>
   </div>
@@ -151,7 +151,10 @@ body.book-ready {height:100dvh;min-height:0}
         }));
     }catch(error){return[]}
   };
-  const matchingArtwork=pageIndex=>artworks.find(item=>item.source_url===sourceKey(pageIndex));
+  const matchingArtwork=pageIndex=>{
+    const samePage=artworks.filter(item=>item.source_url===sourceKey(pageIndex));
+    return samePage.find(item=>item.status==="in_progress") || samePage[0];
+  };
   const renderActions=()=>{
     if(!selectedChild()){
       colorbar.hidden=false;
@@ -175,11 +178,17 @@ body.book-ready {height:100dvh;min-height:0}
     }).join("");
     tryDirectResume();
   };
+  let galleryRequest=0;
   const loadArtworks=async()=>{
+    const request=++galleryRequest;
     const childId=selectedChild();
-    artworks=guestMode?[]:(childId?await KMAuth.listArtworks(childId).catch(()=>[]):[]);
+    artworks=[];
+    const records=guestMode?[]:(childId?await KMAuth.listArtworks(childId).catch(()=>[]):[]);
+    if(request!==galleryRequest || childId!==selectedChild())return;
+    artworks=records;
     renderActions();
   };
+  window.addEventListener("pageshow",event=>{if(event.persisted && context)loadArtworks()});
   const scheduleRefresh=()=>{
     clearTimeout(refreshTimer);
     refreshTimer=setTimeout(renderActions,120);

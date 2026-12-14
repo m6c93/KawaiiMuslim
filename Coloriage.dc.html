@@ -204,12 +204,15 @@
 </style>
 <script src="/km-discovery.js?v=family-1" defer></script>
 
+<link rel="stylesheet" href="/coloring-studio.css?v=1">
+<script src="/km-paint.js?v=1"></script>
 </head>
 <body>
   <main class="app" id="editorApp" hidden>
     <header class="paint-header">
       <a class="paint-action" id="backAction" href="Atelier.dc.html"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 5-7 7 7 7M4 12h17"/></svg><span class="paint-label-compact" id="backLabel">Atelier</span></a>
       <div class="paint-heading"><strong id="coloringTitle">Mon coloriage</strong><small id="saveStatus" role="status">Prêt à colorier</small></div>
+      <button type="button" class="paint-action" id="caseToggle" aria-expanded="true" aria-controls="paintCase" aria-label="Ranger la trousse" title="Ranger la trousse"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="4"/><path d="M2 11h20M16 11v4m-7-9V4h6v2"/></svg></button>
       <button class="paint-action" id="undoButton" type="button" disabled title="Annuler" aria-label="Annuler le dernier geste"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 4 9l5 5M4 9h9a6 6 0 0 1 0 12h-2"/></svg><span class="paint-label-compact">Annuler</span></button>
       <button class="paint-action" id="finishButton" type="button"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 12 5 5L20 6"/></svg>J’ai fini</button>
     </header>
@@ -228,7 +231,7 @@
         </article>
       </section>
       </div>
-      <aside class="paint-tools" aria-label="Couleurs et outils">
+      <aside id="paintCase" class="paint-tools" aria-label="Couleurs et outils">
         <div id="palette" class="paint-colors" role="group" aria-label="Couleurs">
 <button type="button" class="color active" style="--color:#ef6f9f" data-color="#ef6f9f" aria-label="Rose" aria-pressed="true" title="Rose"></button>
 <button type="button" class="color" style="--color:#7d72df" data-color="#7d72df" aria-label="Violet" aria-pressed="false" title="Violet"></button>
@@ -241,6 +244,8 @@
         <div class="paint-modes" id="toolTypes" role="group" aria-label="Outils">
           <button class="paint-mode type-tool active" type="button" data-tool="bucket" aria-pressed="true"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 3 9 9-8 8-8-8 9-9M5 10h11M7 2l5 5"/><path d="M19 16s-2 2.2-2 3.5a2 2 0 0 0 4 0C21 18.2 19 16 19 16Z"/></svg>Remplir</button>
           <button class="paint-mode type-tool" type="button" data-tool="marker" aria-pressed="false"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 15 10-11a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3L9 20l-6 1 1-6Zm3-1 4 4M15 5l4 4"/></svg>Feutre</button>
+          <button class="paint-mode" id="eraserButton" type="button" aria-pressed="false"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 10-10q1-1 2 0l6 6q1 1 0 2L11 21H8l-5-5q-1-1 0-3Zm5-5 9 9m-6 4h11"/></svg>Gomme</button>
+          <button class="paint-mode" id="paintEffects" type="button" aria-haspopup="dialog" aria-controls="moreOptions"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 11-11 3 3L6 21Zm7-7 3 3M5 3v5M2.5 5.5h5M19 14v7m-3.5-3.5h7M19 2v4m-2-2h4"/></svg><span>Motifs</span></button>
           <button class="paint-mode" type="button" id="paintMore" aria-label="Plus d’outils" aria-haspopup="dialog" aria-controls="moreOptions"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></svg>Plus</button>
         </div>
       </aside>
@@ -248,7 +253,11 @@
     <dialog id="moreOptions" aria-labelledby="paintMoreTitle">
       <div class="paint-options-head"><h2 id="paintMoreTitle">Plus d’outils</h2><button class="paint-option" id="closePaintMore" type="button" aria-label="Fermer"><svg class="paint-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="paint-options-body">
-        <section id="paintExtraColors" aria-label="Autres couleurs" hidden><div class="paint-row">
+        <section id="paintExtraColors" aria-label="Autres couleurs" hidden>
+        <div id="recentBox" hidden><h3>Mes dernières couleurs</h3><div id="recentRow" class="paint-row"></div></div>
+        <h3>Pastels</h3><div class="paint-row" id="pastelRow"></div>
+        <h3>Teintes de peau</h3><div class="paint-row" id="skinRow"></div>
+        <h3>Classiques</h3><div class="paint-row">
 <button type="button" class="color" style="--color:#cf465c" data-color="#cf465c" aria-label="Rouge" aria-pressed="false" title="Rouge"></button>
 <button type="button" class="color" style="--color:#8c563f" data-color="#8c563f" aria-label="Marron" aria-pressed="false" title="Marron"></button>
 <button type="button" class="color" style="--color:#34345e" data-color="#34345e" aria-label="Bleu nuit" aria-pressed="false" title="Bleu nuit"></button>
@@ -258,21 +267,26 @@
         </div>
         <label class="paint-custom">Couleur au choix<input id="customColor" type="color" value="#ef6f9f" aria-label="Choisir ma couleur"></label>
         </section>
+        <section id="effectsBox" hidden>
+          <div class="effect-grid" id="effectGrid"></div>
+          <p>Choisis un motif, puis touche une zone ou passe le feutre.</p>
+        </section>
         <div class="paint-more-tools" id="paintExtraTools">
         <section><h3>Outils</h3><div class="paint-row">
 <button type="button" class="paint-option type-tool" data-tool="pencil" aria-pressed="false">Crayon</button>
 <button type="button" class="paint-option type-tool" data-tool="brush" aria-pressed="false">Pinceau</button>
 <button type="button" class="paint-option type-tool" data-tool="highlighter" aria-pressed="false">Surligneur</button>
 <button type="button" class="paint-option type-tool" data-tool="sticker" aria-pressed="false">Autocollant</button>
-          <button class="paint-option" id="eraserButton" type="button" aria-pressed="false">Gomme</button>
-          <button class="paint-option active" id="safeModeButton" type="button" aria-pressed="true">Contours protégés</button>
+
+          <button class="paint-option active" id="safeModeButton" type="button" aria-pressed="true">Sans dépasser ✓</button>
         </div></section>
         <section><h3>Taille du trait</h3><div class="paint-row sizes">
           <button class="paint-option size" type="button" style="--dot:5px" data-size="6" aria-pressed="false">Fin</button>
           <button class="paint-option size active" type="button" style="--dot:10px" data-size="14" aria-pressed="true">Moyen</button>
           <button class="paint-option size" type="button" style="--dot:15px" data-size="24" aria-pressed="false">Épais</button>
         </div></section>
-        <section><h3>Autocollants</h3><div class="paint-row" id="stickers">
+        <section><h3>Tampons</h3><div class="paint-row" id="stickers">
+<button class="paint-option sticker" data-sticker="sakura" type="button" aria-label="Fleur de sakura"><canvas width="50" height="50" style="width:28px;height:28px"></canvas></button>
 <button class="paint-option sticker active" data-sticker="⭐" type="button" aria-label="Étoile">⭐</button>
 <button class="paint-option sticker" data-sticker="🌙" type="button" aria-label="Lune">🌙</button>
 <button class="paint-option sticker" data-sticker="🌸" type="button" aria-label="Fleur">🌸</button>
@@ -305,16 +319,21 @@
       const colors = document.getElementById("paintExtraColors");
       const tools = document.getElementById("paintExtraTools");
       const heading = document.getElementById("paintMoreTitle");
+      const effects=document.getElementById("effectsBox");
+      const effectButton=document.getElementById("paintEffects");
       let opener = openButton;
       function openPanel(button, colorsOnly) {
         opener = button;
         colors.hidden = !colorsOnly;
-        tools.hidden = colorsOnly;
-        panel.dataset.panel = colorsOnly ? "colors" : "tools";
-        heading.textContent = colorsOnly ? "Autres couleurs" : "Plus d’outils";
+        const motifs = button===effectButton;
+        tools.hidden = colorsOnly || motifs;
+        effects.hidden = !motifs;
+        panel.dataset.panel = motifs ? "motifs" : colorsOnly ? "colors" : "tools";
+        heading.textContent = motifs ? "Mes motifs" : colorsOnly ? "Mes couleurs" : "Ma trousse";
         panel.showModal();
-        if (colorsOnly) colors.querySelector("[data-color]").focus();
+        panel.scrollTop=0;
       }
+      effectButton.addEventListener("click", () => openPanel(effectButton, false));
       openButton.addEventListener("click", () => openPanel(openButton, false));
       colorButton.addEventListener("click", () => openPanel(colorButton, true));
       document.getElementById("closePaintMore").addEventListener("click", () => panel.close());
@@ -325,7 +344,7 @@
           if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) panel.close();
           return;
         }
-        if (event.target.closest("[data-color],[data-tool],[data-sticker],#eraserButton,#compareButton,#redoButton")) panel.close();
+        if (event.target.closest("[data-color],[data-effect],[data-tool],[data-sticker],#compareButton,#redoButton")) panel.close();
       });
     })();
   </script>
@@ -352,12 +371,21 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
   <script src="./km-auth.js"></script>
+  <dialog id="bravo" aria-labelledby="bravoTitle">
+    <img id="happyMimi" alt="Mimi" src="/mon-mimi/illustrations/happy.webp">
+    <h2 id="bravoTitle">Masha Allah, quelle belle création !</h2>
+    <img id="finishedPreview" alt="Mon coloriage terminé">
+    <p id="bowNote" hidden></p>
+    <div><a id="openGallery">Ma galerie</a><a id="returnBook" hidden>Retour au livre</a><a id="tryBow" href="/mon-mimi/#mon-noeud" hidden>Habiller Mimi</a></div>
+  </dialog>
   <script type="module">
+    import {studio, saveRibbon} from "/coloring-studio.js?v=1";
     const params = new URLSearchParams(location.search);
     const guestMode = params.get("guest") === "1";
     const localDesignPreview = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && params.get("preview") === "1";
     const source = params.get("src") || "";
     const title = (params.get("title") || "Mon coloriage").slice(0,160);
+    const isRibbon = source==="builtin-coloring:mimi-noeud";
     const requestedFormat = params.get("format") || "";
     const requestedDraft = params.get("draft") || "";
     const requestedChild = params.get("child") || "";
@@ -394,6 +422,16 @@
     let activeTool = "marker";
     let activeSticker = "⭐";
     let safeMode = true;
+    let regionAt=null, effect="plain";
+    const tools=studio({
+      getColor:()=>color,
+      setEffect(value){
+        effect=value;
+        if(activeTool==="sticker")activeTool=format==="blank"?"marker":"bucket";
+        erasing=false;
+        syncTools();
+      }
+    });
     let erasing = false;
     let movingSticker = null;
     let selectedSticker = null;
@@ -522,6 +560,7 @@
         });
       } else {
         const builtInColorings = {
+          "builtin-coloring:mimi-noeud":"./mon-mimi/atelier-noeud.svg",
 "discovery-coloring:arabic:29":"./brand/books/colorie-ecris-apprends/page-029.webp",
 "discovery-coloring:arabic:30":"./brand/books/colorie-ecris-apprends/page-030.webp",
 "discovery-coloring:arabic:31":"./brand/books/colorie-ecris-apprends/page-031.webp",
@@ -560,6 +599,7 @@
       }
       configureBack();
       activeTool = format === "blank" ? "marker" : "bucket";
+      document.getElementById("safeModeButton").hidden=format==="blank";
       syncTools();
       document.title = `${title} — Kawaii Muslim`;
       document.getElementById("coloringTitle").textContent = title;
@@ -576,6 +616,7 @@
       } else {
         const image = new Image();
         image.crossOrigin = "anonymous";
+        if(isRibbon){image.id="ribbonCut";image.hidden=true;document.body.append(image);}
         await new Promise((resolve,reject) => {
           image.onload = resolve; image.onerror = reject; image.src = imageSource;
         });
@@ -592,6 +633,10 @@
       snapshot.width = outlineMask.width = drawCanvas.width;
       snapshot.height = outlineMask.height = drawCanvas.height;
       if (format !== "blank") {
+        regionAt=KMPaint.regions(drawCanvas.width,drawCanvas.height,i=>{
+          const p=i*4;
+          return basePixels[p]+basePixels[p+1]+basePixels[p+2] < 3*181;
+        });
         const mask = outlineMask.getContext("2d");
         const pixels = mask.createImageData(drawCanvas.width, drawCanvas.height);
         for (let i = 0; i < basePixels.length; i += 4) {
@@ -615,14 +660,15 @@
       if (tool === "brush") return {width:stroke.size*1.25,alpha:strength*.72};
       return {width:stroke.size,alpha:strength};
     };
-    const paintFreehand = (ctx,stroke) => {
+    const paintFreehand = (ctx,stroke,area) => {
       if (!stroke?.points?.length) return;
       const style = strokeStyle(stroke);
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.globalCompositeOperation = stroke.eraser ? "destination-out" : "source-over";
-      ctx.strokeStyle = stroke.color;
+      if (area) ctx.clip(area.path);
+      ctx.strokeStyle = KMPaint.paint(ctx,stroke,area);
       const [first,...rest] = stroke.points;
       if (!stroke.dynamic) {
         ctx.lineWidth = style.width;
@@ -738,10 +784,29 @@
     };
     const drawStroke = stroke => {
       if (!stroke) return;
-      if (stroke.type === "fill") return applyBucket(stroke);
+      // Old drafts keep their original, unrestricted strokes and composite fills.
+      const area=stroke.lockRegion && regionAt ? regionAt(stroke.seed[0],stroke.seed[1]) : null;
+      if (stroke.lockRegion && !area) return;
+      if (stroke.type === "fill") {
+        if (!area && (!stroke.effect || stroke.effect==="plain")) return applyBucket(stroke);
+        drawCtx.save();
+        if(area)drawCtx.clip(area.path);
+        drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
+        drawCtx.globalAlpha=stroke.pressure;
+        drawCtx.fillStyle=KMPaint.paint(drawCtx,stroke,area);
+        drawCtx.fillRect(0,0,drawCanvas.width,drawCanvas.height);
+        drawCtx.restore();
+        return;
+      }
       if (stroke.type === "sticker") {
         drawCtx.save();
         drawCtx.globalAlpha = Number.isFinite(stroke.pressure) ? stroke.pressure : 1;
+        if(stroke.emoji==="sakura"){
+          drawCtx.fillStyle="#ffb5ce";
+          KMPaint.blossom(drawCtx,stroke.x,stroke.y,stroke.size,true);
+          drawCtx.restore();
+          return;
+        }
         drawCtx.font = `${stroke.size}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;
         drawCtx.textAlign = "center";
         drawCtx.textBaseline = "middle";
@@ -749,7 +814,7 @@
         drawCtx.restore();
         return;
       }
-      paintFreehand(drawCtx,stroke);
+      paintFreehand(drawCtx,stroke,area);
     };
     const protectContours = (force=false) => {
       if (!basePixels || format === "blank" || (!force && !safeMode)) return;
@@ -955,6 +1020,7 @@
       editorApp.hidden = false;
       await loadBase();
       await loadDraft();
+      tools.restore(strokes);
       editingReady = true;
       if (!params.has("embed")) window.KMActivityProgress?.remember("/Atelier.dc.html#galerie",title);
       if (bookColoring && choice.isConnected) {
@@ -1027,24 +1093,59 @@
       movingSticker = null; stickerOrigin = null; activePointer = null;
       redraw();
     }
+    let lastTap=null, down=null;
+    function centerSheet(){
+      lastTap=null; setZoom(1,stageCenter(),{x:.5,y:.5});setPanMode(false);
+    }
+    function tapToFit(event) {
+      if (!down || event.type!=="pointerup" || Math.abs(zoom-1)<.01 ||
+          event.timeStamp-down.time>300 || down.moved) {lastTap=null;return false;}
+      const {x,y}=down;
+      if(lastTap && event.timeStamp-lastTap.time<300 && Math.hypot(x-lastTap.x,y-lastTap.y)<18 &&
+        lastTap.rev===revision && lastTap.tool===activeTool && lastTap.color===color && lastTap.pan===panMode){
+        if(lastTap.edit && undoStack.at(-1)===lastTap.edit){
+          undoStack.pop();
+          applyEdit(lastTap.edit,false);
+          redoStack.push(...lastTap.redo);
+          syncHistory();
+        }
+        cancelGesture();dragView=null;centerSheet();
+        return true;
+      }
+      lastTap={x,y,time:event.timeStamp,rev:revision,tool:activeTool,color,pan:panMode,redo:redoStack.slice()};
+      return false;
+    }
     stage.addEventListener("pointerdown", event => {
       if (!editingReady || finishing || event.button !== 0) return;
       event.preventDefault();
       try { stage.setPointerCapture(event.pointerId); } catch {}
       activePointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
       if (activePointers.size === 2) {
-        cancelGesture();
+        lastTap=down=null;
+        if (currentStroke || movingSticker) cancelGesture();
+        else {pendingTap=null;activePointer=null;}
         beginPinch();
       }
       if (pinching || activePointers.size !== 1) return;
+      down={x:event.clientX,y:event.clientY,time:event.timeStamp};
       if (panMode || event.target !== drawCanvas) {
         dragView = {id:event.pointerId, x:event.clientX, y:event.clientY, left:stage.scrollLeft, top:stage.scrollTop};
         return;
       }
       const point = pointFromEvent(event);
+      const lockRegion=Boolean(regionAt && !erasing && activeTool!=="sticker" && (safeMode || activeTool==="bucket"));
+      const seed=point.slice(0,2);
+      if(lockRegion){
+        const region=regionAt(...seed);
+        if(!region || (isRibbon && region.edge)){
+          toast(isRibbon?"Touche l’intérieur du nœud":"Touche à côté du trait noir");
+          return;
+        }
+      }
       activePointer = event.pointerId;
       if (activeTool === "bucket" && !erasing) {
-        pendingTap = {type:"fill",x:point[0],y:point[1],color,pressure,safe:safeMode};
+        pendingTap = {type:"fill",x:point[0],y:point[1],color,pressure,safe:safeMode,
+          effect:regionAt?effect:"plain",lockRegion,seed};
         return;
       }
       if (activeTool === "sticker" && !erasing) {
@@ -1053,7 +1154,7 @@
         else pendingTap = {type:"sticker",emoji:activeSticker,x:point[0],y:point[1],size:Math.max(30,size*3),pressure};
         return;
       }
-      currentStroke = {type:"stroke",tool:erasing ? "eraser" : activeTool,color,size,pressure,
+      currentStroke = {type:"stroke",effect:erasing?"plain":effect,lockRegion,seed,tool:erasing ? "eraser" : activeTool,color,size,pressure,
         safe:safeMode,eraser:erasing,dynamic:event.pointerType === "pen",sensitivity:stylusSensitivity,points:[point]};
       const cache = snapshot.getContext("2d");
       cache.clearRect(0,0,snapshot.width,snapshot.height); cache.drawImage(drawCanvas,0,0);
@@ -1070,6 +1171,7 @@
     stage.addEventListener("pointermove", event => {
       if (!activePointers.has(event.pointerId)) return;
       activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if(down && Math.hypot(event.clientX-down.x,event.clientY-down.y)>7)down.moved=true;
       if (pinching) {
         if (activePointers.size >= 2 && pinchStart) {
           const {midpoint, distance} = fingers();
@@ -1102,6 +1204,7 @@
         if (!activePointers.size) pinching=false;
         return;
       }
+      if (tapToFit(event))return;
       if (dragView?.id === event.pointerId) { dragView=null; return; }
       if (event.pointerId !== activePointer) return;
       cancelAnimationFrame(drawFrame); drawFrame=0;
@@ -1129,7 +1232,9 @@
       } else {
         redraw();
       }
+      if(action && !action.eraser && action.type!=="sticker")tools.remember(action.color);
       rememberEdit(edit);
+      if(lastTap){lastTap.rev=revision;lastTap.edit=edit;}
     }
     stage.addEventListener("pointerup",endStroke);
     stage.addEventListener("pointercancel",endStroke);
@@ -1138,11 +1243,13 @@
       const button = event.target.closest("[data-color]");
       if (!button) return;
       color = button.dataset.color; erasing = false;
+      tools.pick(color,button.getAttribute("aria-label"));
       syncTools();
       document.getElementById("eraserButton").classList.remove("active");
     });
     document.getElementById("customColor").addEventListener("input",event => {
       color = event.target.value;
+      tools.pick(color,"Ma couleur");
       erasing = false;
       syncTools();
       document.getElementById("eraserButton").classList.remove("active");
@@ -1159,6 +1266,8 @@
     });
     function syncTools() {
       setPanMode(false);
+      lastTap=null;
+      tools.sync(effect,activeTool,erasing);
       for (const button of editorApp.querySelectorAll("[data-tool],[data-color],#eraserButton")) {
         const active = button.dataset.tool ? !erasing && button.dataset.tool === activeTool :
           button.dataset.color ? button.dataset.color.toLowerCase() === color.toLowerCase() : erasing;
@@ -1172,9 +1281,7 @@
       activeSticker = button.dataset.sticker;
       activeTool = "sticker";
       erasing = false;
-      if (selectedSticker) {
-        editSticker({emoji:activeSticker});
-      }
+      selectedSticker=null;
       document.querySelectorAll("[data-sticker]").forEach(item => item.classList.toggle("active",item===button));
       syncTools();
       document.getElementById("eraserButton").classList.remove("active");
@@ -1203,8 +1310,10 @@
     document.getElementById("safeModeButton").addEventListener("click",event => {
       safeMode = !safeMode;
       event.currentTarget.classList.toggle("active",safeMode);
-      event.currentTarget.innerHTML = safeMode ? "🛡️<br>Contours" : "🛡️<br>Libres";
-      toast(safeMode ? "Les contours noirs sont protégés" : "Coloriage libre activé");
+      event.currentTarget.setAttribute("aria-pressed",String(safeMode));
+      event.currentTarget.textContent=safeMode?"Sans dépasser ✓":"Sans dépasser";
+      redraw();
+      toast(safeMode ? "Le feutre reste dans la zone choisie" : "Coloriage libre activé");
     });
     document.getElementById("eraserButton").addEventListener("click",event => {
       erasing = !erasing; syncTools();
@@ -1231,10 +1340,7 @@
     });
     document.getElementById("zoomIn").addEventListener("click",() => setZoom(zoom+.2));
     document.getElementById("zoomOut").addEventListener("click",() => setZoom(zoom-.2));
-    document.getElementById("zoomFit").addEventListener("click",() => {
-      setZoom(1, stageCenter(), {x:.5,y:.5});
-      setPanMode(false);
-    });
+    document.getElementById("zoomFit").addEventListener("click",centerSheet);
     document.getElementById("panButton").addEventListener("click",() => {
       setPanMode(!panMode);
       toast(panMode ? "Glisse pour déplacer la feuille. Touche de nouveau Déplacer pour colorier." : "Tu peux colorier.");
@@ -1289,7 +1395,8 @@
       return thumb.toDataURL("image/jpeg", .82);
     }
     document.getElementById("finishButton").addEventListener("click", async event => {
-      if (!editingReady || finishing) return;
+      if (!editingReady || finishing || activePointers.size) return;
+      if(!strokes.length){toast("Ajoute une couleur avant de terminer !");return;}
       finishing = true;
       const button = event.currentTarget;
       button.disabled = true; button.setAttribute("aria-busy","true");
@@ -1313,7 +1420,10 @@
             description:"Coloriage terminé : "+title}).catch(() => {});
         }
         target.searchParams.set("celebrated","1"); target.hash="galerie";
-        location.assign(target.href);
+        const back=new URL(document.getElementById("backAction").href);
+        const fromBook=bookColoring || /\/books\/(hijabi-decouverte|colorie-ecris-apprends)/.test(back.pathname);
+        const ribbon=isRibbon ? saveRibbon(baseCanvas,drawCanvas,childId) : null;
+        tools.celebrate(guestThumbnail(),target,fromBook?back:null,ribbon);
       } catch (error) {
         finishing=false; editorApp.inert=false; button.disabled=false; button.removeAttribute("aria-busy");
         saveStatus.textContent="Enregistrement à réessayer"; toast(KMAuth.friendlyError(error));
@@ -1336,6 +1446,9 @@
       catch (error) { toast(KMAuth.friendlyError(error)); }
     });
     window.addEventListener("pagehide",flushOnLeave);
+    window.addEventListener("pageshow",event=>{
+      if(event.persisted && finishing)location.reload();
+    });
     document.addEventListener("visibilitychange",()=>{if(document.hidden)flushOnLeave();});
 
     try {

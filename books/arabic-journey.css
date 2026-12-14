@@ -258,3 +258,7 @@ dialog .primary,dialog .secondary{margin-top:12px}
 #canvasWrap{touch-action:none}
 #drawingCanvas{transform-origin:0 0}
 @media print{.sheet-zoom{display:none}#drawingCanvas{transform:none!important}}
+
+#letterEffect {font:inherit;color:var(--plum);min-height:44px;background:white;border:1px solid #e6cedc;border-radius:12px;padding:4px 8px;max-width:100%}
+#colorTools {gap:8px}
+@media(max-width:540px){#colorTools .tool-choice button {padding:6px;font-size:13px}}

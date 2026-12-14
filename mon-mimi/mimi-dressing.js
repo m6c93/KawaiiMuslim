@@ -119,7 +119,9 @@ const MimiDressing = (() => {
 
     const key=dressingElement,group=dressingGroups[key];
     const styles=make('div',{class:'dress-first-styles',role:'group','aria-label':'Modèles · '+label(key)});
-    for(const id of MimiFinishes.quick[key]){
+    const first=MimiFinishes.quick[key];
+    const visible=key==='ribbons' && MimiFinishes.paintedBow ? [...first.slice(0,2),'atelier-noeud'] : first;
+    for(const id of visible){
       styles.append(choice(key,group.items.find(item=>item[0]===id),true));
     }
     if(optional(group))styles.append(choice(key,group.items[0],true));
