@@ -1,7 +1,7 @@
 /* One plate at a time. The same action works by tap, drag or keyboard. */
 (function (world) {
   'use strict';
-  let stage = 'choose', turn = 0, visit = 0, busy = false, plate;
+  let stage = 'start', turn = 0, visit = 0, busy = false, plate;
   let dragging = null;
   let lastWordAt = -Infinity, lastWordId = null;
   let reactionTimer, wagFrame, wordTimer, wordOverlay;
@@ -26,7 +26,7 @@
   function leave() {
     visit++;
     busy = false;
-    stage = 'choose';
+    stage = 'start';
     lastWordAt = -Infinity;
     lastWordId = null;
     removePlate();
@@ -42,7 +42,8 @@
     leave();
     const needs = MimiCare.state();
     turn = needs.mealTurn;
-    const line=needs.wantsFood ? 'Touche un fruit ou glisse-le vers moi !' : 'On dit un mot de dhikr ensemble ?';
+    stage=needs.wantsFood?'start':'free';
+    const line=needs.wantsFood ? 'Avant de manger, on dit Bismillah !' : 'On dit un mot de dhikr ensemble ?';
     say(line,needs.wantsFood?'hunger':'happy',false);
   }
   function foodIcon(id) {
@@ -114,12 +115,13 @@
     if (token!==visit || section!=='snack') return;
     busy=false;
     removePlate();
+    clearTimeout(wordTimer);wordOverlay?.remove();
     if(result.status==='fed') {
       turn=result.state.mealTurn;
       const [taste,recall]=fruitLines[foodId];
-      const line=result.remembers ? recall+(MimiLetter.sharedFruit(foodId) ? ' Comme au pique-nique avec Aya !' : ' Mon goûter préféré !') : taste+' Al-hamdoulillah !';
+      const line=result.remembers ? recall+(MimiLetter.sharedFruit(foodId) ? ' Comme avec Aya !' : ' Mon goûter préféré !') : taste+' On dit Al-hamdoulillah ?';
       const ownFruit=foodId==='fraise' && KMCompanion.forms[prefs.companion]?.species==='Oiseau';
-      move('done',line,ownFruit?'snack':'gentle');
+      move('thanks',line,ownFruit?'snack':'gentle');
       showReaction();
       const bird=get('bird'), fruit=foodIcon(foodId);
       bird.dataset.mealSpecies=KMCompanion.forms[prefs.companion]?.species || 'Oiseau';
@@ -218,51 +220,62 @@
     if (result.status==='unavailable') {
       say('Essaie encore dans un petit moment.','gentle',false); return;
     }
-    if (result.status==='fed') turn=result.state.mealTurn;
-    stage='choose';
-    clearTimeout(reactionTimer);
-    cancelAnimationFrame(wagFrame);
+    clearTimeout(reactionTimer);cancelAnimationFrame(wagFrame);
     get('mimi-tasted-fruit')?.remove();
     delete get('bird').dataset.meal;
-    say(result.status==='fed' && !result.state.wantsFood ? 'Merci ! Mon cœur est tout joyeux !' : label+' !',id==='alhamdoulillah'?'thanks':'happy',false);
-    drawPanel();
-    get('panel').querySelector('[data-dhikr="'+id+'"]')?.focus({preventScroll:true});
+    const favorite=result.state.favoriteFruit;
+    if(stage==='start'){
+      move('choose',favorite?'Tu te souviens ? J’adore '+MimiCare.foods[favorite].article+' !':'Touche un fruit ou glisse-le vers moi !','welcome');
+    }else if(stage==='thanks'){
+      move('done',result.state.wantsFood?'Encore un petit fruit ?':'Merci pour ce bon goûter !','thanks');
+    }else {
+      say(label+' !',id==='alhamdoulillah'?'thanks':'happy',false);
+    }
+    const panel=get('panel');
+    const next=panel.querySelector('[data-food="'+(favorite||'fraise')+'"],[data-more-fruit],.meal-finish,[data-dhikr="'+id+'"]');
+    next?.focus({preventScroll:true});
     showWord(label);
   }
-  function wordChoices() {
-    const group=make('div',{class:'mimi-dhikr-choices',role:'group','aria-label':'Les mots du dhikr'});
-    for (const id of ['bismillah','subhanallah','alhamdoulillah']) {
-      const label=MimiCare.dhikr[id];
-      const button=make('button',{type:'button',class:'mimi-dhikr-choice','data-dhikr':id},label);
-      if((stage==='done' && id==='alhamdoulillah') || (stage==='choose' && plate && id==='bismillah')){
-        button.classList.add('is-suggested');
-        button.prepend(icon('heart'));
-      }
-      button.onclick=()=>shareWord(id);
-      group.append(button);
-    }
-    return group;
+  function wordButton(id,primary=false){
+    const button=make('button',{type:'button',class:primary?'choice primary meal-word':'mimi-dhikr-choice','data-dhikr':id},MimiCare.dhikr[id]);
+    if(primary)button.prepend(icon('heart'));
+    button.onclick=()=>shareWord(id);
+    return button;
   }
   function render(box) {
     const needs=MimiCare.state();
     box.classList.add('mimi-kitchen');
-    box.append(renderGauge(needs));
-    if(stage==='choose' && needs.wantsFood){
+    box.dataset.step=stage;
+    const gauge=renderGauge(needs);
+    const step=['start','choose','thanks'].indexOf(stage);
+    if(step>=0)gauge.append(make('span',{class:'meal-step'},(step+1)+' / 3'));
+    box.append(gauge);
+    if(stage==='start'||stage==='thanks'){
+      box.append(wordButton(stage==='start'?'bismillah':'alhamdoulillah',true));
+    }else if(stage==='choose'){
       box.append(fruitChoices());
-      showPlate(needs.favoriteFruit || 'fraise');
-    }
-    box.append(make('p',{class:'mimi-food-tip'},'Le dhikr nourrit l’âme'),wordChoices());
-    if(stage==='done' || !needs.wantsFood){
+      showPlate(needs.favoriteFruit||'fraise');
+    }else{
       removePlate();
-      if(stage==='done' && needs.wantsFood){
-        const more=choose('Encore un fruit',()=>{open();drawPanel()});
+      if(stage==='free'){
+        const group=make('div',{class:'mimi-dhikr-choices',role:'group','aria-label':'Les mots du dhikr'});
+        for(const id of Object.keys(MimiCare.dhikr))group.append(wordButton(id));
+        box.append(group);
+      }
+      const actions=make('div',{class:'meal-actions'});
+      if(needs.wantsFood){
+        const more=choose('Encore un fruit',()=>{
+          move('choose','Choisis un autre fruit !','welcome');
+          get('panel').querySelector('[data-food]')?.focus({preventScroll:true});
+        });
         more.prepend(icon('snack'));
         more.dataset.moreFruit='';
-        box.append(more);
+        actions.append(more);
       }
-      const back=choose('J’ai fini',()=>openSection('home'),!needs.wantsFood);
-      back.prepend(icon('home'));
-      box.append(back);
+      const back=choose('J’ai fini',()=>openSection('home'),true);
+      back.classList.add('meal-finish');
+      back.prepend(icon('home'));actions.append(back);
+      box.append(actions);
     }
   }
   function fruitChoices() {
@@ -281,8 +294,8 @@
     const wrapper=get('panel').querySelector('.mimi-appetite');
     if(!wrapper) return;
     const needs=MimiCare.state();
-    const optionsVisible=Boolean(get('panel').querySelector('.mimi-food-basket,[data-more-fruit]'));
-    if(optionsVisible!==needs.wantsFood || (stage==='choose' && needs.mealTurn!==turn)){
+    const offering=stage==='choose' || stage==='start';
+    if(needs.mealTurn!==turn || (offering && !needs.wantsFood) || (stage==='free' && needs.wantsFood)){
       open(); drawPanel();
     } else updateGauge(wrapper,needs);
   }

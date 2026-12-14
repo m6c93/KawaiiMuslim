@@ -5,8 +5,17 @@ const MimiRoomThemes = (() => {
     {id:'lecture', label:'Coin lecture', message:'Quel livre allons-nous ouvrir ensemble ?'},
     {id:'etoiles', family:true, label:'Observatoire', message:'Regarde dans mon télescope. Tu vois la Grande Ourse ?'},
     {id:'verger', family:true, label:'Verger en fleurs', message:'Regarde les cerisiers en fleurs !'},
-    {id:'mer', family:true, label:'Bord de mer', message:'Mon petit bateau est prêt à prendre le large !'}
+    {id:'mer', family:true, label:'Bord de mer', message:'Mon petit bateau est prêt à prendre le large !'},
+    {id:'nuages',family:true,label:'Ciel de coton',message:'On compte les nuages ?'},
+    {id:'fleurs',family:true,label:'Jardin Sakura',message:'Regarde les fleurs de cerisier !'},
+    {id:'soleil',family:true,label:'Miel et soleil',message:'Il fait si doux chez nous !'}
   ];
+  const moods={
+    nuages:{wall:'#a0c8ef',floor:'#d1bedb',motif:15,accent:18},
+    fleurs:{wall:'#ffb6cf',floor:'#e7b9a2',motif:16,accent:8},
+    soleil:{wall:'#ffda66',floor:'#db9e68',motif:17,accent:13}
+  };
+  const palette=id=>Object.hasOwn(moods,id)?moods[id]:null;
   const resolve = id => options.some(option => option.id === id) ? id : 'chambre';
 
   function brushes(ctx,x,y){
@@ -140,7 +149,7 @@ const MimiRoomThemes = (() => {
 
   function drawRoom(ctx,id) {
     const theme=resolve(id);
-    if(theme==='chambre')return;
+    if(theme==='chambre'||palette(theme))return;
     ctx.save();
     props[theme](brushes(ctx,15,108));
     // Keep the middle of the stage, the child's photo and the book hotspot clear.
@@ -150,7 +159,7 @@ const MimiRoomThemes = (() => {
 
   function drawWindow(ctx,id,sky) {
     const theme=resolve(id);
-    if(theme==='chambre')return;
+    if(theme==='chambre'||palette(theme))return;
     ctx.save();
     const {rect,oval,line}=brushes(ctx,27,22);
     const night=sky==='nuit', sunset=sky==='soir';
@@ -194,11 +203,19 @@ const MimiRoomThemes = (() => {
     ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height);
     const scale=Math.min(canvas.width/64,canvas.height/48);
     ctx.translate((canvas.width-64*scale)/2,(canvas.height-48*scale)/2);
-    ctx.scale(scale,scale);props[theme](brushes(ctx,0,0));ctx.restore();
+    ctx.scale(scale,scale);
+    const mood=palette(theme);
+    if(mood){
+      const art=brushes(ctx,0,0);
+      art.rect(0,0,64,48,mood.wall);
+      art.rect(0,40,64,8,mood.floor);
+      bedroom(art);
+    }else props[theme](brushes(ctx,0,0));
+    ctx.restore();
   }
   function locked(id){
     return !MimiFamily.allowed() && Boolean(options.find(theme=>theme.id===id)?.family);
   }
-  return {options,resolve,locked,preview,drawRoom,drawWindow};
+  return {options,palette,resolve,locked,preview,drawRoom,drawWindow};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiRoomThemes;

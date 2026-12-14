@@ -38,7 +38,7 @@ const MimiScenery=(()=>{
     const recolorFabric=i===0||i===4||i===7;
     const frame=trim && trim!=='naturelle'?rgb(color('windowFrame',trim)):null;
     const skyTint=sky==='soir'?[255,163,122]:sky==='nuit'?[75,84,144]:MimiFinishes.get(sky)?rgb(color('sky',sky)):null;
-    const print={pois:0,rayures:5,vichy:1}[MimiFinishes.curtainPatterns[id]]??(id==='collection-sakura'?10:-1);
+    const print={pois:0,rayures:5,vichy:1}[MimiFinishes.curtainPatterns[id]]??(id==='collection-sakura'||MimiFinishes.prints.includes(id)?MimiArt.printIndex(id):-1);
     for(let k=0;k<data.length;k+=4){
       if(!data[k+3])continue;
       const x=k/4%s,y=Math.floor(k/4/s),r=data[k],g=data[k+1],b=data[k+2];
@@ -51,7 +51,7 @@ const MimiScenery=(()=>{
       }else if(tone && ((recolorFabric&&pink)||(i===2&&wood)||(i===1&&wood&&y>s*.61)||
         (i===5&&g>r+8&&g>b-3))){
         shade(data,k,tone,(g-(i===5?135:165))/172,.96);
-        if(i===0&&print>=0){
+        if(recolorFabric&&print>=0){
           const bright=thread(print,x*1.35+6*Math.cos(y/57),y*1.5);
           for(let n=0;n<3;n++)data[k+n]+=(255-data[k+n])*bright;
         }
@@ -67,14 +67,16 @@ const MimiScenery=(()=>{
     canvas.dataset.furnishing=token;
     ready.then(()=>{
       if(canvas.dataset.furnishing!==token)return;
-      const sample=roomTile(i,key,id);
+      const sample=key==='windowFrame'?roomTile(i,'curtain','rose','matin',id):roomTile(i,key,id);
       if(!sample)return;
       canvas.width=256;canvas.height=i===4?142:256;
       canvas.getContext('2d').drawImage(sample,0,(canvas.height-256)/2,256,256);
     });
   }
   function background(ctx,h,x0,y0,width,height,p,sky,night){
-    const floor=.68*h,wall=color('wall',p.wall),base=color('floor',p.floor);
+    const mood=MimiRoomThemes.palette(p.roomTheme);
+    const floor=.68*h,wall=mood?MimiFinishes.mix(color('wall',p.wall),mood.wall,.75):color('wall',p.wall);
+    const base=mood?MimiFinishes.mix(color('floor',p.floor),mood.floor,.55):color('floor',p.floor);
     const left=-x0,top=-y0;
     paint(ctx,gradient(ctx,top,floor-top,tint(wall,'#fff5cd',.52),tint(wall,'#fff9e6',.3),wall),left,top,width,height);
     ctx.save();
@@ -84,7 +86,8 @@ const MimiScenery=(()=>{
       for(let y=top;y<floor;y+=16)paint(ctx,'#fff9e6',left,y,width,8);
     }else{
       const k=MimiFinishes.groups.wall.items.findIndex(([id])=>id===p.wall);
-      const m=k>0&&k<=9?[9,11,14,17,17,15,16,13,14][k-1]:p.wall==='constellations'?13:17;
+      const matched=[20,16,11,17][MimiFinishes.prints.indexOf(p.wall)];
+      const m=matched ?? mood?.motif ?? (k>0&&k<=9?[9,11,14,17,17,15,16,13,14][k-1]:p.wall==='constellations'?13:17);
       for(let y=floor-62,row=0;y>top-6;y-=32,row++)
         for(let x=left+12+(row%2?19:0);x<left+width+4;x+=38){
           motif(ctx,images[m],x,y,p.wall==='peche'?6:8,.12);
@@ -157,7 +160,15 @@ const MimiScenery=(()=>{
       }
     }
     if(p.windowFrame==='jardin')motif(ctx,images[8],83,wy+win*.31,23);
-    if(p.roomTheme!=='chambre'){
+    const mood=MimiRoomThemes.palette(p.roomTheme);
+    if(mood){
+      // A matched pair of small illustrations leaves the floor and the interactive props free.
+      motif(ctx,images[mood.motif],45,wy+win*.31,22,-.13);
+      const pendantY=Math.max(h*.415,h*.204+44);
+      line(ctx,'#b78356',.85,262,h*.204+17,262,pendantY-9);
+      oval(ctx,'#f3bb62',262,pendantY-10,1.8,1.8);
+      motif(ctx,images[mood.accent],262,pendantY,26,.06);
+    }else if(p.roomTheme!=='chambre'){
       const icon={lecture:images[5],etoiles:images[18],verger:images[8],mer:images[20]}[p.roomTheme];
       if(icon)motif(ctx,icon,44,wy+win*.29,24);
       ctx.save();ctx.translate(0,h*.68-140);
@@ -184,6 +195,14 @@ const MimiScenery=(()=>{
     if(night)paint(ctx,'#453a7944',-x0,-y0,width,height);
     ctx.restore();
   }
+  function themeSample(canvas,id){
+    ready.then(()=>{
+      if(!canvas.isConnected)return;
+      canvas.width=480;canvas.height=309;
+      const ctx=canvas.getContext('2d');ctx.scale(1.5,1.5);
+      render(ctx,MimiStage.sky(),{...prefs,roomTheme:id});
+    });
+  }
   function draw(canvas,box,area,sky,p){
     if(!box.width||!box.height||!area.width||!area.height)return;
     const scale=Math.min(2,devicePixelRatio||1,2400/Math.max(area.width,area.height));
@@ -195,5 +214,5 @@ const MimiScenery=(()=>{
     ctx.setTransform(scale*u,0,0,scale*u,scale*x,scale*y);
     render(ctx,sky,p,box.height/u,x/u,y/u,area.width/u,area.height/u);
   }
-  return {draw,render,ready,updateObject};
+  return {draw,render,ready,updateObject,themeSample};
 })();

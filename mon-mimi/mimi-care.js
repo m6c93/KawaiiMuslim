@@ -143,13 +143,11 @@
     }
     function shareDhikr(word, expectedTurn) {
       if (!Object.hasOwn(dhikr, word)) return Promise.resolve({status:'unavailable'});
-      return shareMeal(expectedTurn, 42, (next, meal) => {
-        // Preserve the actual fruit and its original date for Aya’s picnic, including older saves.
-        if (Object.hasOwn(foods,meal.fruit)) {
-          next.fruitAt=meal.fruitAt ?? meal.at;
-          next.fruitTurn=meal.fruitTurn ?? meal.turn;
-        }
-        return false;
+      // A word of dhikr is a moment together, never a substitute for a meal.
+      return mutually(MEAL_KEY,()=>{
+        if(!active())return {status:'unavailable'};
+        const current=state();
+        return {status:current.mealTurn===expectedTurn?'shared':'changed',state:current};
       });
     }
     function completeReview(chapterId) {

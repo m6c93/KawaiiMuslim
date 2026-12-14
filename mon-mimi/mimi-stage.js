@@ -29,7 +29,8 @@ const MimiStage=(()=>{
   function sky(){
     if((section==='home'||section==='sleep'||section==='more') && MimiBedtime.asleep())return 'nuit';
     // An explicitly selected sky always wins, including a saved morning sky.
-    if(section==='dress'||prefs.sky!=='matin')return prefs.sky;
+    if(section==='dress')return visibleStyle('sky');
+    if(prefs.sky!=='matin')return prefs.sky;
     try{if(JSON.parse(mimiStorage.getItem(dressingStorage)||'{}')?.sky)return prefs.sky;}catch{}
     const h=new Date().getHours();
     return h>=20||h<6?'nuit':h>=17?'soir':'matin';

@@ -8,7 +8,7 @@ const MimiWorkshop = (() => {
     ['floor',79,93,30,11]
   ];
   function paintBook(){
-    MimiScenery.updateObject(document.querySelector('.room-book canvas'),5,'bookCover',prefs.bookCover);
+    MimiScenery.updateObject(document.querySelector('.room-book canvas'),5,'bookCover',visibleStyle('bookCover'));
   }
   function paintSnackBasket(canvas){MimiArt.icon(canvas,'decor',3)}
   function select(key){
@@ -29,10 +29,10 @@ const MimiWorkshop = (() => {
       button.setAttribute('aria-label',action);
     });
     const pillow=view.querySelector('.room-pillow');
-    if(pillow.dataset.style!==prefs.pillow){
-      const [id,,color]=dressingGroups.pillow.items.find(([id])=>id===prefs.pillow) || dressingGroups.pillow.items[0];
+    if(pillow.dataset.style!==visibleStyle('pillow')){
+      const [id,,color]=dressingGroups.pillow.items.find(([id])=>id===visibleStyle('pillow')) || dressingGroups.pillow.items[0];
       pillow.replaceChildren(littleIcon('pillow',id,color));
-      pillow.dataset.style=prefs.pillow;
+      pillow.dataset.style=visibleStyle('pillow');
     }
     paintBook();
   }

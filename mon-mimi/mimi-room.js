@@ -25,7 +25,7 @@ const MimiRoom = (() => {
     }
     function available() {
       return section==='home' && !round && onScreen && !document.hidden && !reduced.matches &&
-        bird.dataset.travelPhase!=='moving' && !['reading','prayer','hug'].includes(scenePose());
+        bird.dataset.travelPhase!=='moving' && !bird.dataset.exploring && !bird.dataset.affection && !['reading','prayer','hug'].includes(scenePose());
     }
     async function move() {
       if(!available())return;
@@ -184,6 +184,7 @@ const MimiRoom = (() => {
     action.hidden = false;
     view.dataset.intent = next.to;
     previousHint = next.line;
+    if(typeof MimiMoments!=='undefined')MimiMoments.schedule();
     syncMotion();
     if(next.to==='review')requestAnimationFrame(()=>{
       if(section==='home' && view.dataset.intent==='review')KMCompanion.signalReading(get('bird'),MimiCare.state().lastReviewedAt);
@@ -279,6 +280,22 @@ const MimiRoom = (() => {
     const scarf=activity('mimi-scarf-link','Foulard',MimiScarf.art(),()=>openSection('scarf'));
     scarf.setAttribute('aria-label','Jouer au foulard');
     games.append(peek,pop,scarf);
+    // Keep targets where the child expects them. Only the small heart changes.
+    let favourites={};
+    try{favourites=JSON.parse(mimiStorage.getItem('play.favourites.v1')||'{}')||{};}catch{}
+    if(typeof favourites!=='object' || Array.isArray(favourites))favourites={};
+    const top=Math.max(...[peek,pop,scarf].map(b=>Number(favourites[b.id])||0));
+    let marked=false;
+    for(const game of [peek,pop,scarf]){
+      if(!marked && top>=2 && favourites[game.id]===top){
+        game.classList.add('favourite-game');marked=true;
+        game.setAttribute('aria-label',game.getAttribute('aria-label')+' · Jeu préféré');
+      }
+      game.addEventListener('click',()=>{
+        favourites[game.id]=(Number(favourites[game.id])||0)+1;
+        try{mimiStorage.setItem('play.favourites.v1',JSON.stringify(favourites));}catch{}
+      },true);
+    }
     if(window.MimiFlyLink){
       const link=MimiFlyLink.create('mon-mimi');
       const art=link.querySelector('img');
@@ -491,5 +508,5 @@ const MimiRoom = (() => {
     window.addEventListener('pageshow',()=>refreshNeeds({speak:true}));
     setInterval(()=>{if(!document.hidden)refreshNeeds({speak:true})},60000);
   }
-  return {enter,showPinnedPhoto,render,prop,leave,bind,updateObjects,act,callToPrayer,resumeLabel,postpone,visitStartedAt:()=>visitBegan};
+  return {resumeMotion:()=>syncMotion(),enter,showPinnedPhoto,render,prop,leave,bind,updateObjects,act,callToPrayer,resumeLabel,postpone,visitStartedAt:()=>visitBegan};
 })();

@@ -13,21 +13,19 @@ const MimiProps = (() => {
   function paintBubble(canvas, id = prefs.bubble) {
     const tone=MimiFinishes.get(id);
     const p=tone?{shadow:tone.edge,rim:tone.shade,lower:tone.color,upper:tone.light,side:tone.soft,center:tone.paper+'c0'}:bubbles[id]||bubbles.nacre;
-    canvas.width = canvas.height = 24;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    for (let y=1; y<23; y++) {
-      for (let x=1; x<23; x++) {
-        const dx=x-11.5, dy=y-11.5, radius=dx*dx+dy*dy;
-        if (radius>109) continue;
-        if (radius>88) ctx.fillStyle=dy>3?p.shadow:p.rim;
-        else if (radius>63) ctx.fillStyle=dy>4?p.lower:dy<0?p.upper:p.side;
-        else ctx.fillStyle=p.center;
-        ctx.fillRect(x,y,1,1);
-      }
+    canvas.width=canvas.height=120;
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    const gloss=ctx.createRadialGradient(51,41,12,60,60,55);
+    gloss.addColorStop(0,p.center);gloss.addColorStop(.64,p.upper);
+    gloss.addColorStop(.82,p.lower);gloss.addColorStop(.94,p.side);gloss.addColorStop(1,p.rim);
+    ctx.beginPath();ctx.arc(60,60,54,0,Math.PI*2);ctx.fillStyle=gloss;ctx.fill();
+    ctx.strokeStyle=p.shadow;ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle='#fffef9';ctx.lineCap='round';ctx.lineWidth=7;
+    ctx.beginPath();ctx.arc(60,60,41,3.67,4.36);ctx.stroke();
+    for(const [x,y,r] of [[20,53,4],[87,78,6],[76,88,3]]){
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#fffcfb';ctx.fill();
     }
-    ctx.fillStyle='#fffcf4';
-    ctx.fillRect(6,7,2,4);ctx.fillRect(8,5,4,2);ctx.fillRect(17,13,2,2);
   }
   function potPalette(id=prefs.pot){
     const t=MimiFinishes.get(id);

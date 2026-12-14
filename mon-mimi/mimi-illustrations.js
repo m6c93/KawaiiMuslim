@@ -104,8 +104,17 @@ const MimiArt = (()=>{
       case 8:return (a-3)**2+(v+2)**2<16||v>=0&&v<6-a ? .7 : 0;
       case 9:return a<2 || b<2 ? .36 : 0;
       case 10:return Math.hypot(u,v)<6+2*Math.cos(Math.atan2(v,u)*5) ? .76 : 0;
+      case 11:return Math.abs(v-3.5*Math.cos(u*Math.PI/18))<1.6 ? .73 : 0;
+      case 12:return Math.hypot(u,v)<6+2*Math.cos(Math.atan2(v,u)*6)&&a+b>3 ? .8 : 0;
+      case 13:return (a-4)**2+(v-3)**2<12 ? .85 : b<6 && Math.abs(a-(v+6)*.52)<1 ? .58 : 0;
+      case 14:return ((a-4)+(v+1))**2/13+((a-4)-(v+1))**2/82<1 ? .68 : 0;
       default:return 0;
     }
+  }
+  function printIndex(id){
+    if(id===MimiFinishes.sakuraId)return 10;
+    const i=MimiFinishes.prints.indexOf(id);
+    return i<0?pieces.crest.indexOf(id):11+i;
   }
   function cloth(c,img,name,outfit){
     const ctx=c.getContext('2d',{willReadFrequently:true});
@@ -115,7 +124,7 @@ const MimiArt = (()=>{
     const scarf=rgb('scarf','menthe'),crest=rgb('crest','nature'),wings=rgb('plumage','original');
     const pillow=name==='sleepy'?rgb('pillow','pivoine'):null;
     if(!scarf&&!crest&&!wings&&!pillow)return;
-    const style=outfit.scarf==='collection-sakura'?10:pieces.crest.indexOf(outfit.scarf);
+    const style=printIndex(outfit.scarf);
     const pixels=ctx.getImageData(0,0,512,512),p=pixels.data;
     const centerX=cx+(name==='bubbles'?-62:56),centerY=chin-122;
     for(let i=0;i<p.length;i+=4){
@@ -223,5 +232,5 @@ const MimiArt = (()=>{
     }).catch(()=>{});
     return true;
   }
-  return {paint,path,poses,icon,tile,preview,shade,surface,load,colors,thread};
+  return {paint,path,poses,icon,piece,printIndex,tile,preview,shade,surface,load,colors,thread};
 })();

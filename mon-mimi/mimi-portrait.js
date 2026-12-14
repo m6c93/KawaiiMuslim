@@ -361,7 +361,10 @@ const MimiPortrait = (() => {
   async function paintPet(c,pose,outfit,current,options){
     const key=outfit.companion;
     const mode=pose==='sleepy'?'sleep':pose==='prayer'||pose==='gentle'?'calm':'hello';
-    const img=await load(KMCompanion.src(key,mode));
+    const [img,ribbon,clip,bag,pin]=await Promise.all([
+      load(KMCompanion.src(key,mode)),MimiArt.piece('ribbons',outfit.ribbons),
+      MimiArt.piece('crest',outfit.crest),MimiArt.piece('satchel',outfit.satchel),MimiArt.piece('pin',outfit.accessory)
+    ].map((asset,i)=>i===0?asset:asset?.catch(()=>null)));
     if(!current())return;
     c.width=c.height=256;
     const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;
@@ -388,35 +391,43 @@ const MimiPortrait = (() => {
     const poseIndex=mode==='hello'?0:mode==='calm'?1:2;
     const [x,y]=collars[key][poseIndex];
     const scarf=MimiFinishes.get(outfit.scarf)?.color||({rose:'#eb94b0',lilas:'#bb97d4',abricot:'#f1ac7f'}[outfit.scarf]||'#82c9ad');
-    const fabric=[['eeeeeee........eeeee','elccccceeeeeeeellcce','.elcccccllllcccccce.','..eeccccccccccccce..','....ecccccclcccce...','.....eccccccccee....','......ecccccee......','.......ecccee.......','........eee.........'],{e:'#615261',l:'#deeed9',c:scarf}];
-    const sx=mode==='sleep'?39:x-24,sy=mode==='sleep'?225:y;
-    const printed=wearArt('scarf',outfit.scarf);
-    if(outfit.crest && outfit.crest!=='nature'){
-      const color=MimiFinishes.get(outfit.crest)?.color||({peche:'#eda58e',violette:'#ba9cde'}[outfit.crest]||'#dd9db0');
-      const clip=wearArt('crest',outfit.crest);
-      if(clip){
-        const [cx,cy]=headClips[key][poseIndex],scale=3;
-        drawStylePixels(ctx,clip,Math.round(cx-clip[0][0].length*scale/2),Math.round(cy-clip[0].length*scale/2),scale);
-      }else bow(ctx,mode==='sleep'?x-39:x+19,mode==='sleep'?y-55:y-91,2,color);
-    }
     const resting=mode==='sleep';
-    const bx=resting?201:x+35,by=resting?211:y+40;
-    const bag=drawnAccessory('satchel',outfit.satchel);
-    const pin=broochFor(outfit.accessory);
+    const sx=resting?59:x,sy=resting?221:y;
+    const [cx,cy]=headClips[key][poseIndex];
+    const bx=resting?201:x+35,by=resting?224:y+54;
+    const print=MimiArt.printIndex(outfit.scarf);
+    ctx.imageSmoothingEnabled=true;
+    function wear(img,x,y,size,angle){
+      if(!img)return;
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+      ctx.shadowColor='#49283655';ctx.shadowBlur=1.6;ctx.shadowOffsetY=1;
+      ctx.drawImage(img,-size/2,-size/2,size,size);ctx.restore();
+    }
+    if(clip)wear(clip,cx,cy,32,.21);
+    else if(outfit.crest && outfit.crest!=='nature')bow(ctx,cx-11,cy-9,2,outfit.crest==='peche'?'#ec9c89':'#bc9fe0');
     dressPortrait(c,pose,options,(swing,lift)=>{
-      const fabricLeft=resting?26:x-29,fabricTop=resting?218:sy-2;
-      if(printed){
-        hingedPixels(ctx,printed,fabricLeft,fabricTop,resting?3:4,resting?48:x,fabricTop,.12*swing-.13*lift);
-      }else hingedPixels(ctx,fabric,sx,sy,2,sx+20,sy,.14*swing-.14*lift);
-      drawRibbon(ctx,outfit.ribbons,resting?sx+18:x,sy+7,resting?2:3,swing);
-      if(pin)drawStylePixels(ctx,[pin.rows,pin.colors],sx+14,sy+5,1.5);
-      if(!bag)return;
-      ctx.strokeStyle='#9e7868';ctx.lineWidth=2;ctx.beginPath();
-      ctx.moveTo(resting?bx-9:x-12,resting?by:sy+6);
-      if(resting)ctx.quadraticCurveTo(bx,by-17,bx+9,by);else ctx.lineTo(bx,by+3);
-      ctx.stroke();
-      const scale=resting?3:4;
-      hingedPixels(ctx,bag,bx-Math.round(bag[0][0].length*scale/2),by,scale,bx,by,.32*swing);
+      if(bag){
+        ctx.save();ctx.translate(bx,by);ctx.rotate(swing*.23);
+        ctx.beginPath();ctx.moveTo(resting?-18:sx-bx-13,resting?-12:sy-by+6);
+        ctx.quadraticCurveTo(-6,-18,15,-9);
+        for(const [color,w] of [['#794227',4],['#f5ba77',2]]){
+          ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke();
+        }
+        wear(bag,0,0,resting?34:43,.1);ctx.restore();
+      }
+      ctx.save();ctx.translate(sx,sy);ctx.rotate(.09*swing-.06*lift);
+      if(resting)ctx.scale(.75,.75);
+      const bib=new Path2D('M-29 -2 Q0 6 29 -2 Q25 11 1 23 Q-21 15 -29 -2Z');
+      const g=ctx.createLinearGradient(0,-2,0,23);
+      g.addColorStop(0,tint(scarf,'#fff8d9',.48));g.addColorStop(.55,scarf);g.addColorStop(1,tint(scarf,'#73364a',.39));
+      ctx.fillStyle=g;ctx.fill(bib);ctx.lineWidth=1.4;ctx.strokeStyle='#75505c';ctx.stroke(bib);
+      if(print>=0){
+        ctx.save();ctx.clip(bib);ctx.fillStyle='#fffdf0b8';
+        for(let xx=-27;xx<28;xx++)for(let yy=0;yy<21;yy++)
+          if(MimiArt.thread(print,xx*3,yy*3)>.15)ctx.fillRect(xx,yy,1,1);
+        ctx.restore();
+      }
+      wear(ribbon,0,8,35,.12*swing);wear(pin,0,8,ribbon?13:19,.05);ctx.restore();
     });
   }
   async function paint(c,poseName,outfit,current,options) {
