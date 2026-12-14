@@ -75,8 +75,8 @@ const MimiScenery=(()=>{
   }
   function background(ctx,h,x0,y0,width,height,p,sky,night){
     const mood=MimiRoomThemes.palette(p.roomTheme);
-    const floor=.68*h,wall=mood?tint(color('wall',p.wall),mood.wall,.75):color('wall',p.wall);
-    const base=mood?tint(color('floor',p.floor),mood.floor,.55):color('floor',p.floor);
+    const floor=.68*h,wall=mood?MimiFinishes.mix(color('wall',p.wall),mood.wall,.75):color('wall',p.wall);
+    const base=mood?MimiFinishes.mix(color('floor',p.floor),mood.floor,.55):color('floor',p.floor);
     const left=-x0,top=-y0;
     paint(ctx,gradient(ctx,top,floor-top,tint(wall,'#fff5cd',.52),tint(wall,'#fff9e6',.3),wall),left,top,width,height);
     ctx.save();
@@ -164,7 +164,10 @@ const MimiScenery=(()=>{
     if(mood){
       // A matched pair of small illustrations leaves the floor and the interactive props free.
       motif(ctx,images[mood.motif],45,wy+win*.31,22,-.13);
-      motif(ctx,images[mood.accent],262,h*.415,28,.06);
+      const pendantY=Math.max(h*.415,h*.204+44);
+      line(ctx,'#b78356',.85,262,h*.204+17,262,pendantY-9);
+      oval(ctx,'#f3bb62',262,pendantY-10,1.8,1.8);
+      motif(ctx,images[mood.accent],262,pendantY,26,.06);
     }else if(p.roomTheme!=='chambre'){
       const icon={lecture:images[5],etoiles:images[18],verger:images[8],mer:images[20]}[p.roomTheme];
       if(icon)motif(ctx,icon,44,wy+win*.29,24);

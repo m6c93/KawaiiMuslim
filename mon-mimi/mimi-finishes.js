@@ -194,6 +194,6 @@ const MimiFinishes = (() => {
     }
     return outfit;
   }
-  return {modelType,modelArt,prints,starter,quick,outfits,needsFamily,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  return {modelType,modelArt,prints,starter,quick,outfits,needsFamily,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,mix,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;
