@@ -10,8 +10,7 @@ const MimiDressing = (() => {
     {key:'satchel',name:'Sac'}
   ];
   const shortRibbonNames={'pastel-corail':'Fraise','pastel-petale':'Vichy','pastel-bleu':'Rosette'};
-  const legacy=()=>mimiLegacyWardrobe;
-  const familyPiece=(key,id)=>!legacy() && MimiFinishes.needsFamily(key,id);
+  const familyPiece=MimiFinishes.needsFamily;
   let subpage=null,previousPage=null,visit=0,selection=0;
   const trying=()=>subpage==='sakura';
   function leave(){subpage=null;MimiAtelier.reset();visit++;}
@@ -86,7 +85,7 @@ const MimiDressing = (() => {
 
     const key=dressingElement,group=dressingGroups[key];
     const styles=make('div',{class:'dress-first-styles',role:'group','aria-label':'Modèles · '+label(key)});
-    for(const id of MimiFinishes.starter[key]){
+    for(const id of MimiFinishes.quick[key]){
       styles.append(choice(key,group.items.find(item=>item[0]===id),true));
     }
     if(optional(group))styles.append(choice(key,group.items[0],true));
@@ -198,11 +197,16 @@ const MimiDressing = (() => {
     document.querySelectorAll('.dress-choice').forEach(button=>{
       const level=Number(button.dataset.level);
       button.setAttribute('aria-pressed',String(button.dataset.value===id));
-      button.disabled=level>count || (button.dataset.family==='true' && !MimiFamily.allowed());
+      const locked=button.dataset.family==='true' && !MimiFamily.allowed();
+      button.disabled=locked || level>count;
+      const lock=button.querySelector('.lock-glyph');
+      if(button.disabled && !lock)button.append(MimiFamily.lock());
+      else if(!button.disabled)lock?.remove();
       const hint=button.querySelector('.gift-hint');
       if(hint){
         const left=level-count;
-        hint.textContent=left>0?left+(left===1?' prière':' prières'):'Disponible';
+        hint.hidden=locked;
+        if(!locked)hint.textContent=left>0?left+(left===1?' prière':' prières'):'Disponible';
       }
     });
     preview();
@@ -244,7 +248,6 @@ const MimiDressing = (() => {
     if(familyPiece(key,id)){
       b.dataset.family='true';
       b.setAttribute('aria-label',name+' · Collection Famille');
-      if(!MimiFamily.allowed())b.append(MimiFamily.lock());
     }
     return b;
   }
@@ -268,8 +271,9 @@ const MimiDressing = (() => {
     const models=starter.map(id=>group.items.find(row=>row[0]===id));
     models.push(...group.items.filter(row=>!starter.includes(row[0])));
     for(const row of models){
-      if(row!==none && (row[3]>0)===giftsOnly){
-        const destination=familyPiece(key,row[0])?familyGrid:grid;
+      // A guest can see the full collection here. Members keep a separate progress view.
+      if(row!==none && (giftsOnly ? row[3]>0 : !row[3] || !MimiFamily.allowed())){
+        const destination=!giftsOnly && familyPiece(key,row[0])?familyGrid:grid;
         destination.append(choice(key,row));
       }
     }
@@ -292,7 +296,7 @@ const MimiDressing = (() => {
         if(!MimiFamily.allowed())panel.append(MimiFamily.parentAction());
       }
       if(Object.hasOwn(MimiFinishes.sakura,key))panel.append(collectionCard());
-      panel.append(nextPage('🎁 Cadeaux de prière',()=>open(dressingSpace,key,'gifts')));
+      if(MimiFamily.allowed())panel.append(nextPage('Cadeaux de prière',()=>open(dressingSpace,key,'gifts')));
     }
     sync();
   }
@@ -346,6 +350,7 @@ const MimiDressing = (() => {
   }
   function updateAccess(){
     if(subpage==='quick'){sync();return;}
+    if(subpage==='gifts' && !MimiFamily.allowed())subpage=previousPage;
     if(subpage==='outfits'){MimiAtelier.refresh();return;}
     if(['name','companion','lookbook'].includes(subpage))return;
     const focus=document.activeElement,wasIn=focus && get('panel').contains(focus);
@@ -368,5 +373,5 @@ const MimiDressing = (() => {
     else if(dressingElement)editor(panel,dressingElement);
     else picker(panel);
   }
-  return {mount,open,sync,preview,trying,leave,updateAccess,legacy,choosing:()=>subpage==='companion'};
+  return {mount,open,sync,preview,trying,leave,updateAccess,choosing:()=>subpage==='companion'};
 })();

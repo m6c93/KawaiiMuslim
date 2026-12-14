@@ -134,43 +134,37 @@ const MimiFinishes = (() => {
   const color='#df95ac';
   byId.set(sakuraId,{color,shade:'#b86e86',edge:'#95516d',soft:'#f2bac8',light:'#ffe3dd',paper:'#fff4e9',
     ramp:['#67394d','#a05d75',color,'#f4c2cf','#ffe9df'].map(rgb)});
-  const starter={
+  const outfits = [
+    {id:'fraise', name:'Fraise', line:'J’aime mon petit nœud fraise !',
+      pieces:{scarf:'menthe',crest:'nature',accessory:'aucun',satchel:'pastel-miel',ribbons:'pastel-corail'}},
+    {id:'vichy', name:'Vichy rose', line:'Regarde mon joli nœud à carreaux !',
+      pieces:{scarf:'pastel-corail',crest:'pastel-petale',accessory:'aucun',satchel:'pastel-caramel',ribbons:'pastel-petale'}},
+    {id:'pique-nique', name:'Pique-nique', line:'Mon panier est prêt pour le pique-nique !',
+      pieces:{scarf:'pastel-corail',crest:'pastel-petale',accessory:'pastel-tilleul',satchel:'pastel-miel',ribbons:'aucun'}},
+    {id:'lune', name:'Nuit étoilée', line:'Tu as vu ma petite lune ?',
+      pieces:{scarf:'pastel-iris',crest:'pastel-iris',accessory:'pastel-iris',satchel:'pastel-iris',ribbons:'pastel-bleu'}},
+    {id:'courrier', name:'Courrier d’Aya', line:'Une lettre pour Aya ! Je la glisse dans mon sac.',
+      pieces:{scarf:'pastel-tilleul',crest:'nature',accessory:'pastel-petale',satchel:'pastel-caramel',ribbons:'pastel-corail'}}
+  ];
+  // The first two are free and the third is shown with a lock in the quick picker.
+  const quick={
     scarf:['menthe','pastel-corail','pastel-lagon'],
     ribbons:['pastel-corail','pastel-petale','pastel-bleu'],
     satchel:['pastel-miel','pastel-caramel','pastel-iris']
   };
-  // The original starter catalogue restricted only the three quick categories.
-  // Existing profiles keep the other colours they could already use.
-  const originalKeys=new Set(Object.keys(starter));
-  let originalStarter=false;
+  // Contrast the second choice against the default colour, especially for the pink furnishings.
+  const second={bookCover:'pastel-iris',curtain:'pastel-lagon',wall:'pastel-lagon',cushion:'pastel-bleu',
+    pillow:'pastel-lagon',frame:'pastel-bleu',garland:'pastel-lagon',plumage:'pastel-bleu'};
+  const without=id=>id==='aucun'||id==='aucune';
+  const starter={};
   for(const [key,group] of Object.entries(groups)){
-    if(!originalKeys.has(key))starter[key]=group.items.filter(([id,,,level])=>
-      level===0 && !['aucun','aucune'].includes(id)).slice(0,3).map(([id])=>id);
+    const choices=quick[key] || group.items.filter(([id,,,level])=>!level && !without(id)).map(([id])=>id);
+    starter[key]=[choices[0],second[key]||choices[1]];
   }
   function needsFamily(key,id){
-    if(originalStarter && !originalKeys.has(key))return false;
-    return Object.hasOwn(starter,key) && byId.has(id) && id!==sakuraId && !starter[key].includes(id);
+    return Object.hasOwn(starter,key) && !without(id) && !starter[key].includes(id);
   }
-  function initWardrobe(storage){
-    const marker='wardrobe.catalogue.v1';
-    let classic=false;
-    try{
-      const saved=storage.getItem(marker);
-      originalStarter=saved==='starter';
-      if(saved!==null)return saved==='classic';
-      classic=['kmw.monmimi.dressing.v1','care.room-visit.v1','care.first-visit.v1','care.appetite.v1',
-        'names.bird.v1','names.room.v1','letter.aya.picnic.v1'].some(key=>storage.getItem(key)!==null);
-      // Older versions could create a keepsake or a saved outfit before the first meal.
-      for(let i=0;!classic && i<storage.length;i++){
-        classic=/^(?:lookbook\.v1\.|album\.moment\.v1\.|garden\.pot\.v1\.|review\.bookmark\.v1\.)/.test(storage.key(i)||'');
-      }
-      const concurrent=storage.getItem(marker);
-      if(concurrent!==null)return concurrent==='classic';
-      storage.setItem(marker,classic?'classic':'discovery-v2');
-    }catch{}
-    return classic;
-  }
-  function resolveDressing(saved,count,extended=true){
+  function resolveDressing(saved,count,extended=false){
     const outfit={};
     for(const [key,group] of Object.entries(groups)){
       const selected=group.items.find(([id,,,level])=>id===saved[key] && level<=count && (extended || !needsFamily(key,id)));
@@ -178,6 +172,6 @@ const MimiFinishes = (() => {
     }
     return outfit;
   }
-  return {modelType,modelArt,starter,originalStarter:()=>originalStarter,needsFamily,initWardrobe,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
+  return {modelType,modelArt,starter,quick,outfits,needsFamily,resolveDressing,sakura,sakuraId,get:id=>byId.get(id),curtainPatterns,groups,rgb};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=MimiFinishes;

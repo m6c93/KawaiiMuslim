@@ -1,13 +1,6 @@
 /* Ready-to-try outfits only replace the pieces they contain. Trying one stays local to the fitting room. */
 const MimiAtelier = (() => {
-  const outfits = [
-    {id:'pique-nique', name:'Pique-nique', line:'Mon panier est prêt pour le pique-nique !',
-      pieces:{scarf:'pastel-corail',crest:'pastel-petale',accessory:'pastel-tilleul',satchel:'pastel-miel',ribbons:'aucun'}},
-    {id:'lune', name:'Nuit étoilée', line:'Tu as vu ma petite lune ?',
-      pieces:{scarf:'pastel-iris',crest:'pastel-iris',accessory:'pastel-iris',satchel:'pastel-iris',ribbons:'pastel-bleu'}},
-    {id:'courrier', name:'Courrier d’Aya', line:'Une lettre pour Aya ! Je la glisse dans mon sac.',
-      pieces:{scarf:'pastel-tilleul',crest:'nature',accessory:'pastel-petale',satchel:'pastel-caramel',ribbons:'pastel-corail'}}
-  ];
+  const outfits=MimiFinishes.outfits;
   let fitting=null,refreshSelection=null,visit=0;
   function reset(){fitting=null;refreshSelection=null;++visit;}
   function refresh(){refreshSelection?.();}
@@ -22,12 +15,13 @@ const MimiAtelier = (() => {
     MimiPortrait.paint(canvas,'welcome',dressed,()=>canvas.isConnected).catch(()=>{});
   }
   function familyLook(look){
-    return !MimiDressing.legacy() && Object.entries(look.pieces).some(([key,id])=>MimiFinishes.needsFamily(key,id));
+    return Object.entries(look.pieces).some(([key,id])=>MimiFinishes.needsFamily(key,id));
   }
   async function wear(look,status,apply){
     const companion=prefs.companion,ticket=visit;
     if(!look || fitting!==look || !mimiCanStore())return;
     if(familyLook(look)){
+      if(!MimiFamily.allowed())return;
       apply.disabled=true;
       await MimiFamily.refresh(true);
       if(ticket!==visit || !apply.isConnected || !mimiCanStore() || prefs.companion!==companion)return;
@@ -108,7 +102,10 @@ const MimiAtelier = (() => {
         status.textContent=theme.label+(saved?'':' · Pour cette visite');
       });
       item.disabled=MimiRoomThemes.locked(theme.id);
-      if(item.disabled)item.append(MimiFamily.lock());
+      if(item.disabled){
+        item.append(MimiFamily.lock());
+        item.setAttribute('aria-label',theme.label+' · Collection Famille');
+      }
       item.dataset.theme=theme.id;
       item.setAttribute('aria-pressed',String(prefs.roomTheme===theme.id));
       const art=make('canvas',{width:64,height:48,'aria-hidden':'true'});MimiRoomThemes.preview(art,theme.id);

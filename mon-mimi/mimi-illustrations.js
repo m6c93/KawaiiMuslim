@@ -199,7 +199,10 @@ const MimiArt = (()=>{
   }
   function preview(canvas,group,id){
     let promise=piece(group,id);
-    if(group==='caress')promise=tile('pins',id==='etoiles'?12:id==='petales'?15:8);
+    if(group==='caress'){
+      const motif=pieces.crest.indexOf(id);
+      promise=tile('pins',motif>=0?motif:id==='etoiles'?12:id==='petales'?15:8);
+    }
     if(group==='lock')promise=tile('icons',15);
     if(group==='scarf'||group==='crest'&&!promise||group==='feather'){
       const name=group==='feather'?'happy':'gentle';

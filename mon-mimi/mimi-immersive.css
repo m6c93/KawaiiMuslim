@@ -308,3 +308,22 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
   #app .dress-actions{margin:6px 0 8px}
   #app .dress-links{padding-top:6px}
 }
+
+/* Keep the artwork legible behind a single small lock, including the quick shelf. */
+#app .dress-choice:disabled .item-icon{filter:none;opacity:1}
+#app :is(.dress-choice,.atelier-sample,.looks-wear):disabled{cursor:default;opacity:1}
+#app .looks-wear,#app .atelier-themes .atelier-sample{position:relative}
+#app :is(.dress-choice,.atelier-themes .atelier-sample,.looks-wear) > .lock-glyph{
+  position:absolute;display:block;top:3px;right:3px;width:21px;height:21px;
+  padding:2px;border-radius:50%;background:#fffcf4;box-shadow:0 1px 3px #64352e38;
+  filter:none;opacity:1;pointer-events:none;
+}
+#app .atelier-outfits{grid-template-columns:repeat(6,minmax(0,1fr))}
+#app .atelier-outfits .atelier-sample{grid-column:span 2}
+#app .atelier-outfits .atelier-sample:nth-child(-n+2){grid-column:span 3}
+#app .atelier-outfits .atelier-sample[aria-pressed=true]:has(.atelier-family-badge:not([hidden]))::after{display:none}
+#app .atelier-outfits .atelier-sample canvas:not(.lock-glyph){max-height:clamp(64px,10vh,100px)}
+#app .atelier-family-badge[hidden]{display:none}
+@media (max-width:365px){
+  #app .dress-choice > .lock-glyph{width:18px;height:18px;top:1px;right:1px}
+}

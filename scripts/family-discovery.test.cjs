@@ -11,28 +11,65 @@ function storage(){
   const data=new Map();
   return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),get length(){return data.size},key:i=>Array.from(data.keys())[i]};
 }
-test('Three styles in each category for a new profile, original wardrobes and gifts preserved',()=>{
-  const finishes=require('../mon-mimi/mimi-finishes.js');
-  const current=storage();
-  assert.equal(finishes.initWardrobe(current),false);
-  for(const [name,category] of Object.entries(finishes.groups)){
-    const starter=category.items.filter(([id,,,level])=>level===0 && !['aucune','aucun'].includes(id) && !finishes.needsFamily(name,id));
-    assert.equal(starter.length,3,name);
-    for(const [id,,,level] of category.items)if(level)assert.equal(finishes.needsFamily(name,id),false);
+test('Two actual styles per category, plus the option to remove an accessory',()=>{
+  const f=require('../mon-mimi/mimi-finishes.js');
+  for(const [key,category] of Object.entries(f.groups)){
+    const free=category.items.filter(([id])=>!['aucune','aucun'].includes(id) && !f.needsFamily(key,id));
+    assert.equal(free.length,2,key);
+    assert.deepEqual(free.map(([id])=>id).sort(),[...f.starter[key]].sort());
+    for(const [id,,,level] of category.items){
+      const saved={[key]:id};
+      const restricted=f.resolveDressing(saved,100,false)[key];
+      const remove=['aucun','aucune'].includes(id);
+      assert.equal(restricted===id,remove||f.starter[key].includes(id),key+' '+id);
+      assert.equal(f.resolveDressing(saved,level,true)[key],id);
+      if(level)assert.notEqual(f.resolveDressing(saved,level-1,true)[key],id);
+      if(remove)assert.equal(f.needsFamily(key,id),false);
+    }
+    if(f.quick[key])assert.deepEqual(f.quick[key].map(id=>f.needsFamily(key,id)),[false,false,true]);
   }
-  const dress={crest:'pastel-iris'};
-  assert.equal(finishes.resolveDressing(dress,0,false).crest,'nature');
-  assert.equal(finishes.resolveDressing(dress,0,true).crest,'pastel-iris');
-  assert.equal(finishes.initWardrobe(current),false);
-  assert.equal(finishes.needsFamily('crest','pastel-iris'),true);
-  const old=storage();
-  old.setItem('wardrobe.catalogue.v1','starter');
-  finishes.initWardrobe(old);
-  assert.equal(finishes.needsFamily('crest','pastel-iris'),false);
-  assert.equal(finishes.needsFamily('scarf','pastel-iris'),true);
-  const classic=storage();
-  classic.setItem('kmw.monmimi.dressing.v1',JSON.stringify(dress));
-  assert.equal(finishes.initWardrobe(classic),true);
+  assert.equal(f.needsFamily('scarf',f.sakuraId),true);
+});
+test('Two room themes and two coordinated outfits are wearable without membership',()=>{
+  let full=false;
+  const f=require('../mon-mimi/mimi-finishes.js');
+  const context={MimiFamily:{allowed:()=>full},MimiFinishes:f};
+  const themes=vm.runInNewContext(read('mon-mimi/mimi-room-themes.js')+'\nMimiRoomThemes',context);
+  assert.equal(themes.options.filter(t=>!themes.locked(t.id)).length,2);
+  const free=f.outfits.filter(look=>Object.entries(look.pieces).every(([key,id])=>!f.needsFamily(key,id)));
+  assert.equal(free.length,2);
+  for(const look of f.outfits){
+    for(const [key,id] of Object.entries(look.pieces)){
+      assert.equal(f.resolveDressing(look.pieces,0,true)[key],id);
+    }
+  }
+  full=true;
+  assert.ok(themes.options.every(t=>!themes.locked(t.id)));
+});
+test('A saved family look survives expiry and cannot be reapplied before renewal',async()=>{
+  const finishes=require('../mon-mimi/mimi-finishes.js');
+  const {createLookbook}=require('../mon-mimi/mimi-lookbook.js');
+  for(const marker of ['classic','starter','discovery-v2']){
+    const data=storage(),key='kmw.monmimi.dressing.v1';
+    const original=JSON.stringify({companion:'mimi',crest:'pastel-iris',scarf:'pastel-lagon',sakura:['scarf']});
+    data.setItem('wardrobe.catalogue.v1',marker);
+    data.setItem(key,original);
+    let full=true;
+    const book=createLookbook({storage:data,scope:'user',current:()=>true,finishes,count:()=>100,
+      companions:{id:id=>id,forms:{mimi:{species:'Oiseau'}}},family:{allowed:()=>full,refresh:async()=>{}}});
+    assert.equal(await book.change('save',book.view(),0,'Ma tenue'),'ok');
+    full=false;
+    const state=book.view(),saved=state.slots[0].look;
+    assert.equal(state.wear.crest,'nature');
+    assert.equal(book.outfit('mimi',saved).crest,'pastel-iris');
+    assert.equal(book.outfit('mimi',saved).scarf,finishes.sakuraId);
+    assert.equal(book.available(saved),false);
+    assert.equal(await book.change('apply',state,0),'locked');
+    assert.equal(data.getItem(key),original);
+    full=true;
+    assert.equal(await book.change('apply',book.view(),0),'ok');
+    assert.equal(book.view().wear.crest,'pastel-iris');
+  }
 });
 test('One pot can be reused. Every plant can be finished after trial expiry',async()=>{
   const data=storage();
