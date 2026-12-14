@@ -94,7 +94,7 @@ const MimiDressing = (() => {
     const actions=make('div',{class:'dress-actions'});
     actions.append(
       nextPage('Tous les '+label(key).toLocaleLowerCase('fr')+'s',()=>open('mimi',key,'models')),
-      control('choice primary dress-done','Fini ✓',()=>openSection('home'))
+      control('choice primary dress-done','Fini',()=>openSection('home'))
     );
     const links=make('div',{class:'dress-links'});
     const saved=shortcut('Mes tenues','heart',()=>open('mimi',null,'lookbook'));

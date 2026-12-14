@@ -281,3 +281,30 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
 #app .view.editing-room .dress-zone{z-index:2}
 #app .view.editing-room .mimi-room-object{z-index:3}
 #app .view[data-intent=pray] #mimi-prayer-mat{min-width:50px;z-index:2}
+
+/* The prayer pose unfurls its own mat, to the right of Mimi's feet. */
+#app .view[data-intent=pray]:has(#bird[data-species=Oiseau]) #mimi-prayer-mat{
+  left:57%;bottom:10%;width:35%;height:18%;z-index:4;
+}
+#app :is(.atelier-family-badge,.atelier-apply) .lock-glyph{display:inline-block;width:17px;height:17px;vertical-align:middle;margin-right:3px}
+#app .atelier-apply:has(.lock-glyph){justify-content:center;gap:4px}
+#app .atelier-apply:has(.lock-glyph)::after{display:none}
+#app :is(.dress-choice,.atelier-sample)[aria-pressed=true]::after{
+  content:'';right:2px;top:2px;width:15px;height:15px;border-radius:50%;
+  background:#883d62 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#app .dress-quick .dress-done::after{
+  display:block;content:'';width:11px;height:6px;border:solid currentColor;
+  border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg);
+}
+@media (max-height:700px) and (orientation:portrait), (max-height:430px) and (orientation:landscape){
+  #app .dress-quick .dress-pieces{padding:2px}
+  #app .dress-pieces button{min-height:48px;gap:1px;padding:3px 1px}
+  #app .dress-piece canvas{width:29px;height:29px}
+  #app .dress-first-styles{margin-top:5px}
+  #app .dress-first-styles .dress-choice{min-height:56px;padding-block:2px;gap:2px;line-height:1.13}
+  #app .dress-first-styles canvas{width:33px;height:33px}
+  #app .dress-first-styles .dress-without{margin:3px 0}
+  #app .dress-actions{margin:6px 0 8px}
+  #app .dress-links{padding-top:6px}
+}
