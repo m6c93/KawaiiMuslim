@@ -341,7 +341,7 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
   flex:none;display:grid;grid-template-columns:1fr 1.65fr;gap:7px;align-items:stretch;
   padding:7px 10px 9px;border-top:1px solid #e8caba;background:#fff8ee;
 }
-#app .fit-bar[hidden],#app .fit-bar [hidden],#app .fit-bar .atelier-family-action:empty{display:none}
+#app .fit-bar[hidden],#app .fit-bar [hidden],#app .fit-bar .atelier-family-action:empty{display:none!important}
 #app .fit-bar .atelier-family-action{display:contents}
 #app .fit-bar :is(.choice,.fit-cancel){
   display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.13;
