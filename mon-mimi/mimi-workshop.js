@@ -84,7 +84,6 @@ const MimiWorkshop = (() => {
     const editing=section==='dress' && dressingSpace==='room';
     const view=document.querySelector('.view');
     view.classList.toggle('editing-room',editing);
-    get('mimi-decorate').hidden=section!=='home' || view.classList.contains('is-playing');
     view.querySelectorAll('.dress-zone').forEach(button=>button.hidden=!editing);
     view.querySelectorAll('.mimi-room-object').forEach(button=>{
       if(section==='dress') button.hidden=!editing;
@@ -107,7 +106,6 @@ const MimiWorkshop = (() => {
     const view=document.querySelector('.view');
     const basket=view.querySelector('.room-fruit-basket');
     if(basket)paintSnackBasket(basket);
-    get('mimi-decorate').onclick=()=>MimiDressing.open('room');
     for(const [key,x,y,w,h] of zones){
       const b=make('button',{type:'button',class:'dress-zone','aria-label':'Personnaliser · '+dressingGroups[key].label});
       b.hidden=true;

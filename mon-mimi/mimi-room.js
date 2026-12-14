@@ -259,8 +259,7 @@ const MimiRoom = (() => {
   }
   function needCard({id,title,action,destination}) {
     const b=make('button',{class:'mimi-need-card need-'+destination,id,type:'button','data-action':action});
-    const art=make('span',{class:'need-art','aria-hidden':'true'});
-    art.append(prop(destination));
+    const art=destination==='snack'?icon('snack'):prop('review');
     const details=make('span',{class:'need-details'});
     const label=make('span',{class:'need-label'},title);
     const status=make('strong',{class:'need-state'});
@@ -289,23 +288,43 @@ const MimiRoom = (() => {
     }));
     menu.append(choose('Arrêter le jeu',()=>{
       openSection('home');
-      get(peek?'mimi-peek':'mimi-play')?.focus({preventScroll:true});
+      get('mimi-games')?.focus({preventScroll:true});
     }));
     panel.append(menu);
   }
+  function menu(key){
+    const app=get('app'),previous=app.dataset.menu;
+    if(round || section!=='home')return;
+    if(!key || key===previous)delete app.dataset.menu;
+    else app.dataset.menu=key;
+    updateNavigation();
+    get('panel').scrollTop=0;
+    const target=app.dataset.menu?get('sheet-title'):get('mimi-'+previous);
+    target?.focus({preventScroll:true});
+  }
+  function shortcuts(){
+    const nav=get('activities');
+    const dress=activity('mimi-dress','Habiller',icon('dress'),()=>MimiDressing.open('mimi'));
+    const games=activity('mimi-games','Jouer',icon('games'),()=>menu('games'));
+    const more=activity('mimi-more','Plus',icon('more'),()=>menu('more'));
+    nav.append(
+      needCard({id:'mimi-food-need',title:'Manger',action:'Donner à manger',destination:'snack'}),
+      dress,
+      needCard({id:'mimi-review-need',title:'Coran',action:'Lire ensemble',destination:'review'}),
+      games,more
+    );
+    for(const button of nav.children)button.setAttribute('aria-controls','room-sheet');
+    for(const button of [games,more])button.setAttribute('aria-expanded','false');
+    get('room-window').onclick=()=>openSection('garden');
+    get('room-rug').onclick=()=>openSection('pray');
+  }
   function render(panel) {
     if(round){gameMenu(panel);return;}
-    const cards=make('div',{class:'mimi-needs'});
-    cards.append(
-      needCard({id:'mimi-food-need',title:'Goûter',action:'Donner à manger',destination:'snack'}),
-      needCard({id:'mimi-review-need',title:'Coran',action:'Lire ensemble',destination:'review'})
-    );
-    const actions=make('nav',{class:'room-activities',id:'activities','aria-label':'Activités de '+MimiNames.bird()});
-    const dress=activity('mimi-dress','Habiller',icon('dress'),()=>MimiDressing.open('mimi'));
-    dress.setAttribute('aria-label','Habiller '+MimiNames.bird());
+    const actions=make('div',{class:'room-activities room-more'});
     const prayer=activity('mimi-pray','Prière',icon('pray'),()=>openSection('pray'));
     const sleep=activity('mimi-sleep','Dodo',icon('sleep'),()=>openSection('sleep'));
-    actions.append(dress,prayer,sleep);
+    const decorate=activity('mimi-decorate','Décorer',icon('brush'),()=>MimiDressing.open('room'));
+    actions.append(prayer,sleep,decorate);
     const games=make('div',{class:'room-activities room-games',role:'group','aria-label':'Jeux'});
     const bubble=make('canvas',{'aria-hidden':'true'});
     MimiProps.paintBubble(bubble);
@@ -327,7 +346,6 @@ const MimiRoom = (() => {
     mail.setAttribute('aria-label','Ouvrir le courrier d’Aya');
     const garden=activity('mimi-garden','Jardin',icon('garden'),()=>openSection('garden'));
     links.append(garden,mail,MimiAlbum.card(),pick);
-    panel.append(cards);
     if(window.MimiFlyLink)panel.append(MimiFlyLink.create('mon-mimi'));
     panel.append(actions,games,links);
     refreshNeeds();
@@ -388,7 +406,7 @@ const MimiRoom = (() => {
       if(round.step<3){hideAgain();return;}
       stopPlay();completed=true;MimiAlbum.keep('peek');
       showSuggestion({to:'peek',line:'Tu m’as trouvé trois fois !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
-      MimiRoomPrayer.check();get('mimi-peek')?.focus({preventScroll:true});
+      MimiRoomPrayer.check();get('mimi-room-action')?.focus({preventScroll:true});
     },950);
   }
   function showBubble() {
@@ -428,7 +446,7 @@ const MimiRoom = (() => {
       stopPlay();completed=true;MimiAlbum.keep('bubbles');
       showSuggestion({to:'play',line:'Pop ! Les quatre bulles ont éclaté !',action:'Rejouer',pose:'happy'});sparkle();drawPanel();
       MimiRoomPrayer.check();
-      get('mimi-play')?.focus({preventScroll:true});
+      get('mimi-room-action')?.focus({preventScroll:true});
     }else{
       const lines=['','Pop ! Une autre !','Celle-ci brille !','Encore une bulle !'];
       say(lines[round.step],'happy');showBubble();
@@ -498,6 +516,7 @@ const MimiRoom = (() => {
   }
   function leave() { if(round)stopPlay();MimiRoomTravel.clear();completed=false; }
   function bind() {
+    shortcuts();
     syncMotion=bindRoomMotion();
     // Read the final intent after the speech and furniture have both been updated.
     new MutationObserver(syncTravel).observe(document.querySelector('.view'),{
@@ -532,5 +551,5 @@ const MimiRoom = (() => {
     window.addEventListener('pageshow',()=>refreshNeeds({speak:true}));
     setInterval(()=>{if(!document.hidden)refreshNeeds({speak:true})},60000);
   }
-  return {enter,showPinnedPhoto,render,prop,leave,bind,updateObjects,act,callToPrayer,resumeLabel,postpone,visitStartedAt:()=>visitBegan};
+  return {enter,menu,showPinnedPhoto,render,prop,leave,bind,updateObjects,act,callToPrayer,resumeLabel,postpone,visitStartedAt:()=>visitBegan};
 })();
