@@ -40,7 +40,7 @@ const MimiAtelier = (() => {
       mimiStorage.setItem(dressingStorage,JSON.stringify(data));
     }catch{refresh();status.textContent='Je n’ai pas pu garder la tenue. Réessaie.';return;}
     restoreDressing();rememberPortrait();say(look.line,'happy',false);chime([660,784]);
-    apply.disabled=true;apply.textContent='Tenue portée ✓';
+    apply.disabled=true;apply.textContent='Tenue portée';
     status.textContent=MimiNames.bird()+' porte la tenue « '+look.name+' ».';
   }
   function showOutfits(panel){
@@ -67,7 +67,8 @@ const MimiAtelier = (() => {
       const locked=!allowed && familyLook(fitting);
       const worn=Object.entries(fitting.pieces).every(([key,id])=>visibleStyle(key)===id);
       apply.disabled=locked || worn;
-      apply.textContent=locked?'Tenue Famille 🔒':worn?'Tenue portée ✓':keepLabel;
+      apply.textContent=locked?'Tenue Famille':worn?'Tenue portée':keepLabel;
+      if(locked)apply.prepend(MimiFamily.lock());
       if(locked)parent.append(MimiFamily.parentAction());
       status.textContent=worn?'Je porte déjà cette tenue !':'J’essaie la tenue « '+fitting.name+' ».';
     }
@@ -81,7 +82,8 @@ const MimiAtelier = (() => {
       const pic=make('canvas',{'aria-hidden':'true'});
       option.dataset.look=look.id;
       option.setAttribute('aria-pressed',String(look===fitting));
-      const badge=make('span',{class:'atelier-family-badge'},'Famille 🔒');
+      const badge=make('span',{class:'atelier-family-badge'},'Famille');
+      badge.prepend(MimiFamily.lock());
       option.append(pic,make('span',{},look.name),badge);rail.append(option);
       cards.push([look,option,badge]);portrait(pic,look);
     }
