@@ -7,6 +7,8 @@
   const MEAL_KEY = 'care.appetite.v1';
   const FIRST_VISIT_KEY = 'care.first-visit.v1';
   const REVIEW_KEY = 'care.recitation.v1';
+  const BATH_KEY = 'care.bath.v1';
+  const PLAY_KEY = 'care.play.v1';
   const WAKE_KEY = 'care.last-wake.v1';
   const FLOWER_KEY = 'care.keepsake-flower.v1';
   const foods = Object.freeze({
@@ -71,6 +73,17 @@
       const elapsed = Math.max(0, time - meal.at);
       return {meal, newMeal, hunger: Math.min(100, meal.hunger + elapsed / HOUR * 5)};
     }
+    // A real rinse or completed game tops up the bar. These two indicators
+    // never interrupt the child, affect prayer history or create a missed task.
+    function activityLevel(key, time, initial, hours) {
+      const at = read(key);
+      if (!Number.isFinite(at) || at < 0) return initial;
+      const elapsed = Math.max(0, time - at);
+      return Math.max(0, Math.round(100 * (1 - elapsed / (hours * HOUR))));
+    }
+    function completeActivity(key, kind) {
+      if (write(key, now())) changed(kind);
+    }
     function snapshot(initialize) {
       const time = now();
       const {meal, newMeal, hunger: precise} = appetite(time, initialize);
@@ -86,6 +99,8 @@
       return {
         hunger, fullness, bellyLow: fullness <= LOW_LEVEL, wantsFood: hunger >= 28, mealTurn: meal.turn,
         favoriteFruit: favorite(meal),
+        cleanliness: activityLevel(BATH_KEY, time, 70, 24),
+        fun: activityLevel(PLAY_KEY, time, 50, 16),
         hungerLabel: hunger < 28 ? 'Rassasiée' : hunger < 55 ? 'Un petit creux' : 'J’ai faim',
         review, wantsQuran,
         reviewDue: elapsed >= REVIEW_INTERVAL,
@@ -173,7 +188,8 @@
       if (!meal || !Object.hasOwn(foods,meal.fruit) || !Number.isSafeInteger(meal.turn) || !Number.isFinite(meal.at)) return null;
       return {fruit:meal.fruit, companion:meal.companion, turn:meal.fruitTurn ?? meal.turn, at:meal.fruitAt ?? meal.at};
     }
-    return {state, lastSnack, peekState, needRequest, recordWake:()=>write(WAKE_KEY,now()), feed, dhikr, shareDhikr, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY)};
+    return {state, lastSnack, peekState, needRequest, recordWake:()=>write(WAKE_KEY,now()), feed, dhikr, shareDhikr, completeReview, foods, keepFlower, keptFlower:()=>read(FLOWER_KEY),
+      completeBath:()=>completeActivity(BATH_KEY,'bath'), completePlay:()=>completeActivity(PLAY_KEY,'play')};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {createMimiCare};
   if (typeof document === 'undefined') return;
@@ -184,6 +200,7 @@
   });
   window.addEventListener('storage', event => {
     const key = mimiLogicalKey(event.key);
-    if (event.key === null || key === MEAL_KEY || key === REVIEW_KEY || key === FLOWER_KEY) signal('sync');
+    if (key === BATH_KEY || key === PLAY_KEY) signal(key === BATH_KEY ? 'bath' : 'play');
+    else if (event.key === null || key === MEAL_KEY || key === REVIEW_KEY || key === FLOWER_KEY) signal('sync');
   });
 })(globalThis);

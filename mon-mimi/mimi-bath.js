@@ -31,6 +31,7 @@ const MimiBath=(()=>{
     if(section!=='wash'||phase==='done')return;
     if(phase==='rinse'){
       phase='done';stop();foam.replaceChildren();
+      MimiCare.completeBath();
       say('Merci ! Ça sent bon !','happy');sparkle();chime([659,784,988]);drawPanel();
       get('bath-done').focus({preventScroll:true});return;
     }

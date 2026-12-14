@@ -43,16 +43,29 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
 }
 #activities button{
   position:relative;display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;
-  padding:5px 0 6px;border-radius:27% / 24%;border:2px solid #8a5663;
+  padding:4px 0 14px;border-radius:27% / 24%;border:2px solid #8a5663;
   box-shadow:inset 0 0 0 2px #fffaf0c9,inset 0 -6px var(--rim),0 3px #8a5663,0 6px 0 #90545430;
   background:var(--tile);color:#4b3045;font:950 clamp(12px,3.55vw,16px)/1.16 Nunito,sans-serif;
   letter-spacing:-.027em;transition:transform .14s,box-shadow .14s;
 }
-#mimi-food-need{--tile:#ffe9ac;--rim:#ffcc72}
+#mimi-food-need{--tile:#ffe9ac;--rim:#ffcc72;--fill:#e25e43}
 #activities #mimi-dress{--tile:#ffe0eb;--rim:#f2a5be}
-#mimi-wash{--tile:#d7f3ff;--rim:#8acae9}
-#mimi-review-need{--tile:#d6f9e3;--rim:#8fd7b3}
-#mimi-games{--tile:#eee1ff;--rim:#c6a9ec}
+#mimi-wash{--tile:#d7f3ff;--rim:#8acae9;--fill:#2786bd}
+#mimi-review-need{--tile:#d6f9e3;--rim:#8fd7b3;--fill:#218764}
+#mimi-games{--tile:#eee1ff;--rim:#c6a9ec;--fill:#9260c4}
+/* The level stays inside the same tap target, below the label and above the rim. */
+#activities .need-bar{
+  position:absolute;bottom:4px;left:13%;width:74%;height:8px;
+  border-radius:12px;border:1px solid #68415080;background:#fffaf0;
+  overflow:hidden;pointer-events:none;
+}
+#activities .need-bar::before{
+  content:'';display:block;width:var(--level,0%);height:100%;
+  background:var(--fill);border-radius:inherit;box-shadow:inset 0 1px #ffffff57;
+}
+@media(prefers-reduced-motion:no-preference){
+  #activities .need-bar::before{transition:width .38s ease-out}
+}
 #activities .activity-icon{width:clamp(32px,min(11vw,6.6vh),55px);height:auto;max-width:90%;filter:drop-shadow(0 2px #ffffffc9)}
 #activities button[aria-expanded=true],#activities button:active{
   transform:translateY(3px);border-color:#763650;box-shadow:inset 0 3px 0 var(--rim),0 0 0 3px #fffdf5;
@@ -214,8 +227,9 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
   #app .top{padding:3px 1px}
   #app .top .title{font-size:21px}
   #activities{padding-block:3px 9px;max-width:400px}
-  #activities button{font-size:12px;padding:3px 0 5px}
-  #activities .activity-icon{width:32px}
+  #activities button{font-size:12px;padding:2px 0 12px;gap:1px}
+  #activities .need-bar{height:7px;bottom:3px}
+  #activities .activity-icon{width:30px}
   #app .bubble-wrap .speech{padding:7px 11px}
   #app[data-activity=home] .speech{padding:10px 12px 12px;gap:8px}
   #app[data-activity=home] .bubble-wrap{padding-bottom:calc(12px + var(--safe-b))}
@@ -236,8 +250,8 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
   #app .top .brand{padding:0;gap:0;font-size:0}
   #app .top button,#app .top .brand{pointer-events:auto}
   #app #activities{width:min(390px,100% - 212px);padding:5px 0 8px;gap:5px}
-  #app #activities button{display:flex;min-height:46px;align-items:center;justify-content:center;padding:1px;border-radius:16px}
-  #app #activities .activity-icon{width:34px}
+  #app #activities button{display:flex;min-height:46px;align-items:center;justify-content:center;padding:0 1px 9px;border-radius:16px}
+  #app #activities .activity-icon{width:31px}
   #activities span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 
   #app[data-activity=home] .speech{flex-direction:row;align-items:center;padding:5px 10px}

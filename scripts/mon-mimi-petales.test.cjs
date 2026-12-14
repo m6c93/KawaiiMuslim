@@ -64,3 +64,39 @@ test('All new coordinated looks have distinct valid pieces and exactly two are f
     }
   }
 });
+
+test('Bath and games update independent gauges without changing meals or recitations', async()=>{
+  const data=new Map(),events=[];
+  const storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)};
+  let time=Date.UTC(2026,1,1),current=true;
+  const open=()=>createMimiCare({storage,now:()=>time,active:()=>current,changed:kind=>events.push(kind)});
+  const room=open(), initial=room.state();
+  assert.equal(initial.fullness,38);
+  assert.equal(initial.review,100);
+  assert.equal(initial.lastReviewedAt,null);
+  assert.equal(initial.cleanliness,70);
+  assert.equal(initial.fun,50);
+  room.completeBath();
+  assert.deepEqual(open().state(),{...initial,cleanliness:100});
+  room.completePlay();
+  assert.deepEqual(open().state(),{...initial,cleanliness:100,fun:100});
+  assert.deepEqual(events,['bath','play']);
+  time+=8*3600000;
+  const later=open().state();
+  assert.equal(later.cleanliness,67);
+  assert.equal(later.fun,50);
+  assert.equal(later.review,67);
+  await room.completeReview(1);
+  assert.deepEqual(open().state(),{...later,review:100,reviewLabel:'Jauge pleine',lastReviewedAt:time,lastSurah:1});
+  await room.feed('fraise',0);
+  assert.equal(room.state().fun,50);
+  assert.equal(room.state().cleanliness,67);
+  assert.equal(room.state().fullness,36);
+  time+=24*3600000;
+  current=false;
+  room.completePlay();
+  room.completeBath();
+  assert.equal(open().state().fun,0);
+  assert.equal(open().state().cleanliness,0);
+  assert.deepEqual(events,['bath','play','review','meal']);
+});

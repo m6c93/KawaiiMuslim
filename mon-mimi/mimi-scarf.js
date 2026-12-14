@@ -34,6 +34,7 @@ const MimiScarf = (() => {
       timer=null;
       view.classList.remove('scarf-moving');
       view.classList.add('scarf-finished');
+      MimiCare.completePlay();
       say(game.again,'welcome',false);
     },1400);
   }
