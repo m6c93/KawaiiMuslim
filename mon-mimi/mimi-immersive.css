@@ -8,7 +8,7 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
   padding:env(safe-area-inset-top,0px) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));
   background:#ffe5d4;color:var(--paper-ink);-webkit-tap-highlight-color:transparent;
 }
-#scenery{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-3}
+#scenery{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;z-index:-3}
 #app::before{
   content:'';position:absolute;inset:0;pointer-events:none;z-index:-2;
   background:linear-gradient(to bottom,#fff3dbbd,transparent 30%),radial-gradient(ellipse at 50% 49%,#fff5de30 18%,transparent 65%);
@@ -53,7 +53,7 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
 #mimi-wash{--tile:#d7f3ff;--rim:#8acae9}
 #mimi-review-need{--tile:#d6f9e3;--rim:#8fd7b3}
 #mimi-games{--tile:#eee1ff;--rim:#c6a9ec}
-#activities svg{width:clamp(32px,min(11vw,6.6vh),55px);max-width:90%;stroke:#54314c;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px #ffffffc9)}
+#activities .activity-icon{width:clamp(32px,min(11vw,6.6vh),55px);height:auto;max-width:90%;filter:drop-shadow(0 2px #ffffffc9)}
 #activities button[aria-expanded=true],#activities button:active{
   transform:translateY(3px);border-color:#763650;box-shadow:inset 0 3px 0 var(--rim),0 0 0 3px #fffdf5;
 }
@@ -87,7 +87,7 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
 #app .view:not(.editing-room) .room-snack{left:12%;bottom:6%;width:20%;height:23%}
 #app .room-book{width:17%;height:23%}
 #app .view:not(.editing-room) .room-book{height:19%}
-#app .room-book img,#app .room-snack img,.room-fruit-basket,#app .room-pillow canvas{min-height:0;min-width:0;max-height:100%;max-width:100%}
+#app .room-book canvas,.room-fruit-basket,#app .room-pillow canvas{min-height:0;min-width:0;max-height:100%;max-width:100%}
 #app .mimi-room-object{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 #app .view #mimi-mail-envelope{
   left:1%;top:1%;background:#fffaf1eb;border:1.5px solid #9a6770;border-radius:50%;
@@ -97,7 +97,15 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
 #app #mimi-wall-photo{top:7%}
 #app .view #sprite,#app .view #mimi-room-gesture{image-rendering:auto}
 #app .view .effect{z-index:6;font-size:clamp(24px,8cqw,55px);left:62%;top:25%;text-shadow:0 2px #fff0ec}
-#app .view[data-intent=review] #sprite{transform:scaleX(-1) rotate(-2deg)}
+#app .view[data-intent=review] #sprite{transform:none}
+#app .view #bird[data-travel-to=snack][data-travel-phase=moving] #sprite{transform:scaleX(-1)}
+#app .view #bird[data-travel-to=sleep] #sprite{transform:none}
+#app :is(.pixel,.item-icon,.looks-cover,.looks-portrait,.room-fruit-basket,.lock-glyph,.atelier-sample canvas,.dress-preview canvas,.dress-choice canvas,.dress-element canvas,.companion-sample){image-rendering:auto}
+#app .view .mimi-room-object canvas{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;image-rendering:auto}
+#app .dress-sakura-card .sakura-sample{grid-row:span 2;width:76px;height:64px;object-fit:contain;background:#fff2eb;border-radius:12px}
+#app .pet-choice .companion-sample{width:clamp(44px,12vw,76px);height:auto}
+#app .mimi-room-links .companion-sample{width:42px;height:40px}
+#app .hideout-art .companion-sample{height:100%;width:100%;object-fit:contain}
 #app .view[data-intent=snack] #sprite{transform:rotate(-3deg)}
 #app .view[data-intent=picnic] #mimi-picnic-basket{left:56%;bottom:4%}
 #app .view.is-peeking .bird{height:min(40cqh,25cqw);bottom:calc(9% + min(6cqw,10cqh))}
@@ -169,12 +177,6 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
 #app .mimi-food-icon{max-width:100%}
 #app .mimi-dhikr-overlay{top:0}
 #app .mimi-dhikr-word{font-size:clamp(18px,5vw,25px)}
-#app[data-activity=review] #bird::before{
-  content:'';position:absolute;bottom:2%;left:10%;width:80%;height:18%;
-  border-radius:65% 62% 48% 48%;border:2px solid #893f61;
-  box-shadow:inset 0 -5px #db83a0,0 4px #a2526d;background:#ffd1de;transform:rotate(-2deg);
-}
-#app[data-activity=review] #bird .mimi-room-portrait{translate:0 -5%}
 #app[data-activity=wash] #bird,#bath-tool{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 #bath-tool,#bath-done{
   display:flex;align-items:center;justify-content:center;gap:16px;min-height:65px;
@@ -213,7 +215,7 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
   #app .top .title{font-size:21px}
   #activities{padding-block:3px 9px;max-width:400px}
   #activities button{font-size:12px;padding:3px 0 5px}
-  #activities svg{width:32px}
+  #activities .activity-icon{width:32px}
   #app .bubble-wrap .speech{padding:7px 11px}
   #app[data-activity=home] .speech{padding:10px 12px 12px;gap:8px}
   #app[data-activity=home] .bubble-wrap{padding-bottom:calc(12px + var(--safe-b))}
@@ -235,7 +237,7 @@ html:has(#app[data-activity=dress]){scroll-padding-top:0}
   #app .top button,#app .top .brand{pointer-events:auto}
   #app #activities{width:min(390px,100% - 212px);padding:5px 0 8px;gap:5px}
   #app #activities button{display:flex;min-height:46px;align-items:center;justify-content:center;padding:1px;border-radius:16px}
-  #app #activities svg{width:34px}
+  #app #activities .activity-icon{width:34px}
   #activities span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 
   #app[data-activity=home] .speech{flex-direction:row;align-items:center;padding:5px 10px}

@@ -43,7 +43,7 @@
     const needs = MimiCare.state();
     turn = needs.mealTurn;
     const line=needs.wantsFood ? 'Touche un fruit ou glisse-le vers moi !' : 'On dit un mot de dhikr ensemble ?';
-    say(line,needs.wantsFood?'gentle':'happy',false);
+    say(line,needs.wantsFood?'hunger':'happy',false);
   }
   function foodIcon(id) {
     const canvas=make('canvas',{'aria-hidden':'true',class:'mimi-food-icon'});
@@ -118,11 +118,12 @@
       turn=result.state.mealTurn;
       const [taste,recall]=fruitLines[foodId];
       const line=result.remembers ? recall+(MimiLetter.sharedFruit(foodId) ? ' Comme au pique-nique avec Aya !' : ' Mon goûter préféré !') : taste+' Al-hamdoulillah !';
-      move('done',line,'gentle');
+      const ownFruit=foodId==='fraise' && KMCompanion.forms[prefs.companion]?.species==='Oiseau';
+      move('done',line,ownFruit?'snack':'gentle');
       showReaction();
       const bird=get('bird'), fruit=foodIcon(foodId);
       bird.dataset.mealSpecies=KMCompanion.forms[prefs.companion]?.species || 'Oiseau';
-      fruit.id='mimi-tasted-fruit';bird.append(fruit);bird.dataset.meal='peck';
+      fruit.id='mimi-tasted-fruit';if(!ownFruit)bird.append(fruit);bird.dataset.meal='peck';
       reactionTimer=setTimeout(()=>{
         if(token!==visit || section!=='snack')return;
         fruit.remove();bird.dataset.meal='wings';pose='happy';drawSprite().then(()=>wagTail(token));
@@ -223,7 +224,7 @@
     cancelAnimationFrame(wagFrame);
     get('mimi-tasted-fruit')?.remove();
     delete get('bird').dataset.meal;
-    say(result.status==='fed' && !result.state.wantsFood ? 'Merci ! Mon cœur est tout joyeux !' : label+' !','happy',false);
+    say(result.status==='fed' && !result.state.wantsFood ? 'Merci ! Mon cœur est tout joyeux !' : label+' !',id==='alhamdoulillah'?'thanks':'happy',false);
     drawPanel();
     get('panel').querySelector('[data-dhikr="'+id+'"]')?.focus({preventScroll:true});
     showWord(label);

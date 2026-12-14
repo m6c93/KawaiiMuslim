@@ -26,7 +26,7 @@ const MimiBedtime = (() => {
       phase = 'asleep';
       say(restingMessage(), 'sleepy', false);
     } else {
-      say('J’ai sommeil… Touche la lune pour fermer le rideau.', 'gentle', false);
+      say('J’ai sommeil… Touche la lune pour fermer le rideau.', 'yawn', false);
     }
   }
   function birdName() {

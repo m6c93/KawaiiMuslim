@@ -3,27 +3,27 @@ const MimiAlbum = (() => {
   const prefix = 'album.moment.v1.';
   const pages = {
     meal: {
-      title: 'Notre goûter', picture: 'snack.webp', stamp: 'snack',
+      title: 'Notre goûter', picture: 'illustrations/snack.webp', stamp: 'snack',
       caption: 'Tu m’as tendu un fruit et je l’ai savouré tout près de toi.',
       invitation: 'Partage un fruit avec Mimi.'
     },
     review: {
-      title: 'À deux voix', picture: 'room-book.webp', stamp: 'review',
+      title: 'À deux voix', picture: 'illustrations/reading.webp', stamp: 'review',
       caption: 'On est allés jusqu’au dernier verset ensemble.',
       invitation: 'Termine une sourate avec Mimi.'
     },
     bubbles: {
-      title: 'La dernière bulle', picture: 'happy.webp', stamp: 'bubbles',
+      title: 'La dernière bulle', picture: 'illustrations/bubbles.webp', stamp: 'bubbles',
       caption: 'Pop, pop, pop… et pop ! Tu as trouvé les quatre bulles !',
       invitation: 'Éclate les quatre bulles dans la chambre.'
     },
     peek: {
-      title:'Coucou, te voilà !', picture:'happy.webp', stamp:'heart',
+      title:'Coucou, te voilà !', picture:'illustrations/peek.webp', stamp:'heart',
       caption:'Trois cachettes et trois coucous rien que pour toi !',
       invitation:'Retrouve Mimi trois fois.'
     },
     flower: {
-      title: 'Notre première fleur', picture: 'welcome.webp', stamp: 'heart',
+      title: 'Notre première fleur', picture: 'illustrations/garden.webp', stamp: 'heart',
       caption: 'Je me souviens de la petite graine. Regarde ce qu’elle est devenue !',
       archived: true
     },

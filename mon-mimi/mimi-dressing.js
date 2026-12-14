@@ -17,7 +17,7 @@ const MimiDressing = (() => {
   function leave(){subpage=null;MimiAtelier.reset();visit++;}
   const labels={ribbons:'Nœud',satchel:'Sac',windowFrame:'Fenêtre',bookCover:'Livre',tableware:'Vaisselle',paper:'Album',cushion:'Tapis',pot:'Cachette',bubble:'Bulles'};
   const crops={curtain:[14,8,94,93],wall:[110,35,88,75],cushion:[63,148,192,42],windowFrame:[13,8,97,103],
-    shelf:[216,30,83,45],stool:[253,113,55,43],frame:[225,18,35,37],floor:[4,142,88,60],garland:[108,2,113,40],sky:[28,22,63,70]};
+    shelf:[218,2,85,80],stool:[255,110,52,48],frame:[246,30,28,30],floor:[4,142,88,60],garland:[108,2,113,40],sky:[28,22,63,70]};
   const optional=group=>['aucun','aucune'].includes(group.items[0][0]);
   const label=key=>(KMCompanion.forms[prefs.companion]?.species!=='Oiseau' && ({plumage:'Pelage',crest:'Accessoire de tête'})[key])||labels[key]||dressingGroups[key].label;
   function itemFor(key){
@@ -157,9 +157,9 @@ const MimiDressing = (() => {
     const host=document.querySelector('.dress-preview'),key=dressingElement;
     if(!host || !key || section!=='dress')return;
     let crop=crops[key];
-    if(key==='crest' && KMCompanion.forms[prefs.companion]?.species==='Oiseau' && mimiCrestAreas[pose]){
-      const [left,top,right,bottom]=mimiCrestAreas[pose];
-      crop=[left-10,Math.max(0,top-10),right-left+20,bottom-top+20];
+    if(key==='crest' && KMCompanion.forms[prefs.companion]?.species==='Oiseau' && MimiArt.poses[pose]){
+      const [,,,cx,cy]=MimiArt.poses[pose];
+      crop=[cx-94,Math.max(0,cy-104),176,148];
     }
     if(crop){
       const src=get(key==='crest'?'sprite':'room');
@@ -298,7 +298,10 @@ const MimiDressing = (() => {
   }
   function collectionCard(){
     const b=control('dress-sakura-card','',()=>open(dressingSpace,dressingElement,'sakura'));
-    b.append(make('img',{src:'collection-sakura.png',alt:'',width:'84',height:'55'}),
+    const sample=make('canvas',{class:'sakura-sample','aria-hidden':'true'});
+    const sakura=MimiFinishes.sakuraId;
+    MimiPortrait.paint(sample,'welcome',{...prefs,scarf:sakura,crest:sakura},()=>b.isConnected);
+    b.append(sample,
       make('span',{},'Collection Sakura'));
     if(!MimiFamily.allowed()){
       b.append(MimiFamily.lock());
