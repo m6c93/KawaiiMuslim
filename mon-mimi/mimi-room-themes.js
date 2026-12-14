@@ -3,9 +3,9 @@ const MimiRoomThemes = (() => {
   const options = [
     {id:'chambre', label:'Chambre douillette', message:'On retrouve notre chambre douillette !'},
     {id:'lecture', label:'Coin lecture', message:'Quel livre allons-nous ouvrir ensemble ?'},
-    {id:'etoiles', label:'Observatoire', message:'Regarde dans mon télescope. Tu vois la Grande Ourse ?'},
+    {id:'etoiles', family:true, label:'Observatoire', message:'Regarde dans mon télescope. Tu vois la Grande Ourse ?'},
     {id:'verger', family:true, label:'Verger en fleurs', message:'Regarde les cerisiers en fleurs !'},
-    {id:'mer', label:'Bord de mer', message:'Mon petit bateau est prêt à prendre le large !'}
+    {id:'mer', family:true, label:'Bord de mer', message:'Mon petit bateau est prêt à prendre le large !'}
   ];
   const resolve = id => options.some(option => option.id === id) ? id : 'chambre';
 
@@ -196,10 +196,8 @@ const MimiRoomThemes = (() => {
     ctx.translate((canvas.width-64*scale)/2,(canvas.height-48*scale)/2);
     ctx.scale(scale,scale);props[theme](brushes(ctx,0,0));ctx.restore();
   }
-  // Observatoire and Bord de mer were once both part of the free catalogue.
   function locked(id){
-    if(MimiFamily.allowed())return false;
-    return id==='verger' || (id==='mer' && !mimiLegacyWardrobe && !MimiFinishes.originalStarter());
+    return !MimiFamily.allowed() && Boolean(options.find(theme=>theme.id===id)?.family);
   }
   return {options,resolve,locked,preview,drawRoom,drawWindow};
 })();
