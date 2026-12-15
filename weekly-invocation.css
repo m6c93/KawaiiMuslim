@@ -26,6 +26,8 @@
 .weekly-dua > *, .dua-content > * { min-width: 0; }
 .dua-illustration { margin: 0; overflow: hidden; border-radius: 22px; background: #fbe7e1; }
 .dua-illustration img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; }
+.dua-illustration--square { width: min(100%, 410px); margin-inline: auto; }
+.dua-illustration--square img { aspect-ratio: 1; }
 .dua-content { padding-block: 6px; }
 .weekly-dua .dua-weekly-heading {
   margin: 0 0 8px;
@@ -166,6 +168,9 @@ body[data-km-section=today] .child-home > * { min-width: 0; }
   .dua-reference { margin-top: 20px; }
   .dua-reference summary { padding-bottom: 4px; }
   .dua-reference[open] summary { padding-bottom: 16px; }
+}
+@media (min-width: 441px) and (max-width: 859px) {
+  .dua-illustration--square { margin-top: 20px; border-radius: 22px; }
 }
 @media (max-width: 380px) {
   .dua-content { padding: 22px 18px; }
