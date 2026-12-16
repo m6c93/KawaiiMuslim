@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./today-child-home.css?v=family-1">
   <link rel="stylesheet" href="/applications/mimi/flight-link.css?v=1">
   <link rel="stylesheet" href="./prayer-card.css?v=prayer-sky-2">
+  <link rel="stylesheet" href="./daily-hadith.css?v=1">
   <script defer src="./km-bottom-nav.js?v=discovery-1412"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -211,6 +212,37 @@
           </div>
         </dialog>
       </section>
+      <section id="dailyHadith" hidden aria-labelledby="hadithLabel">
+        <div class="hadith-ribbon">
+          <button type="button" id="hadithRead" aria-expanded="false" aria-controls="hadithDetails" aria-labelledby="hadithLabel hadithRef hadithLine">
+            <svg class="hadith-book" viewBox="0 0 36 32" aria-hidden="true" fill="none" stroke="#794657" stroke-linejoin="round" stroke-width="1.5">
+              <path d="M2 8q9-2 16 3 8-5 16-3v20q-9-2-16 2-7-4-16-2Z" fill="#ec90a4"/>
+              <path d="M4.5 5Q12 4 18 9q6-5 13.5-4v19Q24 23 18 27q-6-4-13.5-3ZM18 9v18" fill="#fffdf3"/>
+              <path d="M8 11q3 0 6 2m-6 3q3 0 6 2m8 0q3-2 6-2" stroke="#cc9984" stroke-linecap="round"/>
+              <path d="M23 6v8l2-2 2 1V5Z" fill="#ffbe63"/>
+              <path d="M31 1q0 4 4 5-4 0-4 5-1-5-5-5 4-1 5-5" fill="#ffe397" stroke="#b17442" stroke-width="1"/>
+            </svg>
+            <span class="hadith-id"><span id="hadithLabel">Hadith du jour</span><span id="hadithRef"></span></span>
+            <span class="hadith-window">
+              <span class="hadith-track"><span id="hadithLine"></span><span id="hadithCopy" aria-hidden="true"></span></span>
+              <span class="hadith-caption">Sens du hadith</span>
+            </span>
+            <svg class="hadith-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" id="hadithPause" aria-label="Mettre le défilement en pause" hidden>
+            <svg viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path class="hadith-stop" d="M4 3h3.5v12H4zm6.5 0H14v12h-3.5z"/><path class="hadith-play" d="M5 2v14l11-7z"/></svg>
+          </button>
+        </div>
+        <div id="hadithDetails" hidden>
+          <p id="hadithMeaning"></p>
+          <p class="hadith-origin"><span>Source</span> <a id="hadithSource" target="_blank" rel="noopener noreferrer"></a></p>
+          <div class="hadith-try">
+            <div><h2>Mon petit défi</h2><p id="hadithAction"></p></div>
+            <button type="button" id="hadithListen" hidden>Écouter</button>
+          </div>
+          <p id="hadithAudioMessage" role="status" hidden></p>
+        </div>
+      </section>
       <section class="weekly-dua" id="weeklyDua" data-dua-id="rain" data-practice-cue="Imagine que tu vois les premières gouttes de pluie sur la fenêtre. Récite l’invocation avec Aya et Mimi." aria-labelledby="duaWeeklyHeading">
         <figure class="dua-illustration dua-illustration--square">
           <img src="./brand/assets/invocation-rain-aya-mimi.webp" width="1254" height="1254" alt="Sous son parapluie, Aya attrape une goutte de pluie dans sa main. Mimi vole près d’elle parmi les fleurs de cerisier." fetchpriority="high" decoding="async">
@@ -319,6 +351,7 @@
   <script defer src="./mon-mimi/mimi-prayer-cue.js?v=1"></script>
   <script defer src="/applications/mimi/flight-link.js?v=1"></script>
   <script defer src="./today-v2.js?v=prayer-sky-2"></script>
+  <script defer src="./daily-hadith.js?v=1"></script>
 <dialog id="kmPreferences" aria-labelledby="kmPrefTitle">
   <button type="button" class="week-close" aria-label="Fermer">×</button>
   <h2 id="kmPrefTitle">Personnaliser mon accueil</h2>
