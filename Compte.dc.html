@@ -176,7 +176,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
-  <script src="./km-auth.js?v=parent-access-2"></script>
+  <script src="./km-auth.js?v=google-play-account-1"></script>
   <script src="./account-deletion.js?v=1" defer></script>
   <script>
     let context = null;
@@ -349,6 +349,15 @@
       recovery.hidden = false;
     };
 
+    const renderGoogleSubscription = () => {
+      document.getElementById("familyPrice").textContent = "Accès famille actif";
+      document.getElementById("subscriptionAction").textContent = "Gérer sur Google Play";
+      document.getElementById("subscriptionAction").hidden = false;
+      document.getElementById("restoreApple").hidden = true;
+      document.getElementById("appleTerms").hidden = true;
+      billingNote.textContent = "Abonnement Google Play · Gère le renouvellement avec le compte Google utilisé lors de l’achat.";
+    };
+
     const loadDirectAppleOffer = async () => {
       subscriptionCard.querySelector("h2").textContent = "Choisis ta formule";
       subscriptionIntro.textContent = appleTrialIntro;
@@ -360,6 +369,10 @@
         document.getElementById("planOptions").hidden = true;
         subscriptionCard.querySelector("h2").textContent = "Ton abonnement est déjà actif";
         subscriptionIntro.textContent = "Ton compte donne déjà accès à Kawaii Muslim World.";
+        if (context.subscription.provider === "google") {
+          renderGoogleSubscription();
+          subscriptionIntro.textContent = "Ton abonnement est actif sur Google Play. Utilise le compte Google de l’achat pour le gérer.";
+        }
         return;
       }
       if (window.KMApple.payBeforeAccount && (await window.KMApple.pending()).paid) {
@@ -419,7 +432,11 @@
       });
       const subscriptionAction = document.getElementById("subscriptionAction");
       subscriptionAction.hidden = !subscribed;
-      if (window.KMApple) {
+      subscriptionAction.textContent = "Gérer mon abonnement";
+      if (subscribed && context.subscription.provider === "google") {
+        renderGoogleSubscription();
+        subscriptionIntro.textContent = "Ton accès famille est actif. Tu peux gérer ton abonnement depuis tes abonnements Google Play.";
+      } else if (window.KMApple) {
         document.getElementById("restoreApple").hidden = false;
         document.getElementById("appleTerms").hidden = false;
         subscriptionIntro.textContent = subscribed ? "Ton accès famille est actif. Retrouve tes livres et activités avec tes profils enfants." : appleTrialIntro;
@@ -439,9 +456,11 @@
           document.getElementById("subscriptionStatus").textContent = "Essai en cours";
           subscriptionIntro.textContent = context.subscription.cancel_at_period_end
             ? "Fin de l’essai le "+deadline+". Le renouvellement est déjà désactivé."
-            : "Fin de l’essai le "+deadline+". Renouvellement automatique ensuite. Tu peux annuler avant cette date dans « Gérer mon abonnement ».";
+            : "Fin de l’essai le "+deadline+". Renouvellement automatique ensuite. Tu peux annuler avant cette date dans « "+subscriptionAction.textContent+" ».";
         } else if (context.subscription.provider === "apple") {
           subscriptionIntro.textContent="Fin de la période Apple en cours le "+deadline+". Vérifie le renouvellement dans tes abonnements Apple.";
+        } else if (context.subscription.provider === "google") {
+          subscriptionIntro.textContent = "Fin de la période Google Play en cours le " + deadline + ". Vérifie le renouvellement dans tes abonnements Google Play.";
         }
       }
 

@@ -716,8 +716,13 @@ window.KMAuth = (() => {
     openBillingPortal: async () => {
       const session = await getSession();
       if (!session) throw new Error("Connexion requise.");
+      const existing = await window.KMAuth.getSubscription();
+      if (existing?.provider === "google") {
+        // The fixed Play URL leaves KMW account identifiers out of the navigation.
+        window.location.assign("https://play.google.com/store/account/subscriptions");
+        return;
+      }
       if (window.KMApple) {
-        const existing = await window.KMAuth.getSubscription();
         if (existing?.provider === "apple") return window.KMApple.manage();
         throw new Error("Ton abonnement a été souscrit sur le site. Gère-le depuis ton espace parent sur kawaiimuslimworld.com.");
       }
