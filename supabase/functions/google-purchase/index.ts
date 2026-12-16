@@ -68,7 +68,11 @@ Deno.serve(async req=>{
    const {data:sub}=await account.rpc("get_family_subscription").maybeSingle().throwOnError();
    const {count}=await db.from("google_subscriptions").select("digest",{count:"exact",head:true}).eq("user_id",user.id)
       .gt("expires_at",new Date().toISOString()).throwOnError();
-   return reply({owner:await ownerFor(user.id),canBuy:!sub&&count===0&&Deno.env.get("PLAY_SALES")==="on"});
+   return reply({
+    owner:await ownerFor(user.id),
+    hasSubscription:Boolean(sub)||(count??0)>0,
+    canBuy:!sub&&count===0&&Deno.env.get("PLAY_SALES")==="on"
+   });
   }
   if(typeof data.token!=="string")return reply({},400);
   return reply(await verify(user.id,data.token));

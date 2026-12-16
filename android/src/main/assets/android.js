@@ -59,7 +59,10 @@
             note.textContent=result.active?'Abonnement vérifié. Ouvre Mes profils.':'Aucun droit actif pour cet achat.';
           }else if('empty' in msg || 'cancel' in msg){
             const r=await server();
-            if(r.canBuy)send('offers');else note.textContent='Un abonnement est déjà associé à ton compte.';
+            if(r.canBuy)send('offers');
+            else note.textContent=r.hasSubscription
+              ? 'Un abonnement est déjà associé à ton compte.'
+              : 'Les nouveaux abonnements Google Play sont momentanément indisponibles.';
           }else if(msg.prices){
             note.textContent='Accès famille. Renouvellement automatique chaque mois. Annule dans Google Play avant la prochaine échéance, ou avant la fin de l’essai pour éviter le premier paiement. L’audio et le téléchargement des invocations sont réservés aux abonnements payants.';
             for(const [id,price] of Object.entries(JSON.parse(msg.prices))){
