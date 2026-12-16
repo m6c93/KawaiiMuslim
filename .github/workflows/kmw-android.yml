@@ -1,11 +1,6 @@
 name: KMW Android
 on:
   workflow_dispatch:
-    inputs:
-      play_billing:
-        description: Enable Google Play Billing in the unsigned release bundle
-        type: boolean
-        default: false
   push:
     paths: ['android/**', '!android/README.md']
 permissions:
@@ -30,13 +25,11 @@ jobs:
           gradle-version: '8.13'
           cache-disabled: true
       - name: Build and verify Android packages
-        env:
-          PLAY_BILLING: ${{ inputs.play_billing && 'true' || 'false' }}
         run: |
-          gradle -p android -PkmwPlayBilling="$PLAY_BILLING" assembleDebug bundleRelease testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
+          gradle -p android assembleDebug bundleRelease testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
           config_dir=android/build/generated/source/buildConfig
           grep -F 'PLAY_ENABLED = false;' "$config_dir/debug/com/kawaiimuslimworld/android/BuildConfig.java"
-          grep -F "PLAY_ENABLED = $PLAY_BILLING;" "$config_dir/release/com/kawaiimuslimworld/android/BuildConfig.java"
+          grep -F 'PLAY_ENABLED = false;' "$config_dir/release/com/kawaiimuslimworld/android/BuildConfig.java"
       - run: |
           cp android/build/outputs/apk/debug/*.apk Kawaii-Muslim-World-test.apk
           cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-unsigned.aab
@@ -47,8 +40,21 @@ jobs:
         with:
           name: Kawaii-Muslim-World-Android
           path: |
-            *.apk
-            *.aab
+            Kawaii-Muslim-World-test.apk
+            Kawaii-Muslim-World-unsigned.aab
+      - name: Compile the opt-in Play Billing release candidate
+        run: |
+          gradle -p android -PkmwPlayBilling=true bundleRelease
+          config=android/build/generated/source/buildConfig/release/com/kawaiimuslimworld/android/BuildConfig.java
+          grep -F 'PLAY_ENABLED = true;' "$config"
+          grep -F 'WEB_ORIGIN = "https://www.kawaiimuslimworld.com";' "$config"
+          cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-Play-unsigned.aab
+          unzip -tq Kawaii-Muslim-World-Play-unsigned.aab
+          sha256sum Kawaii-Muslim-World-Play-unsigned.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kawaii-Muslim-World-Play-unsigned
+          path: Kawaii-Muslim-World-Play-unsigned.aab
   logic:
     runs-on: ubuntu-latest
     timeout-minutes: 8

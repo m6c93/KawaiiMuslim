@@ -4,6 +4,13 @@ if (!(playBilling in ['true', 'false'])) {
     throw new GradleException('kmwPlayBilling must be true or false')
 }
 
+def productionOrigin = 'https://www.kawaiimuslimworld.com'
+def testOrigin = 'https://android-test.kawaiimuslimworld.com'
+def webOrigin = providers.gradleProperty('kmwWebOrigin').getOrElse(productionOrigin)
+if (!(webOrigin in [productionOrigin, testOrigin])) {
+    throw new GradleException('kmwWebOrigin must be the production site or the Android test subdomain')
+}
+
 android {
     namespace 'com.kawaiimuslimworld.android'
     buildFeatures { buildConfig true }
@@ -13,16 +20,18 @@ android {
         applicationId 'com.kawaiimuslimworld.android'
         minSdk 26
         targetSdk 36
-        versionCode 5
+        versionCode 6
         versionName "1.1.1"
     }
     buildTypes {
         debug {
             applicationIdSuffix '.test'
             buildConfigField 'boolean', 'PLAY_ENABLED', 'false'
+            buildConfigField 'String', 'WEB_ORIGIN', "\"$productionOrigin\""
         }
         release {
             buildConfigField 'boolean', 'PLAY_ENABLED', playBilling
+            buildConfigField 'String', 'WEB_ORIGIN', "\"$webOrigin\""
         }
     }
 }

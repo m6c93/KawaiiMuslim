@@ -7,13 +7,17 @@ const utf=new TextEncoder();
 const hash=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",utf.encode(s))),b=>b.toString(16).padStart(2,"0")).join("");
 const decode=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const encode=(b:Uint8Array)=>btoa(String.fromCharCode(...b));
-const headers={"Access-Control-Allow-Origin":"https://www.kawaiimuslimworld.com",
- "Access-Control-Allow-Headers":"apikey, authorization, x-client-info, content-type","Cache-Control":"no-store"};
+const liveOrigin="https://www.kawaiimuslimworld.com";
+const testOrigin="https://android-test.kawaiimuslimworld.com";
 Deno.serve(async req=>{
+ const mode=Deno.env.get("PLAY_MODE");
+ // A test origin never receives the live sales endpoint's CORS authorization.
+ const origin=mode==="test"&&Deno.env.get("PLAY_WEB_ORIGIN")===testOrigin?testOrigin:liveOrigin;
+ const headers={"Access-Control-Allow-Origin":origin,
+  "Access-Control-Allow-Headers":"apikey, authorization, x-client-info, content-type","Cache-Control":"no-store"};
  const reply=(data:unknown,status=200)=>Response.json(data,{headers,status});
  if(req.method==="OPTIONS")return new Response(null,{headers});
  if(req.method!=="POST")return reply({},405);
- const mode=Deno.env.get("PLAY_MODE");
  if(mode!=="test"&&mode!=="live")return reply({},503);
  try{
   const db=createClient(env("SUPABASE_URL"),env("SUPABASE_SERVICE_ROLE_KEY"),{auth:{persistSession:false}});

@@ -60,7 +60,7 @@ public final class World extends androidx.activity.ComponentActivity {
         if(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
             if(BuildConfig.PLAY_ENABLED)play=new Play(this,web);
             WebViewCompat.addWebMessageListener(web,"KMWCard",
-                new HashSet<>(Arrays.asList(Routes.ORIGIN,"https://kawaiimuslimworld.com")),
+                Routes.allowedOrigins(),
                 (v,msg,origin,main,reply)->{
                     if(!Routes.trusted(origin.toString()) || pendingCard!=null ||
                        msg.getType()!=androidx.webkit.WebMessageCompat.TYPE_STRING) return;
@@ -78,7 +78,7 @@ public final class World extends androidx.activity.ComponentActivity {
         }
         try(Scanner script=new Scanner(getAssets().open("android.js"),"UTF-8")){
             WebViewCompat.addDocumentStartJavaScript(web,script.useDelimiter("\\A").next(),
-                new HashSet<>(Arrays.asList(Routes.ORIGIN,"https://kawaiimuslimworld.com")));
+                Routes.allowedOrigins());
         }catch(IOException error){throw new IllegalStateException(error);}
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
