@@ -41,8 +41,6 @@
 }
 .prayer-slot-name { font: 800 13px/1.2 "Nunito", system-ui, sans-serif; }
 .prayer-slot-time { font: 800 23px/1.05 "Baloo 2", system-ui, sans-serif; color: var(--prayer-ink); font-variant-numeric: tabular-nums; }
-#prayerCard .prayer-slot[data-state="next"] { background: #dcebd8; color: #355039; }
-.prayer-slot[data-state="next"] .prayer-slot-time { color: #24482f; }
 .prayer-band-note { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 6px; min-height: 20px; margin-top: 2px; }
 #prayerHint, .prayer-spoken { margin: 0; color: var(--prayer-muted); font: 700 12px/1.4 "Nunito", system-ui, sans-serif; text-align: center; }
 .prayer-spoken { margin-top: 4px; }
@@ -82,7 +80,7 @@ html:has(#prayerHouse[open]) { overflow: hidden; }
 .prayer-house-place { align-self: flex-start; text-align: left; }
 #prayerHouse .prayer-slot { padding: clamp(42px, 7vw, 68px) 2px clamp(8px, 1.8vw, 24px); border: 1px solid var(--prayer-line); }
 #prayerHouse .prayer-slot-name { font-size: clamp(12px, 2.4vw, 28px); }
-#prayerHouse .prayer-slot-time { font-size: clamp(20px, 5.6vw, 78px); }
+#prayerHouse .prayer-slot-time { font-size: clamp(16px, 5.2vw, 66px); font-size: clamp(16px, 6cqw, 66px); }
 #prayerHouse .prayer-mimi img { width: clamp(42px, 7vw, 68px); height: auto; }
 #prayerHouse .prayer-slot .prayer-mimi img { top: -2px; }
 #prayerHouse .prayer-slot .prayer-mimi svg { left: calc(50% + 12px); top: clamp(25px, 4.5vw, 44px); }
@@ -118,7 +116,7 @@ html:has(#prayerHouse[open]) { overflow: hidden; }
   .prayer-place-button { font-size: 12px; }
   .prayer-expand { width: 34px; }
   .prayer-slot-name { font-size: 12px; }
-  .prayer-slot-time { font-size: 20px; }
+  .prayer-slot-time { font-size: 20px; font-size: clamp(16px, 6cqw, 20px); }
   .prayer-slot .prayer-mimi svg { width: 10px; height: 10px; }
 }
 .prayer-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -169,7 +167,7 @@ html:has(#prayerHouse[open]) { overflow: hidden; }
 #prayerCard .prayer-sound[aria-pressed=true] { background: rgb(255 255 255 / 28%); }
 #prayerHouse .prayer-sound[aria-pressed=true] { background: #e0efde; color: #32523a; }
 .prayer-sound[aria-pressed=true] .sound-off, .prayer-sound[aria-pressed=false] .sound-on { display: none; }
-.prayer-landscape { position: relative; display: flow-root; }
+.prayer-landscape { position: relative; display: flow-root; container-type: inline-size; }
 .prayer-sky {
   display: none; position: absolute; overflow: hidden; pointer-events: none;
   top: calc(-1 * var(--sky-head)); inset-inline: calc(-1 * var(--sky-inset));
@@ -218,18 +216,21 @@ html:has(#prayerHouse[open]) { overflow: hidden; }
     radial-gradient(circle at 31% 74%, #fff8f7 0 1px, transparent 1.3px) 0 0/67px 67px;
 }
 .sky-stars::after { content: "✦"; position: absolute; bottom: 16px; left: 22%; line-height: 1; color: #ffecab; font-size: 15px; text-shadow: 36vw -6px 0 #fff; }
-#prayerCard[data-sky] .prayer-slot[data-state="next"] {
-  background: linear-gradient(transparent 2px, #ffffffa6 var(--sky-height), white);
-  color: var(--sky-ink); box-shadow: 0 2px 5px #61457515;
+#prayerCard[data-sky] .prayer-slot[data-highlight="true"] {
+  background: linear-gradient(transparent calc(var(--sky-height) - 12px), #ffffffd9 var(--sky-height), white);
+  color: var(--sky-ink);
 }
 #prayerCard[data-sky] .prayer-slot-time { color: var(--sky-ink); }
-#prayerCard[data-sky] .prayer-slot[data-state="next"] .prayer-slot-time { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sky-tower); }
+#prayerCard[data-sky] .prayer-slot[data-highlight="true"] .prayer-slot-time {
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sky-tower);
+  text-decoration-thickness: clamp(2px, .05em, 3px);
+}
 #prayerHouse .prayer-landscape {
   --sky-inset: 0px; --sky-head: 0px; --sky-height: clamp(42px, 7vw, 68px);
   border-radius: 19px; background: var(--sky-paper);
 }
 #prayerHouse .prayer-slot { border-color: transparent; }
-#prayerHouse .prayer-slot[data-state=next] { border-color: var(--sky-tower); }
+#prayerHouse .prayer-sky .sky-mosque { height: calc(var(--sky-height) - 6px); }
 #prayerHouse .sky-sun { width: calc(var(--sky-height) * .55); height: calc(var(--sky-height) * .55); }
 #prayerHouse .sky-moon { height: calc(var(--sky-height) * .68); }
 @media (max-width: 600px) {

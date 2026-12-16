@@ -80,6 +80,7 @@ for (const [index, [key, hour]] of Object.entries(timings).entries()) {
     await advance(before(10));
     assert.equal(sky.mat, 'open');
     assert.equal(ui.prayerMimi.parentNode, slot);
+    assert.equal(slot.dataset.highlight,'true');
     await advance(before(1));
     assert.equal(sky.mat, 'open');
     assert.equal(calls.length, 0);
@@ -88,6 +89,7 @@ for (const [index, [key, hour]] of Object.entries(timings).entries()) {
     assert.equal(sky.mat, 'open');
     assert.equal(ui.prayerMimi.parentNode, slot);
     assert.equal(slot.getAttribute('aria-current'),'time');
+    assert.deepEqual(ui.prayerSchedule.children.filter(el => el.dataset.highlight === 'true'),[slot]);
     assert.match(ui.prayerHint.textContent, /^C’est l’heure/);
     win.emit('pageshow');
     await tick();
@@ -96,6 +98,7 @@ for (const [index, [key, hour]] of Object.entries(timings).entries()) {
     await advance(before(-1));
     assert.equal(sky.mat, undefined);
     assert.equal(sky.sky, key);
+    assert.equal(slot.dataset.highlight,'false');
     assert.equal(ui.prayerMimi.parentNode, ui.prayerSchedule.children[index+1] || ui.prayerNoteRow);
     assert.equal(calls.length, 1);
   });

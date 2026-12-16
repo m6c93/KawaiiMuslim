@@ -399,6 +399,7 @@
     schedule.forEach(function (item, index) {
       var slot = prayerSchedule.children[index];
       slot.dataset.state = active && item.key === active.key ? "current" : next && item.key === next.key ? "next" : "other";
+      slot.dataset.highlight = String(item === companionSlot);
       if (slot.dataset.state === "current") slot.setAttribute("aria-current", "time");
       else slot.removeAttribute("aria-current");
       slot.children[0].textContent = slot.dataset.state === "next" ? "Prochaine prière, " : "";
