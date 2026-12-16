@@ -55,10 +55,12 @@ class Element extends EventTarget {
   setAttribute(name,value) { this[name] = value; }
   emit(name) { this.dispatchEvent(new Event(name)); }
 }
-function mounted(reduce = false) {
+function mounted(reduce = false, synth = null) {
   const parts = Object.fromEntries([...home.matchAll(/id="((?:dailyHadith|hadith)\w*)"/g)].map(([,id]) => [id, new Element()]));
   const doc = Object.assign(new Element(), {hidden:false, getElementById:id => parts[id]});
   const win = Object.assign(new Element(), {matchMedia:() => ({matches:reduce})});
+  class SpeechSynthesisUtterance { constructor(text) { this.text = text; } }
+  Object.assign(win, {speechSynthesis:synth, SpeechSynthesisUtterance});
   let current = new Date(2026,11,16,23,59,59);
   let pending, motion;
   const line = parts.hadithLine;
@@ -71,7 +73,7 @@ function mounted(reduce = false) {
     }
   };
   vm.runInNewContext(read('daily-hadith.js'), {
-    document:doc,window:win,
+    document:doc,window:win,SpeechSynthesisUtterance,
     Date: class extends Date { constructor(...args) { super(...(args.length ? args : [current])); } },
     setTimeout(fn,delay) { pending = {fn,delay}; return pending; },
     clearTimeout(id) { if (id === pending) pending = null; }
@@ -121,4 +123,26 @@ test('motion respects pause, reduced motion and inactive app tabs', () => {
   quiet.parts.hadithRead.emit('click');
   assert.equal(quiet.parts.hadithDetails.hidden,false);
   assert.equal(quiet.parts.hadithListen.hidden,true);
+});
+
+test('only offer speech with a French voice, including devices that load voices late', () => {
+  const synth = Object.assign(new Element(), {
+    voices: [], getVoices(){ return this.voices; },
+    speak(speech) { this.current = speech; }, cancel() { this.current = null; }
+  });
+  const {parts,doc} = mounted(false,synth);
+  parts.hadithRead.emit('click');
+  assert.equal(parts.hadithListen.hidden,true);
+  synth.voices.push({lang:'en-US',localService:true});
+  synth.emit('voiceschanged');
+  assert.equal(parts.hadithListen.hidden,true);
+  synth.voices.push({lang:'fr-CA'},{lang:'fr-FR',localService:true});
+  synth.emit('voiceschanged');
+  assert.equal(parts.hadithListen.hidden,false);
+  parts.hadithListen.emit('click');
+  assert.equal(synth.current.voice,synth.voices[2]);
+  assert.ok(synth.current.text.includes(parts.hadithMeaning.textContent));
+  assert.ok(synth.current.text.includes(parts.hadithAction.textContent));
+  doc.emit('km-app-inactive');
+  assert.equal(synth.current,null);
 });

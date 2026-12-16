@@ -165,7 +165,7 @@
   const track = line.parentNode;
   const viewport = track.parentNode;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let reading, timer, motion, utterance;
+  let reading, timer, motion, utterance, frenchVoice;
   let active = !window.frameElement || window.frameElement.getAttribute('aria-hidden') !== 'true';
   let paused = false;
 
@@ -206,16 +206,19 @@
 
   function speak() {
     if (utterance) { stopReading(); return; }
+    if (!frenchVoice) return;
     audioMessage.hidden = true;
     const words = reading.meaning.replaceAll('ﷺ', 'paix et salut sur lui');
     const speech = new SpeechSynthesisUtterance('Sens du hadith. ' + words + ' Mon petit défi. ' + reading.action);
-    speech.lang = 'fr-FR';
+    speech.voice = frenchVoice;
+    speech.lang = frenchVoice.lang;
     speech.rate = .9;
     speech.onend = speech.onerror = event => {
       if (utterance !== speech) return;
       utterance = null;
       listen.textContent = 'Écouter';
       if (event.type === 'error' && !['interrupted','canceled'].includes(event.error)) {
+        listen.hidden = true;
         audioMessage.textContent = 'La lecture vocale est indisponible sur cet appareil.';
         audioMessage.hidden = false;
       }
@@ -267,8 +270,18 @@
   card.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.hidden) { expand(false); read.focus(); }
   });
-  if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-    listen.hidden = false;
+  const synth = window.speechSynthesis;
+  if (synth && synth.getVoices && window.SpeechSynthesisUtterance) {
+    // The API can exist even on devices without a speech engine. Some
+    // browsers only populate the list after the first page interaction.
+    function checkVoices() {
+      const voices = synth.getVoices().filter(v => /^fr(?:[-_]|$)/i.test(v.lang));
+      frenchVoice = voices.find(v => v.localService && /^fr[-_]FR$/i.test(v.lang)) ||
+        voices.find(v => v.localService) || voices.find(v => /^fr[-_]FR$/i.test(v.lang)) || voices[0];
+      listen.hidden = !frenchVoice;
+    }
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', checkVoices);
+    checkVoices();
     listen.addEventListener('click', speak);
     // Yield to the existing prayer and invocation controls.
     document.addEventListener('click', event => {
