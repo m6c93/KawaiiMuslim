@@ -1,6 +1,11 @@
 name: KMW Android
 on:
   workflow_dispatch:
+    inputs:
+      play_billing:
+        description: Enable Google Play Billing in the unsigned release bundle
+        type: boolean
+        default: false
   push:
     paths: ['android/**', '!android/README.md']
 permissions:
@@ -24,11 +29,19 @@ jobs:
         with:
           gradle-version: '8.13'
           cache-disabled: true
-      - run: gradle -p android assembleDebug bundleRelease testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
+      - name: Build and verify Android packages
+        env:
+          PLAY_BILLING: ${{ inputs.play_billing && 'true' || 'false' }}
+        run: |
+          gradle -p android -PkmwPlayBilling="$PLAY_BILLING" assembleDebug bundleRelease testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
+          config_dir=android/build/generated/source/buildConfig
+          grep -F 'PLAY_ENABLED = false;' "$config_dir/debug/com/kawaiimuslimworld/android/BuildConfig.java"
+          grep -F "PLAY_ENABLED = $PLAY_BILLING;" "$config_dir/release/com/kawaiimuslimworld/android/BuildConfig.java"
       - run: |
           cp android/build/outputs/apk/debug/*.apk Kawaii-Muslim-World-test.apk
           cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-unsigned.aab
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose Kawaii-Muslim-World-test.apk
+          unzip -tq Kawaii-Muslim-World-unsigned.aab
           sha256sum *.apk *.aab
       - uses: actions/upload-artifact@v4
         with:

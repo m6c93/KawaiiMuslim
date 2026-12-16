@@ -25,7 +25,18 @@ final class Play {
             if(!main||!account()||m.getType()!=WebMessageCompat.TYPE_STRING)return;
             try{
                 JSONObject input=new JSONObject(m.getData());
-                String action=input.getString("action"),key=input.getString("owner");
+                String action=input.getString("action");
+                if(action.equals("manage")){
+                    android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://play.google.com/store/account/subscriptions"));
+                    intent.setPackage("com.android.vending");
+                    try{host.startActivity(intent);}
+                    catch(android.content.ActivityNotFoundException e){
+                        r.postMessage("{\"manageUnavailable\":true}");
+                    }
+                    return;
+                }
+                String key=input.getString("owner");
                 if(!key.matches("[0-9a-f]{64}"))return;
                 if(action.equals("connect")){
                     page=r;owner=key;offers.clear();
@@ -39,11 +50,6 @@ final class Play {
                 }else if(key.equals(owner)&&page==r){
                     if(action.equals("offers"))prices();
                     if(action.equals("restore"))restore();
-                    if(action.equals("manage")){
-                        android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                           android.net.Uri.parse("https://play.google.com/store/account/subscriptions"));
-                        intent.setPackage("com.android.vending");host.startActivity(intent);
-                    }
                     if(action.equals("buy")){
                         BillingFlowParams.ProductDetailsParams item=offers.get(input.getString("id"));
                         if(item==null||!billing.isReady()){message("error","");return;}

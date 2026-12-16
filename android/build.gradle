@@ -1,4 +1,9 @@
 plugins { id 'com.android.application' version '8.11.1' }
+def playBilling = providers.gradleProperty('kmwPlayBilling').getOrElse('false')
+if (!(playBilling in ['true', 'false'])) {
+    throw new GradleException('kmwPlayBilling must be true or false')
+}
+
 android {
     namespace 'com.kawaiimuslimworld.android'
     buildFeatures { buildConfig true }
@@ -8,11 +13,18 @@ android {
         applicationId 'com.kawaiimuslimworld.android'
         minSdk 26
         targetSdk 36
-        versionCode 4
-        buildConfigField "boolean", "PLAY_ENABLED", "false"
-        versionName "1.1.0"
+        versionCode 5
+        versionName "1.1.1"
     }
-    buildTypes { debug { applicationIdSuffix ".test" } }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.test'
+            buildConfigField 'boolean', 'PLAY_ENABLED', 'false'
+        }
+        release {
+            buildConfigField 'boolean', 'PLAY_ENABLED', playBilling
+        }
+    }
 }
 dependencies {
     implementation 'com.android.billingclient:billing:8.3.0'

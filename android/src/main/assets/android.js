@@ -36,11 +36,20 @@
       const b=document.createElement('button');b.type='button';b.className='secondary-button';
       b.textContent=title;b.onclick=fn;parent.append(b);return b;
     };
+    button(info,'Gérer ou résilier sur Google Play',()=>{
+      bridge.postMessage(JSON.stringify({action:'manage'}));
+    });
+    bridge.onmessage=e=>{
+      try{
+        if(JSON.parse(e.data).manageUnavailable) {
+          note.textContent='Ouvre le Play Store, puis Paiements et abonnements pour retrouver ton abonnement.';
+        }
+      }catch{}
+    };
     try{
       const {owner}=await server();
       const send=(action,id)=>bridge.postMessage(JSON.stringify({owner,action,id}));
       button(info,'Restaurer mes achats Google Play',()=>send('connect'));
-      button(info,'Gérer ou résilier sur Google Play',()=>send('manage'));
       bridge.onmessage=async e=>{
         try{
           plans.replaceChildren();
@@ -60,7 +69,8 @@
                 try{const r=await server();if(!r.canBuy||r.owner!==owner)throw Error();send('buy',id)}catch{error()}
               });
             }
-          }else if('pending' in msg)note.textContent='Paiement en attente. Ne renouvelle pas ton achat.';
+          }else if(msg.manageUnavailable)note.textContent='Ouvre le Play Store, puis Paiements et abonnements pour retrouver ton abonnement.';
+          else if('pending' in msg)note.textContent='Paiement en attente. Ne renouvelle pas ton achat.';
           else if('other' in msg)note.textContent='Utilise le compte parent associé à cet achat.';
           else error();
         }catch{error()}
@@ -167,6 +177,14 @@
       info.className='kmw-access';
       info.innerHTML='<p>Le compte parent est gratuit. Les contenus Premium nécessitent un abonnement actif.</p><a href="/Connexion.dc.html">Se connecter</a><a href="/Profils.dc.html">Mes profils</a><a href="/Application.dc.html?section=today&guest=1">Retour à la découverte</a>';
       card.append(info);
+      if(window.KMWPlay){
+        const deletionForm=document.querySelector('#deletionForm');
+        if(deletionForm){
+          const cancellation=document.createElement('p');
+          cancellation.textContent='Un abonnement Google Play reste actif après suppression du compte. Pour arrêter son renouvellement, utilise « Gérer ou résilier sur Google Play » dans la rubrique abonnement.';
+          deletionForm.before(cancellation);
+        }
+      }
       KMAuth.getSession().then(session=>{
         if(!session){
           const a=document.createElement('a');a.href='/Connexion.dc.html?creer=1';a.textContent='Créer mon compte parent';info.append(a);return;
