@@ -38,6 +38,12 @@
   var prayerHouseCity = document.getElementById("prayerHouseCity");
   var prayerExpand = document.getElementById("prayerExpand");
   var prayerMimi = document.getElementById("prayerMimi");
+  var prayerSound = document.getElementById("prayerSound");
+  var prayerHouseSound = document.getElementById("prayerHouseSound");
+  var soundKey = "km-prayer-reminders:v1";
+  var reminderKey = "km-prayer-announced:v1";
+  var reminderEnabled = prayerPreference(soundKey) === "1";
+  var lastReminder = "";
   var prayerNoteRow = document.getElementById("prayerNoteRow");
   var prayerHint = document.getElementById("prayerHint");
   var prayerMore = document.getElementById("prayerMore");
@@ -316,6 +322,9 @@
   function resetPrayer(message, label) {
     currentPrayer = null;
     prayerDay = null;
+    delete prayerCard.dataset.sky;
+    delete prayerCard.dataset.mat;
+    updateReminderButtons();
     if (paintMimiSpeech) paintMimiSpeech();
     if (prayerTomorrow && prayerTomorrow.controller) prayerTomorrow.controller.abort();
     prayerTomorrow = null;
@@ -370,7 +379,7 @@
     prayerDate.hidden = false;
   }
 
-  function renderPrayerSchedule(schedule, active, next) {
+  function renderPrayerSchedule(schedule, active, next, companionSlot) {
     if (!prayerSchedule) return;
     if (!prayerSchedule.children.length) {
       schedule.forEach(function (item) {
@@ -394,9 +403,9 @@
       else slot.removeAttribute("aria-current");
       slot.children[0].textContent = slot.dataset.state === "next" ? "Prochaine prière, " : "";
       slot.children[2].textContent = item.label;
-      if (slot.dataset.state === "next" && prayerMimi.parentNode !== slot) slot.appendChild(prayerMimi);
+      if (item === companionSlot && prayerMimi.parentNode !== slot) slot.appendChild(prayerMimi);
     });
-    if (!next && prayerMimi.parentNode !== prayerNoteRow) prayerNoteRow.prepend(prayerMimi);
+    if (!companionSlot && prayerMimi.parentNode !== prayerNoteRow) prayerNoteRow.prepend(prayerMimi);
     prayerMimi.disabled = false;
     prayerSchedule.hidden = false;
   }
@@ -457,6 +466,48 @@
     });
   }
 
+  function updateReminderButtons() {
+    var title = (reminderEnabled ? "Désactiver" : "Activer") + " les rappels vocaux";
+    [prayerSound, prayerHouseSound].forEach(function (button) {
+      if (!button) return;
+      button.hidden = !prayerDay;
+      button.setAttribute("aria-pressed", String(reminderEnabled));
+      button.title = title + " sur l’accueil";
+    });
+    if (prayerHouseSound) prayerHouseSound.textContent = title;
+  }
+
+  function togglePrayerReminders() {
+    reminderEnabled = !reminderEnabled;
+    prayerPreference(soundKey, reminderEnabled ? "1" : "0");
+    updateReminderButtons();
+    stopPrayerVoice();
+    // Let the family hear the current announcement and unlock audio on mobile.
+    if (reminderEnabled && prayerDay) {
+      if (prayerDay.reminder) rememberAnnouncement(prayerDay.reminder);
+      listenToPrayer();
+    }
+  }
+
+  function rememberAnnouncement(id) {
+    lastReminder = id;
+    prayerPreference(reminderKey, id);
+  }
+
+  function announcePrayer(id) {
+    if (!id || !reminderEnabled || !prayerVisible() || prayerEditing ||
+        id === lastReminder || id === prayerPreference(reminderKey)) return;
+    rememberAnnouncement(id);
+    stopPrayerVoice();
+    listenToPrayer();
+  }
+
+  function unlockReminders() {
+    if (reminderEnabled && prayerVisible() && window.KMPrayerVoice && window.KMPrayerVoice.unlock) {
+      window.KMPrayerVoice.unlock().catch(function () { /* Tap Mimi to replay. */ });
+    }
+  }
+
   function clockClips(label) {
     var parts = label.split(":").map(Number);
     return parts[1] === 0 ? ["hour-" + parts[0]] : ["hour-" + parts[0], "minute-" + parts[1]];
@@ -480,7 +531,12 @@
       hint = "Demain · Fajr" + (fajr ? " à " + fajr : "");
       spoken = "La prochaine prière, c’est Fajr, demain" + (fajr ? " à " + fajr.replace(":", " heures ") : "") + ".";
     }
-    if (recent) {
+    if (prayerDay.reminder) {
+      var name = (/^[aeiou]/i.test(active.name) ? "d’" : "de ") + active.name;
+      prayerClips = ["now-" + active.key, "prepare"];
+      hint = "C’est l’heure " + name + " !";
+      spoken = hint + " On prépare le tapis ensemble ?";
+    } else if (recent && !(prayerDay.cue && prayerDay.cue.phase === "soon")) {
       prayerClips.unshift("now-" + active.key);
       hint = elapsed ? active.name + " a commencé il y a " + elapsed + " min" : "C’est l’heure de " + active.name;
       spoken = "C’est l’heure de " + active.name + ". " + spoken;
@@ -618,12 +674,22 @@
     if (place.calculated && data.meta && data.meta.source && data.meta.source.id === "gmp-calendar") delete place.calculated;
     prayerMethod.hidden = !place.calculated;
     if (place.calculated) prayerMethod.textContent = "Revenir au calendrier de la mosquée";
-    prayerDay = { data: data, place: place, date: clock.date, cue: homePrayerCue(clock, active, next, place) };
+    var cue = homePrayerCue(clock, active, next, place);
+    var starting = cue && cue.phase === "now" && active && active.minutes === clock.minutes;
+    var reminder = starting ? clock.date + ":" + active.key : "";
+    var preparing = cue && cue.phase === "soon";
+    prayerDay = { data: data, place: place, date: clock.date, cue: cue, reminder: reminder };
+    // Before the first time of the local day it is still the night scene.
+    prayerCard.dataset.sky = active ? active.key : "Isha";
+    if (starting || preparing) prayerCard.dataset.mat = "open";
+    else delete prayerCard.dataset.mat;
+    updateReminderButtons();
     if (paintMimiSpeech) paintMimiSpeech();
     setPrayerCityLabel(place);
     showPrayerDate(zone);
-    renderPrayerSchedule(schedule, active, next);
+    renderPrayerSchedule(schedule, active, next, starting ? active : next);
     updatePrayerHint(clock, active, next);
+    announcePrayer(reminder);
     if (!next) loadTomorrowFajr(place, clock.date);
     prayerStatus.textContent = "";
     renderPrayerSource(data);
@@ -942,6 +1008,11 @@
   }
 
   window.addEventListener("storage", function (event) {
+    if (event.key === soundKey || event.key === null) {
+      reminderEnabled = prayerPreference(soundKey) === "1";
+      if (!reminderEnabled) stopPrayerVoice();
+      updateReminderButtons();
+    }
     if (currentPrayer && event.key === prayerCompletionKey(currentPrayer) && prayerVisible()) resumePrayer();
   });
   window.addEventListener("pageshow", resumePrayer);
@@ -1036,6 +1107,10 @@
     loadPrayerTimes(Object.assign({}, prayerLocation, { calculated: !returnToMosque, officialOnly: returnToMosque }));
   });
   if (prayerMimi) prayerMimi.addEventListener("click", listenToPrayer);
+  if (prayerSound) prayerSound.addEventListener("click", togglePrayerReminders);
+  if (prayerHouseSound) prayerHouseSound.addEventListener("click", togglePrayerReminders);
+  document.addEventListener("click", unlockReminders, true);
+  window.addEventListener("pagehide", stopPrayerVoice);
   if (prayerHouse) {
     document.getElementById("prayerClose").addEventListener("click", function () { prayerHouse.close(); });
     prayerHouse.addEventListener("close", function () {
@@ -1143,7 +1218,7 @@
     function reset() {
       var pet = KMCompanion.read();
       images.forEach(function (img, index) {
-        var fallback=pet.key==="mimi"?defaults[index]:(img.dataset.mimiPortrait==="prayer"?KMCompanion.src(pet.key,"calm"):pet.src);
+        var fallback=pet.key==="mimi"?defaults[index]:(img.dataset.mimiPortrait==="welcome"?pet.src:KMCompanion.src(pet.key,"calm"));
         if (img.getAttribute("src") !== fallback) img.src = fallback;
       });
       lastOutfit = "";

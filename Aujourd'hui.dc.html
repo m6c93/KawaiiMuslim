@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./today-v2.css?v=paris-calendar-memory-6">
   <link rel="stylesheet" href="./today-child-home.css?v=family-1">
   <link rel="stylesheet" href="/applications/mimi/flight-link.css?v=1">
-  <link rel="stylesheet" href="./prayer-card.css?v=mimi-outfit-2">
+  <link rel="stylesheet" href="./prayer-card.css?v=prayer-sky-1">
   <script defer src="./km-bottom-nav.js?v=discovery-1412"></script>
   <script src="./km-child-theme.js?v=boy-theme-2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -135,15 +135,42 @@
           <button class="prayer-place-button" id="prayerCityButton" type="button" aria-controls="prayerCityForm" aria-expanded="false" aria-haspopup="dialog">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="prayerCityLabel">Choisir ma ville</span>
           </button>
+          <button class="prayer-expand prayer-sound" id="prayerSound" hidden type="button" aria-label="Rappels vocaux de prière" aria-pressed="false" title="Activer les rappels vocaux">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/><path class="sound-on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+          </button>
           <button class="prayer-expand" id="prayerExpand" type="button" aria-haspopup="dialog" aria-controls="prayerHouse" aria-label="Ouvrir le mode maison" title="Mode maison">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
           </button>
         </div>
         <div id="prayerDock">
           <div id="prayerBoard">
-            <ol class="prayer-schedule" id="prayerSchedule" aria-label="Les cinq horaires de prière" hidden></ol>
+            <div class="prayer-landscape">
+              <div class="prayer-sky" aria-hidden="true">
+                <i class="sky-stars"></i>
+                <i class="sky-cloud"></i><i class="sky-cloud"></i>
+                <i class="sky-sun"></i>
+                <svg class="sky-moon" viewBox="0 0 36 36"><path d="M31 24A16 16 0 1 1 14 2C7 16 20 29 31 24Z"/><path d="M23 3q.7 6 6 7-5.3 1-6 7-.7-6-6-7 5.3-1 6-7m8 14q.5 3.5 4 4-3.5.5-4 4-.5-3.5-4-4 3.5-.5 4-4"/></svg>
+                <svg class="sky-mosque" viewBox="0 0 142 60">
+                  <g id="sky-minaret">
+                    <path d="M14 60V32h9v28zm-1-31 6-6 5 6v3H13zM16 26V9h5v17zm-2-17 4.5-9L23 9z"/>
+                    <path class="sky-light" d="M17 20v-6q1.5-4 3 0v6zM17 43v-6q1.5-4 3 0v6z"/>
+                  </g>
+                  <use href="#sky-minaret" x="105"/>
+                  <path d="M0 60V48q3-6 10-9 5 4 12 4 2-10 15-15 13 6 15 15h38q2-9 15-15 12 5 15 15 7 0 12-4 7 3 10 9v12Z"/>
+                  <path d="M47 60V39c-7-17 15-18 24-31 9 13 31 14 24 31v21Z"/>
+                  <path class="sky-light" d="M75 5a4.5 4.5 0 1 1-6-5q-1 6 6 5Zm-4 3q-5 14-17 19 13-1 17-19ZM46 37h50v2H46zm15 23V50q0-5 10-9 10 4 10 9v10zm-9-7v-8q2-5 4 0v8zm34 0v-8q2-5 4 0v8zm-51 1v-8q2-5 4 0v8zm68 0v-8q2-5 4 0v8z"/>
+                </svg>
+                <svg class="sky-hills" viewBox="0 0 400 20" preserveAspectRatio="none"><path opacity=".5" d="M0 7Q56-3 100 8T200 6T300 8T400 4V20H0Z"/><path d="M0 10Q30 18 70 11T165 12T254 10T347 12T400 8V20H0Z"/></svg>
+              </div>
+              <ol class="prayer-schedule" id="prayerSchedule" aria-label="Les cinq horaires de prière" hidden></ol>
+            </div>
             <div class="prayer-band-note" id="prayerNoteRow">
-              <button class="prayer-mimi" id="prayerMimi" type="button" disabled aria-label="Mimi"><img data-mimi-portrait="prayer" src="/mon-mimi/prayer.webp" width="40" height="40" alt=""><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m2 6 3 0 3-3v10l-3-3H2zM11 5q3 3 0 6"/></svg></button>
+              <button class="prayer-mimi" id="prayerMimi" type="button" disabled aria-label="Mimi">
+                <span class="prayer-mat" aria-hidden="true"><i></i></span>
+                <img data-mimi-portrait="gentle" src="/mon-mimi/gentle.webp" width="40" height="40" alt="">
+                <img data-mimi-portrait="prayer" src="/mon-mimi/prayer.webp" width="40" height="40" alt="">
+                <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m2 6 3 0 3-3v10l-3-3H2zM11 5q3 3 0 6"/></svg>
+              </button>
               <p id="prayerHint">Chargement des horaires…</p>
               <button class="prayer-text-action" id="prayerMore" type="button" hidden>Voir les détails</button>
             </div>
@@ -165,6 +192,7 @@
             <div class="prayer-house-actions">
               <a class="prayer-guide" href="applications/salah/?from=today" target="_top">Apprendre la prière <span aria-hidden="true">→</span></a>
               <button class="prayer-locate" id="prayerLocateButton" type="button">Me localiser</button>
+              <button class="prayer-locate prayer-sound" id="prayerHouseSound" hidden type="button" aria-pressed="false" aria-label="Rappels vocaux de prière">Activer les rappels vocaux</button>
             </div>
             <p class="prayer-status" id="prayerStatus" role="status"></p>
             <button class="prayer-locate prayer-estimate" id="prayerApproxButton" type="button" aria-describedby="prayerStatus" hidden>Estimer ma ville</button>
@@ -287,10 +315,10 @@
     </main>
   </div>
 
-  <script defer src="./prayer-voice.js?v=1"></script>
+  <script defer src="./prayer-voice.js?v=prayer-sky-1"></script>
   <script defer src="./mon-mimi/mimi-prayer-cue.js?v=1"></script>
   <script defer src="/applications/mimi/flight-link.js?v=1"></script>
-  <script defer src="./today-v2.js?v=mimi-fly2"></script>
+  <script defer src="./today-v2.js?v=prayer-sky-1"></script>
 <dialog id="kmPreferences" aria-labelledby="kmPrefTitle">
   <button type="button" class="week-close" aria-label="Fermer">×</button>
   <h2 id="kmPrefTitle">Personnaliser mon accueil</h2>

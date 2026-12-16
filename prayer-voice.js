@@ -1,4 +1,4 @@
-/* French announcements are loaded only when the family touches Mimi. */
+/* Recorded French announcements, for a tap on Mimi or an enabled reminder. */
 (function () {
   "use strict";
   var context, recordings, generation = 0, sources = [];
@@ -24,15 +24,29 @@
     return { index: index, audio: audio };
   }
 
+  async function unlock() {
+    var AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) throw new Error("audio_unavailable");
+    if (!context || context.state === "closed") context = new AudioEngine();
+    if (context.state !== "running") await context.resume();
+  }
+
   async function play(parts, onEnd) {
     stop();
     var request = generation;
-    var AudioEngine = window.AudioContext || window.webkitAudioContext;
-    if (!AudioEngine) throw new Error("audio_unavailable");
-    if (!context) context = new AudioEngine();
-    var resume = context.resume();
+    var resume = unlock();
+    if (!context) return resume;
     if (!recordings) recordings = load().catch(function (error) { recordings = null; throw error; });
-    var result = await Promise.all([resume, recordings]);
+    var timer, result;
+    try {
+      // Some mobile browsers leave resume() pending until a much later tap.
+      result = await Promise.race([
+        Promise.all([resume, recordings]),
+        new Promise(function (_, reject) {
+          timer = setTimeout(function () { reject(new Error("audio_timeout")); }, 4500);
+        })
+      ]);
+    } finally { clearTimeout(timer); }
     if (request !== generation) return;
     var data = result[1];
     var clips = parts.map(function (key) { return data.index[key]; });
@@ -53,5 +67,5 @@
     });
   }
 
-  window.KMPrayerVoice = { play: play, stop: stop };
+  window.KMPrayerVoice = { play: play, stop: stop, unlock: unlock };
 })();
