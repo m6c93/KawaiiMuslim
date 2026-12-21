@@ -7,6 +7,14 @@ export const bow = {
 
 // Scenes also appear alongside the simpler subjects in their own theme.
 const landscapes = [
+  ["printemps-poussin","Le poussin et les tulipes","Animaux","Printemps"],
+  ["printemps-maison","Le cerisier en fleurs","Nature","Printemps"],
+  ["ete-panda","Panda à la plage","Animaux","Été"],
+  ["ete-maison","Les cerises du jardin","Nature","Été"],
+  ["automne-herisson","Le hérisson et les feuilles","Animaux","Automne"],
+  ["automne-maison","La citrouille du jardin","Nature","Automne"],
+  ["hiver-lapin","Le lapin des neiges","Animaux","Hiver"],
+  ["hiver-maison","Le jardin sous la neige","Nature","Hiver"],
   ["panda-lac","Panda sur le lac","Animaux"],
   ["maison-pommier","La maison du verger","Nature"],
   ["lapin-maison","La maison du lapin","Animaux"],
@@ -52,12 +60,35 @@ const simple = [
   ["tasse","Le chocolat chaud","Goûter"]
 ];
 
-function drawing([slug,title,theme], landscape) {
-  return {source:"builtin-coloring:"+slug, title, theme, landscape, image:"/brand/colorings/"+slug+".svg"};
+function drawing([slug,title,theme,season], landscape) {
+  return {source:"builtin-coloring:"+slug, title, theme, landscape, season, image:"/brand/colorings/"+slug+".svg"};
 }
 
 export function inTheme(item, theme) {
-  return theme === "Tous" || item.theme === theme || (theme === "Paysages" && item.landscape === true);
+  return theme === "Tous" || item.theme === theme ||
+    (theme === "Paysages" && item.landscape === true) ||
+    (theme === "Saisons" && Boolean(item.season));
+}
+
+export const drawingThemes = ["Tous","Saisons","Animaux","Paysages","Jeux","Nature","Goûter","Fêtes"];
+
+// Keep a mix of simple shapes, animals and scenes on the first screen.
+// In discovery mode the two unlocked pages still come first.
+const highlights = ["ete-panda","mimi-noeud","printemps-maison","automne-herisson",
+  "aya-cerf-volant","hiver-lapin","cupcake","tulipes"].map(slug=>"builtin-coloring:"+slug);
+function rank(item) {
+  if (item.source.startsWith("discovery-coloring:")) return -1;
+  const index = highlights.indexOf(item.source);
+  return index < 0 ? highlights.length : index;
+}
+
+export function drawingPage(choices, theme, requestedPage=1) {
+  const items = choices.filter(item => inTheme(item,theme));
+  if (theme === "Tous") items.sort((a,b)=>rank(a)-rank(b));
+  const size = 8;
+  const pages = Math.ceil(items.length / size) || 1;
+  const page = Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= pages ? requestedPage : 1;
+  return {page, pages, items:items.slice((page-1)*size,page*size)};
 }
 
 // Use light covers in the grid, but keep the original canvas sizes for drafts.

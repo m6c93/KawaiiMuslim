@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {bow, templates, inTheme} from '../coloring-templates.mjs';
+import {bow, templates, inTheme, drawingThemes, drawingPage} from '../coloring-templates.mjs';
 const source=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
 
 test('Workshop and editor share stable drawing keys and self-contained touch templates',()=>{
@@ -42,6 +42,46 @@ test('Landscapes are framed, keep their subject filter and never duplicate a sav
   assert(scenes.some(item=>item.source==='builtin-coloring:maison-pommier'));
   const catalog=file=>source(file).match(/from "(\/coloring-templates\.mjs[^"]*)"/)[1];
   assert.equal(catalog('Atelier.dc.html'),catalog('Coloriage.dc.html'));
+});
+
+test('Four seasons each offer an animal and a view of the same garden',()=>{
+  const {items,pages}=drawingPage(templates,'Saisons');
+  assert.equal(pages,1);
+  assert.equal(items.length,8);
+  for(const season of ['Printemps','Été','Automne','Hiver']){
+    const pair=items.filter(t=>t.season===season);
+    assert.deepEqual(pair.map(t=>t.theme),['Animaux','Nature']);
+    assert(pair.every(t=>inTheme(t,'Paysages')));
+    assert(pair[1].source.endsWith('-maison'));
+  }
+  assert(!inTheme(bow,'Saisons'));
+});
+
+test('Each illustrated theme has short pages and every drawing is reachable exactly once per theme',()=>{
+  const icons=source('brand/atelier-themes.svg');
+  assert.match(icons,/viewBox="0 0 512 64"/);
+  const names=drawingThemes.map(t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());
+  assert.deepEqual([...icons.matchAll(/<g id="([^"]+)"/g)].map(m=>m[1]),names);
+  const free=[1,2].map(n=>({source:'discovery-coloring:hijabi:'+n}));
+  for(const list of [templates,[...free,...templates]]){
+    for (const theme of drawingThemes){
+      const {pages}=drawingPage(list,theme);
+      const found=[];
+      for(let page=1;page<=pages;page++){
+        const batch=drawingPage(list,theme,page);
+        assert.equal(batch.page,page);
+        assert(batch.items.length>0 && batch.items.length<=8);
+        found.push(...batch.items);
+      }
+      const expected=list.filter(t=>inTheme(t,theme));
+      assert.equal(found.length,expected.length);
+      assert.deepEqual(new Set(found),new Set(expected));
+      assert.equal(drawingPage(list,theme,pages+1).page,1);
+    }
+  }
+  const first=drawingPage([...free,...templates],'Tous').items;
+  assert.deepEqual(first.slice(0,2),free);
+  assert(first.includes(bow));
 });
 
 class Strips {

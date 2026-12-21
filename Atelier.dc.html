@@ -186,7 +186,7 @@
     #albumStrip a,#albumStrip button {position:relative;display:flex;flex-direction:column;align-items:center;padding:0;gap:7px;min-width:0;background:transparent;color:inherit;text-decoration:none;border:0;cursor:pointer;font:800 14px/1.18 "Nunito",sans-serif;text-align:center}
     #albumStrip img {background:#fffaf2;width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:12px;border:1px solid #ecdde3;box-shadow:0 3px 4px #57374714}
     .album-lock {position:absolute;right:4px;top:4px;display:grid;place-items:center;background:#fffcf5;border:1px solid #eddbbf;border-radius:50%;width:30px;height:30px;font-size:15px}
-    #albumStrip :focus-visible,#choisir a:focus-visible {outline:3px solid #904c78;outline-offset:1px}
+    #choisir :focus-visible {outline:3px solid #904c78;outline-offset:2px}
     #drawingChoices .drawing-choice {position:relative;color:inherit;font:inherit;cursor:pointer;padding:0}
     #drawingChoices .drawing-choice > img {height:clamp(92px,25vw,166px)}
     #drawingChoices .drawing-choice[data-bow] img {background:#fff6d7;}
@@ -194,10 +194,24 @@
     #gallery .art-card[data-finished] .art-preview {border:6px solid #f5d0dc;border-radius:18px;background:#fff;}
     #gallery .art-card[data-finished]:nth-child(3n+2) .art-preview {border-color:#c5e7ee}
     #gallery .art-card[data-finished]:nth-child(3n) .art-preview {border-color:#ffebaf}
-    #drawingThemes {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-    #drawingThemes .chip {flex:1 0 0;padding:5px 2px;font-size:clamp(13px,2.4vw,16px);color:var(--ink);border-color:#e8dadd}
-    #drawingThemes .chip.active {color:white;background:#883d63;border-color:transparent}
-    html[data-km-gender="boy"] #drawingThemes .chip.active {background:#216964}
+    #choisir {--choice-accent:#94385f}
+    html[data-km-gender="boy"] #choisir {--choice-accent:#216964}
+    #drawingThemes {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1vw,12px);margin-bottom:14px}
+    #drawingThemes button {position:relative;display:grid;justify-items:center;align-content:center;gap:3px;cursor:pointer;min-height:64px;padding:6px 0;border-radius:17px;border:2px solid #ede2df;background:white;color:var(--km-world-ink);font:800 clamp(13px,2vw,16px)/1.12 "Baloo 2","Nunito",sans-serif;touch-action:manipulation}
+    #drawingThemes button::before {content:"";width:clamp(34px,6vw,46px);aspect-ratio:1;background:url("/brand/atelier-themes.svg") var(--icon) center / 800% 100% no-repeat}
+    #drawingThemes [aria-pressed="true"] {border-color:var(--choice-accent);color:var(--choice-accent);box-shadow:inset 0 0 0 1px var(--choice-accent)}
+    #drawingThemes [aria-pressed="true"]::after {content:"✓";position:absolute;top:-4px;right:-3px;background:var(--choice-accent);color:white;border-radius:50%;width:19px;line-height:19px;font-size:14px}
+    #drawingThemes button:active,.drawing-page button:active {transform:scale(.97)}
+    .drawing-page {display:flex;justify-content:space-between;align-items:center;gap:6px;margin:10px 0;font:800 16px/1.1 "Baloo 2","Nunito",sans-serif;color:var(--km-world-ink)}
+    .drawing-page button {display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;min-width:48px;cursor:pointer;color:var(--choice-accent);border:1px solid #e1d4da;background:#fff;border-radius:16px;padding:5px 12px;touch-action:manipulation}
+    .drawing-page button:disabled {opacity:.35;cursor:default}
+    .drawing-page button span {font:900 23px/1 "Nunito",sans-serif}
+    .drawing-page button[data-step="1"]:enabled {background:var(--choice-accent);color:white;border-color:transparent}
+    #pageTop {scroll-margin-top:12px}
+    #pageTop output {display:flex;align-items:baseline;gap:10px}
+    #pageTop small {font:800 14px/1 "Nunito",sans-serif}
+    #pageBottom {margin:14px 0 20px}
+    #pageBottom:has([data-step][hidden]) {justify-content:center}
     #drawingChoices .drawing-choice strong {overflow-wrap:anywhere;text-wrap:balance}
     #drawingChoices [data-theme] img {padding:4%}
     #drawingChoices [data-theme="Animaux"] img {background:#fff1f4}
@@ -206,18 +220,31 @@
     #drawingChoices [data-theme="Nature"] img {background:#eaf8ee}
     #drawingChoices [data-theme="Fêtes"] img {background:#f4efff}
     #drawingChoices [data-theme="Paysages"] img {padding:3%;background:#fffcf6}
-    @media(min-width:650px) and (min-height:551px){#drawingChoices {grid-template-columns:repeat(4,minmax(0,1fr))}}
-    @media(max-width:639px){#drawingThemes .chip {flex-basis:calc(25% - 6px)}}
-    @media(max-width:649px) and (orientation:portrait){
-      #drawingChoices.landscapes {grid-template-columns:repeat(2,minmax(0,1fr))}
-      #drawingChoices.landscapes .drawing-choice > img {height:clamp(126px,41vw,220px)}
+    #drawingChoices {grid-template-columns:repeat(4,minmax(0,1fr))}
+    #drawingChoices.seasons {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .season-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;border-radius:22px;padding:0 8px 8px;background:#ffe5ef}
+    .season-pair[data-season="Été"] {background:#fff0bd}
+    .season-pair[data-season="Automne"] {background:#ffe3cc}
+    .season-pair[data-season="Hiver"] {background:#deefff}
+    .season-pair h3 {grid-column:1/-1;text-align:center;margin:9px 0 0;color:var(--km-world-ink);font:800 21px/1.2 "Baloo 2","Nunito",sans-serif}
+    .season-pair h3 span {margin-inline-end:7px}
+    @media(max-width:719px){
+      #drawingThemes {grid-template-columns:repeat(4,minmax(0,1fr))}
+      #drawingChoices {grid-template-columns:repeat(2,minmax(0,1fr))}
+      #drawingChoices.seasons {grid-template-columns:1fr;gap:14px}
+      #drawingChoices .drawing-choice > img {height:clamp(120px,39vw,210px)}
     }
-    @media(max-width:359px){#drawingChoices {grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:359px){.drawing-page button {padding:5px 8px;font-size:14px}}
     @media(max-width:649px){
       #albumStrip {display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:2px;scrollbar-width:thin}
       #albumStrip > * {flex:0 0 30%;scroll-snap-align:start;font-size:13px}
     }
     @media(orientation:landscape) and (max-height:550px){
+      #drawingThemes {gap:4px}
+      #drawingThemes button {padding:3px 0;font-size:13px;min-height:48px;border-radius:12px}
+      #drawingThemes button::before {width:26px}
+      #drawingChoices {grid-template-columns:repeat(2,minmax(0,1fr))}
+      #drawingChoices.seasons {grid-template-columns:1fr}
       #drawingChoices .drawing-choice>img {height:78px}
       #albumStrip img {max-height:105px}
       #drawingChoices .drawing-choice strong {font-size:13px;}
@@ -249,7 +276,17 @@
       <section id="choisir" aria-labelledby="choiceHeading">
         <h2 id="choiceHeading">Choisis ton dessin</h2>
         <div id="drawingThemes" role="group" aria-label="Thème du coloriage"></div>
+        <div class="drawing-page" id="pageTop" hidden>
+          <button type="button" aria-label="Page précédente" aria-controls="drawingChoices" data-step="-1"><span aria-hidden="true">←</span></button>
+          <output aria-live="polite"><b id="pageTheme"></b><small id="pageNumber"></small></output>
+          <button type="button" aria-label="Page suivante" aria-controls="drawingChoices" data-step="1"><span aria-hidden="true">→</span></button>
+        </div>
         <div class="drawing-choices" id="drawingChoices"></div>
+        <div class="drawing-page" id="pageBottom" hidden>
+          <button type="button" aria-controls="drawingChoices" data-step="-1"><span aria-hidden="true">←</span>Avant</button>
+          <button type="button" id="backToThemes"><span aria-hidden="true">↑</span>Thèmes</button>
+          <button type="button" aria-controls="drawingChoices" data-step="1">Suite<span aria-hidden="true">→</span></button>
+        </div>
         <div class="album-heading">
           <h2 id="albumTitle">Mes livres à colorier</h2>
           <a id="catalogLink" href="Bibliotheque%20Kawaii%20Muslim.dc.html#coloriages">Tout voir <span aria-hidden="true">→</span></a>
@@ -326,7 +363,7 @@
   <script src="./km-auth.js?v=coloring-gallery-1"></script>
   <script src="./books/picture-reader.js?v=gallery-zoom-1"></script>
   <script type="module">
-    import {bow, templates, inTheme} from "/coloring-templates.mjs?v=2";
+    import {bow, templates, drawingThemes, drawingPage} from "/coloring-templates.mjs?v=3";
     const guestMode = new URLSearchParams(window.location.search).get("guest") === "1";
     const localDesignPreview = (/^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)
       && new URLSearchParams(window.location.search).get("preview") === "1") || guestMode;
@@ -366,19 +403,44 @@
     }));
     const choices = guestMode ? [...discoveryChoices,...templates] : templates;
     const themes = document.getElementById("drawingThemes");
-    let selectedTheme = "Tous";
-    for (const theme of ["Tous","Paysages","Animaux","Jeux","Nature","Goûter","Fêtes"]) {
+    const seasonIcons = {"Printemps":"🌸","Été":"☀️","Automne":"🍂","Hiver":"❄️"};
+    const initialParams = new URLSearchParams(location.search);
+    const initialTheme = initialParams.get("theme");
+    let selectedTheme = drawingThemes.find(name => name.toLowerCase() === initialTheme) || "Tous";
+    let selectedPage = Number(initialParams.get("dessins")) || 1;
+    for (const [index,theme] of drawingThemes.entries()) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "chip";
+      button.style.setProperty("--icon",100*index/(drawingThemes.length-1)+"%");
       button.textContent = theme;
       button.setAttribute("aria-controls","drawingChoices");
       button.onclick = () => {
         selectedTheme = theme;
+        selectedPage = 1;
         renderDrawings();
+        if (document.getElementById("drawingChoices").getBoundingClientRect().top > innerHeight - 120) {
+          themes.scrollIntoView({block:"start"});
+        }
       };
       themes.append(button);
     }
+    const pageTop = document.getElementById("pageTop");
+    const pageBottom = document.getElementById("pageBottom");
+    const steps = document.querySelectorAll(".drawing-page [data-step]");
+    for (const button of steps) {
+      button.onclick = () => {
+        selectedPage += Number(button.dataset.step);
+        renderDrawings();
+        pageTop.scrollIntoView({block:"start"});
+        const direction = button.dataset.step;
+        const next = pageTop.querySelector('[data-step="'+direction+'"]:enabled') || pageTop.querySelector("button:enabled");
+        next?.focus({preventScroll:true});
+      };
+    }
+    document.getElementById("backToThemes").onclick = () => {
+      document.getElementById("choisir").scrollIntoView({block:"start"});
+      themes.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    };
     const albums = [
       ["hijabi-girls","Hijabi Girls","cover-hijabi-girls"],
       ["aya-armure-de-lumiere","Aya et l’Armure de Lumière","coloring-armure-lumiere"],
@@ -412,6 +474,10 @@
       else if (localDesignPreview) query.set("preview","1");
       if (!guestMode && selectedChildId) query.set("child",selectedChildId);
       if (draftId) query.set("draft",draftId);
+      else if (selectedTheme !== "Tous" || selectedPage !== 1) {
+        const back = new URLSearchParams({theme:selectedTheme.toLowerCase(),dessins:selectedPage});
+        query.set("return","/Atelier.dc.html?"+back+"#choisir");
+      }
       return "Coloriage.dc.html?" + query;
     };
     function renderDrawings() {
@@ -420,17 +486,46 @@
         button.classList.toggle("active",active);
         button.setAttribute("aria-pressed",String(active));
       }
-      const shown = choices.filter(item => inTheme(item,selectedTheme));
+      const {items,page,pages} = drawingPage(choices,selectedTheme,selectedPage);
+      selectedPage = page;
+      pageTop.hidden = pages === 1;
+      pageBottom.hidden = pages === 1 && items.length <= 4;
+      document.getElementById("pageTheme").textContent = selectedTheme === "Tous" ? "Tous les dessins" : selectedTheme;
+      document.getElementById("pageNumber").textContent = page+" / "+pages;
+      for (const button of steps) {
+        button.hidden = pages === 1;
+        button.disabled = button.dataset.step === "-1" ? page === 1 : page === pages;
+      }
       const grid = document.getElementById("drawingChoices");
-      grid.classList.toggle("landscapes",selectedTheme==="Paysages");
-      grid.replaceChildren(...shown.map(item => {
+      grid.classList.toggle("seasons",selectedTheme==="Saisons");
+      function drawingCard(item) {
         const locked = guestMode && !discoveryChoices.includes(item);
         const link = locked ? null : editorLink(item.source,item.title);
         const tile = card(item.title,item.thumbnail || item.image,link,"drawing-choice",item===bow?"bow":"home");
         if (item===bow) tile.dataset.bow="true";
         else if (item.theme && !item.thumbnail) tile.dataset.theme=item.landscape?"Paysages":item.theme;
         return tile;
-      }));
+      }
+      if (selectedTheme !== "Saisons") {
+        grid.replaceChildren(...items.map(drawingCard));
+        return;
+      }
+      const groups = [];
+      for (const [season,icon] of Object.entries(seasonIcons)) {
+        const pair = items.filter(item=>item.season===season);
+        if (!pair.length) continue;
+        const group = document.createElement("section");
+        group.className = "season-pair";
+        group.dataset.season = season;
+        const heading = document.createElement("h3");
+        const symbol = document.createElement("span");
+        symbol.setAttribute("aria-hidden","true");
+        symbol.textContent = icon;
+        heading.append(symbol,season);
+        group.append(heading,...pair.map(drawingCard));
+        groups.push(group);
+      }
+      grid.replaceChildren(...groups);
     }
     const renderChoices = () => {
       renderDrawings();
