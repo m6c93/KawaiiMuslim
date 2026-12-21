@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="scene"><rect x="12" y="12" width="488" height="488" rx="42"/></clipPath>
+  </defs>
+  <g fill="#fff" stroke="#382d3b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <g clip-path="url(#scene)">
+      <path d="M130 42C42 34 9 145 83 185C142 217 201 165 193 108C142 162 76 94 130 42Z"/>
+      <path d="M342 49Q352 30 362 49L375 77L406 81Q427 84 411 99L389 120L394 151Q397 170 380 160L352 145L324 160Q306 170 310 151L315 120L293 99Q277 84 298 81L329 77Z"/>
+      <path fill="none" d="M218 47V85M199 66H237M457 86V110M445 98H469M249 123V163"/>
+      <circle cx="249" cy="121" r="7" stroke="none" fill="#382d3b"/>
+      <path d="M378 253H459V371H378Z"/>
+      <path d="M378 253C356 206 406 191 419 162C432 191 482 206 459 253Z"/>
+      <path d="M0 216H158Q174 216 174 245V394H0Z"/>
+      <path d="M35 391V318C35 264 104 264 104 318V391Z"/>
+      <path d="M130 241H378V420H130Z"/>
+      <path d="M130 271C89 203 206 199 249 151C292 199 417 203 378 271Z"/>
+      <path fill="none" d="M167 245Q177 226 208 220"/>
+      <path fill="none" d="M149 291H169M333 301H349M310 301H318M318 318H335"/>
+      <path d="M199 420V365Q199 331 248 298Q297 331 297 365V420Z"/>
+      <path d="M0 351H138Q159 351 159 372V512H0Z"/>
+      <path d="M45 512V451C45 395 124 395 124 451V512Z"/>
+      <path d="M343 512V348Q343 328 363 328H512V512Z"/>
+      <path fill="none" d="M370 349H391M403 349H411M394 365H399M130 377H113"/>
+      <path d="M379 512V438Q379 411 420 391Q461 411 461 438V512Z"/>
+      <path fill="none" d="M187 441H209M292 481H318"/>
+      <circle cx="65" cy="444" r="6" fill="#382d3b" stroke="none"/>
+      <circle cx="446" cy="432" r="6" fill="#382d3b" stroke="none"/>
+    </g>
+    <rect x="12" y="12" width="488" height="488" rx="42" fill="none"/>
+  </g>
+</svg>

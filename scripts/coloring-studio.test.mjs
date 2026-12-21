@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {bow, templates} from '../coloring-templates.mjs';
+import {bow, templates, inTheme} from '../coloring-templates.mjs';
 const source=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
 
 test('Workshop and editor share stable drawing keys and self-contained touch templates',()=>{
@@ -27,6 +27,21 @@ test('Workshop and editor share stable drawing keys and self-contained touch tem
   for(const file of ['Atelier.dc.html','Coloriage.dc.html']){
     assert(source(file).includes('from "/coloring-templates.mjs'));
   }
+});
+
+test('Landscapes are framed, keep their subject filter and never duplicate a saved drawing',()=>{
+  const scenes=templates.filter(item=>inTheme(item,'Paysages'));
+  assert(scenes.length>=12);
+  assert(!inTheme(bow,'Paysages'));
+  for(const item of scenes){
+    assert(inTheme(item,'Tous'));
+    assert(inTheme(item,item.theme));
+    assert.match(source(item.image.slice(1)),/<rect x="12" y="12" width="488" height="488" rx="42"/);
+  }
+  assert(scenes.some(item=>item.theme==='Animaux' && item.source==='builtin-coloring:panda-lac'));
+  assert(scenes.some(item=>item.source==='builtin-coloring:maison-pommier'));
+  const catalog=file=>source(file).match(/from "(\/coloring-templates\.mjs[^"]*)"/)[1];
+  assert.equal(catalog('Atelier.dc.html'),catalog('Coloriage.dc.html'));
 });
 
 class Strips {

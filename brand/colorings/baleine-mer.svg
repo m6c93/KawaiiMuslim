@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="frame"><rect x="12" y="12" width="488" height="488" rx="42"/></clipPath>
+  </defs>
+  <g fill="#fff" stroke="#382d3b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <g clip-path="url(#frame)">
+      <path d="M5 185C28 154 55 161 66 170C88 140 131 157 130 202Q162 224 158 310H5Z"/>
+      <path d="M32 201Q45 191 53 195"/>
+      <path d="M56 162Q60 130 86 110M86 110Q54 98 37 121M86 110Q63 85 48 90M86 110Q100 86 114 99M86 110Q112 109 116 128" stroke-width="7" fill="none"/>
+      <path d="M2 297H510V516H2Z"/>
+      <path d="M340 119C305 119 304 66 342 66C352 24 419 27 425 70C467 57 480 119 444 119Z"/>
+      <path d="M56 62Q71 55 84 70Q94 51 107 51" fill="none" stroke-width="6"/>
+      <path d="M165 172C165 140 161 130 144 116C106 89 140 39 171 64C190 20 246 39 241 81C277 50 315 115 269 133Q234 146 228 174Z"/>
+      <path d="M171 64Q182 73 183 86M241 81Q233 87 233 99" fill="none"/>
+      <path d="M350 275C385 272 395 244 391 226C352 222 334 199 337 158Q339 147 351 148C382 150 406 158 413 181Q432 162 464 169Q475 171 474 182C470 210 449 229 427 233C440 330 388 435 224 435C115 445 69 383 69 298C69 219 114 155 201 155C282 155 313 210 350 275Z"/>
+      <path d="M385 254Q404 244 429 254" fill="none"/>
+      <path d="M70 321C137 360 228 358 311 332C361 311 398 316 408 339" fill="none"/>
+      <path d="M260 293C269 250 344 279 361 322C383 379 289 378 260 305Q258 300 260 293Z"/>
+      <path d="M284 295Q296 294 307 302M127 359Q129 374 138 381" fill="none" stroke-width="6"/>
+      <g fill="#382d3b" stroke="none">
+        <ellipse cx="117" cy="266" rx="19" ry="25"/>
+        <ellipse cx="214" cy="266" rx="21" ry="26"/>
+      </g>
+      <g fill="#a9a4b8" stroke="none">
+        <circle cx="111" cy="256" r="8"/><circle cx="123" cy="274" r="4"/>
+        <circle cx="207" cy="256" r="9"/><circle cx="221" cy="275" r="5"/>
+      </g>
+      <path d="M146 283Q162 311 183 284M287 244Q279 222 252 211" fill="none" stroke-width="7"/>
+      <path d="M87 311L92 301M101 312L106 302M225 309L230 299M239 310L244 300" fill="none" stroke-width="5"/>
+      <path d="M0 417C33 406 80 372 119 404S177 428 218 412S328 432 399 412Q458 395 514 362V514H0Z"/>
+      <path d="M52 448Q79 436 108 450M258 447Q282 435 301 448T341 457M421 434Q439 433 459 420M448 335Q463 335 471 329" fill="none" stroke-width="7"/>
+    </g>
+    <rect x="12" y="12" width="488" height="488" rx="42" fill="none"/>
+  </g>
+</svg>

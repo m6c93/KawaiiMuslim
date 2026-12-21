@@ -5,6 +5,22 @@ export const bow = {
   image:"/mon-mimi/atelier-noeud.svg", theme:"Fêtes"
 };
 
+// Scenes also appear alongside the simpler subjects in their own theme.
+const landscapes = [
+  ["panda-lac","Panda sur le lac","Animaux"],
+  ["maison-pommier","La maison du verger","Nature"],
+  ["lapin-maison","La maison du lapin","Animaux"],
+  ["baleine-mer","La baleine et son île","Animaux"],
+  ["renard-bois","Le renard endormi","Animaux"],
+  ["chaton-fenetre","Chaton au balcon","Animaux"],
+  ["chalet-neige","Le chalet sous la neige","Nature"],
+  ["canard-etang","Le caneton sur l’étang","Animaux"],
+  ["village-lune","Le village au clair de lune","Fêtes"],
+  ["manchot-banquise","Sur la banquise","Animaux"],
+  ["mouton-pre","Le mouton dans le pré","Animaux"],
+  ["phare-plage","Le phare et le voilier","Nature"]
+];
+
 const simple = [
   ["panda","Le câlin du panda","Animaux"],
   ["aya-cerf-volant","Le cerf-volant d’Aya","Jeux"],
@@ -34,9 +50,15 @@ const simple = [
   ["poire","La poire","Goûter"],
   ["ballons","Les ballons","Fêtes"],
   ["tasse","Le chocolat chaud","Goûter"]
-].map(([slug,title,theme]) => ({
-  source:"builtin-coloring:"+slug, title, theme, image:"/brand/colorings/"+slug+".svg"
-}));
+];
+
+function drawing([slug,title,theme], landscape) {
+  return {source:"builtin-coloring:"+slug, title, theme, landscape, image:"/brand/colorings/"+slug+".svg"};
+}
+
+export function inTheme(item, theme) {
+  return theme === "Tous" || item.theme === theme || (theme === "Paysages" && item.landscape === true);
+}
 
 // Use light covers in the grid, but keep the original canvas sizes for drafts.
 const classics = [
@@ -48,4 +70,7 @@ const classics = [
   image:"/brand/assets/coloring-"+slug+".png", thumbnail:"/brand/mobile/coloring-"+slug+".webp"
 }));
 
-export const templates = [bow,...simple,...classics];
+export const templates = [
+  ...landscapes.map(item=>drawing(item,true)),
+  bow, ...simple.map(item=>drawing(item,false)), ...classics
+];

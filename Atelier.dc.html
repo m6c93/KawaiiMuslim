@@ -194,8 +194,8 @@
     #gallery .art-card[data-finished] .art-preview {border:6px solid #f5d0dc;border-radius:18px;background:#fff;}
     #gallery .art-card[data-finished]:nth-child(3n+2) .art-preview {border-color:#c5e7ee}
     #gallery .art-card[data-finished]:nth-child(3n) .art-preview {border-color:#ffebaf}
-    #drawingThemes {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 14px}
-    #drawingThemes .chip {padding:5px 2px;font-size:clamp(13px,2.4vw,16px);color:var(--ink);border-color:#e8dadd}
+    #drawingThemes {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+    #drawingThemes .chip {flex:1 0 0;padding:5px 2px;font-size:clamp(13px,2.4vw,16px);color:var(--ink);border-color:#e8dadd}
     #drawingThemes .chip.active {color:white;background:#883d63;border-color:transparent}
     html[data-km-gender="boy"] #drawingThemes .chip.active {background:#216964}
     #drawingChoices .drawing-choice strong {overflow-wrap:anywhere;text-wrap:balance}
@@ -205,8 +205,13 @@
     #drawingChoices [data-theme="Goûter"] img {background:#fff3e7}
     #drawingChoices [data-theme="Nature"] img {background:#eaf8ee}
     #drawingChoices [data-theme="Fêtes"] img {background:#f4efff}
+    #drawingChoices [data-theme="Paysages"] img {padding:3%;background:#fffcf6}
     @media(min-width:650px) and (min-height:551px){#drawingChoices {grid-template-columns:repeat(4,minmax(0,1fr))}}
-    @media(max-width:540px){#drawingThemes {grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:639px){#drawingThemes .chip {flex-basis:calc(25% - 6px)}}
+    @media(max-width:649px) and (orientation:portrait){
+      #drawingChoices.landscapes {grid-template-columns:repeat(2,minmax(0,1fr))}
+      #drawingChoices.landscapes .drawing-choice > img {height:clamp(126px,41vw,220px)}
+    }
     @media(max-width:359px){#drawingChoices {grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:649px){
       #albumStrip {display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:2px;scrollbar-width:thin}
@@ -321,7 +326,7 @@
   <script src="./km-auth.js?v=coloring-gallery-1"></script>
   <script src="./books/picture-reader.js?v=gallery-zoom-1"></script>
   <script type="module">
-    import {bow, templates} from "/coloring-templates.mjs?v=1";
+    import {bow, templates, inTheme} from "/coloring-templates.mjs?v=2";
     const guestMode = new URLSearchParams(window.location.search).get("guest") === "1";
     const localDesignPreview = (/^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)
       && new URLSearchParams(window.location.search).get("preview") === "1") || guestMode;
@@ -362,7 +367,7 @@
     const choices = guestMode ? [...discoveryChoices,...templates] : templates;
     const themes = document.getElementById("drawingThemes");
     let selectedTheme = "Tous";
-    for (const theme of ["Tous","Animaux","Jeux","Nature","Goûter","Fêtes"]) {
+    for (const theme of ["Tous","Paysages","Animaux","Jeux","Nature","Goûter","Fêtes"]) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chip";
@@ -415,13 +420,15 @@
         button.classList.toggle("active",active);
         button.setAttribute("aria-pressed",String(active));
       }
-      const shown = choices.filter(item => selectedTheme === "Tous" || item.theme === selectedTheme);
-      document.getElementById("drawingChoices").replaceChildren(...shown.map(item => {
+      const shown = choices.filter(item => inTheme(item,selectedTheme));
+      const grid = document.getElementById("drawingChoices");
+      grid.classList.toggle("landscapes",selectedTheme==="Paysages");
+      grid.replaceChildren(...shown.map(item => {
         const locked = guestMode && !discoveryChoices.includes(item);
         const link = locked ? null : editorLink(item.source,item.title);
         const tile = card(item.title,item.thumbnail || item.image,link,"drawing-choice",item===bow?"bow":"home");
         if (item===bow) tile.dataset.bow="true";
-        else if (item.theme && !item.thumbnail) tile.dataset.theme=item.theme;
+        else if (item.theme && !item.thumbnail) tile.dataset.theme=item.landscape?"Paysages":item.theme;
         return tile;
       }));
     }

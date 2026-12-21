@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="frame"><rect x="12" y="12" width="488" height="488" rx="42"/></clipPath>
+  </defs>
+  <g fill="#fff" stroke="#382d3b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <g clip-path="url(#frame)">
+      <circle cx="89" cy="91" r="39"/>
+      <path d="M89 30V39M89 144V156M31 91H38M141 91H152M46 48L52 54M126 54L135 45M41 139L51 129" fill="none" stroke-width="6"/>
+      <path d="M315 268L376 105Q379 95 390 93L464 81Q475 78 478 92L503 187V268Z"/>
+      <path d="M428 141L441 116" fill="none"/>
+      <path d="M-1 214L53 177Q61 171 74 188L141 274H0Z"/>
+      <path d="M0 258H515V512H0Z"/>
+      <path d="M30 291Q39 294 52 288M425 296Q452 305 477 293M438 326L465 325" fill="none"/>
+      <path d="M36 394Q40 370 95 361L304 345L437 371Q464 376 466 406Q464 451 420 466L339 479L128 469L68 449Q31 436 36 394Z"/>
+      <path d="M114 435Q127 442 143 442M376 442Q408 442 421 429" fill="none"/>
+      <path d="M150 241C112 242 55 278 68 315C81 352 158 336 176 298Z"/>
+      <path d="M326 216C386 243 396 162 440 183C474 200 445 292 352 302Z"/>
+      <path d="M130 228C103 131 166 65 235 62C225 45 226 31 243 37Q256 41 270 61C356 63 402 161 370 231C354 270 400 299 368 355C337 426 203 433 154 364C111 316 150 290 130 228Z"/>
+      <path d="M176 350C176 310 204 279 255 279C306 279 334 310 334 350" fill="none"/>
+      <path d="M154 185C160 126 222 104 263 148C310 94 369 142 359 205C353 244 314 266 257 266C191 266 148 245 154 185Z"/>
+      <path d="M141 359C159 319 235 347 237 387C239 423 120 416 141 359Z"/>
+      <path d="M294 385C300 342 376 316 386 366C397 420 287 422 294 385Z"/>
+      <g fill="#382d3b" stroke="none">
+        <ellipse cx="202" cy="189" rx="17" ry="21"/>
+        <ellipse cx="312" cy="189" rx="17" ry="21"/>
+        <path d="M239 208Q256 197 273 208Q279 212 274 217L263 228Q256 235 250 228L238 217Q233 211 239 208Z"/>
+      </g>
+      <g fill="#a9a4b8" stroke="none">
+        <circle cx="196" cy="182" r="7"/><circle cx="208" cy="197" r="4"/>
+        <circle cx="306" cy="182" r="7"/><circle cx="318" cy="197" r="4"/>
+      </g>
+      <path d="M178 221L183 215M191 225L196 219M319 225L324 219M332 221L337 215" fill="none" stroke-width="5"/>
+    </g>
+    <rect x="12" y="12" width="488" height="488" rx="42" fill="none"/>
+  </g>
+</svg>
