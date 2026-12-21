@@ -10,7 +10,7 @@
   <script>
     (() => {
       const startupParams = new URLSearchParams(location.search);
-      if (String(startupParams.get("src") || "").startsWith("discovery-coloring:") || startupParams.get("bookColoring") === "1" || startupParams.has("draft") || String(startupParams.get("src") || "").startsWith("builtin-drawing:blank") || startupParams.get("embed") === "1") {
+      if (startupParams.get("atelier") === "1" || String(startupParams.get("src") || "").startsWith("discovery-coloring:") || startupParams.get("bookColoring") === "1" || startupParams.has("draft") || String(startupParams.get("src") || "").startsWith("builtin-drawing:blank") || startupParams.get("embed") === "1") {
         document.documentElement.classList.add("direct-coloring");
       }
       if (startupParams.get("embed") === "1") document.documentElement.classList.add("embedded-coloring-demo");
@@ -379,13 +379,14 @@
     <div><a id="openGallery">Ma galerie</a><a id="returnBook" hidden>Retour au livre</a><a id="tryBow" href="/mon-mimi/#mon-noeud" hidden>Habiller Mimi</a></div>
   </dialog>
   <script type="module">
+    import {bow, templates} from "/coloring-templates.mjs?v=1";
     import {studio, saveRibbon} from "/coloring-studio.js?v=1";
     const params = new URLSearchParams(location.search);
     const guestMode = params.get("guest") === "1";
     const localDesignPreview = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && params.get("preview") === "1";
     const source = params.get("src") || "";
     const title = (params.get("title") || "Mon coloriage").slice(0,160);
-    const isRibbon = source==="builtin-coloring:mimi-noeud";
+    const isRibbon = source===bow.source;
     const requestedFormat = params.get("format") || "";
     const requestedDraft = params.get("draft") || "";
     const requestedChild = params.get("child") || "";
@@ -560,7 +561,7 @@
         });
       } else {
         const builtInColorings = {
-          "builtin-coloring:mimi-noeud":"./mon-mimi/atelier-noeud.svg",
+          ...Object.fromEntries(templates.map(item => [item.source,item.image])),
 "discovery-coloring:arabic:29":"./brand/books/colorie-ecris-apprends/page-029.webp",
 "discovery-coloring:arabic:30":"./brand/books/colorie-ecris-apprends/page-030.webp",
 "discovery-coloring:arabic:31":"./brand/books/colorie-ecris-apprends/page-031.webp",
@@ -571,9 +572,6 @@
           "discovery-coloring:hijabi:1":"./brand/discovery/hijabi-1.jpg",
           "discovery-coloring:hijabi:2":"./brand/discovery/hijabi-2.jpg",
           "discovery-coloring:hijabi:3":"./brand/discovery/hijabi-3.jpg",
-          "builtin-coloring:lune-ramadan":"./brand/assets/coloring-lune-ramadan.png",
-          "builtin-coloring:abeille-coran":"./brand/assets/coloring-abeille-coran.png",
-          "builtin-coloring:tapis-priere":"./brand/assets/coloring-tapis-priere.png"
         };
         if (source.startsWith("builtin-drawing:blank") || /^discovery-coloring:arabic:solo:[123]$/.test(source)) {
           format = "blank";
@@ -582,7 +580,7 @@
           document.getElementById("compareButton").hidden = true;
           document.getElementById("saveButton").textContent = "☁ Garder dans mon atelier";
           document.getElementById("saveStatus").textContent = "Prêt à dessiner";
-        } else if (builtInColorings[source]) {
+        } else if (Object.hasOwn(builtInColorings,source)) {
           format = "image";
           imageSource = new URL(builtInColorings[source],location.href).href;
           artworkSourceKey = source;

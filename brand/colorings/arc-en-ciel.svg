@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <path id="cloud" d="M79 423C10 423 3 332 64 321C76 253 176 252 192 329C250 334 244 423 185 423Z"/>
+  </defs>
+  <g fill="#fff" stroke="#382d3b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M30 310A226 234 0 0 1 482 310V385H296V310A40 30 0 0 0 216 310V385H30Z"/>
+    <path fill="none" d="M92 338V310A164 166 0 0 1 420 310V338M154 338V310A102 98 0 0 1 358 310V338"/>
+    <use xlink:href="#cloud"/>
+    <use xlink:href="#cloud" transform="translate(512) scale(-1 1)"/>
+  </g>
+</svg>

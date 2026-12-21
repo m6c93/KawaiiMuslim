@@ -2,7 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {bow, templates} from '../coloring-templates.mjs';
 const source=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
+
+test('Workshop and editor share stable drawing keys and self-contained touch templates',()=>{
+  assert.equal(new Set(templates.map(t=>t.source)).size,templates.length);
+  assert.equal(bow.source,'builtin-coloring:mimi-noeud');
+  assert.equal(bow.image,'/mon-mimi/atelier-noeud.svg');
+  for(const slug of ['lune-ramadan','abeille-coran','tapis-priere']){
+    const item=templates.find(t=>t.source==='builtin-coloring:'+slug);
+    assert.equal(item.image,'/brand/assets/coloring-'+slug+'.png');
+  }
+  const drawings=templates.filter(t=>t.image.startsWith('/brand/colorings/'));
+  assert(drawings.length>=28);
+  for(const {source:key,title,theme,image} of drawings){
+    assert(title && theme);
+    assert.match(key,/^builtin-coloring:[a-z0-9-]+$/);
+    assert.equal(image,'/brand/colorings/'+key.split(':')[1]+'.svg');
+    const svg=source(image.slice(1));
+    assert.match(svg,/width="1024" height="1024" viewBox="0 0 512 512"/);
+    assert.match(svg,/stroke="#382d3b" stroke-width="8"/);
+    assert.doesNotMatch(svg,/<(?:script|image|foreignObject|text)\b|href="(?!#)/i);
+  }
+  for(const file of ['Atelier.dc.html','Coloriage.dc.html']){
+    assert(source(file).includes('from "/coloring-templates.mjs'));
+  }
+});
 
 class Strips {
   rows=[];

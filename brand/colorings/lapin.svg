@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <g id="side">
+      <path d="M139 178C54 -8 181 -8 201 156Q167 157 139 178Z"/>
+      <path d="M100 443C100 384 195 376 201 437C206 490 99 495 100 443Z"/>
+      <path fill="none" stroke-width="6" d="M134 478L135 461M161 478L162 461M117 331L125 321M137 334L145 324"/>
+    </g>
+    <path id="eye" fill="#382d3b" stroke="none" d="M-19 -12A22 26 0 1 0 -12 -22C-4 -28 6 -17 1 -10C-4 -3 -12 -3 -19 -12Z"/>
+  </defs>
+  <g fill="#fff" stroke="#382d3b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M101 199C-4 -30 189 -37 223 149Q256 145 289 149C323 -37 516 -30 411 199C492 293 486 449 256 449C26 449 20 293 101 199Z"/>
+    <use xlink:href="#side"/>
+    <use xlink:href="#side" transform="translate(512) scale(-1 1)"/>
+    <use xlink:href="#eye" transform="translate(167 297)"/>
+    <use xlink:href="#eye" transform="translate(345 297)"/>
+    <path fill="#382d3b" stroke="none" d="M256 319C247 319 236 300 246 299Q256 297 266 299C276 300 265 319 256 319Z"/>
+    <path fill="none" stroke-width="7" d="M256 316V322C256 338 237 343 228 331M256 322C256 338 275 343 284 331"/>
+  </g>
+</svg>
