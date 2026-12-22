@@ -169,6 +169,9 @@
     },
     "api/aya.js": {
       "includeFiles": "applications/aya-chansons/media/*.bin"
+    },
+    "api/story.js": {
+      "includeFiles": "applications/kawaii-muslim-story/media/*.bin"
     }
   }
 }

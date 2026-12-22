@@ -1,0 +1,247 @@
+(() => {
+  'use strict';
+  const episodes = [
+    ['Un mystérieux cadeau', 'Ding dong ! Aya ouvre la porte avec Maman. Il n’y a personne… mais quelque chose l’attend sur le paillasson.'],
+    ['L’enquête commence', 'Aya et Mimi ouvrent grand les yeux. Une autre enveloppe rose se promène dans le quartier !'],
+    ['L’incroyable découverte', 'Qui a envoyé la toute première enveloppe ? Pour le savoir, Aya doit remonter la piste des bonnes actions.'],
+    ['Ce qu’Aya avait oublié', 'Un vieux dessin entraîne Aya et Mimi quelques semaines en arrière, sur un banc du quartier.'],
+    ['La plus belle des récompenses', 'Gling, gling… Couic ! Aya reconnaît le bruit qu’elle a entendu derrière la porte. Cette fois, la réponse est tout près.']
+  ];
+  const durations = ['3 min 29', '2 min 59', '2 min 58', '2 min 55', '3 min 53'];
+  const base = '/applications/kawaii-muslim-story/';
+  const progress = window.KMActivityProgress;
+  const params = new URLSearchParams(location.search);
+  const id = params.get('episode');
+  const number = Number(id);
+  const premium = number === 4 || number === 5;
+  const special = id === 'ines';
+  const notice = document.getElementById('notice');
+  const story = document.getElementById('story');
+  const catalogue = document.getElementById('catalogue');
+  const back = new URL(document.getElementById('back').href);
+  const common = new URLSearchParams();
+  for (const field of ['from','guest','theme','preview']) {
+    if (params.has(field)) common.set(field,params.get(field));
+  }
+  if (progress?.scope === 'guest') back.searchParams.set('guest','1');
+  for (const [field,value] of common) {
+    if (field !== 'from') back.searchParams.set(field,value);
+  }
+  back.searchParams.set('anchor','app-kawaii-muslim-story');
+  document.getElementById('back').href = back.href;
+
+  function href(value) {
+    const query = new URLSearchParams(common);
+    if (value) query.set('episode',value);
+    const search = query.toString();
+    return base + (search ? '?' + search : '');
+  }
+  function tag(name,copy,style) {
+    const node = document.createElement(name);
+    node.textContent = copy;
+    if (style) node.className = style;
+    return node;
+  }
+  function saved(key) {
+    try { return Number(progress?.storage.getItem(key)) || 0; } catch { return 0; }
+  }
+  function renderShelf() {
+    const list = document.getElementById('episodes');
+    const start = document.getElementById('start');
+    const last = saved('story.mystere.last.v1');
+    const resume = Number.isInteger(last) && last >= 1 && last <= episodes.length;
+    start.href = href(resume ? last : 1);
+    start.firstElementChild.textContent = resume ? 'Reprendre l’épisode ' + last : 'Commencer l’enquête';
+    list.replaceChildren();
+    episodes.forEach(([title],index) => {
+      const n = index + 1;
+      const link = document.createElement('a');
+      link.href = href(n);
+      const label = tag('span','', 'chapter-copy');
+      label.append(tag('strong',title));
+      const part = saved('story.reading.mystere-'+n+'.v1');
+      const seconds = saved('story.position.mystere-'+n+'.v1');
+      const marks = [durations[index]];
+      if (part > 0) marks.push('Partie ' + (part+1));
+      if (seconds > 0) marks.push('Écoute à '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
+      label.append(tag('small',marks.join(' · ')));
+      const access = n < 4 ? tag('span','Gratuit','free') : tag('span','Famille','family');
+      const arrow = tag('span','›','arrow');
+      arrow.setAttribute('aria-hidden','true');
+      link.append(tag('span',n,'number'),label,access,arrow);
+      const li = document.createElement('li');
+      li.append(link);
+      list.append(li);
+    });
+    document.getElementById('ines-link').href = href('ines');
+  }
+  if (!/^(?:[1-5]|ines)$/.test(id || '')) {
+    renderShelf();
+    window.addEventListener('pageshow', event => { if (event.persisted) renderShelf(); });
+    return;
+  }
+  catalogue.hidden = true;
+  story.hidden = false;
+  document.querySelector('.all-stories').href = href();
+  const episode = episodes[number-1];
+  const title = special ? 'La blague qu’Inès voulait raconter' : episode[0];
+  document.title = title + ' · Kawaii Muslim Story';
+  const storageId = special ? 'ines' : 'mystere-'+number;
+  let objectUrl;
+  let client;
+  let leaving = false;
+  const controller = new AbortController();
+  const signal = controller.signal;
+
+  function script(src) {
+    return new Promise((resolve,reject) => {
+      const node = document.createElement('script');
+      node.src = src;
+      node.onload = resolve;
+      node.onerror = reject;
+      document.head.append(node);
+    });
+  }
+  async function loadPremium(audio = false) {
+    if (params.get('guest') === '1' || sessionStorage.getItem('km-guest-mode') === '1') {
+      throw new Error('signin');
+    }
+    if (!client) {
+      await Promise.all([
+        window.supabase ? null : script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'),
+        window.KM_CONFIG ? null : script('/km-config.js')
+      ]);
+      client = window.supabase.createClient(window.KM_CONFIG.supabaseUrl,window.KM_CONFIG.supabaseAnonKey);
+    }
+    const session = await client.auth.getSession();
+    if (session.error) throw session.error;
+    const token = session.data.session?.access_token;
+    if (!token) throw new Error('signin');
+    const headers = {Authorization:'Bearer '+token};
+    const child = window.KM_CONFIG.currentChildId?.();
+    if (child) headers['X-KMW-Child-Profile'] = child;
+    const url = '/api/story?episode=' + number + (audio ? '&audio=1' : '');
+    const response = await fetch(url,{method:'POST',headers,cache:'no-store',signal});
+    if (response.status === 401) throw new Error('signin');
+    if (response.status === 403) throw new Error('subscribe');
+    if (!response.ok) throw new Error('unavailable');
+    return response;
+  }
+
+  function showNotice(reason) {
+    const locked = reason === 'signin' || reason === 'subscribe';
+    notice.replaceChildren(tag('p',special ? 'Hors-série' : 'Épisode '+number,'series'),tag('h1',title));
+    if (locked) {
+      notice.append(tag('p','Les épisodes 4 et 5 font partie de l’abonnement Famille. Les trois premiers sont gratuits.'));
+      const free = tag('a','Revoir les épisodes gratuits','play');
+      free.href = href() + '#list-title';
+      notice.append(free);
+      const actions = tag('div','','family-links');
+      if (reason === 'signin') {
+        const login = tag('a','Se connecter');
+        login.href = '/Connexion.dc.html?next=' + encodeURIComponent(base+'?episode='+number);
+        actions.append(login);
+      }
+      const account = tag('a','Voir l’abonnement Famille');
+      account.href = reason === 'signin' ? '/presentation.html#tarifs' : '/Compte.dc.html?abonnement=requis';
+      actions.append(account);
+      notice.append(actions);
+    } else {
+      notice.append(tag('p','Impossible d’ouvrir cette histoire pour le moment.'));
+      const retry = tag('button','Réessayer','play');
+      retry.onclick = () => location.reload();
+      notice.append(retry);
+    }
+    notice.hidden = false;
+  }
+
+  function populate(article,scenes) {
+    article.querySelector('.series').textContent = 'Le mystère des bonnes actions · Épisode '+number+' sur 5';
+    article.querySelector('h1').textContent = title;
+    article.querySelector('.summary').textContent = episode[1];
+    const cover = article.querySelector('img');
+    cover.src = 'mystere.webp';
+    cover.alt = 'Aya, Mimi et l’enveloppe rose';
+    const pages = article.querySelector('.pages');
+    pages.replaceChildren();
+    if (!Array.isArray(scenes) || !scenes.length) throw new Error('empty');
+    for (const scene of scenes) {
+      if (!scene.title || !Array.isArray(scene.lines) || !scene.lines.length) throw new Error('scene');
+      scene.lines.forEach(({role,text},index) => {
+        if (typeof text !== 'string' || !text.trim()) throw new Error('line');
+        const dialogue = role !== 'Narration';
+        const line = tag('p',dialogue ? '— '+text : text,dialogue ? 'dialogue' : '');
+        if (index === 0) line.dataset.scene = scene.title;
+        pages.append(line);
+      });
+    }
+    const next = article.querySelector('#follow-link');
+    next.href = href(number < 5 ? number+1 : null);
+    next.textContent = number === 5 ? 'Toutes les histoires' : 'Épisode '+(number+1)+(number >= 3 ? ' · Famille' : '')+' →';
+  }
+
+  async function preparePrivateAudio() {
+    const status = document.getElementById('audio-status');
+    status.hidden = false;
+    status.textContent = 'Préparation de l’audio…';
+    try {
+      const response = await loadPremium(true);
+      const blob = await response.blob();
+      if (leaving) return;
+      if (!blob.size || !blob.type.startsWith('audio/')) throw new Error('media');
+      objectUrl = URL.createObjectURL(blob);
+      window.KMStoryPlayer.enableAudio(storageId,objectUrl);
+      status.hidden = true;
+    } catch {
+      if (leaving) return;
+      status.textContent = 'L’audio ne s’est pas chargé. ';
+      const retry = tag('button','Réessayer','rewind');
+      retry.onclick = preparePrivateAudio;
+      status.append(retry);
+    }
+  }
+
+  async function open() {
+    const timer = setTimeout(() => {
+      leaving = true;
+      controller.abort();
+      showNotice('unavailable');
+    },25000);
+    try {
+      const article = document.getElementById('reader').content.querySelector('article').cloneNode(true);
+      let hasAudio = special;
+      if (!special) {
+        const response = premium ? await loadPremium() : await fetch('episode-'+number+'.json',{signal});
+        if (!response.ok) throw new Error('unavailable');
+        const data = await response.json();
+        if (leaving) return;
+        populate(article,data.scenes);
+        hasAudio = data.audio === true;
+      }
+      if (leaving) return;
+      story.append(article);
+      notice.hidden = true;
+      window.KMStoryPlayer.enableReading(storageId,hasAudio);
+      if (hasAudio) {
+        if (premium) preparePrivateAudio();
+        else window.KMStoryPlayer.enableAudio(storageId,special ? 'la-blague-d-ines.m4a' : 'episode-'+number+'.m4a');
+      }
+      if (!special) {
+        try { progress?.storage.setItem('story.mystere.last.v1',number); } catch {}
+      }
+      progress?.remember(location.href,'Kawaii Muslim Story');
+    } catch (error) {
+      if (!leaving) showNotice(error.message);
+    } finally { clearTimeout(timer); }
+  }
+  if (premium) {
+    window.addEventListener('pagehide', () => {
+      leaving = true;
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      story.querySelector('article')?.remove();
+    });
+    window.addEventListener('pageshow',event => { if (event.persisted) location.reload(); });
+  }
+  open();
+})();

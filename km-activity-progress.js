@@ -46,6 +46,7 @@
     if (app && Object.hasOwn(appNames, app[1])) {
       name = appNames[app[1]];
       dest = '/applications/' + app[1] + '/';
+      if (app[1] === 'kawaii-muslim-story' && /^(?:[1-5]|ines)$/.test(u.searchParams.get('episode') || '')) query.set('episode',u.searchParams.get('episode'));
       if (app[1] === 'aya-chansons' && ['colors','alphabet','corps','ecole','jours'].includes(u.searchParams.get('lecon'))) query.set('lecon',u.searchParams.get('lecon'));
     }
     else if (u.pathname === '/applications/arabe/defis.html') {
@@ -66,7 +67,7 @@
     else return null;
     if (scope === 'guest') query.set('guest','1');
     const hash = ((dest==='/Atelier.dc.html' && ['#choisir','#galerie'].includes(u.hash)) || (dest==='/Aujourd%27hui.dc.html' && u.hash==='#weeklyDua') || (dest==='/Safe%20Place.dc.html' && /^#dua-[a-z-]+$/.test(u.hash))) ? u.hash : '';
-    return {href:dest + (query.size?'?'+query:'') + hash,title:String(name).trim().slice(0,160)};
+    return {href:dest + (query.toString()?'?'+query:'') + hash,title:String(name).trim().slice(0,160)};
   }
   const arabicPaths = new Set(['/applications/arabe/defis.html', '/applications/lis-arabe/', '/applications/aya-chansons/', '/books/colorie-ecris-apprends.html']);
   function isArabic(activity) {

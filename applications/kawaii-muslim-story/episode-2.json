@@ -1,0 +1,165 @@
+{
+  "scenes": [
+    {
+      "title": "Deux enveloppes",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Deux enveloppes roses. Deux oiseaux à trois pattes. Et toujours personne pour dire qui avait rapporté Pompon, le doudou d’Aya."
+        },
+        {
+          "role": "Aya",
+          "text": "Madame Nour, vous aussi, on vous a rendu un lapin ?"
+        },
+        {
+          "role": "Madame Nour",
+          "text": "Un lapin ? Non, ma chérie. Moi, on m’a apporté des lasagnes !"
+        },
+        {
+          "role": "Narration",
+          "text": "Dimanche soir, madame Nour était rentrée à la maison avec ses béquilles. Elle avait mal au pied et pas du tout envie de rester debout pour cuisiner. En arrivant, elle avait trouvé un plat encore chaud devant sa porte."
+        },
+        {
+          "role": "Madame Nour",
+          "text": "Avec ce petit mot. Et regarde ce qui est écrit au dos."
+        },
+        {
+          "role": "Aya",
+          "text": "« Mercredi, je m’occupe du dessert. »"
+        },
+        {
+          "role": "Narration",
+          "text": "Aya ouvrit de grands yeux."
+        },
+        {
+          "role": "Aya",
+          "text": "Mais mercredi… c’est aujourd’hui !"
+        }
+      ]
+    },
+    {
+      "title": "Deux détectives en chaussettes",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Madame Nour habitait juste en face. Elle invita Aya et Maman à venir prendre le goûter. Du salon, on voyait la porte d’entrée par laquelle le mystérieux dessert allait arriver."
+        },
+        {
+          "role": "Narration",
+          "text": "Aya sortit son carnet et dessina un lapin, un plat de lasagnes et un gros point d’interrogation."
+        },
+        {
+          "role": "Maman",
+          "text": "Et toi, tu as trouvé quelle bonne action tu aimerais faire ?"
+        },
+        {
+          "role": "Aya",
+          "text": "J’y réfléchis. Déjà, je voudrais dire merci à la personne qui a réparé Pompon."
+        },
+        {
+          "role": "Maman",
+          "text": "D’accord. Si elle préfère garder son secret, on le respectera."
+        },
+        {
+          "role": "Aya",
+          "text": "Promis. Mimi, toi et moi, on va être discrètes. Tu marches comme moi, sur la pointe des pieds."
+        },
+        {
+          "role": "Narration",
+          "text": "Mimi fit deux petits pas. Puis elle sauta dans le panier de jouets du petit-fils de madame Nour."
+        },
+        {
+          "role": "Narration",
+          "text": "Pouêêêt !"
+        },
+        {
+          "role": "Narration",
+          "text": "Elle venait de s’asseoir sur un canard en caoutchouc."
+        },
+        {
+          "role": "Aya",
+          "text": "Bon. Pour la discrétion, on va s’entraîner."
+        }
+      ]
+    },
+    {
+      "title": "Le drôle de bruit",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Un peu plus tard, Aya entendit deux petits tintements dans le couloir."
+        },
+        {
+          "role": "Narration",
+          "text": "Gling, gling…"
+        },
+        {
+          "role": "Aya",
+          "text": "Maman ! Le bruit que j’ai entendu quand Pompon est revenu !"
+        },
+        {
+          "role": "Narration",
+          "text": "Elle tendit l’oreille. Il manquait quelque chose. Tu te rappelles, toi, le petit bruit qui venait juste après ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Aya attendit le « couic ». Mais à la place, quelqu’un éternua."
+        },
+        {
+          "role": "Narration",
+          "text": "Atchoum !"
+        },
+        {
+          "role": "Narration",
+          "text": "Une seconde plus tard, la sonnette retentit. Madame Nour ouvrit. Un garçon en sweat bleu, les bras chargés d’un plat de crêpes, essayait de récupérer une enveloppe tombée sur sa chaussure."
+        },
+        {
+          "role": "Aya",
+          "text": "Sami ?!"
+        },
+        {
+          "role": "Sami",
+          "text": "Aya ? Mais… qu’est-ce que tu fais là ?"
+        },
+        {
+          "role": "Aya",
+          "text": "C’est toi qui as fait les lasagnes ?"
+        },
+        {
+          "role": "Sami",
+          "text": "Avec mon papa. Tiens, madame Nour, on a fait des crêpes aussi."
+        },
+        {
+          "role": "Aya",
+          "text": "Et c’est toi qui as recousu l’oreille de Pompon ?"
+        },
+        {
+          "role": "Sami",
+          "text": "J’ai recousu l’oreille de qui ?"
+        }
+      ]
+    },
+    {
+      "title": "Le papier dans la poche",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Sami posa le plat. À la fermeture de son sac pendaient deux petits grelots. Il les fit tinter en ouvrant la poche."
+        },
+        {
+          "role": "Narration",
+          "text": "Gling, gling…"
+        },
+        {
+          "role": "Narration",
+          "text": "Il en sortit une enveloppe rose, toute froissée."
+        },
+        {
+          "role": "Sami",
+          "text": "Moi aussi, j’en ai reçu une. Et je crois que je sais qui a commencé."
+        }
+      ]
+    }
+  ],
+  "audio": true
+}
