@@ -1,0 +1,165 @@
+{
+  "scenes": [
+    {
+      "title": "Une place sous la couette",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "La troisième nuit sans Pompon, Aya se réveilla avec une chaussette dans les bras."
+        },
+        {
+          "role": "Aya",
+          "text": "Mimi… Pourquoi j’ai une chaussette dans mon lit ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Au pied de l’oreiller, son petit oiseau blanc redressa la tête. Puis il disparut sous la couette et revint en tirant l’autre chaussette."
+        },
+        {
+          "role": "Aya",
+          "text": "Oh… Tu voulais me faire un doudou ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Mimi se blottit contre sa joue."
+        },
+        {
+          "role": "Aya",
+          "text": "Merci, Mimi. Mais tu sais, Pompon, quand je lui raconte un secret, je lui ferme une oreille avec la main. Comme ça, mon secret, il rentre d’un côté et il ne ressort pas de l’autre."
+        },
+        {
+          "role": "Narration",
+          "text": "Elle regarda la chaussette."
+        },
+        {
+          "role": "Aya",
+          "text": "Là, je sais même pas où lui parler."
+        },
+        {
+          "role": "Narration",
+          "text": "Depuis trois jours, Aya cherchait partout son lapin en peluche. Avec Maman, elles étaient retournées au parc. Elles avaient regardé sous les bancs, près des balançoires et jusque dans le panier du vélo. Rien."
+        },
+        {
+          "role": "Narration",
+          "text": "Avant de se rendormir, Aya murmura une petite invocation."
+        },
+        {
+          "role": "Aya",
+          "text": "Ya Allah, aide-moi à retrouver Pompon, s’il Te plaît."
+        }
+      ]
+    },
+    {
+      "title": "Derrière la porte",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Ce mardi matin, alors qu’Aya trempait sa tartine dans son lait, on sonna."
+        },
+        {
+          "role": "Narration",
+          "text": "Ding dong !"
+        },
+        {
+          "role": "Narration",
+          "text": "Mimi fonça vers l’entrée. Aya, elle, entendit un drôle de bruit de l’autre côté de la porte."
+        },
+        {
+          "role": "Narration",
+          "text": "Gling, gling… Couic. Gling, gling… Couic."
+        },
+        {
+          "role": "Aya",
+          "text": "Maman, t’as entendu ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Maman ouvrit. Le couloir était vide. Mimi baissa le bec vers le paillasson et poussa un cri si aigu qu’Aya sursauta."
+        },
+        {
+          "role": "Aya",
+          "text": "POMPON !"
+        },
+        {
+          "role": "Narration",
+          "text": "Assis bien droit, les deux pattes sur le ventre, son lapin l’attendait."
+        },
+        {
+          "role": "Aya",
+          "text": "Al hamdoulillah ! Maman, regarde ! Il sent bon le savon !"
+        },
+        {
+          "role": "Narration",
+          "text": "Elle le serra contre elle. Puis elle tira tout doucement sur son oreille gauche. Avant, elle ne tenait plus que par un fil. Maintenant, elle tenait bien. Une petite fleur rose avait même été brodée dessus."
+        },
+        {
+          "role": "Maman",
+          "text": "Tiens, qu’est-ce qu’il a dans le dos ?"
+        }
+      ]
+    },
+    {
+      "title": "La signature",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Un coin de papier dépassait de la salopette de Pompon. C’était une enveloppe rose. Aya en sortit un petit mot."
+        },
+        {
+          "role": "Aya",
+          "text": "« À ton tour de faire une bonne action en secret. »"
+        },
+        {
+          "role": "Narration",
+          "text": "En bas, à la place du prénom, quelqu’un avait dessiné un oiseau. Une petite boule toute ronde, deux yeux, un bec et…"
+        },
+        {
+          "role": "Aya",
+          "text": "Mimi, viens voir. Compte avec moi. Une patte, deux pattes… trois pattes ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Mimi regarda sous son ventre. Elle leva une patte. Puis l’autre. Et, à force de se pencher, elle bascula le bec dans la capuche d’Aya."
+        },
+        {
+          "role": "Aya",
+          "text": "Toi, t’en as bien deux. On est d’accord."
+        }
+      ]
+    },
+    {
+      "title": "Le lendemain",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Le lendemain, en sortant avec Maman, Aya croisa madame Nour, leur voisine. Elle avançait avec des béquilles depuis qu’elle s’était fait mal au pied."
+        },
+        {
+          "role": "Narration",
+          "text": "Sous son bras, elle tenait une enveloppe rose."
+        },
+        {
+          "role": "Aya",
+          "text": "Madame Nour ? S’il vous plaît… Sur votre petit mot, il y a un oiseau ?"
+        },
+        {
+          "role": "Madame Nour",
+          "text": "Oui ! Comment tu le sais ?"
+        },
+        {
+          "role": "Aya",
+          "text": "Et… il a combien de pattes ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Madame Nour déplia le papier. Son doigt s’arrêta sur le dessin."
+        },
+        {
+          "role": "Madame Nour",
+          "text": "Oh, ça alors… Il en a trois !"
+        }
+      ]
+    }
+  ],
+  "audio": true
+}

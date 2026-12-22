@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fcf8f2">
-  <meta name="description" content="Écoute La blague qu’Inès voulait raconter, la première histoire de la vie d’Aya et de ses amis sur Kawaii Muslim Story.">
-  <title>La blague qu’Inès voulait raconter · Kawaii Muslim Story</title>
+  <meta name="description" content="Découvre Le mystère des bonnes actions, une série en cinq épisodes avec Aya et Mimi, et retrouve le hors-série avec Inès.">
+  <title>Les histoires d’Aya · Kawaii Muslim Story</title>
   <link rel="icon" href="/brand/assets/logo-kawaii-muslim.png">
-  <link rel="stylesheet" href="story.css?v=lecteur2">
-  <script defer src="/km-activity-progress.js?v=story1"></script>
+  <link rel="stylesheet" href="story.css?v=mystere1">
+  <script defer src="/km-activity-progress.js?v=story3"></script>
   <script defer src="/km-native-back.js"></script>
-  <script defer src="player.js?v=lecteur2"></script>
+  <script defer src="player.js?v=mystere1"></script>
+  <script defer src="series.js?v=mystere1"></script>
 </head>
 <body>
+  <script>if (/^(?:[1-5]|ines)$/.test(new URLSearchParams(location.search).get('episode') || '')) document.body.classList.add('reading');</script>
   <header class="masthead">
     <div class="masthead-inner">
       <a id="back" data-km-native-back class="back" href="/Application.dc.html?section=apps" target="_top"><span aria-hidden="true">‹</span> Applications</a>
@@ -20,15 +22,48 @@
     </div>
   </header>
   <main>
+    <div id="catalogue">
+      <section class="feature" aria-labelledby="series-title">
+        <div class="cover-stage">
+          <div class="book-cover"><img src="mystere.webp" alt="Aya et Mimi sur la piste de l’enveloppe rose." width="1254" height="1254" fetchpriority="high"></div>
+        </div>
+        <div class="intro">
+          <p class="series">Les histoires d’Aya</p>
+          <h1 id="series-title">Le mystère des bonnes actions</h1>
+          <p class="summary">Une enveloppe rose, un oiseau à trois pattes… Qui dépose des surprises dans le quartier d’Aya et Mimi&nbsp;?</p>
+          <a class="play" id="start" href="?episode=1"><span>Commencer l’enquête</span><span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+      <section aria-labelledby="list-title" class="chapter-list">
+        <h2 id="list-title">Les 5 épisodes</h2>
+        <ol id="episodes"></ol>
+      </section>
+      <section class="special" aria-labelledby="special-title">
+        <h2 id="special-title">Hors-série</h2>
+        <a id="ines-link" href="?episode=ines">
+          <img alt="" src="couverture-ines.webp?v=f08e89ce" width="86" height="86" loading="lazy">
+          <span><strong>La blague qu’Inès voulait raconter</strong><small>À lire ou à écouter · 6 min 21 · Gratuit</small></span>
+          <span aria-hidden="true" class="arrow">›</span>
+        </a>
+      </section>
+    </div>
+    <div id="story" hidden>
+      <a class="all-stories" href="./">‹ Toutes les histoires</a>
+      <div id="notice" role="status">Ouverture de l’histoire…</div>
+    </div>
+    <noscript>Active JavaScript pour ouvrir les épisodes.</noscript>
+  </main>
+  <template id="reader">
     <article aria-labelledby="episode-title">
       <div class="cover-stage">
         <div class="book-cover"><img src="couverture-ines.webp?v=f08e89ce" width="1254" height="1254" alt="Aya et Inès se sourient sur un banc dans la cour de l’école." fetchpriority="high"></div>
       </div>
       <section class="episode">
-        <p class="series">Les histoires d’Aya</p>
+        <p class="series">Hors-série · Gratuit</p>
         <h1 id="episode-title">La blague qu’Inès voulait raconter</h1>
         <p class="summary">Inès a préparé une blague pour toute la classe. Cette fois, avec Aya à ses côtés, elle veut pouvoir la raconter jusqu’au bout.</p>
-        <audio id="audio" preload="metadata" controls src="la-blague-d-ines.m4a">Ton navigateur ne peut pas lire cet audio.</audio>
+        <audio id="audio" preload="metadata" controls hidden>Ton navigateur ne peut pas lire cet audio.</audio>
+        <p id="audio-status" role="status" hidden></p>
         <div id="player" hidden>
           <button type="button" class="play" id="play"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Écouter l’histoire</span></button>
           <button type="button" class="rewind" id="rewind" disabled>Reculer de 10 s</button>
@@ -97,7 +132,10 @@
           <button type="button" id="next-part">Lire la suite →</button>
         </nav>
       </details>
+      <nav class="follow-up" aria-label="Suite de la série" hidden>
+        <a class="play" id="follow-link"></a>
+      </nav>
     </article>
-  </main>
+  </template>
 </body>
 </html>

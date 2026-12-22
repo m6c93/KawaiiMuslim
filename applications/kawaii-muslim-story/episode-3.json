@@ -1,0 +1,136 @@
+{
+  "scenes": [
+    {
+      "title": "Une photo de famille",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Sami avait apporté des crêpes à madame Nour. Mais qui lui avait donné, à lui, l’idée de faire une bonne action en secret ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Il posa son enveloppe rose à côté de celle d’Aya. Dans la sienne, il y avait une photo."
+        },
+        {
+          "role": "Sami",
+          "text": "Tu vois le garçon, là, qui fait une drôle de tête ?"
+        },
+        {
+          "role": "Aya",
+          "text": "Oui. Il a de la glace jusque dans les sourcils."
+        },
+        {
+          "role": "Sami",
+          "text": "C’est moi."
+        },
+        {
+          "role": "Aya",
+          "text": "Ah. Et le monsieur à côté de toi ?"
+        },
+        {
+          "role": "Sami",
+          "text": "C’est mon papi. Il habite loin. Quand il est reparti, j’ai mis notre photo dans la poche de mon manteau. Et le jour où j’ai voulu la montrer aux copains… plus rien."
+        },
+        {
+          "role": "Narration",
+          "text": "Sami retourna la photo. Derrière, quelqu’un avait écrit au crayon « Trouvée près du grand toboggan »."
+        },
+        {
+          "role": "Sami",
+          "text": "Je l’ai retrouvée dans mon casier à l’école, avec le mot et l’oiseau. Et il y avait du sable partout, même dans ma chaussure."
+        },
+        {
+          "role": "Aya",
+          "text": "Alors comment tu sais qui c’est ?"
+        },
+        {
+          "role": "Sami",
+          "text": "Mon petit frère était là quand le garçon a glissé l’enveloppe. Il l’a reconnu. C’est Adam, le gardien de but. On va sûrement le voir au parc tout à l’heure."
+        }
+      ]
+    },
+    {
+      "title": "Les flèches d’Aya",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Sur une nouvelle page de son carnet, Aya dessina la photo. Puis une flèche vers le plat de lasagnes."
+        },
+        {
+          "role": "Aya",
+          "text": "Adam a aidé Sami. Sami a aidé madame Nour. Et vous, madame Nour ?"
+        },
+        {
+          "role": "Madame Nour",
+          "text": "Moi, j’ai vu une amie s’asseoir sur le banc en bas avec toutes ses courses. La poignée de son chariot était cassée. Alors je lui ai donné le mien. Avec une petite enveloppe dans la poche, bien sûr."
+        },
+        {
+          "role": "Aya",
+          "text": "Il fait du bruit, votre chariot ?"
+        },
+        {
+          "role": "Madame Nour",
+          "text": "Oh là là ! Une de ses roues grince depuis des années."
+        },
+        {
+          "role": "Narration",
+          "text": "Aya dessina vite une roue. Mimi, qui venait de marcher dans la confiture, imprima une petite patte rouge juste à côté."
+        },
+        {
+          "role": "Aya",
+          "text": "Merci, Mimi. Maintenant, mon carnet aussi, il est signé."
+        }
+      ]
+    },
+    {
+      "title": "Le gardien de but",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Au parc, Maman et les enfants trouvèrent Adam en train de ramasser ses gants. En voyant Mimi sur l’épaule d’Aya, il eut un grand sourire."
+        },
+        {
+          "role": "Adam",
+          "text": "Tiens ! Je te reconnais, toi !"
+        },
+        {
+          "role": "Aya",
+          "text": "Tu connais Mimi ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Adam fouilla dans son sac. Entre les pages d’une bande dessinée, il gardait un morceau de papier plié en quatre."
+        },
+        {
+          "role": "Adam",
+          "text": "C’est avec ça que j’ai eu l’idée des enveloppes."
+        },
+        {
+          "role": "Narration",
+          "text": "Il l’ouvrit avec précaution. On voyait un petit oiseau blanc avec un foulard vert. Une patte en l’air, une autre sur une branche… et une troisième qui dépassait sous son ventre."
+        },
+        {
+          "role": "Narration",
+          "text": "Dans le coin, en bas, un petit cœur remplaçait le milieu de la lettre A."
+        },
+        {
+          "role": "Aya",
+          "text": "Attends… ce cœur, c’est comme ça que j’écris mon prénom."
+        },
+        {
+          "role": "Narration",
+          "text": "Aya retourna la feuille. Elle reconnut aussitôt la page arrachée de son ancien carnet."
+        },
+        {
+          "role": "Aya",
+          "text": "Mais… c’est moi qui ai fait ce dessin !"
+        },
+        {
+          "role": "Adam",
+          "text": "Exactement, Aya. Tout a commencé grâce à toi."
+        }
+      ]
+    }
+  ],
+  "audio": true
+}
