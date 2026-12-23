@@ -18,7 +18,8 @@
   const notice = document.getElementById('notice');
   const story = document.getElementById('story');
   const catalogue = document.getElementById('catalogue');
-  const back = new URL(document.getElementById('back').href);
+  const backLink = document.getElementById('back');
+  const back = new URL(backLink.href);
   const common = new URLSearchParams();
   for (const field of ['from','guest','theme','preview']) {
     if (params.has(field)) common.set(field,params.get(field));
@@ -27,8 +28,14 @@
   for (const [field,value] of common) {
     if (field !== 'from') back.searchParams.set(field,value);
   }
-  back.searchParams.set('anchor','app-kawaii-muslim-story');
-  document.getElementById('back').href = back.href;
+  if (common.get('from') === 'today') {
+    back.searchParams.set('section','today');
+    back.searchParams.set('anchor','storyShortcut');
+    backLink.replaceChildren(backLink.firstElementChild, ' Aujourd’hui');
+  } else {
+    back.searchParams.set('anchor','app-kawaii-muslim-story');
+  }
+  backLink.href = back.href;
 
   function href(value) {
     const query = new URLSearchParams(common);
