@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./responsive.css?v=tablet-20260818">
   <link rel="stylesheet" href="./account.css?v=tablet-20260818">
   <link rel="stylesheet" href="./admin.css">
+  <link rel="stylesheet" href="./km-admin-stories.css?v=1">
   <style>
     .admin-auth-pending .admin-shell { visibility: hidden; }
     .admin-auth-loader {
@@ -35,6 +36,7 @@
       </a>
       <nav class="admin-menu" aria-label="Rubriques administratives">
         <button class="admin-tab active" data-view="overview">✨ Vue générale</button>
+        <button class="admin-tab" data-view="stories" data-permission="admin" hidden>🎧 Histoires d’Aya</button>
         <button class="admin-tab" data-view="families" data-permission="families">👨‍👩‍👧 Familles</button>
         <button class="admin-tab" data-view="content" data-permission="content">📚 Contenus</button>
         <button class="admin-tab" data-view="subscriptions" data-permission="families">💳 Abonnements</button>
@@ -72,6 +74,7 @@
           <div class="admin-stat"><strong id="statPublished">—</strong><span>contenus publiés</span></div>
           <div class="admin-stat"><strong id="statTickets">—</strong><span>demandes ouvertes</span></div>
         </div>
+        <button type="button" class="admin-button secondary" id="storiesShortcut" data-permission="admin" hidden>🎧 Voir les écoutes des histoires d’Aya</button>
         <article class="admin-card full" style="margin-bottom:18px">
           <div class="admin-section-heading">
             <div><p class="eyebrow">Fréquentation</p><h3>Visiteurs du site</h3></div>
@@ -99,6 +102,62 @@
           </article>
         </div>
       </section>
+      <section class="admin-view" id="view-stories" data-permission="admin" aria-labelledby="viewTitle" hidden>
+        <div class="admin-section-head">
+          <div>
+            <h2>Suivi des écoutes</h2>
+            <p id="storiesStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="admin-toolbar">
+            <select id="storiesDays" class="admin-select" aria-label="Période des écoutes">
+              <option value="1">Aujourd’hui</option>
+              <option value="7" selected>7 derniers jours</option>
+              <option value="30">30 derniers jours</option>
+              <option value="90">90 derniers jours</option>
+            </select>
+            <button type="button" id="refreshStories" class="admin-button">Actualiser</button>
+          </div>
+        </div>
+        <div id="storiesFigures" hidden>
+          <div class="admin-stats">
+            <div class="admin-stat"><strong data-story-stat="listeners"></strong><span>Auditeurs uniques</span></div>
+            <div class="admin-stat"><strong data-story-stat="plays"></strong><span>Écoutes</span></div>
+            <div class="admin-stat"><strong data-story-stat="avg_seconds"></strong><span>Durée moyenne par écoute</span></div>
+            <div class="admin-stat"><strong data-story-stat="completed"></strong><span>Écoutes terminées</span></div>
+          </div>
+          <article class="admin-card full stories-premium">
+            <h3>Épisodes 4 et 5 · Abonnement Famille</h3>
+            <div class="stories-funnel">
+              <div><strong data-story-stat="premium_reached"></strong>Profils ayant ouvert un épisode payant</div>
+              <div><strong data-story-stat="premium_blocked"></strong>Profils ayant vu l’offre d’abonnement</div>
+              <div><strong data-story-stat="premium_listeners"></strong>Profils ayant écouté un épisode payant</div>
+            </div>
+            <p>Les ouvertures incluent les accès bloqués. Un profil peut voir l’offre puis écouter un épisode. Il compte une fois dans chaque catégorie.</p>
+          </article>
+          <article class="admin-card full">
+            <h3 id="storiesTableTitle">Écoutes par épisode</h3>
+            <p class="stories-series">Le mystère des bonnes actions et le hors-série d’Inès</p>
+            <table aria-labelledby="storiesTableTitle">
+              <thead><tr>
+                <th scope="col">Histoire</th>
+                <th scope="col">Auditeurs uniques</th>
+                <th scope="col">Écoutes</th>
+                <th scope="col">Durée moyenne</th>
+                <th scope="col">Écoutes terminées</th>
+              </tr></thead>
+              <tbody id="storiesRows"></tbody>
+            </table>
+          </article>
+          <details class="stories-help">
+            <summary>Comment les écoutes sont-elles comptées ?</summary>
+            <p>Chaque profil parent ou enfant connecté compte une fois sur la période, même s’il écoute plusieurs épisodes. Les invités et les membres de l’équipe sont exclus.</p>
+            <p>Le suivi a commencé le 23 décembre 2026. Chaque écoute est rattachée au jour où elle a commencé, à l’heure de Paris.</p>
+            <p>Une écoute compte après 3 secondes de lecture audio. Une pause suivie d’une reprise garde la même écoute. La durée moyenne exclut les pauses.</p>
+            <p>Une écoute est terminée quand le lecteur atteint la fin et que le profil a écouté au moins 90 % de l’épisode.</p>
+          </details>
+        </div>
+      </section>
+
       <section class="admin-view" id="view-families">
         <div class="admin-section-head">
           <div><h2>Familles inscrites</h2><p>Les informations privées du Planner ne sont jamais chargées ici.</p></div>
@@ -282,6 +341,7 @@
   <script src="./km-config.js"></script>
   <script src="./km-auth.js"></script>
   <script src="./km-admin-conversion.js?v=1"></script>
+  <script src="./km-admin-stories.js?v=1"></script>
   <script src="./admin-deletion.js?v=1" defer></script>
   <script>
     const $ = selector => document.querySelector(selector);
@@ -324,6 +384,7 @@
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
 
     const switchView = name => {
+      if (name === 'stories' && !permissions().admin) return;
       if (name === 'subscriptions' && permissions().admin) window.KMConversion?.open();
       $$(".admin-tab").forEach(button => button.classList.toggle("active", button.dataset.view === name));
       $$(".admin-view").forEach(view => view.classList.toggle("active", view.id === `view-${name}`));
@@ -331,7 +392,9 @@
       $("#viewTitle").textContent = button?.textContent.replace(/^[^\s]+\s/, "") || "Administration";
       $("#viewSubtitle").textContent = name === "overview"
         ? "Pilote ton univers sans accéder à la vie privée des familles."
+        : name === "stories" ? "Profils familiaux connectés, hors équipe et mode invité."
         : "Chaque action sensible est protégée et enregistrée.";
+      if (name === 'stories') window.KMStories?.open();
       history.replaceState(null, "", `#${name}`);
     };
 
@@ -530,6 +593,12 @@
     };
 
     $$(".admin-tab").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
+    $("#storiesShortcut").addEventListener("click", () => {
+      switchView("stories");
+      $("#viewTitle").setAttribute("tabindex", "-1");
+      $("#viewTitle").focus({preventScroll:true});
+      window.scrollTo({top:0, behavior:"instant"});
+    });
     ["familySearch","familyStatusFilter"].forEach(id => $(`#${id}`).addEventListener("input", renderFamilies));
     ["contentSearch","contentStatusFilter"].forEach(id => $(`#${id}`).addEventListener("input", renderContent));
     $("#ticketFilter").addEventListener("change", renderTickets);
