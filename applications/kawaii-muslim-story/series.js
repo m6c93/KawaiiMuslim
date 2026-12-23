@@ -88,7 +88,8 @@
   document.title = title + ' · Kawaii Muslim Story';
   const storageId = special ? 'ines' : 'mystere-'+number;
   let objectUrl;
-  let client;
+  let clientReady;
+  const listening = window.KMStoryListening?.(storageId, getSession);
   let leaving = false;
   const controller = new AbortController();
   const signal = controller.signal;
@@ -102,20 +103,24 @@
       document.head.append(node);
     });
   }
-  async function loadPremium(audio = false) {
+  async function getSession() {
     if (params.get('guest') === '1' || sessionStorage.getItem('km-guest-mode') === '1') {
       throw new Error('signin');
     }
-    if (!client) {
-      await Promise.all([
+    if (!clientReady) {
+      clientReady = Promise.all([
         window.supabase ? null : script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'),
         window.KM_CONFIG ? null : script('/km-config.js')
-      ]);
-      client = window.supabase.createClient(window.KM_CONFIG.supabaseUrl,window.KM_CONFIG.supabaseAnonKey);
+      ]).then(() => window.supabase.createClient(window.KM_CONFIG.supabaseUrl,window.KM_CONFIG.supabaseAnonKey))
+        .catch(error => { clientReady = null; throw error; });
     }
+    const client = await clientReady;
     const session = await client.auth.getSession();
     if (session.error) throw session.error;
-    const token = session.data.session?.access_token;
+    return session.data.session;
+  }
+  async function loadPremium(audio = false) {
+    const token = (await getSession())?.access_token;
     if (!token) throw new Error('signin');
     const headers = {Authorization:'Bearer '+token};
     const child = window.KM_CONFIG.currentChildId?.();
@@ -153,6 +158,7 @@
       notice.append(retry);
     }
     notice.hidden = false;
+    if (premium && reason === 'subscribe') listening?.access('blocked');
   }
 
   function populate(article,scenes) {
@@ -225,11 +231,13 @@
       if (hasAudio) {
         if (premium) preparePrivateAudio();
         else window.KMStoryPlayer.enableAudio(storageId,special ? 'la-blague-d-ines.m4a' : 'episode-'+number+'.m4a');
+        listening?.attach(document.getElementById('audio'));
       }
       if (!special) {
         try { progress?.storage.setItem('story.mystere.last.v1',number); } catch {}
       }
       progress?.remember(location.href,'Kawaii Muslim Story');
+      if (premium) listening?.access('opened');
     } catch (error) {
       if (!leaving) showNotice(error.message);
     } finally { clearTimeout(timer); }
