@@ -25,6 +25,18 @@
     }
     @keyframes admin-auth-spin { to { transform: rotate(360deg); } }
   </style>
+  <style>
+    .aya-report{border:1px solid #e8c9d4;background:#fffbf6;padding:clamp(12px,2vw,24px);border-radius:20px;margin-block:18px;color:#522c40;min-width:0;max-width:100%;overflow:hidden}
+    .aya-report h3{margin:0;font-size:23px}
+    .aya-report p{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+    .aya-report .aya-grid{max-width:100%;overflow:auto}
+    .aya-grid table{border-collapse:collapse;width:100%;min-width:790px;background:white}
+    .aya-grid th,.aya-grid td{display:table-cell;text-align:right;font-size:14px;padding:10px 8px;border-block-end:1px solid #efdee4}
+    .aya-grid th:first-child{position:sticky;left:0;background:#fff;text-align:left;width:123px}
+    .aya-grid thead th,.aya-grid tbody tr:last-child>*{color:#712348;background:#fbe9ef;font-weight:800}
+    .aya-report summary{cursor:pointer;padding:9px 0;font-weight:800}
+    .aya-report a{color:#833255;text-decoration:underline}
+  </style>
 </head>
 <body class="admin-body admin-auth-pending">
   <div class="admin-auth-loader" id="adminAuthLoader">Vérification de ton accès sécurisé…</div>
@@ -340,7 +352,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
   <script src="./km-auth.js"></script>
-  <script src="./km-admin-conversion.js?v=1"></script>
+  <script src="./km-admin-conversion.js?v=aya1"></script>
   <script src="./km-admin-stories.js?v=1"></script>
   <script src="./admin-deletion.js?v=1" defer></script>
   <script>

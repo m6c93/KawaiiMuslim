@@ -189,3 +189,18 @@ test('Concurrent retries use stable Stripe parameters and separate keys by accou
     assert.notEqual(other.customers[0].idempotencyKey, app.customers[0].idempotencyKey);
   }
 });
+
+test('Aya uses only a whitelisted channel, only on the two locked episodes and only on the checkout',async()=>{
+  for (const [next,ayaSource,accepted] of [[episode,'instagram',true],[episode,'email@invalid',false],
+    [episode,'https://example.test',false],['/books/tawakkul.html?leaf=5','instagram',false],
+    [episode.replace('=4','=5'),'tiktok',true],[null,'partenaire',false]]){
+    const app=setup();
+    assert.equal((await app.send({planCode,next,ayaSource})).status,200);
+    const {body}=app.sessions[0];
+    assert.equal(body.metadata.aya_source,accepted?ayaSource:undefined);
+    assert.equal(body.subscription_data.metadata.aya_source,undefined);
+    assert.equal(new URL(body.cancel_url).searchParams.get('aya_source'),accepted?ayaSource:null);
+    assert.equal(new URL(body.success_url).searchParams.has('aya_source'),false);
+    assert.equal(body.subscription_data.trial_period_days,7);
+  }
+});

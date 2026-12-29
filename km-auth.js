@@ -336,7 +336,8 @@ window.KMAuth = (() => {
     if (!next) return window.location.pathname?.lastIndexOf("/") > 0 && !url.startsWith("/") ? "/" + url : url;
     const target = new URL(url, window.location.origin);
     target.searchParams.set("next", next);
-    return target.pathname + target.search + target.hash;
+    const urlWithTarget = target.pathname + target.search + target.hash;
+    return window.KMAya?.link?.(urlWithTarget) || urlWithTarget;
   };
 
   let checkoutPending = false;
@@ -770,7 +771,7 @@ window.KMAuth = (() => {
             status: 409, code: "already_subscribed"
           });
         }
-        const url = await billingRequest("create-checkout-session", { planCode, next: checkoutTarget() });
+        const url = await billingRequest("create-checkout-session", { planCode, next: checkoutTarget(), ayaSource: window.KMAya?.source || "" });
         window.location.assign(url);
       } finally { checkoutPending = false; }
     },

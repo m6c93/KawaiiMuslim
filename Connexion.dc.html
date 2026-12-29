@@ -94,8 +94,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
-  <script src="./km-auth.js?v=family-flow-3"></script>
-  <script src="./km-confirm-email.js?v=family-flow-3"></script>
+  <script src="./km-aya.js?v=aya1"></script>
+  <script src="./km-auth.js?v=aya1"></script>
+  <script src="./km-confirm-email.js?v=aya1"></script>
   <script>
     const form = document.getElementById("loginForm");
     const message = document.getElementById("message");
@@ -199,7 +200,7 @@
       const signup = new URL("/Inscription.dc.html?essai=1#signupForm", location.origin);
       if (next) signup.searchParams.set("next", next);
       if (plan) signup.searchParams.set("plan", plan);
-      document.getElementById("signupTrialLink").href = signup.href;
+      document.getElementById("signupTrialLink").href = window.KMAya?.link?.(signup.href) || signup.href;
     }
     const appleLogoutNotice = document.getElementById("appleLogoutNotice");
     if (window.KMApple && (KMAuth.hasPendingAppleLogout() || loginParams.get("logout") === "apple")) {

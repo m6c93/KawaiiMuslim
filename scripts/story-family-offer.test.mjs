@@ -6,6 +6,7 @@ import {runInNewContext} from 'node:vm';
 
 const base = '/applications/kawaii-muslim-story/';
 const source = await readFile(new URL('..'+base+'series.js',import.meta.url),'utf8');
+const player = await readFile(new URL('..'+base+'player.js',import.meta.url),'utf8');
 // Substitute the browser's dynamic module loader only. No experimental VM flags or network.
 const reader = source.replace(/\bimport\s*\(/g,'loadModule(');
 
@@ -26,9 +27,15 @@ async function openReader(episode,{guest=false,status=403,bridge,openAppleOffer}
   location.searchParams.set('next','https://unrelated.invalid/');
   if (guest) location.searchParams.set('guest','1');
   const notice=node('div'), back={href:location.href}, events=[], requests=[], imports=[];
+  const article=node('article'), parts=new Map(), template=node('template');
+  template.content.querySelector=()=>({cloneNode:()=>article});
+  article.querySelector=key=>{
+    if (!parts.has(key)) parts.set(key,node(key));
+    return parts.get(key);
+  };
   const document = {
     createElement:node, querySelector:node,
-    getElementById:id=>({notice,back})[id] || node(id)
+    getElementById:id=>({notice,back,reader:template})[id] || node(id)
   };
   const window = {
     ...bridge, addEventListener(){}, KM_CONFIG:{},
@@ -48,7 +55,7 @@ async function openReader(episode,{guest=false,status=403,bridge,openAppleOffer}
   await flush();
   const links=()=>descendants(notice).filter(n=>n.tag==='a').map(n=>new URL(n.href,location));
   return {
-    events,requests,imports,links,
+    events,requests,imports,links,parts,notice,
     link:path=>links().find(url=>url.origin===location.origin && url.pathname===path),
     button:descendants(notice).find(n=>n.tag==='button')
   };
@@ -119,5 +126,76 @@ test('free and entitled episodes open without a purchase prompt',async()=>{
     assert.equal(page.link('/Inscription.dc.html'),undefined);
     assert.equal(page.link('/Compte.dc.html'),undefined);
     assert.deepEqual(page.events,['mystere-'+episode,...(episode>=4 ? ['opened'] : [])]);
+  }
+});
+
+test('all three evenings retain attribution, including the free alternative and trial hand-off',async()=>{
+  const recorded=[];
+  const bridge={KMAya:{
+    link:path=>{
+      const url=new URL(path,'https://reader.invalid');
+      url.searchParams.set('src','test');
+      return url.pathname+url.search+url.hash;
+    },
+    event:name=>recorded.push(name)
+  }};
+  for (const episode of [1,2,3]) {
+    const {parts}=await openReader(episode,{guest:true,status:200,bridge});
+    const steps=parts.get('.evening-path').children.filter(n=>n.tag==='a');
+    assert.equal(steps.length,3);
+    assert.equal(steps[episode-1]['aria-current'],'step');
+    for (const link of [...steps,parts.get('#follow-link')]) {
+      assert.equal(new URL(link.href,'https://reader.invalid').searchParams.get('src'),'test');
+    }
+    const next=new URL(parts.get('#follow-link').href,'https://reader.invalid');
+    assert.equal(next.searchParams.get('episode'),String(episode+1));
+    if (episode===3) {
+      const free=new URL(parts.get('.free-alternative').href,'https://reader.invalid');
+      assert.equal(free.searchParams.get('episode'),'ines');
+      assert.equal(free.searchParams.get('src'),'test');
+    }
+  }
+  assert.deepEqual(recorded,[]);
+  const gate=await openReader(4,{guest:true,bridge});
+  assert.deepEqual(recorded,['offer_4']);
+  for (const url of gate.links()) assert.equal(url.searchParams.get('src'),'test');
+  const trial=descendants(gate.notice).find(n=>n.tag==='a' && n.onclick);
+  trial.onclick();
+  assert.deepEqual(recorded,['offer_4','trial_click']);
+  const account=await openReader(4,{bridge});
+  assert.equal(account.link('/Compte.dc.html').searchParams.get('src'),'test');
+});
+
+test('the actual player counts playing, end and the last open page once, never preload or a replay',()=>{
+  for (const episode of [1,2,3,4,5]) {
+    const recorded=[], elements=new Map();
+    function element(key) {
+      if (!elements.has(key)) elements.set(key,Object.assign(new EventTarget(),node(key),{
+        classList:{toggle(){}},toggleAttribute(){},focus(){},scrollIntoView(){},
+        querySelectorAll:()=>[{dataset:{scene:'A'}},{dataset:{scene:'B'}}]
+      }));
+      return elements.get(key);
+    }
+    const window={addEventListener(){},KMAya:{event:name=>recorded.push(name)}};
+    const document={getElementById:element,querySelector:element,addEventListener(){}};
+    runInNewContext(player,{window,document});
+    const audio=Object.assign(element('audio'),{duration:15,currentTime:0,paused:true});
+    const details=element('.transcript'), follow=element('.follow-up');
+    const id='mystere-'+episode;
+    window.KMStoryPlayer.enableReading(id,true);
+    window.KMStoryPlayer.enableAudio(id,'local');
+    audio.dispatchEvent(new Event('play'));
+    assert.deepEqual(recorded,[]);
+    assert.equal(follow.hidden,true);
+    for (let i=0;i<2;i++) {
+      audio.dispatchEvent(new Event('playing'));
+      audio.dispatchEvent(new Event('ended'));
+    }
+    assert.equal(follow.hidden,false);
+    details.open=true;
+    details.dispatchEvent(new Event('toggle'));
+    element('next-part').onclick();
+    details.dispatchEvent(new Event('toggle'));
+    assert.deepEqual(recorded,episode<=3 ? ['start_'+episode,'finish_'+episode,'read_'+episode] : []);
   }
 });

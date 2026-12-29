@@ -1,6 +1,15 @@
 (() => {
   'use strict';
   const progress = window.KMActivityProgress;
+  const reported = new Set();
+  function reportOnce(id,action) {
+    const evening = /^mystere-([123])$/.exec(id)?.[1];
+    if (!evening) return;
+    const event = action+'_'+evening;
+    if (reported.has(event)) return;
+    reported.add(event);
+    try { window.KMAya?.event?.(event); } catch { /* Optional reporting. */ }
+  }
   function preference(key) { try { return progress?.storage.getItem(key); } catch { return null; } }
   function remember(key,value) { try { progress?.storage.setItem(key,value); } catch {} }
 
@@ -100,7 +109,20 @@
     });
     for (const event of ['pause','seeked','ended']) audio.addEventListener(event, () => { update(); save(); });
     audio.addEventListener('play', update);
-    audio.addEventListener('ended', () => { if (follow && id !== 'ines') follow.hidden = false; });
+    let started = false;
+    audio.addEventListener('playing', () => {
+      started = true;
+      reportOnce(id,'start');
+    });
+    audio.addEventListener('ended', () => {
+      if (started) reportOnce(id,'finish');
+      if (!follow || id === 'ines') return;
+      follow.hidden = false;
+      // Avoid interrupting a parent who is reading along with the audio.
+      if (/^mystere-[123]$/.test(id) && !document.querySelector('.transcript').open) {
+        follow.scrollIntoView({block:'nearest'});
+      }
+    });
     audio.addEventListener('error', reportError);
     function leave() { save(); audio.pause(); }
     window.addEventListener('pagehide', leave);
@@ -136,6 +158,7 @@
       prev.disabled = part===0;
       next.textContent = part===parts.length-1 ? 'Relire depuis le début' : 'Lire la suite →';
       if (id !== 'ines') follow.hidden = part !== parts.length-1 && !document.getElementById('audio').ended;
+      if (details.open && part===parts.length-1) reportOnce(id,'read');
       if (moveFocus) {
         remember(positionKey,part);
         progress?.remember(location.href,'Kawaii Muslim Story');
@@ -159,7 +182,10 @@
     showPart(false);
     if (!hasAudio) details.open = true;
     details.addEventListener('toggle', () => {
-      if (details.open) progress?.remember(location.href,'Kawaii Muslim Story');
+      if (details.open) {
+        if (part===parts.length-1) reportOnce(id,'read');
+        progress?.remember(location.href,'Kawaii Muslim Story');
+      }
     });
   }
   window.KMStoryPlayer = {enableAudio,enableReading};

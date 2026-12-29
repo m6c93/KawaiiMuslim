@@ -100,15 +100,7 @@ a.play,.chapter-list a,.special a,.all-stories{text-decoration:none}
 .family-terms{font-size:.91rem;color:var(--muted)}
 .family-offer .play{font-size:1rem}
 .family-offer .play:disabled{opacity:.7;cursor:progress}
-.km-apple-offer{margin:auto;width:min(400px,calc(100% - 28px));max-height:85dvh;overflow:auto;padding:20px;border:1px solid var(--stroke);border-radius:22px;background:var(--paper);color:var(--ink);font-size:.94rem}
-.km-apple-offer::backdrop{background:#39223a88}
-.km-apple-offer h2{margin:4px 44px 4px 0;font:700 1.5rem/1.15 Georgia,serif}
 .km-apple-offer button{padding:10px 12px;min-height:44px;border:1px solid var(--stroke);border-radius:14px;background:white;color:var(--rose);cursor:pointer}
-.km-apple-offer .km-offer-close{float:right;width:44px;padding:0;border-radius:50%;font-size:1.5rem}
-.km-offer-plans{display:grid;gap:8px;clear:both}
-.km-offer-plans button{display:grid;gap:2px;text-align:left}
-.km-offer-plans strong{color:var(--ink)}
-.km-offer-terms{font-size:.81rem}
 .family-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 24px;margin-top:15px}
 .family-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.95rem;font-weight:700}
 @media(max-width:720px){
@@ -184,3 +176,44 @@ dialog.km-apple-offer::backdrop{background:#39223a88}
 .km-apple-offer a{color:#75364f;text-decoration:underline}
 .km-apple-offer .km-offer-signin{display:block;padding:12px 0;font-weight:800}
 .km-apple-offer .km-offer-terms{font-size:12px}
+
+/* Three evenings with Aya. The same reader and media controls serve all five episodes. */
+.shelf-access{color:var(--sage);font-size:.94rem;font-weight:700;grid-column:1/-1;margin:0 0 16px}
+.after-story{display:contents}
+.evening-path{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.evening-path a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 24px;color:var(--rose);font-size:.96rem;font-weight:700;background:#fffefd;border:1px solid var(--stroke);border-radius:24px;text-decoration:none}
+.evening-path a:hover{background:#ffeaee}
+.evening-path a[aria-current]{background:var(--rose);color:white;border-color:var(--rose)}
+.evening-access{margin-left:auto;color:var(--sage);font-size:.9rem;font-weight:700}
+.evening-length{white-space:nowrap;color:var(--rose);font-size:.9em;font-weight:700}
+.evening-length:before{content:" · ";white-space:pre}
+[data-evening] .after-story{grid-column:1/-1;display:block;text-align:center;border-radius:18px;border:1px solid var(--stroke);background:#fff3ec;overflow:hidden;padding:0 20px 16px}
+[data-evening] .after-story:before{content:"";display:block;margin:0 -20px 14px;height:12px;background:linear-gradient(90deg,#f3a5ae66 50%,transparent 50%),linear-gradient(0deg,#f3a5ae66 50%,transparent 50%);background-size:12px 12px}
+.evening-question h2{color:var(--rose);font:700 1.28rem/1.2 Georgia,serif;letter-spacing:-.02em;margin:0}
+.evening-question p{margin:6px auto 0;max-width:52ch;line-height:1.45;text-wrap:pretty}
+[data-evening] .follow-up{text-align:center;margin-top:16px;scroll-margin-block:22px}
+.evening-family{max-width:50ch;margin:0 auto 13px;font-size:.94rem;line-height:1.45;text-wrap:pretty}
+.free-alternative{display:flex;justify-content:center;align-items:center;min-height:44px;margin:9px auto -5px;font-weight:700;font-size:.95rem}
+@media(max-width:720px){
+  .shelf-access{margin:0;line-height:1.4}
+  #story article[data-evening]{grid-template-columns:31% minmax(0,1fr);gap:14px 5%}
+  .evening-path{gap:4px}
+  .evening-path a{flex:1;padding:5px 3px;font-size:.84rem;white-space:nowrap}
+  .evening-access{font-size:.78rem;text-align:right;padding-left:4px}
+  #story [data-evening] .cover-stage{width:100%;grid-row:2/4;grid-column:1;margin:0;align-self:center}
+  [data-evening] .episode{display:contents}
+  #story [data-evening] .series{grid-column:2;align-self:end;margin:0 0 -7px;font-size:clamp(.65rem,2.7vw,.81rem);line-height:1.4}
+  #story [data-evening] h1{grid-column:2;align-self:start;font-size:clamp(1.7rem,7.3vw,2.4rem);hyphens:auto}
+  #story [data-evening] .summary{grid-column:1/-1;margin:0;font-size:1rem}
+  [data-evening] #player{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;margin:0;align-items:center}
+  [data-evening] #play,[data-evening] #message{grid-column:1/-1}
+  [data-evening] .rewind{padding-inline:10px;margin:2px 0 0}
+  [data-evening] .seek-row{gap:6px;margin:0}
+  [data-evening] #seek{height:44px}
+  [data-evening] .evening-question p{font-size:1rem}
+  [data-evening] .transcript{min-width:0}
+}
+@media(max-width:345px){
+  .evening-access{width:100%;text-align:center}
+  [data-evening] #player{gap:6px}
+}

@@ -4,15 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fcf8f2">
-  <meta name="description" content="Découvre Le mystère des bonnes actions, une série en cinq épisodes avec Aya et Mimi, et retrouve le hors-série avec Inès.">
+  <meta name="description" content="Trois soirs gratuits avec Aya et Mimi, sans compte. Écoutez ou lisez en famille les trois premiers épisodes du Mystère des bonnes actions.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Kawaii Muslim World">
+  <meta property="og:title" content="Trois soirs avec Aya · Le mystère des bonnes actions">
+  <meta property="og:description" content="Qui dépose les enveloppes roses ? Menez l’enquête avec Aya et Mimi. Les trois premiers épisodes sont gratuits, à lire ou à écouter sans compte.">
+  <meta property="og:url" content="https://www.kawaiimuslimworld.com/applications/kawaii-muslim-story/">
+  <meta property="og:image" content="https://www.kawaiimuslimworld.com/applications/kawaii-muslim-story/mystere.webp">
+  <meta property="og:image:type" content="image/webp">
+  <meta property="og:image:width" content="1254">
+  <meta property="og:image:height" content="1254">
+  <meta property="og:image:alt" content="Aya et Mimi découvrent une enveloppe rose près du doudou Pompon.">
+  <meta name="twitter:card" content="summary">
   <title>Les histoires d’Aya · Kawaii Muslim Story</title>
   <link rel="icon" href="/brand/assets/logo-kawaii-muslim.png">
-  <link rel="stylesheet" href="story.css?v=family2">
+  <link rel="stylesheet" href="story.css?v=aya1">
   <script defer src="/km-activity-progress.js?v=story3"></script>
   <script defer src="/km-native-back.js"></script>
-  <script defer src="player.js?v=mystere1"></script>
+  <script defer src="/km-config.js"></script>
+  <script defer src="/km-aya.js?v=aya1"></script>
+  <script defer src="player.js?v=aya1"></script>
   <script defer src="listening.js?v=1"></script>
-  <script defer src="series.js?v=family2"></script>
+  <script defer src="series.js?v=aya1"></script>
 </head>
 <body>
   <script>if (/^(?:[1-5]|ines)$/.test(new URLSearchParams(location.search).get('episode') || '')) document.body.classList.add('reading');</script>
@@ -29,10 +43,11 @@
           <div class="book-cover"><img src="mystere.webp" alt="Aya et Mimi sur la piste de l’enveloppe rose." width="1254" height="1254" fetchpriority="high"></div>
         </div>
         <div class="intro">
-          <p class="series">Les histoires d’Aya</p>
+          <p class="series">Trois soirs avec Aya</p>
           <h1 id="series-title">Le mystère des bonnes actions</h1>
           <p class="summary">Une enveloppe rose, un oiseau à trois pattes… Qui dépose des surprises dans le quartier d’Aya et Mimi&nbsp;?</p>
-          <a class="play" id="start" href="?episode=1"><span>Commencer l’enquête</span><span aria-hidden="true">→</span></a>
+          <p class="shelf-access">Les 3 premiers épisodes sont gratuits, sans compte.</p>
+          <a class="play" id="start" href="?episode=1"><span>Commencer le premier soir</span><span aria-hidden="true">→</span></a>
         </div>
       </section>
       <section aria-labelledby="list-title" class="chapter-list">
@@ -56,6 +71,7 @@
   </main>
   <template id="reader">
     <article aria-labelledby="episode-title">
+      <nav class="evening-path" aria-label="Les trois soirs gratuits" hidden></nav>
       <div class="cover-stage">
         <div class="book-cover"><img src="couverture-ines.webp?v=f08e89ce" width="1254" height="1254" alt="Aya et Inès se sourient sur un banc dans la cour de l’école." fetchpriority="high"></div>
       </div>
@@ -133,9 +149,17 @@
           <button type="button" id="next-part">Lire la suite →</button>
         </nav>
       </details>
-      <nav class="follow-up" aria-label="Suite de la série" hidden>
-        <a class="play" id="follow-link"></a>
-      </nav>
+      <div class="after-story">
+        <aside class="evening-question" hidden>
+          <h2>La question du soir</h2>
+          <p></p>
+        </aside>
+        <nav class="follow-up" aria-label="Suite de la série" aria-live="polite" hidden>
+          <p class="evening-family" hidden>Pour les parents · Les épisodes 4 et 5 font partie de l’abonnement Famille.</p>
+          <a class="play" id="follow-link"></a>
+          <a class="free-alternative" hidden>Écouter gratuitement l’histoire d’Inès</a>
+        </nav>
+      </div>
     </article>
   </template>
 </body>

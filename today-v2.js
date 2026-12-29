@@ -1037,6 +1037,22 @@
 
   function enableLocalPreviewLinks() {
     if (!isLocalPreview()) return;
+    if (new URLSearchParams(location.search).get("guest") === "1") {
+      const story = document.getElementById("storyShortcut");
+      const mimi = document.getElementById("mon-mimi");
+      if (story && mimi) {
+        let last = 0;
+        try { last = Number(window.KMActivityProgress?.storage?.getItem("story.mystere.last.v1")); } catch {}
+        const resume = [1,2,3].includes(last);
+        const firstVisit = ![1,2,3,4,5].includes(last);
+        const source = window.KMApple || window.webkit?.messageHandlers?.kmShell ? "appli" : "accueil";
+        story.href = "/applications/kawaii-muslim-story/?from=today&aya_source="+source+(firstVisit?"&episode=1":"");
+        story.querySelector("strong").textContent = resume ? "Reprendre l’enquête avec Aya" : "Qui a laissé l’enveloppe rose ?";
+        story.querySelector("small").textContent = "3 épisodes gratuits à lire ou à écouter";
+        story.querySelector("img").loading = "eager";
+        mimi.before(story);
+      }
+    }
     document.querySelectorAll('a[href]').forEach(function (link) {
       var target = new URL(link.getAttribute('href'), location.href);
       if (target.origin !== location.origin) return;

@@ -8,6 +8,17 @@
     ['La plus belle des récompenses', 'Gling, gling… Couic ! Aya reconnaît le bruit qu’elle a entendu derrière la porte. Cette fois, la réponse est tout près.']
   ];
   const durations = ['3 min 29', '2 min 59', '2 min 58', '2 min 55', '3 min 53'];
+  const questions = [
+    'Sur un mot secret dans une enveloppe rose, que dessinerais-tu à la place de ton prénom ?',
+    'Madame Nour a du mal à marcher. Quel petit service pourrais-tu lui rendre ?',
+    'Une bonne action en entraîne une autre. Qui t’a déjà donné envie d’aider quelqu’un ?'
+  ];
+  function campaignLink(path) {
+    try { return window.KMAya?.link?.(path) || path; } catch { return path; }
+  }
+  function report(name) {
+    try { window.KMAya?.event?.(name); } catch { /* The reader works offline too. */ }
+  }
   const base = '/applications/kawaii-muslim-story/';
   const progress = window.KMActivityProgress;
   const params = new URLSearchParams(location.search);
@@ -35,13 +46,13 @@
   } else {
     back.searchParams.set('anchor','app-kawaii-muslim-story');
   }
-  backLink.href = back.href;
+  backLink.href = campaignLink(back.pathname+back.search+back.hash);
 
   function href(value) {
     const query = new URLSearchParams(common);
     if (value) query.set('episode',value);
     const search = query.toString();
-    return base + (search ? '?' + search : '');
+    return campaignLink(base + (search ? '?' + search : ''));
   }
   function tag(name,copy,style) {
     const node = document.createElement(name);
@@ -58,7 +69,7 @@
     const last = saved('story.mystere.last.v1');
     const resume = Number.isInteger(last) && last >= 1 && last <= episodes.length;
     start.href = href(resume ? last : 1);
-    start.firstElementChild.textContent = resume ? 'Reprendre l’épisode ' + last : 'Commencer l’enquête';
+    start.firstElementChild.textContent = resume ? 'Reprendre l’épisode ' + last : 'Commencer le premier soir';
     list.replaceChildren();
     episodes.forEach(([title],index) => {
       const n = index + 1;
@@ -68,7 +79,7 @@
       label.append(tag('strong',title));
       const part = saved('story.reading.mystere-'+n+'.v1');
       const seconds = saved('story.position.mystere-'+n+'.v1');
-      const marks = [durations[index]];
+      const marks = n <= 3 ? ['Soir '+n,durations[index]] : [durations[index]];
       if (part > 0) marks.push('Partie ' + (part+1));
       if (seconds > 0) marks.push('Écoute à '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
       label.append(tag('small',marks.join(' · ')));
@@ -160,6 +171,7 @@
       error.hidden = true;
       button.onclick = async () => {
         button.disabled = true;
+        report('trial_click');
         error.hidden = true;
         try {
           const { openAppleOffer } = await import('/km-apple-offer.js?v=family-flow-3');
@@ -174,14 +186,15 @@
       offer.append(button,error);
     } else {
       const link = tag('a',signedOut ? 'Essayer 7 jours gratuitement' : 'Voir les formules Famille','play');
-      link.href = signedOut ? '/Inscription.dc.html?essai=1&next='+next+'#signupForm'
-                            : '/Compte.dc.html?abonnement=requis&next='+next;
+      link.href = campaignLink(signedOut ? '/Inscription.dc.html?essai=1&next='+next+'#signupForm'
+                                         : '/Compte.dc.html?abonnement=requis&next='+next);
+      link.onclick = () => report('trial_click');
       offer.append(link);
     }
     const actions = tag('div','','family-links');
     if (signedOut) {
       const login = tag('a','Se connecter');
-      login.href = '/Connexion.dc.html?next='+next;
+      login.href = campaignLink('/Connexion.dc.html?next='+next);
       actions.append(login);
     }
     const free = tag('a','Revoir les 3 épisodes gratuits');
@@ -202,7 +215,36 @@
       notice.append(retry);
     }
     notice.hidden = false;
+    if (locked && number === 4) report('offer_4');
     if (premium && reason === 'subscribe') listening?.access('blocked');
+  }
+
+  function prepareEvening(article,next) {
+    article.dataset.evening = String(number);
+    const path = article.querySelector('.evening-path');
+    path.hidden = false;
+    for (let n=1;n<=3;n++) {
+      const step = tag('a','Soir '+n);
+      step.href = href(n);
+      step.setAttribute?.('aria-label','Soir '+n+' · '+episodes[n-1][0]);
+      if (n===number) step.setAttribute?.('aria-current','step');
+      path.append(step);
+    }
+    path.append(tag('span','Gratuit · Sans compte','evening-access'));
+    article.querySelector('.series').textContent = 'Le mystère des bonnes actions';
+    article.querySelector('.summary').append(tag('span',durations[number-1],'evening-length'));
+    const question = article.querySelector('.evening-question');
+    question.querySelector('p').textContent = questions[number-1];
+    question.hidden = false;
+    if (number<3) {
+      next.textContent = 'Soir '+(number+1)+' · '+episodes[number][0]+' →';
+    } else {
+      article.querySelector('.evening-family').hidden = false;
+      next.textContent = 'Épisode 4 avec Famille →';
+      const free = article.querySelector('.free-alternative');
+      free.href = href('ines');
+      free.hidden = false;
+    }
   }
 
   function populate(article,scenes) {
@@ -228,6 +270,7 @@
     const next = article.querySelector('#follow-link');
     next.href = href(number < 5 ? number+1 : null);
     next.textContent = number === 5 ? 'Toutes les histoires' : 'Épisode '+(number+1)+(number >= 3 ? ' · Famille' : '')+' →';
+    if (!premium) prepareEvening(article,next);
   }
 
   async function preparePrivateAudio() {

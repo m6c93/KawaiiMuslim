@@ -75,7 +75,11 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: "Un abonnement existe sur le site. Ouvre « Gérer mon abonnement » pour le retrouver.", provider: "stripe" }, 409);
     }
     const next = destinations.has(body.next) ? "&next=" + encodeURIComponent(body.next) : "";
-    const key = await requestKey([user.id, planCode, next].join(":"));
+    // Only classify a checkout opened from a locked Aya episode. No client-supplied free text.
+    const sources = ["instagram","tiktok","youtube","bio","accueil","boutique","partenaire","qr","direct","partage","appli"];
+    const source = next && body.next.startsWith("/applications/kawaii-muslim-story/") && sources.includes(body.ayaSource) ? body.ayaSource : "";
+    const campaign = source ? "&aya_source=" + source : "";
+    const key = await requestKey([user.id, planCode, next + campaign].join(":"));
     let customerId = currentBilling?.stripe_customer_id || "";
     if (!customerId) {
       const customer = await stripe.customers.create({
@@ -95,8 +99,8 @@ Deno.serve(async (request) => {
       locale: "fr",
       payment_method_collection: "always",
       success_url: `${SITE_URL}/Profils.dc.html?abonnement=confirme&setup=1&session_id={CHECKOUT_SESSION_ID}${next}`,
-      cancel_url: `${SITE_URL}/Compte.dc.html?paiement=annule&plan=${planCode}${next}#planOptions`,
-      metadata: { supabase_user_id: user.id, plan_code: planCode },
+      cancel_url: `${SITE_URL}/Compte.dc.html?paiement=annule&plan=${planCode}${next}${campaign}#planOptions`,
+      metadata: { supabase_user_id: user.id, plan_code: planCode, ...(source ? {aya_source:source} : {}) },
       subscription_data: {
         trial_period_days: 7,
         trial_settings: { end_behavior: { missing_payment_method: "cancel" } },

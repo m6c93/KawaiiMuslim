@@ -93,7 +93,7 @@
         if (account.searchParams.get('abonnement') === 'verification') target.searchParams.set('abonnement','confirme');
         if (next && KMAuth.checkoutTarget?.(account.search) === next) target.searchParams.set('next',next);
       }
-      redirect=target.href;
+      redirect=window.KMAya?.source ? location.origin+window.KMAya.link(target.href) : target.href;
     }
     if (signup && !isApple) panel.querySelector('a').href = form.querySelector('#existingLogin').href;
     panel.querySelector('strong').textContent=address;

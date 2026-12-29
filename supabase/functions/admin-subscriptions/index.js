@@ -55,6 +55,41 @@ export function aggregate(since,accounts,verified,linked,apple,checkout,invoices
   }
   return results;
 }
+// Only orders originating in the selected window. A renewal of an older membership
+// cannot count as a new campaign sale. Never return account or transaction IDs.
+export function ayaOrders(since,accounts,checkout,invoices) {
+  if (!Array.isArray(checkout)) return null;
+  const allowed=new Set(['instagram','tiktok','youtube','bio','accueil','boutique','partenaire','qr','direct','partage','appli']);
+  const paid=Array.isArray(invoices)?new Set():null;
+  if (paid) for (const invoice of invoices) {
+    if (!invoice.livemode || invoice.status!=='paid' || !(invoice.amount_paid>0) ||
+        !(invoice.status_transitions?.paid_at>=since)) continue;
+    const sub=invoice.parent?.subscription_details?.subscription || invoice.subscription;
+    const key=typeof sub==='string'?sub:sub?.id;
+    if (key) paid.add(key);
+  }
+  const groups=new Map();
+  function bucket(name) {
+    if(!groups.has(name)) groups.set(name,{opened:new Set(),trials:new Set(),paid:new Set()});
+    return groups.get(name);
+  }
+  bucket('all');
+  for(const entry of checkout) {
+    const source=entry.metadata?.aya_source, owner=entry.client_reference_id;
+    if (!allowed.has(source) || !entry.livemode || entry.mode!=='subscription' || !(entry.created>=since)
+        || !accounts.has(owner) || entry.metadata.supabase_user_id!==owner || !familyPlan(entry)) continue;
+    for (const counts of [bucket(source),bucket('all')]) {
+      counts.opened.add(owner);
+      if (entry.status!=='complete') continue;
+      const sub=entry.subscription;
+      if (sub?.trial_start>=since && sub.trial_end>sub.trial_start) counts.trials.add(owner);
+      const key=typeof sub==='string'?sub:sub?.id;
+      if (key && paid?.has(key)) counts.paid.add(owner);
+    }
+  }
+  return Object.fromEntries([...groups].map(([name,b])=>[name,{opened:b.opened.size,trials:b.trials.size,paid:paid?b.paid.size:null}]));
+}
+
 async function json(url,headers,options={}) {
   const r=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(7000),...options});
   if(!r.ok) throw Error('Read failed');
@@ -81,7 +116,7 @@ export async function handler(req) {
   const base=Deno.env.get('SUPABASE_URL');
   const headers={apikey:Deno.env.get('SUPABASE_ANON_KEY'),Authorization:authorization};
   const denied=()=>response({error:'Accès administrateur vérifié requis.'},403);
-  let days;
+  let days,includeAya;
   try {
     if(!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(authorization))return denied();
     // Validate the bearer at Auth before reading claims, then check role and MFA again in Postgres.
@@ -90,7 +125,9 @@ export async function handler(req) {
     const claims=JSON.parse(atob(segment.padEnd(Math.ceil(segment.length/4)*4,'=')));
     if(!user?.id || claims.sub!==user.id || claims.aal!=='aal2' || !(claims.exp>Date.now()/1000))return denied();
     if(await json(base+'/rest/v1/rpc/is_admin',headers)!==true) return denied();
-    days=(await req.json()).days;
+    const body=await req.json();
+    days=body.days;
+    includeAya=body.aya===true;
     if(![7,30,90].includes(days))return response({},400);
   } catch {return denied();}
   try {
@@ -126,6 +163,7 @@ export async function handler(req) {
       stripeList('invoices',{status:'paid','created[gte]':String(since)},secret).catch(()=>null)
     ]);
     const result=aggregate(since,new Map(parents.map(p=>[p.id,p.created_at])),verified,subscriptions,apple,sessions,invoices,now);
+    if(includeAya) result.aya=ayaOrders(since,new Set(parents.map(p=>p.id)),sessions,invoices);
     return response({days,...result});
   }catch{return response({error:'Statistiques momentanément indisponibles.'},503);}
 }
