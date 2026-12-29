@@ -20,7 +20,7 @@
     const scope = progress?.scope;
     const profile = /^(child|parent):(.+)$/.exec(scope || '');
     if (!profile || !uuid.test(profile[2]) || !window.crypto?.randomUUID ||
-        !/^(?:mystere-[1-5]|ines)$/.test(episode)) return;
+        !/^(?:mystere-[1-5]|nuit-[1-6]|ines)$/.test(episode)) return;
     const current = () => progress.scope === scope && progress.isCurrent();
     if (!current()) return;
     const child = profile[1] === 'child' ? profile[2] : null;
@@ -55,7 +55,7 @@
 
     let accessReported = false;
     function access(event) {
-      if (accessReported || !current() || !/^mystere-[45]$/.test(episode) ||
+      if (accessReported || !current() || !/^(?:mystere-[45]|nuit-[456])$/.test(episode) ||
           !['opened','blocked'].includes(event)) return;
       accessReported = true;
       void send(event, window.crypto.randomUUID());

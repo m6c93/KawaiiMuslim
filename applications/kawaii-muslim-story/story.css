@@ -224,3 +224,78 @@ dialog.km-apple-offer::backdrop{background:#39223a88}
 .copy-series:focus-visible{outline:3px solid var(--rose);border-radius:8px}
 .copy-feedback{font-size:.9rem;line-height:1.4;margin:0 auto 6px}
 .copy-address{width:100%;padding:10px;font-size:16px;border:1px solid var(--stroke);border-radius:10px;background:white;color:var(--ink)}
+
+/* Aya et les bruits de la nuit */
+#night-link,.night #invocation{--sky:radial-gradient(ellipse at 100% 0%,#514279,#25244b 83%);--cream:#fff0c8}
+#night-link{
+  background:var(--sky);color:#fffaf4;display:flex;align-items:center;gap:clamp(16px,4vw,36px);
+  text-decoration:none;border-radius:22px;margin-bottom:32px;padding:20px clamp(18px,4vw,32px);
+  box-shadow:0 6px 15px -9px #25194575;line-height:1.28
+}
+#night-link img{width:clamp(96px,22%,164px);height:auto;transform:rotate(-3deg);border-radius:16px;border:3px solid #fff3de;box-shadow:0 3px 4px #1817383f}
+#night-link .series,.night-verse .series{color:#ffc7d4;display:block;letter-spacing:.085em;margin:0 0 7px}
+#night-link strong{display:block;font:700 clamp(1.48rem,3.8vw,2.4rem)/1.07 Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+.night-invite{display:block;margin-top:8px;font-size:1rem}
+.night-open{display:inline-flex;gap:9px;color:var(--cream);font-weight:700;font-size:1rem;margin-top:12px}
+#night-link:hover .night-open{text-decoration:underline}
+.night #night-link{display:none}
+.night main{padding-top:8px}
+#shelf-link,.night-reminder{display:inline-flex;align-items:center;font-size:.95rem;min-height:44px;font-weight:700;text-decoration:none}
+#shelf-link{margin-bottom:14px}
+.night-reminder{float:right}
+#shelf-link:hover,.night-reminder:hover{text-decoration:underline}
+.night .feature{grid-template-columns:31% 1fr}
+.night .intro h1{font-size:clamp(2.15rem,4.4vw,3.45rem)}
+.night #episodes img{display:block;width:60px;height:auto;flex:none;border-radius:14px}
+.night .evening-path a{flex:1;padding:5px}
+.night .evening-path .member-step:not([aria-current]){background:#ffedf1}
+.night #audio-status{grid-column:1/-1}
+.night #invocation{
+  display:grid;grid-template-columns:1.1fr 1fr;margin-top:28px;isolation:isolate;text-align:center;
+  border-radius:22px;overflow:hidden;border:1px solid var(--stroke);background:#fffefd;
+  box-shadow:0 5px 16px -10px #9b645838;scroll-margin-top:12px
+}
+.night #invocation p{margin:0}
+.night-verse,.night-practice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:22px 14px}
+.night-verse{background:var(--sky);color:#fffaf4}
+.night-verse .series:before,.night-verse .series:after{content:'✦';color:var(--cream);padding:0 10px}
+.night #invocation h2{color:#fffaf4;margin:0;font-size:1.65rem}
+.night-ar{font:normal clamp(1.6rem,3vw,2.2rem)/1.82 "Geeza Pro","Noto Naskh Arabic",Tahoma,serif;color:var(--cream)}
+.night-ar span{white-space:nowrap}
+.phonetic{font-size:1.06rem;color:#ffd9df;line-height:1.3;font-weight:700}
+.night-practice{position:relative;padding-inline:20px;line-height:1.3}
+.night-practice:before{content:'';position:absolute;inset:0 0 auto;height:9px;background:linear-gradient(90deg,#f3a5ae66 50%,transparent 50%),linear-gradient(0deg,#f3a5ae66 50%,transparent 50%);background-size:12px 12px}
+.meaning{font-weight:700;color:#322a48;font-size:1.06rem;text-wrap:balance}
+.night-practice small{color:var(--muted);font-size:.84rem}
+#practice-prompt{color:#654553;font-size:.96rem}
+#listen-dua{background:#39335c;box-shadow:0 3px 0 #262442;min-height:44px;padding:10px 20px;font-size:1rem}
+#practice{margin:4px 0 0;font-size:.96rem;border-radius:22px}
+@media(max-width:720px){
+  #night-link{padding:18px 14px;gap:14px;margin-bottom:25px}
+  #night-link img{width:31%;border-width:2px;border-radius:12px}
+  #night-link .series{font-size:.654rem;letter-spacing:.04em}
+  .night-invite{font-size:.89rem}
+  .night-open{font-size:.92rem;margin-top:8px}
+  .night .feature{grid-template-columns:31% 1fr;gap:11px 6%}
+  .night .intro h1{font-size:clamp(1.5rem,7vw,2.35rem)}
+  .night .intro .summary{margin-top:0;font-size:.97rem}
+  .night #invocation{grid-template-columns:100%;margin-top:20px}
+  .night-verse,.night-practice{padding:16px 8px;gap:5px}
+  .night-practice{padding:19px 14px 14px}
+  .night-verse .series{font-size:.72rem}
+  .night-ar{font-size:clamp(1.54rem,7.3vw,2rem)}
+  .night #episodes img{width:44px;border-radius:11px}
+  .night #episodes a{gap:9px;padding-inline:10px}
+  .night #episodes .arrow{display:none}
+  .night .evening-path a{font-size:.98rem}
+  .night main{padding-top:0}
+  .night-reminder,.night .all-stories{font-size:.88rem}
+  #shelf-link{margin-bottom:5px}
+  .night .evening-length{white-space:normal}
+}
+@media(max-width:350px){
+  .night-verse .series{font-size:.65rem}
+  .night-verse .series:before,.night-verse .series:after{padding:0 5px}
+  .phonetic{font-size:.94rem}
+  .night-reminder,.night .all-stories{font-size:.8rem}
+}

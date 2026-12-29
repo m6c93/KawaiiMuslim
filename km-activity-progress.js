@@ -46,7 +46,17 @@
     if (app && Object.hasOwn(appNames, app[1])) {
       name = appNames[app[1]];
       dest = '/applications/' + app[1] + '/';
-      if (app[1] === 'kawaii-muslim-story' && /^(?:[1-5]|ines)$/.test(u.searchParams.get('episode') || '')) query.set('episode',u.searchParams.get('episode'));
+      if (app[1] === 'kawaii-muslim-story') {
+        const ep = u.searchParams.get('episode');
+        if (u.searchParams.get('serie') === 'nuit' && ep !== 'ines') {
+          query.set('serie','nuit');
+          name = 'Aya et les bruits de la nuit';
+          if (/^[1-6]$/.test(ep || '')) {
+            query.set('episode',ep);
+            name += ' · Épisode '+ep;
+          }
+        } else if (/^(?:[1-5]|ines)$/.test(ep || '')) query.set('episode',ep);
+      }
       if (app[1] === 'aya-chansons' && ['colors','alphabet','corps','ecole','jours'].includes(u.searchParams.get('lecon'))) query.set('lecon',u.searchParams.get('lecon'));
     }
     else if (u.pathname === '/applications/arabe/defis.html') {

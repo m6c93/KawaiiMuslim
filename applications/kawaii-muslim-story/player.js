@@ -3,7 +3,7 @@
   const progress = window.KMActivityProgress;
   const reported = new Set();
   function reportOnce(id,action) {
-    const evening = /^mystere-([123])$/.exec(id)?.[1];
+    const evening = /^(?:mystere|nuit)-([123])$/.exec(id)?.[1];
     if (!evening) return;
     const event = action+'_'+evening;
     if (reported.has(event)) return;
@@ -119,7 +119,7 @@
       if (!follow || id === 'ines') return;
       follow.hidden = false;
       // Avoid interrupting a parent who is reading along with the audio.
-      if (/^mystere-[123]$/.test(id) && !document.querySelector('.transcript').open) {
+      if (/^(?:mystere-[123]|nuit-[1-6])$/.test(id) && !document.querySelector('.transcript').open) {
         follow.scrollIntoView({block:'nearest'});
       }
     });

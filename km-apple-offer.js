@@ -5,7 +5,7 @@ async function loadAccountTools() {
   const sources = [
     ["supabase", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"],
     ["KM_CONFIG", "/km-config.js"],
-    ["KMAuth", "/km-auth.js?v=family-flow-3"]
+    ["KMAuth", "/km-auth.js?v=aya-nuit1"]
   ];
   for (const [name, src] of sources) {
     if (window[name]) continue;

@@ -1,0 +1,149 @@
+{
+  "title": "Qui a dit « encore » ?",
+  "teaser": "Aya immobilise la balançoire. Pourtant, elle l’entend encore grincer. Et cette fois, quelqu’un lui répond.",
+  "question": "Si la balançoire ne bouge plus, d’où peut venir le deuxième grincement ? Quel indice as-tu entendu ?",
+  "alt": "Au clair de lune, Mamie est assise sur une balançoire sous le cerisier. Aya tient son petit appareil jaune.",
+  "scenes": [
+    {
+      "title": "Le rire sous le cerisier",
+      "lines": [
+        {
+          "role": "Aya",
+          "text": "C’est toi qui as ri ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Mamie secoua la tête. Mimi aussi."
+        },
+        {
+          "role": "Narration",
+          "text": "Couiiic… Couaaac…"
+        },
+        {
+          "role": "Aya",
+          "text": "On dirait un canard qui a mal à la gorge."
+        },
+        {
+          "role": "Mamie",
+          "text": "Ta maman croyait qu’un bébé pleurait dans le cerisier. Viens, je vais te montrer."
+        },
+        {
+          "role": "Narration",
+          "text": "L’appareil en main, Aya suivit Mamie dans l’herbe. Mimi se percha sur l’épaule de Mamie."
+        },
+        {
+          "role": "Narration",
+          "text": "Le vent se leva. Quelque chose passa devant leurs genoux, repartit en arrière et revint droit sur elles."
+        }
+      ]
+    },
+    {
+      "title": "La radio du jardin",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Aya rattrapa une planche suspendue à deux cordes. La balançoire ! C’était l’attache qui grinçait."
+        },
+        {
+          "role": "Narration",
+          "text": "Mamie s’assit. Aya tendit son enregistreur comme un micro."
+        },
+        {
+          "role": "Aya",
+          "text": "Bonsoir ! Ici Aya, de la radio du jardin. Madame, est-ce que vous parlez canard ?"
+        },
+        {
+          "role": "Mamie",
+          "text": "Couramment."
+        },
+        {
+          "role": "Narration",
+          "text": "Mamie poussa sur ses pieds."
+        },
+        {
+          "role": "Narration",
+          "text": "Couiiic !"
+        },
+        {
+          "role": "Mamie",
+          "text": "Ça veut dire « encore une fois ». C’est ce que me demandait ta maman quand elle était petite."
+        },
+        {
+          "role": "Narration",
+          "text": "Une voix de petite fille répondit tout bas."
+        },
+        {
+          "role": "Narration",
+          "text": "« Encore une fois… »"
+        }
+      ]
+    },
+    {
+      "title": "Les deux pieds par terre",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Mamie planta les pieds dans l’herbe. Aya serra la corde dans sa main libre. La planche ne bougeait plus."
+        },
+        {
+          "role": "Narration",
+          "text": "Couiiic !"
+        },
+        {
+          "role": "Aya",
+          "text": "Mamie… Le canard vient de grincer dans ma main."
+        },
+        {
+          "role": "Narration",
+          "text": "Au dos de l’appareil, la flèche verte brillait toujours."
+        },
+        {
+          "role": "Narration",
+          "text": "Aya se rappela le petit clic sous la patte de Mimi."
+        },
+        {
+          "role": "Narration",
+          "text": "Un coup de pouce sur pause. Le bruit s’arrêta net. Aya relança l’enregistrement."
+        },
+        {
+          "role": "Narration",
+          "text": "Un déclic. Le vent se tut. Une porte grinça. Puis la petite fille reprit son souffle."
+        }
+      ]
+    },
+    {
+      "title": "La voix numéro un",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "« Bismika-llâhumma… »"
+        },
+        {
+          "role": "Narration",
+          "text": "Aya se pencha. La petite fille hésitait exactement au même endroit qu’elle."
+        },
+        {
+          "role": "Narration",
+          "text": "« Maman, tu peux me souffler la fin ? »"
+        },
+        {
+          "role": "Aya",
+          "text": "Mamie, on dirait moi… Mais moi, je ne t’ai jamais appelée Maman !"
+        },
+        {
+          "role": "Narration",
+          "text": "Sur le côté de l’appareil brillait un petit chiffre. Le 1. Le souvenir préféré de Mamie."
+        },
+        {
+          "role": "Narration",
+          "text": "« Attends, Maman, je vais te faire rire. Ferme les yeux et donne-moi tes… »"
+        },
+        {
+          "role": "Narration",
+          "text": "DING ! La pluie se mit à tambouriner sur un bol en métal oublié devant la tente. Impossible d’entendre la suite."
+        }
+      ]
+    }
+  ],
+  "audio": true
+}

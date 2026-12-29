@@ -1,13 +1,25 @@
 (() => {
   'use strict';
-  const episodes = [
+  const params = new URLSearchParams(location.search);
+  const id = params.get('episode');
+  const night = params.get('serie') === 'nuit' && id !== 'ines';
+  const slug = night ? 'nuit' : 'mystere';
+  const seriesTitle = night ? 'Aya et les bruits de la nuit' : 'Le mystère des bonnes actions';
+  const episodes = night ? [
+    ["Chut, j’enregistre !", "Aya a deux projets pour sa nuit sous la tente. Enregistrer dix secondes de silence et dire toute seule l’invocation du coucher."],
+    ["Le géant à six pattes", "Une ombre immense s’installe au-dessus de l’oreiller d’Aya. Elle a même des antennes."],
+    ["Qui a dit « encore » ?", "Aya immobilise la balançoire. Pourtant, elle l’entend encore grincer. Et cette fois, quelqu’un lui répond."],
+    ["Le mot sous la pluie", "Un seul mot manque à Aya pour comprendre la drôle de demande de la petite fille. Mimi va l’aider sans dire un mot."],
+    ["Le bisou de travers", "À l’autre bout du fil, une grande personne connaît la fin de l’enregistrement. Et si Aya la connaissait aussi ?"],
+    ["Encore une fois", "Maman vient chercher son petit bout de silence. Aya lui réserve une surprise en réécoutant la vieille cassette."]
+  ] : [
     ['Un mystérieux cadeau', 'Ding dong ! Maman ouvre la porte. Le couloir est vide… mais une surprise attend Aya sur le paillasson.'],
     ['L’enquête commence', 'Aya et Mimi ouvrent grand les yeux. Une autre enveloppe rose se promène dans le quartier !'],
     ['L’incroyable découverte', 'Qui a envoyé la toute première enveloppe ? Pour le savoir, Aya doit remonter la piste des bonnes actions.'],
     ['Ce qu’Aya avait oublié', 'Un vieux dessin entraîne Aya et Mimi quelques semaines en arrière, sur un banc du quartier.'],
     ['La plus belle des récompenses', 'Gling, gling… Couic ! Aya reconnaît le bruit qu’elle a entendu derrière la porte. Cette fois, la réponse est tout près.']
   ];
-  const durations = ['3 min 29', '2 min 59', '2 min 58', '2 min 55', '3 min 53'];
+  const durations = night ? ['2 min 34','2 min 13','2 min 22','2 min 27','2 min 33','2 min 40'] : ['3 min 29', '2 min 59', '2 min 58', '2 min 55', '3 min 53'];
   const questions = [
     'Sur un mot secret dans une enveloppe rose, que dessinerais-tu à la place de ton prénom ?',
     'Madame Nour a du mal à marcher. Quel petit service pourrais-tu lui rendre ?',
@@ -21,10 +33,8 @@
   }
   const base = '/applications/kawaii-muslim-story/';
   const progress = window.KMActivityProgress;
-  const params = new URLSearchParams(location.search);
-  const id = params.get('episode');
   const number = Number(id);
-  const premium = number === 4 || number === 5;
+  const premium = number >= 4 && number <= episodes.length;
   const special = id === 'ines';
   const notice = document.getElementById('notice');
   const story = document.getElementById('story');
@@ -48,8 +58,9 @@
   }
   backLink.href = campaignLink(back.pathname+back.search+back.hash);
 
-  function href(value) {
+  function href(value,nightSeries=night) {
     const query = new URLSearchParams(common);
+    if (nightSeries && value !== 'ines') query.set('serie','nuit');
     if (value) query.set('episode',value);
     const search = query.toString();
     return campaignLink(base + (search ? '?' + search : ''));
@@ -63,13 +74,71 @@
   function saved(key) {
     try { return Number(progress?.storage.getItem(key)) || 0; } catch { return 0; }
   }
+  function setupNight() {
+    document.title = seriesTitle + ' · Kawaii Muslim Story';
+    const shelfLink = document.getElementById('shelf-link');
+    shelfLink.href = href(null,false);
+    shelfLink.hidden = false;
+    const cover = catalogue.querySelector('.feature img');
+    cover.src = 'nuit/1.webp';
+    cover.alt = 'Sous la tente, Aya et Mimi font signe de ne pas faire de bruit.';
+    catalogue.querySelector('.intro .series').textContent = 'Une série en 6 épisodes';
+    document.getElementById('series-title').textContent = seriesTitle;
+    catalogue.querySelector('.intro .summary').textContent = "Sous la tente, Aya veut dire l’invocation du coucher toute seule. Mais qui est la petite fille qui hésite sur les mêmes mots qu’elle ?";
+    catalogue.querySelector('.special').hidden = true;
+    document.getElementById('list-title').textContent = 'Les 6 épisodes';
+    const card = document.getElementById('invocation');
+    const audio = document.getElementById('dua-audio');
+    const listen = document.getElementById('listen-dua');
+    const label = listen.lastElementChild;
+    const practice = document.getElementById('practice');
+    const prompt = document.getElementById('practice-prompt');
+    let hidden = false;
+    const stop = () => {
+      audio.pause();
+      if (audio.currentTime) audio.currentTime = 0;
+      listen.removeAttribute('data-playing');
+      label.textContent = hidden ? 'Écouter le début' : 'Écouter avec Aya';
+    };
+    listen.onclick = async () => {
+      if (!audio.paused) { stop(); return; }
+      if (audio.error) audio.load();
+      try {
+        await audio.play();
+        if (audio.paused) return;
+        label.textContent = 'Arrêter';
+        listen.setAttribute('data-playing','');
+      } catch (error) {
+        if (error.name !== 'AbortError') label.textContent = 'Réessayer l’écoute';
+      }
+    };
+    practice.onclick = () => {
+      hidden = !hidden;
+      stop();
+      audio.src = hidden ? 'nuit/debut.mp3' : 'nuit/invocation.mp3';
+      card.querySelectorAll('.ending').forEach(el => { el.hidden = hidden; });
+      card.querySelectorAll('.blank').forEach(el => { el.hidden = !hidden; });
+      prompt.textContent = hidden ? 'Comment se termine l’invocation ?' : 'Essaie maintenant de la dire en entier.';
+      practice.textContent = hidden ? 'Je vérifie' : 'Je cache la fin';
+    };
+    audio.addEventListener('ended',stop);
+    audio.addEventListener('pause',() => {
+      if (audio.paused) {
+        listen.removeAttribute('data-playing');
+        label.textContent = hidden ? 'Écouter le début' : 'Écouter avec Aya';
+      }
+    });
+    window.addEventListener('pagehide',stop);
+    document.addEventListener('km-app-inactive',stop);
+    card.hidden = false;
+  }
   function renderShelf() {
     const list = document.getElementById('episodes');
     const start = document.getElementById('start');
-    const last = saved('story.mystere.last.v1');
+    const last = saved('story.'+slug+'.last.v1');
     const resume = Number.isInteger(last) && last >= 1 && last <= episodes.length;
     start.href = href(resume ? last : 1);
-    start.firstElementChild.textContent = resume ? 'Reprendre l’épisode ' + last : 'Commencer le premier soir';
+    start.firstElementChild.textContent = resume ? 'Reprendre l’épisode ' + last : night ? 'Commencer l’histoire' : 'Commencer le premier soir';
     list.replaceChildren();
     episodes.forEach(([title],index) => {
       const n = index + 1;
@@ -77,23 +146,32 @@
       link.href = href(n);
       const label = tag('span','', 'chapter-copy');
       label.append(tag('strong',title));
-      const part = saved('story.reading.mystere-'+n+'.v1');
-      const seconds = saved('story.position.mystere-'+n+'.v1');
-      const marks = n <= 3 ? ['Soir '+n,durations[index]] : [durations[index]];
+      const part = saved('story.reading.'+slug+'-'+n+'.v1');
+      const seconds = saved('story.position.'+slug+'-'+n+'.v1');
+      const marks = night ? ['Épisode '+n,durations[index]] : n <= 3 ? ['Soir '+n,durations[index]] : [durations[index]];
       if (part > 0) marks.push('Partie ' + (part+1));
       if (seconds > 0) marks.push('Écoute à '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
       label.append(tag('small',marks.join(' · ')));
       const access = n < 4 ? tag('span','Gratuit','free') : tag('span','Famille','family');
       const arrow = tag('span','›','arrow');
       arrow.setAttribute('aria-hidden','true');
-      link.append(tag('span',n,'number'),label,access,arrow);
+      if (night) {
+        const image = document.createElement('img');
+        image.src = 'nuit/'+n+'.webp';
+        image.alt = '';
+        image.loading = 'lazy';
+        image.width = image.height = 64;
+        link.append(image,label,access,arrow);
+      } else link.append(tag('span',n,'number'),label,access,arrow);
       const li = document.createElement('li');
       li.append(link);
       list.append(li);
     });
     document.getElementById('ines-link').href = href('ines');
   }
-  if (!/^(?:[1-5]|ines)$/.test(id || '')) {
+  if (!(night ? /^[1-6]$/ : /^(?:[1-5]|ines)$/).test(id || '')) {
+    if (night) setupNight();
+    else document.getElementById('night-link').href = href(null,true);
     renderShelf();
     window.addEventListener('pageshow', event => { if (event.persisted) renderShelf(); });
     return;
@@ -101,10 +179,16 @@
   catalogue.hidden = true;
   story.hidden = false;
   document.querySelector('.all-stories').href = href();
+  if (night) {
+    document.querySelector('.all-stories').textContent = '‹ Les 6 épisodes';
+    const reminder = story.querySelector('.night-reminder');
+    reminder.href = href()+'#invocation';
+    reminder.hidden = false;
+  }
   const episode = episodes[number-1];
   const title = special ? 'La blague qu’Inès voulait raconter' : episode[0];
   document.title = title + ' · Kawaii Muslim Story';
-  const storageId = special ? 'ines' : 'mystere-'+number;
+  const storageId = special ? 'ines' : slug+'-'+number;
   let objectUrl;
   let clientReady;
   const listening = window.KMStoryListening?.(storageId, getSession);
@@ -143,7 +227,7 @@
     const headers = {Authorization:'Bearer '+token};
     const child = window.KM_CONFIG.currentChildId?.();
     if (child) headers['X-KMW-Child-Profile'] = child;
-    const url = '/api/story?episode=' + number + (audio ? '&audio=1' : '');
+    const url = '/api/story?' + (night ? 'serie=nuit&' : '') + 'episode=' + number + (audio ? '&audio=1' : '');
     const response = await fetch(url,{method:'POST',headers,cache:'no-store',signal});
     if (response.status === 401) throw new Error('signin');
     if (response.status === 403) throw new Error('subscribe');
@@ -153,12 +237,14 @@
 
   function showFamilyOffer(signedOut) {
     // Resume only this episode, never guest mode or other incoming parameters.
-    const next = encodeURIComponent(base+'?episode='+number);
+    const next = encodeURIComponent(base+(night ? '?serie=nuit&episode=' : '?episode=')+number);
     const apple = Boolean(window.KMApple || window.webkit?.messageHandlers?.kmShell);
     const offer = tag('section','','family-offer');
     offer.append(
       tag('h2','Pour les parents'),
-      tag('p','Avec l’abonnement Famille, écoutez les épisodes 4 et 5 avec votre enfant, puis explorez les histoires des prophètes.'),
+      tag('p',night
+        ? 'Avec l’abonnement Famille, écoutez ou lisez ensemble les épisodes 4, 5 et 6 d’Aya et les bruits de la nuit.'
+        : 'Avec l’abonnement Famille, écoutez les épisodes 4 et 5 avec votre enfant, puis explorez les histoires des prophètes.'),
       tag('p', apple
         ? '7 jours gratuits pour les nouveaux abonnés éligibles. Apple indique le prix avant confirmation. Renouvellement mensuel automatique, annulable dans les réglages Apple.'
         : '7 jours gratuits si vous êtes éligible. Carte bancaire requise. Puis 4,99 € par mois pour un enfant. Renouvellement automatique sauf annulation avant le 8ᵉ jour.', 'family-terms')
@@ -174,7 +260,7 @@
         report('trial_click');
         error.hidden = true;
         try {
-          const { openAppleOffer } = await import('/km-apple-offer.js?v=family-flow-3');
+          const { openAppleOffer } = await import('/km-apple-offer.js?v=aya-nuit1');
           await openAppleOffer();
         } catch {
           error.textContent = 'Impossible d’ouvrir les formules Apple. Vérifiez votre connexion et réessayez.';
@@ -230,13 +316,15 @@
       const address = article.querySelector('.copy-address');
       relay.hidden = false;
       copy.onclick = async () => {
-        const url = 'https://www.kawaiimuslimworld.com/aya?utm_source=partage';
+        const url = night
+          ? 'https://www.kawaiimuslimworld.com'+base+'?serie=nuit&utm_source=partage'
+          : 'https://www.kawaiimuslimworld.com/aya?utm_source=partage';
         if (copy.disabled) return;
         copy.disabled = true;
         address.hidden = true;
         try {
           await window.navigator.clipboard.writeText(url);
-          feedback.textContent = 'Lien copié. Il ouvre le premier épisode sans inscription.';
+          feedback.textContent = night ? 'Lien copié. Il ouvre la série et son invocation.' : 'Lien copié. Il ouvre le premier épisode sans inscription.';
         } catch {
           feedback.textContent = 'Sélectionnez ce lien et choisissez « Copier ».';
           address.value = url;
@@ -249,6 +337,7 @@
         }
       };
     }
+    if (night) return;
     const path = article.querySelector('.evening-path');
     path.hidden = false;
     for (let n=1;n<=3;n++) {
@@ -275,13 +364,52 @@
     }
   }
 
-  function populate(article,scenes) {
-    article.querySelector('.series').textContent = 'Le mystère des bonnes actions · Épisode '+number+' sur 5';
+  function prepareNight(article,next,data) {
+    if (!premium) prepareEvening(article,next);
+    article.dataset.evening = String(number);
+    const path = article.querySelector('.evening-path');
+    path.hidden = false;
+    path.setAttribute('aria-label','Les six épisodes');
+    episodes.forEach(([name],index) => {
+      const n = index + 1;
+      const link = tag('a',String(n));
+      link.href = href(n);
+      link.setAttribute('aria-label','Épisode '+n+' · '+name+(n>3 ? ' · Famille' : ' · Gratuit'));
+      if (number === n) link.setAttribute('aria-current','step');
+      if (n>3) link.className = 'member-step';
+      path.append(link);
+    });
+    article.querySelector('.summary').append(tag('span',durations[number-1]+(premium ? ' · Famille' : ' · Gratuit'),'evening-length'));
+    const question = article.querySelector('.evening-question');
+    question.querySelector('p').textContent = data.question;
+    question.hidden = !data.question;
+    if (number === 3) {
+      const family = article.querySelector('.evening-family');
+      family.textContent = 'Pour les parents · Les épisodes 4 à 6 sont inclus dans l’abonnement Famille.';
+      family.hidden = false;
+      const free = article.querySelector('.free-alternative');
+      free.href = href(1,false);
+      free.textContent = 'Écouter gratuitement Le mystère des bonnes actions';
+      free.hidden = false;
+    }
+    if (number === 6) {
+      next.textContent = 'Redire l’invocation avec Aya';
+      next.href = href()+'#invocation';
+      const other = article.querySelector('.free-alternative');
+      other.href = href(null,false);
+      other.textContent = 'Toutes les histoires';
+      other.hidden = false;
+    }
+  }
+
+  function populate(article,data) {
+    const scenes = data.scenes;
+    article.querySelector('.series').textContent = seriesTitle+' · Épisode '+number+' sur '+episodes.length;
     article.querySelector('h1').textContent = title;
     article.querySelector('.summary').textContent = episode[1];
     const cover = article.querySelector('img');
-    cover.src = 'mystere.webp';
-    cover.alt = 'Aya, Mimi et l’enveloppe rose';
+    cover.src = night ? 'nuit/'+number+'.webp' : 'mystere.webp';
+    cover.alt = night ? (data.alt || title) : 'Aya, Mimi et l’enveloppe rose';
     const pages = article.querySelector('.pages');
     pages.replaceChildren();
     if (!Array.isArray(scenes) || !scenes.length) throw new Error('empty');
@@ -296,9 +424,10 @@
       });
     }
     const next = article.querySelector('#follow-link');
-    next.href = href(number < 5 ? number+1 : null);
-    next.textContent = number === 5 ? 'Toutes les histoires' : 'Épisode '+(number+1)+(number >= 3 ? ' · Famille' : '')+' →';
-    if (!premium) prepareEvening(article,next);
+    next.href = href(number < episodes.length ? number+1 : null);
+    next.textContent = number === episodes.length ? 'Toutes les histoires' : 'Épisode '+(number+1)+(number >= 3 ? ' · Famille' : '')+' →';
+    if (night) prepareNight(article,next,data);
+    else if (!premium) prepareEvening(article,next);
   }
 
   async function preparePrivateAudio() {
@@ -332,11 +461,11 @@
       const article = document.getElementById('reader').content.querySelector('article').cloneNode(true);
       let hasAudio = special;
       if (!special) {
-        const response = premium ? await loadPremium() : await fetch('episode-'+number+'.json',{signal});
+        const response = premium ? await loadPremium() : await fetch((night ? 'nuit/' : 'episode-')+number+'.json',{signal});
         if (!response.ok) throw new Error('unavailable');
         const data = await response.json();
         if (leaving) return;
-        populate(article,data.scenes);
+        populate(article,data);
         hasAudio = data.audio === true;
       }
       if (leaving) return;
@@ -345,11 +474,14 @@
       window.KMStoryPlayer.enableReading(storageId,hasAudio);
       if (hasAudio) {
         if (premium) preparePrivateAudio();
-        else window.KMStoryPlayer.enableAudio(storageId,special ? 'la-blague-d-ines.m4a' : 'episode-'+number+'.m4a');
+        else window.KMStoryPlayer.enableAudio(storageId,special ? 'la-blague-d-ines.m4a' : (night ? 'nuit/' : 'episode-')+number+'.m4a');
         listening?.attach(document.getElementById('audio'));
       }
       if (!special) {
-        try { progress?.storage.setItem('story.mystere.last.v1',number); } catch {}
+        try {
+          progress?.storage.setItem('story.'+slug+'.last.v1',number);
+          progress?.storage.setItem('story.latest.series.v1',slug);
+        } catch {}
       }
       progress?.remember(location.href,'Kawaii Muslim Story');
       if (premium) listening?.access('opened');

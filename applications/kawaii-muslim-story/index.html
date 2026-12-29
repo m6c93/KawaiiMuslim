@@ -4,13 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fcf8f2">
-  <meta name="description" content="Trois soirs gratuits avec Aya et Mimi, sans compte. Écoutez ou lisez en famille les trois premiers épisodes du Mystère des bonnes actions.">
+  <meta name="description" content="Retrouvez Aya et Mimi en famille. Les trois premiers épisodes de chaque série sont gratuits, à lire ou à écouter sans compte.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Kawaii Muslim World">
-  <meta property="og:title" content="Trois soirs avec Aya · Le mystère des bonnes actions">
-  <meta property="og:description" content="Qui dépose les enveloppes roses ? Menez l’enquête avec Aya et Mimi. Les trois premiers épisodes sont gratuits, à lire ou à écouter sans compte.">
-  <meta property="og:url" content="https://www.kawaiimuslimworld.com/applications/kawaii-muslim-story/">
+  <meta property="og:title" content="Les histoires d’Aya et Mimi · Kawaii Muslim World">
+  <meta property="og:description" content="Des bruits sous la tente, des enveloppes roses… Deux aventures à lire ou à écouter en famille. Les trois premiers épisodes de chaque série sont gratuits.">
   <meta property="og:image" content="https://www.kawaiimuslimworld.com/applications/kawaii-muslim-story/mystere.webp">
   <meta property="og:image:type" content="image/webp">
   <meta property="og:image:width" content="1254">
@@ -19,17 +18,24 @@
   <meta name="twitter:card" content="summary">
   <title>Les histoires d’Aya · Kawaii Muslim Story</title>
   <link rel="icon" href="/brand/assets/logo-kawaii-muslim.png">
-  <link rel="stylesheet" href="story.css?v=aya-relay-1">
-  <script defer src="/km-activity-progress.js?v=story3"></script>
+  <link rel="stylesheet" href="story.css?v=aya-nuit-1">
+  <script defer src="/km-activity-progress.js?v=aya-nuit-1"></script>
   <script defer src="/km-native-back.js"></script>
   <script defer src="/km-config.js"></script>
-  <script defer src="/km-aya.js?v=aya1"></script>
-  <script defer src="player.js?v=aya1"></script>
-  <script defer src="listening.js?v=1"></script>
-  <script defer src="series.js?v=aya-relay-1"></script>
+  <script defer src="/km-aya.js?v=aya-nuit-1"></script>
+  <script defer src="player.js?v=aya-nuit-1"></script>
+  <script defer src="listening.js?v=aya-nuit-1"></script>
+  <script defer src="series.js?v=aya-nuit-1"></script>
 </head>
 <body>
-  <script>if (/^(?:[1-5]|ines)$/.test(new URLSearchParams(location.search).get('episode') || '')) document.body.classList.add('reading');</script>
+  <script>
+    (() => {
+      const query = new URLSearchParams(location.search);
+      const night = query.get('serie') === 'nuit' && query.get('episode') !== 'ines';
+      if (night) document.body.classList.add('night');
+      if ((night ? /^[1-6]$/ : /^(?:[1-5]|ines)$/).test(query.get('episode') || '')) document.body.classList.add('reading');
+    })();
+  </script>
   <header class="masthead">
     <div class="masthead-inner">
       <a id="back" data-km-native-back class="back" href="/Application.dc.html?section=apps" target="_top"><span aria-hidden="true">‹</span> Applications</a>
@@ -38,6 +44,16 @@
   </header>
   <main>
     <div id="catalogue">
+      <a id="night-link" href="?serie=nuit">
+        <img src="nuit/1.webp" width="920" height="920" alt="" loading="lazy">
+        <span>
+          <span class="series">Nouvelle série · 6 épisodes</span>
+          <strong>Aya et les bruits de la nuit</strong>
+          <span class="night-invite">Apprends l’invocation du coucher avec Aya.</span>
+          <span class="night-open">Découvrir la série <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+      <a id="shelf-link" href="./" hidden>‹ Toutes les histoires</a>
       <section class="feature" aria-labelledby="series-title">
         <div class="cover-stage">
           <div class="book-cover"><img src="mystere.webp" alt="Aya et Mimi sur la piste de l’enveloppe rose." width="1254" height="1254" fetchpriority="high"></div>
@@ -48,6 +64,24 @@
           <p class="summary">Une enveloppe rose, un oiseau à trois pattes… Qui dépose des surprises dans le quartier d’Aya et Mimi&nbsp;?</p>
           <p class="shelf-access">Les 3 premiers épisodes sont gratuits, sans compte.</p>
           <a class="play" id="start" href="?episode=1"><span>Commencer le premier soir</span><span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+      <section id="invocation" aria-labelledby="dua-title" hidden>
+        <div class="night-verse">
+          <p class="series">L’invocation à apprendre</p>
+          <h2 id="dua-title">Avant de dormir</h2>
+          <p class="night-ar" dir="rtl" lang="ar"><span>بِاسْمِكَ اللَّهُمَّ</span> <span class="ending">أَمُوتُ وَأَحْيَا</span><span class="blank" hidden>…</span></p>
+          <p class="phonetic">Bismika-llâhumma <span class="ending">amûtu wa ahyâ.</span><span class="blank" hidden>…</span></p>
+        </div>
+        <div class="night-practice">
+          <p class="meaning">« C’est en Ton nom, ô Allah, que je meurs et que je vis. »</p>
+          <small>Sahih al-Bukhari 6324</small>
+          <p id="practice-prompt" aria-live="polite">À toi de répéter après Aya.</p>
+          <audio id="dua-audio" preload="none" src="nuit/invocation.mp3" hidden></audio>
+          <button type="button" class="play" id="listen-dua">
+            <span class="play-icon" aria-hidden="true"></span><span>Écouter avec Aya</span>
+          </button>
+          <button type="button" id="practice" class="rewind">Je cache la fin</button>
         </div>
       </section>
       <section aria-labelledby="list-title" class="chapter-list">
@@ -65,6 +99,7 @@
     </div>
     <div id="story" hidden>
       <a class="all-stories" href="./">‹ Toutes les histoires</a>
+      <a class="night-reminder" hidden href="?serie=nuit#invocation">Revoir l’invocation</a>
       <div id="notice" role="status">Ouverture de l’histoire…</div>
     </div>
     <noscript>Active JavaScript pour ouvrir les épisodes.</noscript>

@@ -36,7 +36,7 @@ async function familyAccess(token) {
 // Media layout: 12-byte IV, ciphertext, 16-byte GCM tag. Bind every asset to
 // its episode and format so swapping two valid files cannot serve the wrong one.
 async function readMedia(name) {
-  const key = process.env.STORY_MEDIA_KEY;
+  const key = name.startsWith('nuit-') ? process.env.STORY_NUIT_MEDIA_KEY : process.env.STORY_MEDIA_KEY;
   if (!/^[a-f0-9]{64}$/i.test(key || '')) throw new Error('Story key unavailable');
   const file = join(process.cwd(), 'applications/kawaii-muslim-story/media', name + '.bin');
   const data = await readFile(file);
@@ -58,14 +58,17 @@ module.exports = async function story(req, res) {
     res.setHeader('Allow', 'POST');
     return deny(405);
   }
-  const {episode, audio} = req.query || {};
-  if (!['4', '5'].includes(episode) || (audio !== undefined && audio !== '1')) return deny(404);
+  const {episode, audio, serie} = req.query || {};
+  const night = serie === 'nuit';
+  if (serie !== undefined && !night && serie !== 'mystere') return deny(404);
+  const familyEpisodes = night ? ['4', '5', '6'] : ['4', '5'];
+  if (!familyEpisodes.includes(episode) || (audio !== undefined && audio !== '1')) return deny(404);
   const token = req.headers.authorization;
   if (typeof token !== 'string' || !/^Bearer [\w.-]{1,8192}$/.test(token)) return deny(401);
   try {
     const status = await familyAccess(token);
     if (status !== 200) return deny(status);
-    const data = await readMedia(episode + (audio ? '.m4a' : '.json'));
+    const data = await readMedia((night ? 'nuit-' : '') + episode + (audio ? '.m4a' : '.json'));
     if (!audio) return res.status(200).json(JSON.parse(data.toString('utf8')));
     res.setHeader('Content-Type', 'audio/mp4');
     return res.status(200).send(data);

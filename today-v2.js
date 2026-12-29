@@ -1044,11 +1044,16 @@
         let last = 0;
         try { last = Number(window.KMActivityProgress?.storage?.getItem("story.mystere.last.v1")); } catch {}
         const resume = [1,2,3].includes(last);
-        const firstVisit = ![1,2,3,4,5].includes(last);
+        let latest;
+        try { latest = window.KMActivityProgress?.storage?.getItem("story.latest.series.v1"); } catch {}
+        const mystery = resume && (!latest || latest === "mystere");
         const source = window.KMApple || window.webkit?.messageHandlers?.kmShell ? "appli" : "accueil";
-        story.href = "/applications/kawaii-muslim-story/?from=today&aya_source="+source+(firstVisit?"&episode=1":"");
-        story.querySelector("strong").textContent = resume ? "Reprendre l’enquête avec Aya" : "Qui a laissé l’enveloppe rose ?";
-        story.querySelector("small").textContent = "3 épisodes gratuits à lire ou à écouter";
+        story.href = "/applications/kawaii-muslim-story/?from=today&aya_source="+source+(mystery ? "" : "&serie=nuit");
+        if (mystery) {
+          story.querySelector("strong").textContent = "Reprendre l’enquête avec Aya";
+          story.querySelector("img").src = "/applications/kawaii-muslim-story/mystere.webp";
+        }
+        story.querySelector("small").textContent = mystery ? "3 épisodes gratuits à lire ou à écouter" : "Invocation du coucher · 3 épisodes gratuits";
         story.querySelector("img").loading = "eager";
         mimi.before(story);
       }

@@ -1,0 +1,129 @@
+{
+  "title": "Le géant à six pattes",
+  "teaser": "Une ombre immense s’installe au-dessus de l’oreiller d’Aya. Elle a même des antennes.",
+  "question": "Quand Aya a eu peur, qu’a-t-elle demandé à Allah ? Et toi, qu’est-ce que tu Lui demanderais ?",
+  "alt": "Une ombre aux six pattes se découpe sur la toile dorée. Aya et Mimi la regardent depuis la couette.",
+  "scenes": [
+    {
+      "title": "Sous la couette",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Aya ramena la couette sur son nez. Mimi essaya de se cacher sous l’aile d’Aya. Comme Aya n’avait pas d’aile, il se glissa dans sa manche."
+        },
+        {
+          "role": "Aya",
+          "text": "Mamie, tu le vois aussi ?"
+        },
+        {
+          "role": "Mamie",
+          "text": "Je vois son ombre. Tu veux qu’on rentre dans la maison ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Aya regarda les fenêtres éclairées, à quelques pas de la tente. Elle avait très envie de dire oui."
+        },
+        {
+          "role": "Narration",
+          "text": "Et puis une des six pattes se mit à gratter une antenne."
+        }
+      ]
+    },
+    {
+      "title": "Sur tes genoux",
+      "lines": [
+        {
+          "role": "Aya",
+          "text": "Attends. Je voudrais voir sa tête. Mais de loin. Et sur tes genoux."
+        },
+        {
+          "role": "Narration",
+          "text": "Mamie lui fit une place. Aya lui prit la main."
+        },
+        {
+          "role": "Aya",
+          "text": "Ya Allah, donne-moi du courage."
+        },
+        {
+          "role": "Narration",
+          "text": "Frrrrrt ! L’ombre grimpa encore."
+        },
+        {
+          "role": "Aya",
+          "text": "Tu crois qu’Allah m’entend même si je parle tout bas ?"
+        },
+        {
+          "role": "Mamie",
+          "text": "Oui, ma chérie. Même quand tu chuchotes sous ta couette."
+        },
+        {
+          "role": "Narration",
+          "text": "Aya sortit le bout de son nez."
+        },
+        {
+          "role": "Mamie",
+          "text": "Tu me prêtes ta main libre ?"
+        }
+      ]
+    },
+    {
+      "title": "Cinq doigts contre six pattes",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Mamie plaça la main d’Aya devant la lampe. Sur la toile apparut une main grande comme une assiette."
+        },
+        {
+          "role": "Narration",
+          "text": "Aya écarta les doigts. Elle les approcha de la lampe. Ils s’allongèrent jusqu’au toit."
+        },
+        {
+          "role": "Aya",
+          "text": "Attends… Si ma main peut devenir aussi grande…"
+        },
+        {
+          "role": "Narration",
+          "text": "Tout près de la lampe, un minuscule scarabée froissait ses ailes. Frrrrrt !"
+        },
+        {
+          "role": "Aya",
+          "text": "SubhanAllah ! C’est toi, le géant ? Mais tu pourrais dormir dans une coquille de pistache !"
+        }
+      ]
+    },
+    {
+      "title": "Le plus grand oiseau du monde",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Mimi sortit de la manche et ouvrit grand ses ailes. Un oiseau immense recouvrit la tente. Il fit une révérence. Aya applaudit et le scarabée s’envola."
+        },
+        {
+          "role": "Aya",
+          "text": "Mamie, quand je dis « Bismika », je parle à qui ?"
+        },
+        {
+          "role": "Mamie",
+          "text": "À Allah. « Bismika », ça veut dire « en Ton nom »."
+        },
+        {
+          "role": "Narration",
+          "text": "Couiiic… Un grincement monta du jardin. Aya arrêta l’enregistrement."
+        },
+        {
+          "role": "Mamie",
+          "text": "Tiens… Ta maman avait si peur de ce bruit, à ton âge !"
+        },
+        {
+          "role": "Narration",
+          "text": "Mimi se posa sur l’appareil retourné. Clic. Une petite lumière verte s’alluma."
+        },
+        {
+          "role": "Narration",
+          "text": "Couiiic… Puis, tout près d’elles, quelqu’un pouffa."
+        }
+      ]
+    }
+  ],
+  "audio": true
+}

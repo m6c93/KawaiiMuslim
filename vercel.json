@@ -22,6 +22,7 @@
     }
   ],
   "redirects": [
+    {"source": "/aya/nuit", "destination": "/applications/kawaii-muslim-story/?serie=nuit", "permanent": false},
     {"source": "/aya", "destination": "/applications/kawaii-muslim-story/?episode=1", "permanent": false},
     {"source": "/aya/1", "destination": "/applications/kawaii-muslim-story/?episode=1", "permanent": false},
     {"source": "/aya/2", "destination": "/applications/kawaii-muslim-story/?episode=2", "permanent": false},

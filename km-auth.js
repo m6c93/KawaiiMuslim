@@ -317,12 +317,18 @@ window.KMAuth = (() => {
 
   const destinations = new Set([
     "/applications/kawaii-muslim-story/?episode=4", "/applications/kawaii-muslim-story/?episode=5",
+    "/applications/kawaii-muslim-story/?serie=nuit&episode=4",
+    "/applications/kawaii-muslim-story/?serie=nuit&episode=5",
+    "/applications/kawaii-muslim-story/?serie=nuit&episode=6",
     "/books/tawakkul.html?leaf=5", "/books/miracles-du-coran.html?leaf=6", "/books/hijabi-girls.html",
   ]);
   const checkoutTarget = (search = window.location.search) => {
     const params = new URLSearchParams(search);
     const path = window.location.pathname;
-    const episode = path === "/applications/kawaii-muslim-story/" ? path + "?episode=" + params.get("episode") : "";
+    const story = "/applications/kawaii-muslim-story/";
+    const episode = path === story || path === story + "index.html"
+      ? story + (params.get("serie") === "nuit" ? "?serie=nuit&episode=" : "?episode=") + params.get("episode")
+      : "";
     const next = {
       "/books/tawakkul-decouverte.html": "/books/tawakkul.html?leaf=5",
       "/books/miracles-decouverte.html": "/books/miracles-du-coran.html?leaf=6",

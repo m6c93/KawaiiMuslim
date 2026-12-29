@@ -6,7 +6,14 @@
   const status = document.getElementById('storiesStatus');
   const figures = document.getElementById('storiesFigures');
   const rows = document.getElementById('storiesRows');
+  const series = { nuit: 'Aya et les bruits de la nuit', mystere: 'Le mystère des bonnes actions' };
   const catalog = [
+    ['nuit-1', 'Chut, j’enregistre !'],
+    ['nuit-2', 'Le géant à six pattes'],
+    ['nuit-3', 'Qui a dit « encore » ?'],
+    ['nuit-4', 'Le mot sous la pluie'],
+    ['nuit-5', 'Le bisou de travers'],
+    ['nuit-6', 'Encore une fois'],
     ['mystere-1', 'Un mystérieux cadeau'],
     ['mystere-2', 'L’enquête commence'],
     ['mystere-3', 'L’incroyable découverte'],
@@ -38,12 +45,14 @@
     });
     const headers = panel.querySelectorAll('thead th');
     rows.replaceChildren();
-    catalog.forEach(([id, title], index) => {
+    catalog.forEach(([id, title]) => {
       const row = rows.insertRow();
       const header = document.createElement('th');
       header.scope = 'row';
       const label = document.createElement('span');
-      label.textContent = id === 'ines' ? 'Hors-série' : 'Épisode ' + (index + 1) + (index >= 3 ? ' · Famille' : '');
+      const [season, episode] = id.split('-');
+      label.textContent = id === 'ines' ? 'Hors-série' :
+        series[season] + ' · Épisode ' + episode + (Number(episode) > 3 ? ' · Famille' : '');
       header.append(label, title);
       row.append(header);
       const item = byId.get(id) || {};

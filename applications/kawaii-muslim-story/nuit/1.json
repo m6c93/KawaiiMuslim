@@ -1,0 +1,145 @@
+{
+  "title": "Chut, j’enregistre !",
+  "teaser": "Aya a deux projets pour sa nuit sous la tente. Enregistrer dix secondes de silence et dire toute seule l’invocation du coucher.",
+  "question": "Tu veux essayer avec Aya ? Je dis « Bismika-llâhumma » et tu me souffles la suite.",
+  "alt": "Sous la tente, Aya et Mimi font signe de ne pas faire de bruit. Aya tient un petit enregistreur jaune.",
+  "scenes": [
+    {
+      "title": "Un cadeau qui ne pèse rien",
+      "lines": [
+        {
+          "role": "Aya",
+          "text": "Mamie, tu peux mettre ton nez sur silencieux ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Mamie venait d’éternuer pour la troisième fois. Elle posa un doigt sur le bout de son nez. Mimi, le petit oiseau blanc d’Aya, posa le bout de son aile sur son bec."
+        },
+        {
+          "role": "Narration",
+          "text": "Tous les trois campaient dans le jardin de Mamie. En partant, Maman avait dit en riant…"
+        },
+        {
+          "role": "Maman",
+          "text": "Qu’est-ce qu’on est bien ici ! Tu m’en rapporteras un petit bout, de ce silence ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Aya avait promis."
+        }
+      ]
+    },
+    {
+      "title": "Le bouton rouge",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Mamie lui avait prêté son petit enregistreur jaune."
+        },
+        {
+          "role": "Mamie",
+          "text": "Le bouton rouge, c’est pour enregistrer. La flèche verte, au dos, fait écouter le numéro un. C’est mon souvenir préféré. Tes bruits à toi commenceront au numéro deux."
+        },
+        {
+          "role": "Aya",
+          "text": "D’accord. Et ce soir, pour dormir, je dirai l’invocation sans que tu me souffles la fin !"
+        },
+        {
+          "role": "Mamie",
+          "text": "On s’entraîne ensemble ? C’est l’invocation que le Prophète, paix et salut sur lui, disait avant de dormir."
+        },
+        {
+          "role": "Mamie",
+          "text": "Bismika-llâhumma amûtu wa ahyâ."
+        },
+        {
+          "role": "Aya",
+          "text": "Bismika-llâhumma…"
+        },
+        {
+          "role": "Narration",
+          "text": "Sans faire de bruit, Mamie forma un petit « a » avec ses lèvres."
+        },
+        {
+          "role": "Aya",
+          "text": "Ah oui ! Amûtu wa ahyâ. Ce soir, promis, tu ne souffles pas ?"
+        }
+      ]
+    },
+    {
+      "title": "Une feuille à pattes",
+      "lines": [
+        {
+          "role": "Aya",
+          "text": "Bismillah. Dix secondes de silence."
+        },
+        {
+          "role": "Narration",
+          "text": "Aya appuya sur le bouton rouge."
+        },
+        {
+          "role": "Aya",
+          "text": "Et toi, Mimi… chut !"
+        },
+        {
+          "role": "Narration",
+          "text": "Elle leva un doigt. Deux doigts. Trois…"
+        },
+        {
+          "role": "Narration",
+          "text": "Frouch. Frouch. CRAC."
+        },
+        {
+          "role": "Narration",
+          "text": "Mamie écarta le rideau. Une feuille de cerisier traversait la pelouse à petits pas."
+        },
+        {
+          "role": "Aya",
+          "text": "Mamie… depuis quand les feuilles ont des pieds ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Un museau noir dépassa de la feuille. D’un grand reniflement, un hérisson se débarrassa de son chapeau."
+        },
+        {
+          "role": "Narration",
+          "text": "Sans bouger, ils le laissèrent fouiller sous la haie."
+        }
+      ]
+    },
+    {
+      "title": "Le numéro deux",
+      "lines": [
+        {
+          "role": "Narration",
+          "text": "Aya réécouta le numéro deux. Un énorme « CHUT ! » fit sursauter Mimi. Derrière, on entendait à peine les feuilles."
+        },
+        {
+          "role": "Aya",
+          "text": "Ah. Celle qui fait le plus de bruit, c’est moi."
+        },
+        {
+          "role": "Narration",
+          "text": "Elle allait effacer le son quand Mamie lui toucha le coude."
+        },
+        {
+          "role": "Mamie",
+          "text": "Et si on le gardait, celui-là ?"
+        },
+        {
+          "role": "Narration",
+          "text": "Aya sourit. Un hérisson pour Maman. Elle appuya de nouveau sur le bouton. Et maintenant, dix secondes de…"
+        },
+        {
+          "role": "Narration",
+          "text": "Frrrrrt !"
+        },
+        {
+          "role": "Narration",
+          "text": "Sur la toile, juste au-dessus de son oreiller, s’allongèrent six énormes pattes."
+        }
+      ]
+    }
+  ],
+  "audio": true
+}
