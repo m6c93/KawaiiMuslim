@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const episodes = [
-    ['Un mystérieux cadeau', 'Ding dong ! Aya ouvre la porte avec Maman. Il n’y a personne… mais quelque chose l’attend sur le paillasson.'],
+    ['Un mystérieux cadeau', 'Ding dong ! Maman ouvre la porte. Le couloir est vide… mais une surprise attend Aya sur le paillasson.'],
     ['L’enquête commence', 'Aya et Mimi ouvrent grand les yeux. Une autre enveloppe rose se promène dans le quartier !'],
     ['L’incroyable découverte', 'Qui a envoyé la toute première enveloppe ? Pour le savoir, Aya doit remonter la piste des bonnes actions.'],
     ['Ce qu’Aya avait oublié', 'Un vieux dessin entraîne Aya et Mimi quelques semaines en arrière, sur un banc du quartier.'],
@@ -221,6 +221,34 @@
 
   function prepareEvening(article,next) {
     article.dataset.evening = String(number);
+    // Keep the link in the parent section after the story, outside native apps.
+    // Always start at evening one, with no profile, previous source or session data.
+    if (!window.KMApple && !window.webkit?.messageHandlers?.kmShell) {
+      const relay = article.querySelector('.parent-link');
+      const copy = article.querySelector('.copy-series');
+      const feedback = article.querySelector('.copy-feedback');
+      const address = article.querySelector('.copy-address');
+      relay.hidden = false;
+      copy.onclick = async () => {
+        const url = 'https://www.kawaiimuslimworld.com/aya?utm_source=partage';
+        if (copy.disabled) return;
+        copy.disabled = true;
+        address.hidden = true;
+        try {
+          await window.navigator.clipboard.writeText(url);
+          feedback.textContent = 'Lien copié. Il ouvre le premier épisode sans inscription.';
+        } catch {
+          feedback.textContent = 'Sélectionnez ce lien et choisissez « Copier ».';
+          address.value = url;
+          address.hidden = false;
+          address.focus();
+          address.select();
+        } finally {
+          feedback.hidden = false;
+          copy.disabled = false;
+        }
+      };
+    }
     const path = article.querySelector('.evening-path');
     path.hidden = false;
     for (let n=1;n<=3;n++) {

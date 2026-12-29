@@ -199,3 +199,35 @@ test('the actual player counts playing, end and the last open page once, never p
     assert.deepEqual(recorded,episode<=3 ? ['start_'+episode,'finish_'+episode,'read_'+episode] : []);
   }
 });
+
+test('Parent copy is deliberate and only carries the public first episode',async()=>{
+  for (const n of [1,2,3]) {
+    const written=[];
+    const bridge={navigator:{clipboard:{writeText:async url=>written.push(url)}}};
+    const {parts}=await openReader(n,{guest:true,status:200,bridge});
+    assert.equal(parts.get('.parent-link').hidden,false);
+    assert.deepEqual(written,[]);
+    await parts.get('.copy-series').onclick();
+    assert.deepEqual(written,['https://www.kawaiimuslimworld.com/aya?utm_source=partage']);
+    assert.equal(parts.get('.copy-address').hidden,true);
+    assert.match(parts.get('.copy-feedback').textContent,/Lien copié/);
+  }
+  for(const bridge of [{KMApple:{}},{webkit:{messageHandlers:{kmShell:{}}}}]) {
+    assert.equal((await openReader(2,{guest:true,status:200,bridge})).parts.has('.copy-series'),false);
+  }
+  assert.equal((await openReader(4,{status:200})).parts.has('.copy-series'),false);
+});
+
+test('Clipboard denial offers a selectable address without claiming success',async()=>{
+  const {parts}=await openReader(3,{guest:true,status:200,bridge:{navigator:{clipboard:{writeText:async()=>{throw Error('denied')}}}}});
+  const address=parts.get('.copy-address');
+  let selected=false;
+  address.focus=()=>{};
+  address.select=()=>{selected=true;};
+  await parts.get('.copy-series').onclick();
+  assert.equal(selected,true);
+  assert.equal(address.value,'https://www.kawaiimuslimworld.com/aya?utm_source=partage');
+  assert.equal(address.hidden,false);
+  assert.equal(parts.get('.copy-series').disabled,false);
+  assert.doesNotMatch(parts.get('.copy-feedback').textContent,/Lien copié/);
+});

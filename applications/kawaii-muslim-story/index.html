@@ -19,14 +19,14 @@
   <meta name="twitter:card" content="summary">
   <title>Les histoires d’Aya · Kawaii Muslim Story</title>
   <link rel="icon" href="/brand/assets/logo-kawaii-muslim.png">
-  <link rel="stylesheet" href="story.css?v=aya1">
+  <link rel="stylesheet" href="story.css?v=aya-relay-1">
   <script defer src="/km-activity-progress.js?v=story3"></script>
   <script defer src="/km-native-back.js"></script>
   <script defer src="/km-config.js"></script>
   <script defer src="/km-aya.js?v=aya1"></script>
   <script defer src="player.js?v=aya1"></script>
   <script defer src="listening.js?v=1"></script>
-  <script defer src="series.js?v=aya1"></script>
+  <script defer src="series.js?v=aya-relay-1"></script>
 </head>
 <body>
   <script>if (/^(?:[1-5]|ines)$/.test(new URLSearchParams(location.search).get('episode') || '')) document.body.classList.add('reading');</script>
@@ -158,6 +158,12 @@
           <p class="evening-family" hidden>Pour les parents · Les épisodes 4 et 5 font partie de l’abonnement Famille.</p>
           <a class="play" id="follow-link"></a>
           <a class="free-alternative" hidden>Écouter gratuitement l’histoire d’Inès</a>
+          <div class="parent-link" hidden>
+            <span>Pour les parents</span>
+            <button type="button" class="copy-series">Copier le lien des 3 épisodes gratuits</button>
+            <p class="copy-feedback" role="status" hidden></p>
+            <input class="copy-address" aria-label="Lien de la série à copier" type="text" readonly hidden>
+          </div>
         </nav>
       </div>
     </article>
