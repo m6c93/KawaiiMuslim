@@ -19,7 +19,7 @@
     ['Ce qu’Aya avait oublié', 'Un vieux dessin entraîne Aya et Mimi quelques semaines en arrière, sur un banc du quartier.'],
     ['La plus belle des récompenses', 'Gling, gling… Couic ! Aya reconnaît le bruit qu’elle a entendu derrière la porte. Cette fois, la réponse est tout près.']
   ];
-  const durations = night ? ['2 min 34','2 min 13','2 min 22','2 min 27','2 min 33','2 min 40'] : ['3 min 29', '2 min 59', '2 min 58', '2 min 55', '3 min 53'];
+  const durations = night ? ['5 min 52', '5 min 17', '5 min 22', '5 min 35', '5 min 39', '5 min 45'] : ['3 min 29', '2 min 59', '2 min 58', '2 min 55', '3 min 53'];
   const questions = [
     'Sur un mot secret dans une enveloppe rose, que dessinerais-tu à la place de ton prénom ?',
     'Madame Nour a du mal à marcher. Quel petit service pourrais-tu lui rendre ?',
