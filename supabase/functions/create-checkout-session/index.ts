@@ -15,10 +15,19 @@ const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2026-07-29.dahlia",
 });
 
-const checkoutIdentifier = () => {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return `kmw_checkout_${Array.from(bytes, (byte) => String.fromCharCode(97 + (byte % 26))).join("")}`;
-};
+// Only content routes are allowed. Never redirect a family to a URL supplied by the browser.
+const destinations = new Set([
+  "/applications/kawaii-muslim-story/?episode=4", "/applications/kawaii-muslim-story/?episode=5",
+  "/books/tawakkul.html?leaf=5", "/books/miracles-du-coran.html?leaf=6", "/books/hijabi-girls.html",
+]);
+
+// Simultaneous taps and retries for the same offer must return the same Stripe session.
+// The time window is shorter than the life of a hosted Checkout session.
+async function requestKey(scope: string) {
+  const bucket = Math.floor(Date.now() / 1800000);
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(scope + ":" + bucket));
+  return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+}
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -35,60 +44,69 @@ Deno.serve(async (request) => {
     if (userError || !user) return jsonResponse({ error: "Connecte-toi pour choisir une offre." }, 401);
 
     const body = await request.json().catch(() => ({}));
-    const planCode = String(body.planCode || "") as PlanCode;
+    const planCode = String(body?.planCode || "") as PlanCode;
     const selectedPlan = PLANS[planCode];
-    if (!selectedPlan) return jsonResponse({ error: "Cette offre n’existe pas." }, 400);
+    if (!Object.hasOwn(PLANS, planCode) || !selectedPlan) return jsonResponse({ error: "Cette offre n’existe pas." }, 400);
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL") || "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "",
     );
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("full_name,email")
-      .eq("id", user.id)
-      .single();
-    const { data: currentBilling } = await admin
-      .from("subscriptions")
-      .select("stripe_customer_id,stripe_subscription_id,status")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (currentBilling?.stripe_subscription_id && ["active", "trialing", "past_due"].includes(currentBilling.status)) {
-      return jsonResponse({ error: "Ton abonnement est déjà actif. Utilise « Gérer mon abonnement » pour changer d’offre." }, 409);
+    const [parent, billing, apple] = await Promise.all([
+      admin.from("profiles").select("full_name,email,is_active,role").eq("id", user.id).single(),
+      admin.from("subscriptions").select("stripe_customer_id,stripe_subscription_id,status")
+        .eq("user_id", user.id).maybeSingle(),
+      admin.from("apple_subscriptions").select("user_id").eq("user_id", user.id)
+        .eq("environment", "Production").in("apple_status", [1, 4]).is("revoked_at", null)
+        .gt("expires_at", new Date().toISOString()).limit(1),
+    ]);
+    if (parent.error || !parent.data || billing.error || apple.error || !Array.isArray(apple.data)) {
+      return jsonResponse({ error: "Vérification de l’abonnement indisponible. Réessaie dans quelques instants." }, 503);
     }
-
+    const profile = parent.data;
+    const currentBilling = billing.data;
+    if (!profile.is_active || profile.role !== "parent") {
+      return jsonResponse({ error: "Connecte-toi avec un compte parent actif." }, 403);
+    }
+    if (apple.data.length) {
+      return jsonResponse({ error: "Ton accès Apple est déjà ouvert. Retrouve-le dans ton compte.", provider: "apple" }, 409);
+    }
+    if (currentBilling?.stripe_subscription_id && ["active", "trialing", "past_due", "unpaid", "paused"].includes(currentBilling.status)) {
+      return jsonResponse({ error: "Un abonnement existe sur le site. Ouvre « Gérer mon abonnement » pour le retrouver.", provider: "stripe" }, 409);
+    }
+    const next = destinations.has(body.next) ? "&next=" + encodeURIComponent(body.next) : "";
+    const key = await requestKey([user.id, planCode, next].join(":"));
     let customerId = currentBilling?.stripe_customer_id || "";
     if (!customerId) {
       const customer = await stripe.customers.create({
         email: user.email || profile?.email || undefined,
         name: profile?.full_name || undefined,
         metadata: { supabase_user_id: user.id, app: "kawaii_muslim_world" },
-      });
+      }, { idempotencyKey: "kmw-customer-" + await requestKey(user.id) });
       customerId = customer.id;
     }
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
-      integration_identifier: checkoutIdentifier(),
+      integration_identifier: "kmw_checkout_" + key.slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(103 + Number(digit))),
       customer: customerId,
       client_reference_id: user.id,
       line_items: [{ price: selectedPlan.priceId, quantity: 1 }],
       locale: "fr",
       payment_method_collection: "always",
-      success_url: `${SITE_URL}/Profils.dc.html?abonnement=confirme&setup=1&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${SITE_URL}/index.html?paiement=annule#tarifs`,
+      success_url: `${SITE_URL}/Profils.dc.html?abonnement=confirme&setup=1&session_id={CHECKOUT_SESSION_ID}${next}`,
+      cancel_url: `${SITE_URL}/Compte.dc.html?paiement=annule&plan=${planCode}${next}#planOptions`,
       metadata: { supabase_user_id: user.id, plan_code: planCode },
       subscription_data: {
         trial_period_days: 7,
         trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
         metadata: { supabase_user_id: user.id, plan_code: planCode },
       },
-    });
+    }, { idempotencyKey: "kmw-session-" + key });
 
     return jsonResponse({ url: session.url });
   } catch (error) {
-    console.error(error);
+    console.error("Checkout unavailable", error instanceof Error ? error.name : "unknown");
     return jsonResponse({ error: "Le paiement ne peut pas s’ouvrir pour le moment. Réessaie dans quelques instants." }, 500);
   }
 });

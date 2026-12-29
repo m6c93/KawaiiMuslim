@@ -51,6 +51,7 @@ window.KMAuth = (() => {
     const message = String(error?.message || error || "");
     const status = Number(error?.status || error?.statusCode || 0);
 
+    if (["billing_error", "checkout_unknown", "already_subscribed"].includes(error?.code)) return message;
     if (/invalid login|invalid credentials/i.test(message)) return "E-mail ou mot de passe incorrect.";
     if (/email not confirmed/i.test(message)) return "Confirme d’abord ton adresse e-mail grâce au message reçu.";
     if (/already registered|already been registered|user already exists/i.test(message)) return "Un compte existe déjà avec cet e-mail.";
@@ -69,7 +70,13 @@ window.KMAuth = (() => {
   };
 
   const requireSuccess = result => {
-    if (result?.error) throw new Error(friendlyError(result.error));
+    if (result?.error) {
+      // Preserve Supabase error codes for login and confirmation recovery.
+      const error = new Error(friendlyError(result.error));
+      error.code = result.error.code;
+      error.status = result.error.status;
+      throw error;
+    }
     return result?.data;
   };
 
@@ -308,7 +315,61 @@ window.KMAuth = (() => {
     return setActiveProfile({ type: "child", ...child });
   };
 
+  const destinations = new Set([
+    "/applications/kawaii-muslim-story/?episode=4", "/applications/kawaii-muslim-story/?episode=5",
+    "/books/tawakkul.html?leaf=5", "/books/miracles-du-coran.html?leaf=6", "/books/hijabi-girls.html",
+  ]);
+  const checkoutTarget = (search = window.location.search) => {
+    const params = new URLSearchParams(search);
+    const path = window.location.pathname;
+    const episode = path === "/applications/kawaii-muslim-story/" ? path + "?episode=" + params.get("episode") : "";
+    const next = {
+      "/books/tawakkul-decouverte.html": "/books/tawakkul.html?leaf=5",
+      "/books/miracles-decouverte.html": "/books/miracles-du-coran.html?leaf=6",
+      "/books/hijabi-decouverte.html": "/books/hijabi-girls.html",
+    }[path] || episode || params.get("next");
+    return destinations.has(next) ? next : "";
+  };
+  const withCheckoutTarget = url => {
+    const next = checkoutTarget();
+    // Inline Apple offers also run in subdirectories such as /books/.
+    if (!next) return window.location.pathname?.lastIndexOf("/") > 0 && !url.startsWith("/") ? "/" + url : url;
+    const target = new URL(url, window.location.origin);
+    target.searchParams.set("next", next);
+    return target.pathname + target.search + target.hash;
+  };
+
+  let checkoutPending = false;
+  const billingRequest = async (endpoint, body) => {
+    const checkout = endpoint === "create-checkout-session";
+    let result;
+    try {
+      result = await client().functions.invoke(endpoint, { body });
+    } catch (error) { result = {error}; }
+    if (result.data?.url && !result.error) return result.data.url;
+    const response = result.error?.context;
+    const status = Number(response?.status || result.error?.status || 0);
+    const detail = await response?.json?.().catch(() => null);
+    let code = "billing_error";
+    let message = "L’espace de gestion ne peut pas s’ouvrir. Réessaie dans quelques instants.";
+    if (status === 401) message = "Ta session a expiré. Reconnecte-toi pour continuer.";
+    else if (status === 409) {
+      code = "already_subscribed";
+      message = detail?.provider === "apple"
+        ? "Ton compte dispose déjà d’un accès Apple. Retrouve-le dans ton compte."
+        : "Un abonnement existe déjà. Vérifie ton compte avant de continuer.";
+    } else if (status === 503) message = "Impossible de vérifier l’abonnement. Réessaie dans quelques instants.";
+    else if (status === 403) message = "Utilise un compte parent actif pour continuer.";
+    else if (checkout) {
+      code = "checkout_unknown";
+      message = "Le paiement ne s’est pas ouvert. Vérifie d’abord ton abonnement dans ton compte.";
+    }
+    throw Object.assign(new Error(message), { status, code });
+  };
+
   return {
+    checkoutTarget,
+    withCheckoutTarget,
     client,
     friendlyError,
     getSession,
@@ -538,7 +599,7 @@ window.KMAuth = (() => {
       const selectedPlan = !nativeSignup && validPlans.has(planCode) ? planCode : "";
       const confirmationDestination = nativeSignup
         ? `${window.location.origin}/Connexion.dc.html?reason=parent&next=%2FCompte.dc.html`
-        : `${window.location.origin}/Profils.dc.html${selectedPlan ? `?checkout_plan=${encodeURIComponent(selectedPlan)}` : ""}`;
+        : window.location.origin + withCheckoutTarget("/Profils.dc.html" + (selectedPlan ? "?checkout_plan=" + selectedPlan : ""));
       const data = requireSuccess(await client().auth.signUp({
         email: email.trim().toLowerCase(),
         password,
@@ -672,14 +733,14 @@ window.KMAuth = (() => {
     },
 
     startAppleSignup: async planCode => {
-      if (!window.KMApple?.payBeforeAccount) throw new Error("Mets à jour KMW dans TestFlight pour utiliser ce parcours.");
+      if (!window.KMApple?.payBeforeAccount) throw new Error("Mets à jour Kawaii Muslim World dans l’App Store pour continuer.");
       const ids = { family_1_child: "com.kawaiimuslimworld.family1.monthly", family_2_children: "com.kawaiimuslimworld.family2.monthly", family_3_children: "com.kawaiimuslimworld.family3.monthly" };
       if (!ids[planCode]) throw new Error("Choisis une formule familiale.");
       const result = await window.KMApple.purchaseFirst({ productID: ids[planCode] });
       if (result.cancelled) throw new Error("Achat annulé. La découverte gratuite reste accessible.");
       if (result.pending) throw new Error("Apple attend la confirmation de cet achat. Ne lance pas un autre paiement.");
       if (!result.paid) throw new Error("Apple n’a pas confirmé l’achat.");
-      window.location.assign("Inscription.dc.html?apple_paid=1");
+      window.location.assign(withCheckoutTarget("Inscription.dc.html?apple_paid=1"));
     },
 
     startCheckout: async (planCode, {appleOnly = false} = {}) => {
@@ -694,17 +755,24 @@ window.KMAuth = (() => {
         if (result.cancelled) throw new Error("Achat annulé. Tu peux continuer la découverte gratuite.");
         if (result.pending) throw new Error("L’achat attend la confirmation Apple. Ton accès s’activera après sa validation.");
         if (!result.verified || !result.active) throw new Error("Aucun abonnement actif confirmé. Essaie Restaurer mes achats.");
-        await window.KMAuth.clearPendingPlan();
-        window.location.assign("Profils.dc.html");
+        await window.KMAuth.clearPendingPlan().catch(() => {});
+        window.location.assign(withCheckoutTarget("Profils.dc.html"));
         return;
       }
-      if (appleOnly) throw new Error("Le paiement App Store est indisponible.");
-      const result = await client().functions.invoke("create-checkout-session", {
-        body: { planCode }
-      });
-      const data = requireSuccess(result);
-      if (!data?.url) throw new Error("Le paiement ne peut pas s’ouvrir pour le moment.");
-      window.location.assign(data.url);
+      if (appleOnly || window.webkit?.messageHandlers?.kmShell) throw new Error("Le paiement App Store est indisponible.");
+      if (checkoutPending) return;
+      checkoutPending = true;
+      try {
+        const existing = await window.KMAuth.getSubscription();
+        if (existing?.status === "past_due" || existing?.provider === "apple" ||
+            (existing && Date.parse(existing.current_period_end) > Date.now())) {
+          throw Object.assign(new Error("Ton abonnement existe déjà. Retrouve ton accès dans ton compte."), {
+            status: 409, code: "already_subscribed"
+          });
+        }
+        const url = await billingRequest("create-checkout-session", { planCode, next: checkoutTarget() });
+        window.location.assign(url);
+      } finally { checkoutPending = false; }
     },
 
     restoreApplePurchases: async () => {
@@ -716,16 +784,16 @@ window.KMAuth = (() => {
     openBillingPortal: async () => {
       const session = await getSession();
       if (!session) throw new Error("Connexion requise.");
-      if (window.KMApple) {
-        const existing = await window.KMAuth.getSubscription();
-        if (existing?.provider === "apple") return window.KMApple.manage();
-        throw new Error("Ton abonnement a été souscrit sur le site. Gère-le depuis ton espace parent sur kawaiimuslimworld.com.");
+      const existing = await window.KMAuth.getSubscription();
+      if (existing?.provider === "apple") {
+        if (window.KMApple) return window.KMApple.manage();
+        window.location.assign("https://apps.apple.com/account/subscriptions");
+        return;
       }
-      const data = requireSuccess(await client().functions.invoke("create-portal-session", {
-        body: {}
-      }));
-      if (!data?.url) throw new Error("L’espace de gestion ne peut pas s’ouvrir pour le moment.");
-      window.location.assign(data.url);
+      if (window.KMApple || window.webkit?.messageHandlers?.kmShell) {
+        throw new Error("Ton abonnement a été souscrit sur le site. Gère-le depuis ton compte sur kawaiimuslimworld.com.");
+      }
+      window.location.assign(await billingRequest("create-portal-session", {}));
     },
 
     listFamilies: async () => {

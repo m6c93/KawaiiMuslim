@@ -15,7 +15,7 @@
     html.km-apple-unavailable #appleUnavailable { display: block; max-width: 32rem; margin: 12vh auto; padding: 1.5rem; font-family: Nunito, sans-serif; }</style>
   <script>
     const appleRouteParams = new URLSearchParams(location.search);
-    const appleOnlyRoute = appleRouteParams.get("paiement") === "apple" || appleRouteParams.get("apple_paid") === "1";
+    const appleOnlyRoute = appleRouteParams.get("paiement") === "apple" || appleRouteParams.get("apple_paid") === "1" || Boolean(window.webkit?.messageHandlers?.kmShell);
     const directAppleOffer = appleRouteParams.get("paiement") === "apple";
     if (directAppleOffer) {
       document.title = "Choisir ma formule — Kawaii Muslim World";
@@ -28,12 +28,27 @@
     .apple-purchase-screen .dashboard > :not(.dashboard-grid),
     .apple-purchase-screen .dashboard-grid > :not(.subscription-card),
     .apple-purchase-screen .subscription-summary,
-    .apple-purchase-screen #parentWelcome,
-    .apple-purchase-screen #billingNote { display: none !important; }
+    .apple-purchase-screen #parentWelcome { display: none !important; }
     .apple-purchase-screen .dashboard-grid { display: block; max-width: 40rem; margin: auto; width: 100%; }
     .plan-option.apple-trial-offer { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
     .plan-option.apple-trial-offer strong { color: #874465; margin: 0; font-size: 19px; line-height: 1.2; }
     .plan-option.apple-trial-offer small { color: var(--ink); font-size: 19px; font-weight: 800; line-height: 1.25; }
+    .billing-shortcut {display:block; text-align:center; font-weight:900; background:#fff; color:#793551; text-decoration:underline; padding:13px; border-radius:16px; margin-bottom:15px}
+    .subscription-card #billingNote:not(:empty) {margin:10px 0 16px}
+    .subscription-card { scroll-margin-top:12px; min-width: 0; overflow-wrap: anywhere; }
+    .subscription-card .billing-note, .subscription-card .form-message { font-size: 13px; line-height: 1.5; color: #683954; }
+    .subscription-card .form-message:empty { display: none; }
+    .subscription-card .plan-children, .subscription-card .plan-option:not(.apple-trial-offer) small { font-size: 13px; }
+    .subscription-card .plan-option:not(.apple-trial-offer) small { color: #5f5975; }
+    .subscription-card .plan-option.selected { background: #fff4f8; border-color: #b9638b; }
+    .subscription-card .plan-option.selected::after { content: "Choisir cette formule"; display: block; color: #86395c; font-weight: 900; font-size: 13px; }
+    .subscription-card .parent-signin { text-align: center; text-decoration: underline; }
+    .subscription-card .primary-button { white-space: normal; color: #352247; }
+    .subscription-card .subscription-price { font-size: clamp(24px, 4vw, 32px); }
+    @media (max-width: 560px) {
+      .subscription-card .plan-option:not(.apple-trial-offer) { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
+      .subscription-card .plan-option:not(.apple-trial-offer) small { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -60,6 +75,7 @@
         <span class="badge" id="roleBadge">Compte parent</span>
       </header>
 
+      <a class="billing-shortcut" href="#abonnement-famille" data-member-only hidden>Accéder à mon abonnement et à mes paiements</a>
       <section class="dash-card full children-overview" data-member-only hidden>
         <h2>Suivi de mes enfants</h2>
         <p class="children-overview-intro">Retrouve ici, dès l’ouverture, les livres commencés et l’avancée de chaque enfant.</p>
@@ -87,28 +103,29 @@
           </form>
         </section>
 
-        <section class="dash-card subscription-card">
+        <section class="dash-card subscription-card" id="abonnement-famille">
           <h2>Mon abonnement famille</h2>
-          <div class="subscription-summary">
-            <span class="badge" id="subscriptionStatus">Tarif famille</span>
-            <p class="subscription-price" id="familyPrice">Dès 4,99€/mois</p>
-            <p class="subscription-breakdown" id="familyBreakdown">Choisis le nombre de profils enfants</p>
+          <div class="subscription-summary" id="subscriptionSummary" hidden>
+            <span class="badge" id="subscriptionStatus"></span>
+            <p class="subscription-price" id="familyPrice"></p>
+            <p class="subscription-breakdown" id="familyBreakdown"></p>
           </div>
-          <p class="subscription-intro" id="subscriptionIntro">Reprends ton inscription : choisis simplement le nombre d’enfants pour commencer tes 7 jours gratuits.</p>
+          <p class="subscription-intro" id="subscriptionIntro">Vérification de ton abonnement…</p>
           <div class="parent-welcome" id="parentWelcome" hidden>
             <p>Des histoires, des coloriages et des activités pour grandir dans la douceur de l’islam.</p>
             <a class="primary-button pink" id="createParentAccount" href="Inscription.dc.html">Créer mon compte</a>
-            <a class="parent-signin" href="Connexion.dc.html?reason=parent&amp;next=%2FCompte.dc.html">J’ai déjà un compte · Se connecter</a>
+            <a class="parent-signin" id="parentSignIn" href="Connexion.dc.html?reason=parent&amp;next=%2FCompte.dc.html">J’ai déjà un compte · Se connecter</a>
           </div>
-          <div class="plan-options" id="planOptions" aria-label="Choisir une offre">
+          <p class="billing-note" id="billingNote"></p>
+          <div class="plan-options" id="planOptions" aria-label="Choisir une offre" hidden>
             <button class="plan-option" type="button" data-plan="family_1_child" data-limit="1">
-              <span class="plan-children">1 enfant</span><strong>4,99€</strong><small>par mois après 7 jours gratuits</small>
+              <span class="plan-children">1 enfant</span><strong>4,99 €</strong><small>par mois après 7 jours gratuits</small>
             </button>
             <button class="plan-option" type="button" data-plan="family_2_children" data-limit="2">
-              <span class="plan-children">2 enfants</span><strong>5,98€</strong><small>par mois après 7 jours gratuits</small>
+              <span class="plan-children">2 enfants</span><strong>5,98 €</strong><small>par mois après 7 jours gratuits</small>
             </button>
             <button class="plan-option" type="button" data-plan="family_3_children" data-limit="3">
-              <span class="plan-children">3 enfants</span><strong>6,97€</strong><small>par mois après 7 jours gratuits</small>
+              <span class="plan-children">3 enfants</span><strong>6,97 €</strong><small>par mois après 7 jours gratuits</small>
             </button>
           </div>
           <div id="appleOfferRecovery" hidden>
@@ -118,8 +135,10 @@
           <button class="secondary-button" id="restoreApple" type="button" hidden>Restaurer mes achats Apple</button>
           <p id="appleTerms" hidden>L’abonnement se renouvelle automatiquement chaque mois, sauf annulation dans les réglages Apple au moins 24 heures avant le renouvellement. Le paiement est débité sur ton compte Apple. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Conditions d’utilisation</a> · <a href="Confidentialite.dc.html">Confidentialité</a></p>
           <button class="primary-button pink" id="subscriptionAction" type="button" hidden>Gérer mon abonnement</button>
-          <p class="billing-note" id="billingNote">0 € aujourd’hui · Paiement sécurisé par Stripe · Annulation à tout moment</p>
-          <p class="form-message" id="billingMessage" role="status"></p>
+          <p class="form-message" id="billingMessage" role="status" aria-live="polite"></p>
+          <button type="button" class="ghost-button" id="billingCheck" hidden>Vérifier mon abonnement</button>
+          <a class="parent-signin" id="billingHelp" href="Support.dc.html" hidden>Contacter l’équipe KMW</a>
+          <a class="parent-signin" id="resumeContent" href="Profils.dc.html" hidden>Retrouver mes profils</a>
         </section>
 
         <section class="dash-card" data-member-only hidden>
@@ -176,7 +195,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
-  <script src="./km-auth.js?v=parent-access-2"></script>
+  <script src="./km-auth.js?v=family-flow-3"></script>
   <script src="./account-deletion.js?v=1" defer></script>
   <script>
     let context = null;
@@ -190,6 +209,24 @@
     const billingNote = document.getElementById("billingNote");
     const memberOnlyElements = document.querySelectorAll("[data-member-only]");
     const activeBillingStatuses = new Set(["active", "trialing", "past_due"]);
+    const nativeBilling = Boolean(appleOnlyRoute || window.KMApple);
+    const planOptions = document.getElementById("planOptions");
+    const plans = [...planOptions.querySelectorAll("[data-plan]")];
+    const selectedPlan = plans.find(option => option.dataset.plan === appleRouteParams.get("plan"));
+    const subscriptionAction = document.getElementById("subscriptionAction");
+    const billingCheck = document.getElementById("billingCheck");
+    const billingHelp = document.getElementById("billingHelp");
+    const resumeContent = document.getElementById("resumeContent");
+    const familyPrice = document.getElementById("familyPrice");
+    const familyBreakdown = document.getElementById("familyBreakdown");
+    const subscriptionStatus = document.getElementById("subscriptionStatus");
+    const restoreApple = document.getElementById("restoreApple");
+    const paymentFlags = [appleRouteParams.get("paiement"), appleRouteParams.get("abonnement")];
+    const cancelled = paymentFlags.includes("annule");
+    // A return URL is never proof of payment. Only the server can confirm access.
+    const verifyingPayment = appleRouteParams.has("session_id") || paymentFlags.some(flag =>
+      ["confirme", "verification", "attente", "en_attente", "pending"].includes(flag));
+    let billingBusy = false;
     let childLimit = 0;
     let quranIndex = [];
 
@@ -261,12 +298,82 @@
     };
 
     const appleTrialIntro = "7 jours gratuits sur les 3 formules pour les nouveaux abonnés éligibles, puis renouvellement au tarif mensuel indiqué. Apple affiche tes conditions avant confirmation.";
+    const profileLink = () => nativeBilling ? "/Profils.dc.html" : KMAuth.withCheckoutTarget("/Profils.dc.html");
+    const webSignupLink = plan => KMAuth.withCheckoutTarget("Inscription.dc.html" + (plan ? "?plan=" + encodeURIComponent(plan) : ""));
+    const accountLoginLink = () => {
+      // Rebuild a local destination, without forwarding Stripe session IDs or raw query strings.
+      const params = new URLSearchParams();
+      if (verifyingPayment) params.set("abonnement", "verification");
+      else if (cancelled) params.set("paiement", "annule");
+      if (selectedPlan) params.set("plan", selectedPlan.dataset.plan);
+      const account = KMAuth.withCheckoutTarget("/Compte.dc.html" + (params.size ? "?" + params : ""));
+      return "/Connexion.dc.html?reason=parent&next=" + encodeURIComponent(account);
+    };
+
+    const showVerification = (text, uncertain = true) => {
+      planOptions.hidden = true;
+      resumeContent.hidden = true;
+      document.getElementById("parentWelcome").hidden = true;
+      document.getElementById("subscriptionSummary").hidden = true;
+      document.getElementById("appleOfferRecovery").hidden = true;
+      subscriptionAction.hidden = true;
+      subscriptionIntro.textContent = uncertain
+        ? "Ton accès reste à vérifier. Ne valide pas un deuxième paiement."
+        : "Impossible de vérifier ton compte pour le moment.";
+      billingNote.textContent = "";
+      billingMessage.textContent = text;
+      billingCheck.hidden = billingHelp.hidden = false;
+      if (uncertain && !verifyingPayment) {
+        const url = new URL(location.href);
+        url.searchParams.set("abonnement", "verification");
+        history.replaceState(history.state, "", url);
+      }
+    };
+    billingCheck.addEventListener("click", () => {
+      billingCheck.disabled = true;
+      location.reload();
+    });
+
+    const showWebOffer = signedIn => {
+      if (!signedIn) {
+        const signIn = document.getElementById("parentSignIn");
+        signIn.href = accountLoginLink();
+        document.getElementById("createParentAccount").href = webSignupLink(selectedPlan?.dataset.plan);
+        if (cancelled || verifyingPayment) {
+          document.getElementById("createParentAccount").hidden = true;
+          signIn.textContent = "Me reconnecter à mon compte";
+          document.getElementById("parentWelcome").querySelector("p").hidden = true;
+          document.getElementById("subscriptionSummary").hidden = true;
+          subscriptionIntro.textContent = verifyingPayment
+            ? "Reconnecte-toi avec l’adresse utilisée lors du paiement pour vérifier ton accès. Ne paie pas une deuxième fois."
+            : "Tu as quitté le paiement. Reconnecte-toi pour retrouver ta formule et reprendre si tu le souhaites.";
+          return;
+        }
+      }
+      const price = (selectedPlan || plans[0]).querySelector("strong").textContent;
+      const label = selectedPlan?.querySelector(".plan-children").textContent;
+      subscriptionStatus.textContent = cancelled ? "Paiement interrompu" : "7 jours d’essai gratuit";
+      familyPrice.textContent = (selectedPlan ? "" : "Dès ") + price + " / mois";
+      familyBreakdown.textContent = selectedPlan ? "Formule pour " + label : "Un compte parent et jusqu’à trois profils enfants";
+      subscriptionIntro.textContent = cancelled && selectedPlan
+        ? "Pour reprendre, appuie sur la formule « " + label + " ». Tu peux aussi en choisir une autre."
+        : signedIn ? "Choisis le nombre de profils enfants pour continuer vers Stripe." : "Crée ton compte parent ou choisis directement une formule.";
+      const estimate = new Date(Date.now() + 7 * 86400000).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
+      billingNote.textContent = "Carte bancaire demandée par Stripe. Si ton essai commence aujourd’hui, 0 € pendant 7 jours. Premier prélèvement prévu le "
+        + estimate + ", puis chaque mois au tarif choisi. Tu peux annuler dans « Mon compte » avant la fin de l’essai.";
+      plans.forEach(button => button.classList.toggle("selected", button === selectedPlan));
+      planOptions.hidden = false;
+    };
+
     const renderSignedOutOffer = async () => {
       document.getElementById("hello").textContent = "Mon compte";
       document.getElementById("email").textContent = "Un écran qui vous veut du bien, à partager en famille.";
       document.getElementById("roleBadge").hidden = true;
       document.getElementById("logout").hidden = true;
       document.getElementById("parentWelcome").hidden = false;
+      planOptions.hidden = true;
+      subscriptionAction.hidden = true;
+      resumeContent.hidden = true;
       memberOnlyElements.forEach(element => { element.hidden = true; });
       subscriptionCard.classList.add("signup-only");
       subscriptionCard.querySelector("h2").textContent = "Tout l’univers KMW pour ta famille";
@@ -274,10 +381,14 @@
       document.getElementById("familyBreakdown").textContent = "Les livres complets, les coloriages et les activités éducatives.";
       billingMessage.textContent = "";
       document.getElementById("appleOfferRecovery").hidden = true;
-      if (!window.KMApple) {
-        subscriptionIntro.textContent = "Choisis une formule pour découvrir les conditions de l’essai et créer ton compte.";
+      document.getElementById("subscriptionSummary").hidden = false;
+      if (!nativeBilling) return showWebOffer(false);
+      if (verifyingPayment) {
+        restoreApple.hidden = !window.KMApple?.payBeforeAccount;
+        showVerification("Vérifie tes abonnements Apple ou restaure ton achat depuis ton compte.");
         return;
       }
+      planOptions.hidden = false;
       document.getElementById("createParentAccount").textContent = "Créer mon compte gratuitement";
       document.getElementById("createParentAccount").href = "Inscription.dc.html?paiement=apple";
       subscriptionIntro.textContent = appleTrialIntro + " Crée ton compte pour choisir ta formule.";
@@ -349,6 +460,9 @@
       recovery.hidden = false;
     };
 
+    const unverifiedTrial = subscription => subscription?.status === "trialing"
+      && subscription.provider !== "apple" && !(Date.parse(subscription.current_period_end) > Date.now());
+
     const loadDirectAppleOffer = async () => {
       subscriptionCard.querySelector("h2").textContent = "Choisis ta formule";
       subscriptionIntro.textContent = appleTrialIntro;
@@ -356,10 +470,15 @@
       setApplePlanState("Chargement…");
       const session = await KMAuth.getSession();
       context = session ? { subscription: await KMAuth.getSubscription() } : null;
-      if (activeBillingStatuses.has(context?.subscription?.status)) {
+      if (unverifiedTrial(context?.subscription)) {
+        showVerification("La date de fin de ton essai reste à confirmer. Vérifie ton abonnement sur le site.");
+        return;
+      }
+      if (activeBillingStatuses.has(context?.subscription?.status) || context?.subscription?.status === "unpaid") {
+        document.getElementById("appleTerms").hidden = context.subscription.provider !== "apple";
         document.getElementById("planOptions").hidden = true;
-        subscriptionCard.querySelector("h2").textContent = "Ton abonnement est déjà actif";
-        subscriptionIntro.textContent = "Ton compte donne déjà accès à Kawaii Muslim World.";
+        subscriptionCard.querySelector("h2").textContent = "Mon abonnement famille";
+        renderSubscription(context.subscription);
         return;
       }
       if (window.KMApple.payBeforeAccount && (await window.KMApple.pending()).paid) {
@@ -367,8 +486,65 @@
         window.location.replace(session ? "Profils.dc.html" : "Inscription.dc.html?apple_paid=1");
         return;
       }
-      document.getElementById("restoreApple").hidden = !(session || window.KMApple.payBeforeAccount);
+      restoreApple.hidden = !(session || window.KMApple.payBeforeAccount);
+      if (verifyingPayment || context?.subscription) {
+        showVerification("Vérifie tes abonnements Apple ou restaure ton achat.");
+        return;
+      }
+      planOptions.hidden = false;
       await loadAppleProducts();
+    };
+
+    const renderSubscription = subscription => {
+      const {provider, status, cancel_at_period_end: stopping} = subscription;
+      const apple = provider === "apple";
+      const overdue = status === "past_due" || status === "unpaid";
+      const active = activeBillingStatuses.has(status);
+      const end = new Date(subscription.current_period_end || "");
+      const deadline = end > new Date() ? end.toLocaleString("fr-FR", {dateStyle:"long", timeStyle:"short"}) : "";
+      const option = plans.find(button => button.dataset.limit === String(subscription.child_limit));
+      planOptions.hidden = true;
+      subscriptionStatus.textContent = overdue ? "Paiement à régulariser" : stopping ? "Arrêt programmé"
+        : status === "trialing" ? "Essai en cours" : "Abonnement actif";
+      familyBreakdown.textContent = option ? "Formule pour " + option.querySelector(".plan-children").textContent : "Compte famille";
+      familyPrice.textContent = apple ? "Abonnement Apple" : option && !nativeBilling
+        ? option.querySelector("strong").textContent + " / mois" : "Abonnement sur le site";
+      const manageOnWebsite = nativeBilling && !apple;
+      subscriptionAction.hidden = manageOnWebsite;
+      subscriptionAction.textContent = apple ? "Gérer mon abonnement Apple"
+        : overdue ? "Mettre à jour mon paiement" : "Gérer mon abonnement";
+      billingNote.textContent = apple ? "Paiement et renouvellement gérés par Apple."
+        : manageOnWebsite ? "Ouvre « Mon compte » sur kawaiimuslimworld.com dans ton navigateur pour gérer cet abonnement."
+        : "Retrouve tes factures et ton moyen de paiement dans ton espace sécurisé Stripe.";
+      if (overdue) {
+        subscriptionIntro.textContent = "Le dernier paiement reste à régulariser. Vérifie ton moyen de paiement sans reprendre un abonnement.";
+      } else if (stopping) {
+        subscriptionIntro.textContent = deadline ? "Le renouvellement est désactivé. Ton accès prend fin le " + deadline + "."
+          : "Le renouvellement est désactivé. Vérifie la date de fin dans tes abonnements.";
+      } else if (status === "trialing") {
+        subscriptionIntro.textContent = deadline
+          ? "Ton essai se termine le " + deadline + ". L’abonnement se renouvelle ensuite chaque mois."
+          : "Vérifie la date du premier prélèvement dans tes abonnements avant de poursuivre.";
+        subscriptionIntro.textContent += apple ? " Pour annuler, utilise tes réglages Apple au moins 24 heures avant le renouvellement."
+          : " Tu peux annuler depuis « Mon compte » avant la fin de l’essai.";
+      } else {
+        subscriptionIntro.textContent = deadline ? "Fin de la période en cours le " + deadline + "."
+          : "Retrouve tes livres et tes activités depuis les profils enfants.";
+      }
+      resumeContent.hidden = !active;
+      if (active) {
+        resumeContent.href = profileLink();
+        resumeContent.textContent = !nativeBilling && KMAuth.checkoutTarget() ? "Choisir un profil et reprendre mon activité" : "Retrouver mes profils";
+      }
+      if (nativeBilling && apple) {
+        document.getElementById("appleTerms").hidden = false;
+        restoreApple.hidden = false;
+        // A price lookup failure must never prevent subscription management.
+        Promise.resolve().then(() => window.KMApple.products()).then(({products}) => {
+          const product = products.find(item => item.id === subscription.price_id);
+          if (context?.subscription === subscription && product?.price) familyPrice.textContent = product.price + " / mois";
+        }).catch(() => {});
+      }
     };
 
     const load = async () => {
@@ -393,59 +569,65 @@
       document.getElementById("parentName").value = context.profile.full_name || "";
       document.getElementById("parentAvatar").value = context.profile.avatar || "🌸";
       context.subscription = await KMAuth.getSubscription();
-      const subscribed = activeBillingStatuses.has(context.subscription?.status);
+      const subscribed = activeBillingStatuses.has(context.subscription?.status) && !unverifiedTrial(context.subscription);
       memberOnlyElements.forEach(element => { element.hidden = !subscribed; });
       subscriptionCard.classList.toggle("signup-only", !subscribed);
       childLimit = subscribed ? Number(context.subscription.child_limit || 1) : context.children.length;
-      const prices = { 1: "4,99", 2: "5,98", 3: "6,97" };
-      document.getElementById("subscriptionStatus").textContent = subscribed
-        ? (context.subscription.cancel_at_period_end ? "Actif · arrêt programmé" : "✓ Abonnement actif")
-        : "Choisis ton offre";
-      document.getElementById("familyPrice").textContent = subscribed
-        ? `${prices[childLimit]}€/mois`
-        : "Dès 4,99€/mois";
-      document.getElementById("familyBreakdown").textContent = subscribed
-        ? `1 parent + ${childLimit} profil${childLimit > 1 ? "s" : ""} enfant${childLimit > 1 ? "s" : ""}`
-        : "Choisis ton offre pour activer ton espace famille";
-      subscriptionIntro.textContent = subscribed
-        ? "Une seule formule familiale, adaptée au nombre d’enfants. Tu peux changer d’offre ou arrêter depuis ton espace sécurisé."
-        : "Reprends ton inscription : choisis simplement le nombre d’enfants pour commencer tes 7 jours gratuits.";
-      billingNote.textContent = subscribed
-        ? "Paiement sécurisé par Stripe · Annulation depuis ton compte"
-        : "0 € aujourd’hui · Paiement sécurisé par Stripe · Annulation à tout moment";
-      document.querySelectorAll(".plan-option").forEach(option => {
-        option.hidden = subscribed;
-        option.classList.toggle("selected", Number(option.dataset.limit) === childLimit);
-      });
-      const subscriptionAction = document.getElementById("subscriptionAction");
-      subscriptionAction.hidden = !subscribed;
-      if (window.KMApple) {
-        document.getElementById("restoreApple").hidden = false;
+      document.getElementById("subscriptionSummary").hidden = false;
+      subscriptionAction.hidden = true;
+      resumeContent.hidden = true;
+      billingMessage.textContent = "";
+      if (unverifiedTrial(context.subscription)) {
+        showVerification("La date de fin de ton essai reste à confirmer. Vérifie ton abonnement sur le site ou contacte l’équipe KMW.");
+        subscriptionAction.hidden = nativeBilling;
+        return;
+      }
+      if (subscribed || context.subscription?.status === "unpaid") {
+        renderSubscription(context.subscription);
+      } else if (verifyingPayment || (context.subscription && !["canceled", "incomplete_expired"].includes(context.subscription.status))) {
+        restoreApple.hidden = !nativeBilling;
+        showVerification("L’activation n’est pas encore confirmée. Attends un instant puis vérifie ton abonnement. Si le doute persiste, contacte l’équipe.");
+        return;
+      } else if (nativeBilling) {
+        restoreApple.hidden = false;
         document.getElementById("appleTerms").hidden = false;
-        subscriptionIntro.textContent = subscribed ? "Ton accès famille est actif. Retrouve tes livres et activités avec tes profils enfants." : appleTrialIntro;
-        billingNote.textContent = context.subscription?.provider === "stripe" ? "Abonnement souscrit sur le site · Gestion depuis « Mon compte » sur le site" : "Paiement Apple · Renouvellement mensuel · Annulation dans tes réglages Apple";
-        document.getElementById("familyPrice").textContent = subscribed ? "Accès famille actif" : "Choisis ta formule Apple";
+        subscriptionStatus.textContent = "Les formules famille";
+        familyPrice.textContent = "Choisis ta formule Apple";
+        subscriptionIntro.textContent = appleTrialIntro;
+        billingNote.textContent = "Paiement Apple et renouvellement mensuel. Annulation dans tes réglages Apple.";
+        planOptions.hidden = false;
         const back = document.getElementById("appleOfferBack");
         back.href = "Profils.dc.html";
         back.textContent = "Retour aux profils";
         await loadAppleProducts(context.subscription);
-
+        return;
+      } else {
+        showWebOffer(true);
+        return;
       }
       if (!subscribed) return;
-      const end = new Date(context.subscription.current_period_end || '');
-      if (Number.isFinite(end.getTime()) && end.getTime()>Date.now()) {
-        const deadline = end.toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"});
-        if (context.subscription.status === 'trialing') {
-          document.getElementById("subscriptionStatus").textContent = "Essai en cours";
-          subscriptionIntro.textContent = context.subscription.cancel_at_period_end
-            ? "Fin de l’essai le "+deadline+". Le renouvellement est déjà désactivé."
-            : "Fin de l’essai le "+deadline+". Renouvellement automatique ensuite. Tu peux annuler avant cette date dans « Gérer mon abonnement ».";
-        } else if (context.subscription.provider === "apple") {
-          subscriptionIntro.textContent="Fin de la période Apple en cours le "+deadline+". Vérifie le renouvellement dans tes abonnements Apple.";
-        }
-      }
+      const childSubmitButton = document.querySelector("#childForm button[type='submit']");
+      const childLimitReached = context.children.length >= childLimit;
+      childSubmitButton.disabled = childLimitReached;
+      childSubmitButton.textContent = childLimitReached
+        ? `Limite de l’offre : ${childLimit} enfant${childLimit > 1 ? "s" : ""}`
+        : "Ajouter ce profil";
+      renderChildren();
+      const family = context;
+      // These views are independent of billing and can complete in either order.
+      Promise.resolve().then(() => KMAuth.listReadingProgress()).then(progress => {
+        if (context !== family) return;
+        family.readingProgress = progress;
+        renderChildren();
+      }).catch(() => {
+        if (context === family) message.textContent = "Le suivi de lecture est momentanément indisponible.";
+      });
+      loadQuranProgress(family).catch(() => {
+        if (context === family) quranParentProgress.textContent = "Le suivi Coran est momentanément indisponible.";
+      });
+    };
 
-      context.readingProgress = await KMAuth.listReadingProgress();
+    const loadQuranProgress = async family => {
       const quranResults = await Promise.allSettled([
         quranIndex.length ? quranIndex : fetch("applications/coran/data/index.json").then(response => {
           if (!response.ok) throw new Error("Index Coran indisponible");
@@ -454,19 +636,11 @@
         KMAuth.listQuranProgress(),
         KMAuth.listQuranValidations()
       ]);
+      if (context !== family) return;
       const quranReady = quranResults.every(result => result.status === "fulfilled");
       quranIndex = quranResults[0].status === "fulfilled" ? quranResults[0].value : [];
       context.quranProgress = quranResults[1].status === "fulfilled" ? quranResults[1].value : [];
       context.quranValidations = quranResults[2].status === "fulfilled" ? quranResults[2].value : [];
-      const childSubmitButton = document.querySelector("#childForm button[type='submit']");
-      const childLimitReached = context.children.length >= childLimit;
-      childSubmitButton.disabled = childLimitReached;
-      childSubmitButton.textContent = !subscribed
-        ? "Choisis d’abord une offre"
-        : childLimitReached
-          ? `Limite de l’offre : ${childLimit} enfant${childLimit > 1 ? "s" : ""}`
-          : "Ajouter ce profil";
-      renderChildren();
       if (quranReady) {
         quranMessage.textContent = "";
         renderQuranProgress();
@@ -500,6 +674,7 @@
       const button = event.currentTarget;
       button.disabled = true;
       try {
+        if (!window.KMAuth) return location.reload();
         if (directAppleOffer) await loadDirectAppleOffer();
         else if (context) await loadAppleProducts(context.subscription);
         else await renderSignedOutOffer();
@@ -508,76 +683,85 @@
       } finally { button.disabled = false; }
     });
 
-    document.getElementById("planOptions").addEventListener("click", async event => {
+    // Prevent simultaneous purchases, restores and portal requests, including on iOS.
+    const beginBilling = text => {
+      if (billingBusy) return false;
+      billingBusy = true;
+      planOptions.inert = true;
+      subscriptionAction.disabled = restoreApple.disabled = true;
+      billingMessage.className = "form-message success";
+      billingMessage.textContent = text;
+      return true;
+    };
+    const endBilling = (text = "") => {
+      billingBusy = false;
+      planOptions.inert = false;
+      subscriptionAction.disabled = restoreApple.disabled = false;
+      billingMessage.className = "form-message";
+      billingMessage.textContent = text;
+    };
+
+    planOptions.addEventListener("click", async event => {
       const option = event.target.closest("[data-plan]");
-      if (!option || option.disabled) return;
-      if (!context) {
-        if (window.KMApple?.payBeforeAccount) {
-          option.disabled = true;
-          billingMessage.textContent = "Ouverture du paiement Apple…";
-          try { await KMAuth.startAppleSignup(option.dataset.plan); }
-          catch (error) { billingMessage.textContent = KMAuth.friendlyError(error);option.disabled = false; }
-          return;
-        }
-        window.location.assign(`Inscription.dc.html?plan=${encodeURIComponent(option.dataset.plan)}${window.KMApple ? "&paiement=apple" : ""}`);
+      if (planOptions.hidden || !plans.includes(option) || option.disabled || billingBusy) return;
+      if (!context && !window.KMApple?.payBeforeAccount) {
+        beginBilling("Ouverture de ton inscription…");
+        location.assign(nativeBilling ? "Inscription.dc.html?paiement=apple&plan=" + option.dataset.plan : webSignupLink(option.dataset.plan));
         return;
       }
-      const buttons = [...document.querySelectorAll(".plan-option")];
-      buttons.forEach(button => button.disabled = true);
-      option.classList.add("selected");
-      billingMessage.className = "form-message success";
-      billingMessage.textContent = "Ouverture du paiement sécurisé…";
+      beginBilling(nativeBilling ? "Ouverture de la confirmation Apple…" : "Ouverture du paiement sécurisé…");
       try {
-        await KMAuth.startCheckout(option.dataset.plan);
+        if (!context) await KMAuth.startAppleSignup(option.dataset.plan);
+        else if (nativeBilling) await KMAuth.startCheckout(option.dataset.plan, {appleOnly: true});
+        else await KMAuth.startCheckout(option.dataset.plan);
       } catch (error) {
-        buttons.forEach(button => button.disabled = false);
-        option.classList.remove("selected");
-        billingMessage.className = "form-message";
-        billingMessage.textContent = KMAuth.friendlyError(error);
+        const text = KMAuth.friendlyError(error);
+        endBilling(text);
+        // Only a cancelled StoreKit dialog can be retried without first checking for an existing purchase.
+        if (error?.status === 409 || error?.code === "already_subscribed" || (nativeBilling && !/achat annulé/i.test(text))) {
+          showVerification(text);
+        } else if (error?.status === 503 || error?.code === "checkout_unknown") {
+          // No redirect to Stripe took place. Refresh the server state before showing the offers again.
+          showVerification("Vérifie ton abonnement avant de reprendre le paiement.", false);
+        } else if (error?.status === 401) {
+          planOptions.hidden = true;
+          resumeContent.href = accountLoginLink();
+          resumeContent.textContent = "Me reconnecter à mon compte";
+          resumeContent.hidden = false;
+        }
       }
     });
 
-    document.getElementById("subscriptionAction").addEventListener("click", async event => {
-      const actionButton = event.currentTarget;
-      actionButton.disabled = true;
-      billingMessage.className = "form-message success";
-      billingMessage.textContent = "Ouverture de ton espace sécurisé…";
+    subscriptionAction.addEventListener("click", async () => {
+      if (subscriptionAction.hidden || !beginBilling("Ouverture de tes abonnements…")) return;
       try {
         await KMAuth.openBillingPortal();
-        actionButton.disabled = false;
-        billingMessage.textContent = "";
+        if (nativeBilling) endBilling();
       } catch (error) {
-        actionButton.disabled = false;
-        billingMessage.className = "form-message";
-        billingMessage.textContent = KMAuth.friendlyError(error);
+        endBilling(KMAuth.friendlyError(error));
+        billingHelp.hidden = false;
       }
     });
 
-    document.getElementById("restoreApple").addEventListener("click", async event => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      billingMessage.textContent = "Recherche de tes achats Apple…";
+    restoreApple.addEventListener("click", async () => {
+      if (restoreApple.hidden || !beginBilling("Recherche de tes achats Apple…")) return;
       try {
         if (!context && window.KMApple?.payBeforeAccount) {
           const pending = await window.KMApple.pending();
-          window.location.assign(pending.paid ? "Inscription.dc.html?apple_paid=1" : "Connexion.dc.html?reason=parent&next=%2FCompte.dc.html");
+          location.assign(pending.paid ? "Inscription.dc.html?apple_paid=1" : "Connexion.dc.html?reason=parent&next=%2FCompte.dc.html");
+          endBilling();
           return;
         }
         const result = await KMAuth.restoreApplePurchases();
-        if (result.active) window.location.reload();
-        else billingMessage.textContent = "Aucun abonnement Apple actif associé à ce compte parent. Vérifie que tu utilises le compte KMW de l’achat.";
-      } catch (error) { billingMessage.textContent = KMAuth.friendlyError(error); }
-      finally { button.disabled = false; }
+        if (result.active) location.reload();
+        else endBilling("Aucun abonnement Apple actif associé à ce compte parent. Vérifie que tu utilises le compte KMW de l’achat.");
+      } catch (error) { endBilling(KMAuth.friendlyError(error)); }
     });
-    const billingResult = new URLSearchParams(window.location.search).get("abonnement");
-    if (billingResult === "confirme") {
-      billingMessage.className = "form-message success";
-      billingMessage.textContent = "Merci ! Ton paiement est confirmé. L’activation se termine automatiquement.";
-    } else if (billingResult === "annule") {
-      billingMessage.textContent = "Aucun paiement n’a été effectué. Tu peux choisir une offre quand tu veux.";
-    } else if (billingResult === "requis") {
-      billingMessage.textContent = "Choisis une formule pour accéder aux livres, aux activités et à Safe Place.";
-    }
+
+    // Refresh stale membership and controls when returning from another payment page via Back.
+    window.addEventListener("pageshow", event => {
+      if (event.persisted && billingBusy) location.reload();
+    });
 
     document.getElementById("parentForm").addEventListener("submit", async event => {
       event.preventDefault();
@@ -664,6 +848,10 @@
       }
     });
 
+    if (cancelled && location.hash === "#planOptions") {
+      // Keep card requirement, renewal date and selected plan visible together.
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
     if (window.KMApple) setApplePlanState("Chargement…");
     if (directAppleOffer && window.KMApple) {
       const offerHeading = subscriptionCard.querySelector("h2");
@@ -672,14 +860,12 @@
       if (location.hash === "#planOptions") history.replaceState(null, "", location.pathname + location.search);
       const reportOfferError = error => {
         setApplePlanState("Indisponible");
-        billingMessage.textContent = KMAuth.friendlyError(error);
+        billingMessage.textContent = window.KMAuth?.friendlyError(error) || "Connexion indisponible. Recharge la page.";
         document.getElementById("appleOfferRecovery").hidden = false;
       };
       loadDirectAppleOffer().catch(reportOfferError);
-    } else if (!appleOnlyRoute || window.KMApple) load().catch(error => {
-      children.innerHTML = "";
-      message.textContent = "Une partie de ton espace n’a pas pu être chargée. Actualise la page ou réessaie dans quelques instants.";
-      console.error("Chargement du compte impossible", error);
+    } else if (!appleOnlyRoute || window.KMApple) load().catch(() => {
+      showVerification("Vérifie ta connexion, puis réessaie. Tu peux aussi contacter l’équipe KMW.", verifyingPayment);
     });
   </script>
 <p class="km-privacy-link" style="text-align:center;padding:20px;font-size:14px"><a href="Confidentialite.dc.html">Confidentialité et données personnelles</a></p>

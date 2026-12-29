@@ -75,6 +75,27 @@
     const isApple=!!window.KMApple;
     const valid=!isApple && ['family_1_child','family_2_children','family_3_children'].includes(plan);
     redirect=location.origin+(isApple?'/Connexion.dc.html?reason=parent&next=%2FCompte.dc.html':'/Profils.dc.html'+(valid?'?checkout_plan='+plan:''));
+    if (!isApple && valid) redirect = location.origin + KMAuth.withCheckoutTarget('/Profils.dc.html?checkout_plan='+plan);
+    if (!signup && !isApple) {
+      // Preserve a selected offer on resend. Ignore any untrusted return address.
+      const nested = new URLSearchParams(location.search).get('next');
+      const target = new URL('/Profils.dc.html', location.origin);
+      const direct = KMAuth.checkoutTarget?.();
+      if (direct) target.searchParams.set('next', direct);
+      if (nested?.startsWith('/Compte.dc.html?')) {
+        const account = new URL(nested, location.origin);
+        const plan = account.searchParams.get('plan');
+        const next = account.searchParams.get('next');
+        if (['family_1_child','family_2_children','family_3_children'].includes(plan) &&
+            !account.searchParams.has('paiement') && account.searchParams.get('abonnement') === 'requis') {
+          target.searchParams.set('checkout_plan',plan);
+        }
+        if (account.searchParams.get('abonnement') === 'verification') target.searchParams.set('abonnement','confirme');
+        if (next && KMAuth.checkoutTarget?.(account.search) === next) target.searchParams.set('next',next);
+      }
+      redirect=target.href;
+    }
+    if (signup && !isApple) panel.querySelector('a').href = form.querySelector('#existingLogin').href;
     panel.querySelector('strong').textContent=address;
     help.textContent=valid?'Après confirmation, tu pourras activer ton essai depuis le paiement sécurisé. Ton essai n’a pas encore commencé.':'Après confirmation, reconnecte-toi dans l’application.';
     status.textContent='';
@@ -82,5 +103,6 @@
     panel.hidden=false;
     enableAfter(signup?60:0);
     panel.querySelector('h3').focus();
+    panel.scrollIntoView({block:'center'});
   };
 })();

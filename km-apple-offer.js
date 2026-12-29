@@ -5,7 +5,7 @@ async function loadAccountTools() {
   const sources = [
     ["supabase", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"],
     ["KM_CONFIG", "/km-config.js"],
-    ["KMAuth", "/km-auth.js?v=parent-access-2"]
+    ["KMAuth", "/km-auth.js?v=family-flow-3"]
   ];
   for (const [name, src] of sources) {
     if (window[name]) continue;
@@ -31,10 +31,10 @@ export async function openAppleOffer() {
   dialog.innerHTML = `<button type="button" class="km-offer-close" aria-label="Fermer">×</button>
     <h2 id="km-apple-offer-title">Choisis ta formule</h2>
     <p>Pour les nouveaux abonnés éligibles, les 7 premiers jours sont gratuits.</p>
+    <a class="km-offer-signin" href="/Connexion.dc.html" hidden>Déjà un compte ? Se connecter</a>
     <div class="km-offer-plans"></div>
     <p role="status" aria-live="polite">Chargement des formules Apple…</p>
     <button class="km-offer-retry" type="button" hidden>Réessayer</button>
-    <a class="km-offer-signin" href="/Connexion.dc.html" hidden>Se connecter</a>
     <button class="km-offer-restore" type="button" hidden>Restaurer mes achats Apple</button>
     <p class="km-offer-terms">Renouvellement mensuel automatique après l’essai. Annulation dans les réglages Apple.
     <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Conditions</a> · <a href="/Confidentialite.dc.html">Confidentialité</a></p>`;
@@ -45,6 +45,7 @@ export async function openAppleOffer() {
   const signin = dialog.querySelector(".km-offer-signin");
   const restore = dialog.querySelector(".km-offer-restore");
   let busy = false;
+  signin.onclick = event => { if (busy) event.preventDefault(); };
   close.onclick = () => { if (!busy) dialog.close(); };
   dialog.addEventListener("cancel", e => { if (busy) e.preventDefault(); });
   dialog.addEventListener("close", () => { dialog.remove(); currentOffer = null; }, {once: true});
@@ -52,6 +53,7 @@ export async function openAppleOffer() {
   dialog.showModal();
   const apple = window.KMApple;
   if (!apple?.products) {
+    signin.hidden = false;
     status.textContent = "Le paiement App Store est indisponible. Rouvre Kawaii Muslim World sur ton iPhone.";
     return;
   }
@@ -66,10 +68,21 @@ export async function openAppleOffer() {
       const auth = await loadAccountTools();
       const session = await auth.getSession();
       if (!dialog.open) return;
+      const resume = url => auth.withCheckoutTarget?.(url) || url;
+      const showProfiles = () => {
+        signin.href = resume("/Profils.dc.html");
+        signin.textContent = "Retrouver mes profils";
+        signin.hidden = false;
+      };
+      signin.href = resume("/Connexion.dc.html");
+      signin.hidden = Boolean(session);
       if (session) {
         const subscription = await auth.getSubscription();
         if (["active", "trialing", "past_due"].includes(subscription?.status)) {
-          status.textContent = "Ton compte possède déjà un abonnement.";
+          status.textContent = subscription.status === "past_due"
+            ? "Un paiement est à régulariser dans ton compte. Ne souscris pas à nouveau."
+            : "Ton compte possède déjà un abonnement.";
+          showProfiles();
           return;
         }
       }
@@ -82,7 +95,7 @@ export async function openAppleOffer() {
         if (!dialog.open) return;
         status.textContent = "Ton achat est déjà enregistré.";
         if (session) await auth.completeAppleSignup();
-        if (dialog.open) location.assign(session ? "/Profils.dc.html" : "/Inscription.dc.html?apple_paid=1");
+        if (dialog.open) location.assign(resume(session ? "/Profils.dc.html" : "/Inscription.dc.html?apple_paid=1"));
         return;
       }
       restore.hidden = !session;
@@ -93,7 +106,7 @@ export async function openAppleOffer() {
         close.disabled = true;
         try {
           const result = await auth.restoreApplePurchases();
-          if (result.active) choices.replaceChildren();
+          if (result.active) { choices.replaceChildren(); showProfiles(); restore.hidden = true; }
           status.textContent = result.active ? "Ton abonnement est restauré." : "Aucun abonnement actif à restaurer.";
         } catch (error) {
           status.textContent = auth.friendlyError(error);

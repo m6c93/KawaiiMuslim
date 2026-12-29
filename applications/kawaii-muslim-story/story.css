@@ -93,6 +93,22 @@ a.play,.chapter-list a,.special a,.all-stories{text-decoration:none}
 .follow-up{grid-column:1/-1;text-align:right}
 #notice{margin:clamp(24px,8vh,90px) auto;text-align:center;max-width:540px}
 #notice .play{margin-top:10px}
+.family-teaser{max-width:42ch;margin:12px auto 22px;color:var(--muted)}
+.family-offer{padding:clamp(17px,4vw,25px);border:1px solid var(--stroke);border-radius:22px;background:#fffefd}
+.family-offer h2{margin:0;color:var(--rose);font:700 1.48rem/1.15 Georgia,serif}
+.family-offer p{margin:10px auto;line-height:1.45;text-wrap:pretty}
+.family-terms{font-size:.91rem;color:var(--muted)}
+.family-offer .play{font-size:1rem}
+.family-offer .play:disabled{opacity:.7;cursor:progress}
+.km-apple-offer{margin:auto;width:min(400px,calc(100% - 28px));max-height:85dvh;overflow:auto;padding:20px;border:1px solid var(--stroke);border-radius:22px;background:var(--paper);color:var(--ink);font-size:.94rem}
+.km-apple-offer::backdrop{background:#39223a88}
+.km-apple-offer h2{margin:4px 44px 4px 0;font:700 1.5rem/1.15 Georgia,serif}
+.km-apple-offer button{padding:10px 12px;min-height:44px;border:1px solid var(--stroke);border-radius:14px;background:white;color:var(--rose);cursor:pointer}
+.km-apple-offer .km-offer-close{float:right;width:44px;padding:0;border-radius:50%;font-size:1.5rem}
+.km-offer-plans{display:grid;gap:8px;clear:both}
+.km-offer-plans button{display:grid;gap:2px;text-align:left}
+.km-offer-plans strong{color:var(--ink)}
+.km-offer-terms{font-size:.81rem}
 .family-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 24px;margin-top:15px}
 .family-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.95rem;font-weight:700}
 @media(max-width:720px){
@@ -123,6 +139,10 @@ a.play,.chapter-list a,.special a,.all-stories{text-decoration:none}
   #story .cover-stage{width:min(45vw,187px);padding:3px 0 8px}
   #story .series{font-size:.7rem;letter-spacing:.05em}
   #story h1{font-size:clamp(1.9rem,8vw,2.5rem)}
+  #notice{margin:14px auto}
+  .family-teaser{margin:10px auto 18px;font-size:1rem;line-height:1.4}
+  .family-offer .play{width:100%;padding-inline:12px}
+  .family-links{gap:0 20px;margin-top:8px}
   #story .summary{margin:9px 0;font-size:.96rem;line-height:1.45}
   #player{margin-top:16px}
   .seek-row{margin-top:5px}
@@ -151,3 +171,16 @@ a.play,.chapter-list a,.special a,.all-stories{text-decoration:none}
   #story h1{font-size:1.9rem}
   #story .summary{margin:6px 0;font-size:.94rem}
 }
+
+/* Native offer opened directly from a locked episode. */
+dialog.km-apple-offer{box-sizing:border-box;width:min(400px,calc(100% - 28px));max-height:85dvh;overflow:auto;margin:auto;padding:20px;border:1px solid #e8ccdc;border-radius:22px;background:#fffaf2;color:#59384b;font:600 15px/1.45 Nunito,system-ui;text-align:left}
+dialog.km-apple-offer::backdrop{background:#39223a88}
+.km-apple-offer h2{margin:4px 44px 4px 0;font:800 24px/1.15 "Baloo 2",system-ui}
+.km-apple-offer .km-offer-close{float:right;width:44px;height:44px;border:0;border-radius:50%;background:#f8e8ee;color:#693c54;font-size:26px}
+.km-offer-plans{display:grid;gap:8px;clear:both}
+.km-offer-plans button{display:grid;gap:2px;width:100%;padding:10px 12px;border:1px solid #c786a3;border-radius:14px;background:#fff;color:#75364f;text-align:left;font:800 16px/1.35 Nunito,system-ui}
+.km-offer-plans strong{color:#493047}
+.km-apple-offer [hidden]{display:none!important}
+.km-apple-offer a{color:#75364f;text-decoration:underline}
+.km-apple-offer .km-offer-signin{display:block;padding:12px 0;font-weight:800}
+.km-apple-offer .km-offer-terms{font-size:12px}

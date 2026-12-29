@@ -15,12 +15,30 @@
     html.km-apple-unavailable #appleUnavailable { display: block; max-width: 32rem; margin: 12vh auto; padding: 1.5rem; font-family: Nunito, sans-serif; }</style>
   <script>
     const appleRouteParams = new URLSearchParams(location.search);
-    const appleOnlyRoute = appleRouteParams.get("paiement") === "apple" || appleRouteParams.get("apple_paid") === "1";
+    const appleOnlyRoute = Boolean(window.webkit?.messageHandlers?.kmShell) || appleRouteParams.get("paiement") === "apple" || appleRouteParams.get("apple_paid") === "1";
     if (appleRouteParams.get("essai") === "1" && (window.KMApple || window.webkit?.messageHandlers?.kmShell)) {
       location.replace("/Aujourd%27hui.dc.html?guest=1#essai-apple");
     }
     if (appleOnlyRoute && !window.KMApple) document.documentElement.classList.add("km-apple-unavailable");
   </script>
+<style>
+    @media (max-width: 900px) {
+      .auth-panel {grid-row:1; padding:22px 18px; min-width:0}
+      .auth-layout {grid-template-columns:minmax(0,1fr)}
+      .auth-story {min-height:0; padding:20px}
+      .auth-story h1 {font-size:23px}
+      .auth-story .story-points {display:none}
+      .auth-form .field-input {font-size:16px}
+      .auth-form .selected-plan {padding:10px 12px; margin-bottom:13px}
+      .auth-form .selected-plan .field-select {margin-bottom:3px}
+    }
+    .auth-form a {text-underline-offset:3px}
+    .auth-form .form-message {overflow-wrap:anywhere}
+    #signupForm .privacy-note {font-size:13px; color:#5c546d; line-height:1.4; margin:9px 0}
+    #signupForm #submitButton {background:#a13366; color:white; white-space:normal; padding:10px 12px}
+    #signupForm #resumeAccount {display:flex; align-items:center; justify-content:center; min-height:44px; margin:8px 0; color:#723454}
+    #signupForm .form-subtitle a {display:inline-block; padding:7px 0; text-decoration:underline}
+  </style>
 </head>
 <body>
   <section id="appleUnavailable" role="status"><h1>Ton essai avec Apple</h1><p>Le paiement App Store est indisponible sur cet écran. Ouvre Kawaii Muslim World depuis son icône sur ton iPhone pour continuer.</p><button type="button" class="primary-button" onclick="location.reload()">Réessayer</button></section>
@@ -48,10 +66,11 @@
       <section class="auth-panel">
         <form class="auth-form" id="signupForm" novalidate>
           <h2>Commencer mes 7 jours gratuits</h2>
-          <p class="form-subtitle">Déjà membre ? <a href="Connexion.dc.html">Se connecter</a></p>
+          <p class="form-subtitle">Déjà un compte ou un abonnement Apple ? <a id="existingLogin" href="Connexion.dc.html">Se connecter</a></p>
 
           <div class="selected-plan" id="selectedPlan" aria-live="polite"></div>
 
+          <div id="newParentFields">
           <label class="field-label" for="name">Ton prénom</label>
           <input class="field-input" id="name" type="text" autocomplete="name" maxlength="60" placeholder="Ton prénom" required>
 
@@ -65,6 +84,7 @@
           </div>
 
 
+          </div>
           <p class="privacy-note" id="signupBillingNote">0 € pendant 7 jours. Une carte sera demandée à l’étape suivante. Sans annulation, le premier paiement aura lieu au 8ᵉ jour.</p>
           <details id="webOfferTerms">
             <summary>Conditions de l’offre et de l’essai</summary>
@@ -75,6 +95,7 @@
             <a href="Confidentialite.dc.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
           <button class="primary-button pink" id="submitButton" type="submit">Continuer vers l’essai gratuit</button>
           <p class="form-message" id="message" role="status" aria-live="polite"></p>
+          <a id="resumeAccount" class="ghost-button" hidden href="/Compte.dc.html">Retrouver mon compte</a>
         </form>
       </section>
     </main>
@@ -82,8 +103,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
-  <script src="./km-auth.js?v=parent-access-2"></script>
-  <script src="./km-confirm-email.js?v=1"></script>
+  <script src="./km-auth.js?v=family-flow-3"></script>
+  <script src="./km-confirm-email.js?v=family-flow-3"></script>
   <script>
     const form = document.getElementById("signupForm");
     const message = document.getElementById("message");
@@ -103,9 +124,19 @@
       "3": "family_3_children"
     }[query.get("children")];
     const requestedPlan = query.get("plan");
+    const resumeAccount = document.getElementById("resumeAccount");
+    const existingLogin = document.getElementById("existingLogin");
+    let connected = false;
+    function updateContinuation() {
+      if (window.KMApple || window.webkit?.messageHandlers?.kmShell) return;
+      const account = KMAuth.withCheckoutTarget("/Compte.dc.html?abonnement=requis&plan=" + planCode);
+      resumeAccount.href = account;
+      existingLogin.href = "/Connexion.dc.html?reason=parent&next=" + encodeURIComponent(account);
+    }
     let planCode = Object.hasOwn(planOptions, requestedPlan)
       ? requestedPlan
-      : legacyPlan || "family_1_child";
+      : Object.hasOwn(planOptions, legacyPlan) ? legacyPlan : "family_1_child";
+    updateContinuation();
     selectedPlan.innerHTML = `<span>Offre choisie</span><strong>${planOptions[planCode].label}</strong><small>0 € aujourd’hui · puis ${planOptions[planCode].price} après 7 jours · annulable avant la fin de l’essai</small>`;
 
     const billingNote = document.getElementById("signupBillingNote");
@@ -121,11 +152,12 @@
       selectedPlan.querySelector('strong').replaceWith(options);
       options.onchange=()=>{
         planCode=options.value;
+        updateContinuation();
         const price=planOptions[planCode].price;
         selectedPlan.querySelector('small').textContent='0 € aujourd’hui · puis '+price+' après 7 jours';
         billingNote.textContent='Une carte bancaire sera demandée. Sans annulation avant la fin des 7 jours, renouvellement automatique à '+price+'.';
       };
-      form.addEventListener('submit',()=>{if(form.checkValidity())options.disabled=true;});
+
       new MutationObserver(()=>{ options.disabled=submitButton.disabled; }).observe(submitButton,{attributes:true,attributeFilter:['disabled']});
     }
     if (window.KMApple) {
@@ -139,7 +171,43 @@
       if (directTrial) selectedPlan.hidden = true;
       selectedPlan.innerHTML = "<span>Bienvenue dans KMW</span><strong>Ton compte parent</strong><small>Création gratuite · Tu pourras choisir un abonnement Apple ensuite.</small>";
     }
-    if (!appleOnlyRoute || window.KMApple) KMAuth.getSession().then(session => {
+    function showConnected() {
+      connected = true;
+      document.getElementById("newParentFields").hidden = true;
+      document.querySelectorAll("#newParentFields input").forEach(field => {field.disabled = true; field.value = "";});
+      document.querySelector("#signupForm h2").textContent = "Confirmer ma formule";
+      if (existingLogin.parentElement) existingLogin.parentElement.textContent = "Ton compte parent est connecté.";
+      submitButton.textContent = "Continuer vers le paiement sécurisé";
+      resumeAccount.hidden = false;
+    }
+    function onCheckoutFailure(error) {
+      message.className = "form-message";
+      message.textContent = KMAuth.friendlyError(error);
+      if (error?.status === 409 || error?.code === "checkout_unknown") {
+        resumeAccount.href = KMAuth.withCheckoutTarget("/Compte.dc.html?abonnement=verification");
+        resumeAccount.textContent = "Vérifier mon abonnement";
+      }
+      if (error?.status === 401) {
+        resumeAccount.href = existingLogin.href;
+        resumeAccount.textContent = "Me reconnecter";
+      }
+      submitButton.disabled = false;
+      submitButton.hidden = [401, 409].includes(error?.status) || error?.code === "checkout_unknown";
+      submitButton.textContent = "Réessayer le paiement sécurisé";
+    }
+    async function openCheckout() {
+      submitButton.disabled = true;
+      message.className = "form-message success";
+      message.textContent = "Ouverture du paiement sécurisé…";
+      try {
+        await KMAuth.startCheckout(planCode);
+      } catch (error) { onCheckoutFailure(error); }
+    }
+    // Returning with the browser Back button must never submit the form again.
+    window.addEventListener("pageshow", event => {
+      if (event.persisted && connected) window.location.replace(resumeAccount.href);
+    });
+    if (!appleOnlyRoute || window.KMApple) KMAuth.getSession().then(async session => {
       if (window.KMApple?.payBeforeAccount) {
         return window.KMApple.pending().then(async pending => {
           if (!pending.paid) {
@@ -150,16 +218,23 @@
           document.querySelector('h2').textContent = "Ton achat est confirmé 🌸";
           selectedPlan.innerHTML = "<strong>Bienvenue dans la famille KMW</strong><small>Crée ton compte pour retrouver tes livres et activités. Aucun nouveau paiement.</small>";
           billingNote.textContent = "Ton achat Apple est enregistré sur cet appareil. Après la création du compte, confirme ton e-mail puis reviens dans KMW pour activer ton accès.";
-          if (session) { await KMAuth.completeAppleSignup();window.location.replace("Profils.dc.html"); }
+          if (session) { await KMAuth.completeAppleSignup();window.location.replace(KMAuth.withCheckoutTarget("Profils.dc.html")); }
         });
       }
       if (!session) return;
       if (window.KMApple) { window.location.assign("Compte.dc.html"); return; }
-      message.className = "form-message success";
-      message.textContent = "Ton compte est déjà connecté. Ouverture du paiement sécurisé…";
+      showConnected();
       submitButton.disabled = true;
-      return KMAuth.startCheckout(planCode);
+      const current = await KMAuth.getSubscription();
+      if (current?.status === "past_due" || (current?.status === "trialing" && !(Date.parse(current.current_period_end) > Date.now()))) {
+        window.location.replace(resumeAccount.href);
+      } else if (current && Date.parse(current.current_period_end) > Date.now()) {
+        window.location.replace(KMAuth.withCheckoutTarget("/Profils.dc.html"));
+      } else {
+        submitButton.disabled = false;
+      }
     }).catch(error => {
+      if (connected) { onCheckoutFailure(error); return; }
       message.className = "form-message";
       message.textContent = KMAuth.friendlyError(error);
       submitButton.disabled = false;
@@ -171,11 +246,17 @@
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
-      if (appleOnlyRoute && !window.KMApple) return;
+      if ((appleOnlyRoute || window.webkit?.messageHandlers?.kmShell) && !window.KMApple) return;
       message.className = "form-message";
       message.textContent = "";
       if (form.classList.contains("km-awaiting") || submitButton.disabled) return;
+      if (connected) return openCheckout();
       if (!form.reportValidity()) return;
+      if (!document.getElementById("name").value.trim()) {
+        message.textContent = "Écris ton prénom pour continuer.";
+        document.getElementById("name").focus();
+        return;
+      }
       if (password.value.length < 8) {
         message.textContent = "Choisis un mot de passe d’au moins 8 caractères.";
         return;
@@ -184,6 +265,9 @@
       submitButton.textContent = "Création de ton espace…";
       try {
         if (!directTrial && window.KMApple?.payBeforeAccount && !(await window.KMApple.pending()).paid) throw new Error("Choisis d’abord ta formule et confirme le paiement Apple.");
+        updateContinuation();
+        resumeAccount.hidden = true;
+        resumeAccount.textContent = "Retrouver mon compte";
         const data = await KMAuth.signup({
           name: document.getElementById("name").value,
           email: document.getElementById("email").value,
@@ -192,15 +276,22 @@
         });
         if (data.session) {
           if (window.KMApple) {
-            await KMAuth.clearPendingPlan();
+            await KMAuth.clearPendingPlan().catch(() => {});
             const purchaseCompleted = await KMAuth.completeAppleSignup();
-            window.location.assign(purchaseCompleted ? "Profils.dc.html" : "/Aujourd%27hui.dc.html?guest=1#essai-apple");
+            window.location.assign(purchaseCompleted ? KMAuth.withCheckoutTarget("Profils.dc.html") : "/Aujourd%27hui.dc.html?guest=1#essai-apple");
             return;
           }
-          message.className = "form-message success";
-          message.textContent = "Compte créé. Ouverture du paiement sécurisé…";
-          await KMAuth.clearPendingPlan();
-          await KMAuth.startCheckout(planCode);
+          showConnected();
+          await KMAuth.clearPendingPlan().catch(() => {});
+          return openCheckout();
+        }
+        if (!window.KMApple && data.user?.identities?.length === 0) {
+          message.textContent = "Si tu as déjà un compte, connecte-toi ou utilise « Mot de passe oublié ».";
+          resumeAccount.href = existingLogin.href;
+          resumeAccount.textContent = "Me connecter";
+          resumeAccount.hidden = false;
+          submitButton.disabled = false;
+          submitButton.textContent = "Continuer vers l’essai gratuit";
           return;
         }
         message.className = "form-message success";
@@ -211,6 +302,11 @@
         message.textContent = KMAuth.friendlyError(error);
         submitButton.disabled = false;
         submitButton.textContent = window.KMApple ? "Créer mon compte" : "Continuer vers l’essai gratuit";
+        if (!window.KMApple && /déjà un compte|compte existe déjà/i.test(message.textContent)) {
+          resumeAccount.hidden = false;
+          resumeAccount.href = existingLogin.href;
+          resumeAccount.textContent = "Me connecter";
+        }
         if (error?.code === "email_not_confirmed" || /email not confirmed/i.test(error?.message||"")) window.KMShowConfirmation?.(planCode);
       }
     });

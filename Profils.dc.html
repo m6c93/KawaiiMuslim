@@ -106,7 +106,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
-  <script src="./km-auth.js?v=parent-access-2"></script>
+  <script src="./km-auth.js?v=family-flow-3"></script>
   <script>
     const profiles = document.getElementById("profiles");
     const teamZone = document.getElementById("teamZone");
@@ -127,7 +127,10 @@
 
     const choose = selection => {
       KMAuth.setActiveProfile(selection);
-      const target = sessionStorage.getItem("km-after-profile") || "Aujourd%27hui.dc.html";
+      const requested = activeBillingStatuses.has(subscription?.status) && KMAuth.checkoutTarget();
+      let target = requested || sessionStorage.getItem("km-after-profile") || "Aujourd%27hui.dc.html";
+      const destination = new URL(target, location.origin);
+      if (destination.origin !== location.origin || destination.pathname.startsWith("//")) target = "Aujourd%27hui.dc.html";
       sessionStorage.removeItem("km-after-profile");
       window.location.href = target;
     };
@@ -192,7 +195,7 @@
       if (!activeBillingStatuses.has(subscription?.status) && context.profile.role === "parent" && !new URLSearchParams(location.search).has("session_id")) {
         const resume = document.createElement('a');
         resume.className = 'primary-button pink';
-        resume.href = 'Compte.dc.html?abonnement=requis';
+        resume.href = KMAuth.withCheckoutTarget('/Compte.dc.html?abonnement=requis');
         resume.textContent = 'Voir les formules et reprendre mon inscription';
         profiles.prepend(resume);
       }
@@ -211,24 +214,48 @@
     const load = async () => {
       context = await KMAuth.getContext();
       if (!context) {
-        window.location.href = "Connexion.dc.html";
+        const query = new URLSearchParams(location.search);
+        const plan = query.get("checkout_plan");
+        const verifying = query.get("abonnement") === "confirme" || query.has("session_id");
+        const account = KMAuth.withCheckoutTarget(verifying ? "/Compte.dc.html?abonnement=verification" :
+          "/Compte.dc.html?abonnement=requis" + (validCheckoutPlans.has(plan) ? "&plan="+plan : ""));
+        window.location.replace(plan || KMAuth.checkoutTarget() || verifying
+          ? "/Connexion.dc.html?reason=parent&next=" + encodeURIComponent(account)
+          : "Connexion.dc.html");
+
         return;
       }
       KMAuth.clearActiveProfile();
       const params = new URLSearchParams(window.location.search);
-      const paymentReturn = params.get("abonnement") === "confirme";
+      const paymentReturn = params.get("abonnement") === "confirme" || params.has("session_id");
       const checkoutPlan = validCheckoutPlans.has(params.get("checkout_plan"))
         ? params.get("checkout_plan")
         : validCheckoutPlans.has(context.session.user.user_metadata?.pending_plan_code)
           ? context.session.user.user_metadata.pending_plan_code
           : "";
+      if (paymentReturn) {
+        familyOffer.textContent = "Vérification de ton accès…";
+        message.textContent = "Quelques instants, nous vérifions ton abonnement.";
+      }
       const active = await refreshSubscription(paymentReturn);
-      if (!window.KMApple && checkoutPlan && !active && subscription?.status !== "incomplete") {
+      if (paymentReturn) message.textContent = "";
+      if (subscription?.status === "trialing" && !(Date.parse(subscription.current_period_end) > Date.now())) {
+        window.location.replace(KMAuth.withCheckoutTarget("/Compte.dc.html?abonnement=verification"));
+        return;
+      }
+      if (paymentReturn && !active) {
+        showRecovery("Ton accès est en cours de vérification. Si tu as déjà validé le paiement, ne paie pas à nouveau.", true);
+        return;
+      }
+      if (!window.KMApple && !window.webkit?.messageHandlers?.kmShell && !paymentReturn &&
+          checkoutPlan && !active && subscription?.status !== "incomplete") {
         profiles.innerHTML = "";
         familyOffer.textContent = "Paiement sécurisé";
         message.className = "form-message success";
         message.textContent = "Adresse confirmée. Ouverture du paiement sécurisé…";
-        await KMAuth.clearPendingPlan();
+        await KMAuth.clearPendingPlan().catch(() => {});
+        // Remove the auto-start flag before leaving, including when returning from Stripe.
+        history.replaceState(null, "", KMAuth.withCheckoutTarget("/Profils.dc.html"));
         await KMAuth.startCheckout(checkoutPlan);
         return;
       }
@@ -236,14 +263,37 @@
       if (paymentReturn && active && context.children.length < childLimit) {
         message.className = "form-message success";
         message.textContent = `Accès activé. Tu peux maintenant créer ${childLimit - context.children.length} profil${childLimit - context.children.length > 1 ? "s" : ""} enfant.`;
-      } else if (paymentReturn && !active) {
-        message.textContent = "Vérification en cours. Actualise la page dans quelques secondes avant de recommencer.";
+      } else if (active && KMAuth.checkoutTarget()) {
+        message.className = "form-message success";
+        message.textContent = "Accès activé. Choisis un profil pour reprendre ton activité.";
       }
     };
 
+    function showRecovery(text, pending) {
+      message.className = "form-message";
+      message.textContent = text;
+      profiles.replaceChildren();
+      familyOffer.textContent = pending ? "Vérification en cours" : "Mon compte";
+      const link = document.createElement("a");
+      link.className = "primary-button pink";
+      link.textContent = pending ? "Actualiser mon accès" : "Retrouver mon compte";
+      link.href = pending ? location.href : KMAuth.withCheckoutTarget("/Compte.dc.html?abonnement=requis");
+      profiles.append(link);
+      if (pending) {
+        const help = document.createElement("a");
+        help.className = "ghost-button";
+        help.href = KMAuth.withCheckoutTarget("/Compte.dc.html?abonnement=verification");
+        help.textContent = "Voir mon abonnement et contacter l’équipe";
+        profiles.append(help);
+      }
+    }
+    window.addEventListener("pageshow", event => {
+      if (event.persisted && !profiles.childElementCount) window.location.replace(KMAuth.withCheckoutTarget("/Compte.dc.html"));
+    });
     load().catch(error => {
-      message.textContent = KMAuth.friendlyError(error);
-      profiles.innerHTML = "";
+      const query = new URLSearchParams(location.search);
+      const pending = query.get("abonnement") === "confirme" || query.has("session_id") || error?.code === "checkout_unknown";
+      showRecovery(KMAuth.friendlyError(error), pending);
     });
 
     profiles.addEventListener("click", event => {

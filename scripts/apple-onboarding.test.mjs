@@ -45,10 +45,12 @@ test('reservation creates no access; authenticated clients cannot read secrets o
 });
 test('signed-out recovery resumes paid setup or requests the original parent account without starting another purchase',async()=>{
  const html=await readFile(new URL('../Compte.dc.html',import.meta.url),'utf8');
- const source=html.slice(html.indexOf('    document.getElementById("restoreApple").addEventListener'),html.indexOf('    const billingResult'));
+ const source=html.slice(html.indexOf('    const beginBilling ='),html.indexOf('    planOptions.addEventListener'))
+  +html.slice(html.indexOf('    restoreApple.addEventListener'),html.indexOf('    window.addEventListener("pageshow"'));
  for(const paid of [true,false]){
-  let handler,destination;const button={disabled:false};
-  vm.runInNewContext(source,{context:null,document:{getElementById:()=>({addEventListener:(_,fn)=>handler=fn})},window:{KMApple:{payBeforeAccount:true,pending:async()=>({paid})},location:{assign:x=>destination=x}},billingMessage:{},KMAuth:{restoreApplePurchases:async()=>{throw Error('Unexpected restore');},friendlyError:e=>e.message}});
+  let handler,destination;const button={disabled:false,addEventListener:(_,fn)=>handler=fn};
+  const location={assign:x=>destination=x};
+  vm.runInNewContext(source,{context:null,location,billingBusy:false,restoreApple:button,planOptions:{},subscriptionAction:{},window:{KMApple:{payBeforeAccount:true,pending:async()=>({paid})},location},billingMessage:{},KMAuth:{restoreApplePurchases:async()=>{throw Error('Unexpected restore');},friendlyError:e=>e.message}});
   await handler({currentTarget:button});assert.equal(button.disabled,false);
   assert.equal(destination,paid?'Inscription.dc.html?apple_paid=1':'Connexion.dc.html?reason=parent&next=%2FCompte.dc.html');
  }

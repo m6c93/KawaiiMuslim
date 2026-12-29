@@ -100,7 +100,13 @@
     sheet.querySelector('.family-copy').textContent=copy;
     const action=sheet.querySelector('.km-unlock-primary');
     const price=sheet.querySelector('.km-unlock-price');
-    action.href='/Inscription.dc.html?essai=1#signupForm';
+    const resume={
+      tawakkul:'/books/tawakkul.html?leaf=5',
+      miracles:'/books/miracles-du-coran.html?leaf=6',
+      hijabi:'/books/hijabi-girls.html'
+    }[book?.[1]];
+    const next=resume ? '&next='+encodeURIComponent(resume) : '';
+    action.href='/Inscription.dc.html?essai=1'+next+'#signupForm';
     action.textContent='Essayer 7 jours gratuitement';
     price.textContent='Puis 4,99 € par mois pour 1 enfant. Renouvellement automatique. Carte demandée. Annulation possible avant le 8ᵉ jour.';
     if (isAppleTrial()) {
@@ -116,7 +122,7 @@
     } else if(window.KMAuth?.getSession) {
       window.KMAuth.getSession().then(session=>{
         if(session && !isAppleTrial() && sheet.open){
-          action.href='/Compte.dc.html?abonnement=requis';
+          action.href='/Compte.dc.html?abonnement=requis'+next;
           action.textContent='Voir mes formules';
           price.textContent='À partir de 4,99 € par mois pour 1 enfant. Essai selon éligibilité.';
         }
@@ -150,7 +156,7 @@
   }
   async function showAppleOffer() {
     try {
-      const offer = await import("/km-apple-offer.js?v=inline-1");
+      const offer = await import("/km-apple-offer.js?v=family-flow-3");
       await offer.openAppleOffer();
     } catch (error) {
       console.error("Chargement de l’offre Apple", error);
@@ -182,6 +188,7 @@
     .km-offer-plans strong{color:#493047}
     .km-apple-offer [hidden]{display:none!important}
     .km-apple-offer a{color:#75364f;text-decoration:underline}
+    .km-apple-offer .km-offer-signin{display:block;padding:12px 0;font-weight:800}
     .km-apple-offer .km-offer-terms{font-size:12px}
 
     #km-discovery-unlock{box-sizing:border-box;width:calc(100% - 28px);max-width:460px;max-height:90dvh;overflow:auto;border:1px solid #edd4e3;border-radius:28px;background:#fff8ee;color:#49335f;padding:32px 24px 20px;font:16px/1.5 Nunito,system-ui;text-align:center}

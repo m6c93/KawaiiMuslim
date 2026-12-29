@@ -140,24 +140,61 @@
     return response;
   }
 
+  function showFamilyOffer(signedOut) {
+    // Resume only this episode, never guest mode or other incoming parameters.
+    const next = encodeURIComponent(base+'?episode='+number);
+    const apple = Boolean(window.KMApple || window.webkit?.messageHandlers?.kmShell);
+    const offer = tag('section','','family-offer');
+    offer.append(
+      tag('h2','Pour les parents'),
+      tag('p','Avec l’abonnement Famille, écoutez les épisodes 4 et 5 avec votre enfant, puis explorez les histoires des prophètes.'),
+      tag('p', apple
+        ? '7 jours gratuits pour les nouveaux abonnés éligibles. Apple indique le prix avant confirmation. Renouvellement mensuel automatique, annulable dans les réglages Apple.'
+        : '7 jours gratuits si vous êtes éligible. Carte bancaire requise. Puis 4,99 € par mois pour un enfant. Renouvellement automatique sauf annulation avant le 8ᵉ jour.', 'family-terms')
+    );
+    if (apple) {
+      const button = tag('button','Voir les formules Apple','play');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup','dialog');
+      const error = tag('p','','family-terms');
+      error.hidden = true;
+      button.onclick = async () => {
+        button.disabled = true;
+        error.hidden = true;
+        try {
+          const { openAppleOffer } = await import('/km-apple-offer.js?v=family-flow-3');
+          await openAppleOffer();
+        } catch {
+          error.textContent = 'Impossible d’ouvrir les formules Apple. Vérifiez votre connexion et réessayez.';
+          error.hidden = false;
+        } finally {
+          button.disabled = false;
+        }
+      };
+      offer.append(button,error);
+    } else {
+      const link = tag('a',signedOut ? 'Essayer 7 jours gratuitement' : 'Voir les formules Famille','play');
+      link.href = signedOut ? '/Inscription.dc.html?essai=1&next='+next+'#signupForm'
+                            : '/Compte.dc.html?abonnement=requis&next='+next;
+      offer.append(link);
+    }
+    const actions = tag('div','','family-links');
+    if (signedOut) {
+      const login = tag('a','Se connecter');
+      login.href = '/Connexion.dc.html?next='+next;
+      actions.append(login);
+    }
+    const free = tag('a','Revoir les 3 épisodes gratuits');
+    free.href = href() + '#list-title';
+    actions.append(free);
+    notice.append(tag('p',episode[1],'family-teaser'),offer,actions);
+  }
+
   function showNotice(reason) {
     const locked = reason === 'signin' || reason === 'subscribe';
     notice.replaceChildren(tag('p',special ? 'Hors-série' : 'Épisode '+number,'series'),tag('h1',title));
     if (locked) {
-      notice.append(tag('p','Les épisodes 4 et 5 font partie de l’abonnement Famille. Les trois premiers sont gratuits.'));
-      const free = tag('a','Revoir les épisodes gratuits','play');
-      free.href = href() + '#list-title';
-      notice.append(free);
-      const actions = tag('div','','family-links');
-      if (reason === 'signin') {
-        const login = tag('a','Se connecter');
-        login.href = '/Connexion.dc.html?next=' + encodeURIComponent(base+'?episode='+number);
-        actions.append(login);
-      }
-      const account = tag('a','Voir l’abonnement Famille');
-      account.href = reason === 'signin' ? '/presentation.html#tarifs' : '/Compte.dc.html?abonnement=requis';
-      actions.append(account);
-      notice.append(actions);
+      showFamilyOffer(reason === 'signin');
     } else {
       notice.append(tag('p','Impossible d’ouvrir cette histoire pour le moment.'));
       const retry = tag('button','Réessayer','play');

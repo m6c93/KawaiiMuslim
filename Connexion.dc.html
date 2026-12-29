@@ -22,7 +22,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./responsive.css?v=tablet-20260818">
   <link rel="stylesheet" href="./account.css?v=family-profiles-20260819">
-<script src="/km-discovery.js?v=discovery-1412" defer></script>
+<script src="/km-discovery.js?v=family-flow-3" defer></script>
+<style>
+    @media (max-width: 900px) {
+      .auth-panel {grid-row:1; padding:22px 18px; min-width:0}
+      .auth-layout {grid-template-columns:minmax(0,1fr)}
+      .auth-story {min-height:0; padding:20px}
+      .auth-story h1 {font-size:23px}
+      .auth-story .story-points {display:none}
+      .auth-form .field-input {font-size:16px}
+      .auth-form .selected-plan {padding:10px 12px; margin-bottom:13px}
+      .auth-form .selected-plan .field-select {margin-bottom:3px}
+    }
+    .auth-form a {text-underline-offset:3px}
+    .auth-form .form-message {overflow-wrap:anywhere}
+  </style>
 </head>
 <body>
   <div class="account-shell">
@@ -49,7 +63,7 @@
       <section class="auth-panel">
         <form class="auth-form" id="loginForm" novalidate>
           <h2>Se connecter</h2>
-          <p class="form-subtitle">Pas encore de compte ? <a id="signupTrialLink" href="Inscription.dc.html?essai=1#signupForm"><strong>7 jours gratuits · S’inscrire →</strong></a></p>
+          <p class="form-subtitle">Pas encore de compte ? <a id="signupTrialLink" href="Inscription.dc.html?essai=1#signupForm"><strong>7 jours gratuits · S’inscrire&nbsp;→</strong></a></p>
 
           <label class="field-label" for="email">E-mail</label>
           <input class="field-input" id="email" type="email" autocomplete="email" placeholder="ton@email.com" required>
@@ -80,8 +94,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
-  <script src="./km-auth.js?v=parent-access-2"></script>
-  <script src="./km-confirm-email.js?v=1"></script>
+  <script src="./km-auth.js?v=family-flow-3"></script>
+  <script src="./km-confirm-email.js?v=family-flow-3"></script>
   <script>
     const form = document.getElementById("loginForm");
     const message = document.getElementById("message");
@@ -93,7 +107,7 @@
     let parentDestination = false;
     try {
       const target = new URL(requestedPage || "", window.location.origin);
-      if (requestedPage?.startsWith("/") && target.origin === window.location.origin) {
+      if (requestedPage?.startsWith("/") && !target.pathname.startsWith("//") && target.origin === window.location.origin) {
         requestedDestination = target.pathname + target.search + target.hash;
         parentDestination = ["/compte.dc.html", "/abonnement.dc.html", "/parametres.dc.html"].includes(target.pathname.toLowerCase());
       }
@@ -115,14 +129,14 @@
         window.location.href = `MFA.dc.html?next=${encodeURIComponent(adminDestination)}`;
         return;
       }
-      if (await KMAuth.completeAppleSignup()) { window.location.replace("Profils.dc.html");return; }
+      if (await KMAuth.completeAppleSignup()) { window.location.replace(KMAuth.withCheckoutTarget?.("Profils.dc.html") || "Profils.dc.html");return; }
       if (parentDestination) {
         sessionStorage.removeItem("km-after-profile");
         window.location.replace(requestedDestination);
         return;
       }
       sessionStorage.setItem("km-after-profile", requestedDestination);
-      window.location.href = "Profils.dc.html";
+      window.location.href = KMAuth.withCheckoutTarget?.("Profils.dc.html") || "Profils.dc.html";
     };
 
     document.getElementById("togglePassword").addEventListener("click", () => {
@@ -175,6 +189,17 @@
 
     if (window.KMApple || window.webkit?.messageHandlers?.kmShell) {
       document.getElementById("signupTrialLink").href = "#essai-apple";
+    } else {
+      const account = new URL(requestedDestination, location.origin);
+      if (parentDestination && account.pathname.toLowerCase() === "/compte.dc.html") {
+        document.getElementById("backFromLogin").href = requestedDestination;
+      }
+      const next = parentDestination ? account.searchParams.get("next") : KMAuth.checkoutTarget();
+      const plan = parentDestination ? account.searchParams.get("plan") : "";
+      const signup = new URL("/Inscription.dc.html?essai=1#signupForm", location.origin);
+      if (next) signup.searchParams.set("next", next);
+      if (plan) signup.searchParams.set("plan", plan);
+      document.getElementById("signupTrialLink").href = signup.href;
     }
     const appleLogoutNotice = document.getElementById("appleLogoutNotice");
     if (window.KMApple && (KMAuth.hasPendingAppleLogout() || loginParams.get("logout") === "apple")) {
@@ -197,7 +222,10 @@
     }
     KMAuth.getSession().then(session => {
       if (session) return continueAfterAuthentication();
-    }).catch(() => {});
+    }).catch(error => {
+      message.textContent = KMAuth.friendlyError(error);
+      submitButton.disabled = false;
+    });
   </script>
 </body>
 </html>
