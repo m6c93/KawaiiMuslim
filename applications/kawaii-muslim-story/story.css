@@ -226,19 +226,19 @@ dialog.km-apple-offer::backdrop{background:#39223a88}
 .copy-address{width:100%;padding:10px;font-size:16px;border:1px solid var(--stroke);border-radius:10px;background:white;color:var(--ink)}
 
 /* Aya et les bruits de la nuit */
-#night-link,.night #invocation{--sky:radial-gradient(ellipse at 100% 0%,#514279,#25244b 83%);--cream:#fff0c8}
-#night-link{
+:is(#night-link,#photo-link),.night #invocation{--sky:radial-gradient(ellipse at 100% 0%,#514279,#25244b 83%);--cream:#fff0c8}
+:is(#night-link,#photo-link){
   background:var(--sky);color:#fffaf4;display:flex;align-items:center;gap:clamp(16px,4vw,36px);
   text-decoration:none;border-radius:22px;margin-bottom:32px;padding:20px clamp(18px,4vw,32px);
   box-shadow:0 6px 15px -9px #25194575;line-height:1.28
 }
-#night-link img{width:clamp(96px,22%,164px);height:auto;transform:rotate(-3deg);border-radius:16px;border:3px solid #fff3de;box-shadow:0 3px 4px #1817383f}
-#night-link .series,.night-verse .series{color:#ffc7d4;display:block;letter-spacing:.085em;margin:0 0 7px}
-#night-link strong{display:block;font:700 clamp(1.48rem,3.8vw,2.4rem)/1.07 Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+:is(#night-link,#photo-link) img{width:clamp(96px,22%,164px);height:auto;transform:rotate(-3deg);border-radius:16px;border:3px solid #fff3de;box-shadow:0 3px 4px #1817383f}
+:is(#night-link,#photo-link) .series,.night-verse .series{color:#ffc7d4;display:block;letter-spacing:.085em;margin:0 0 7px}
+:is(#night-link,#photo-link) strong{display:block;font:700 clamp(1.48rem,3.8vw,2.4rem)/1.07 Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
 .night-invite{display:block;margin-top:8px;font-size:1rem}
 .night-open{display:inline-flex;gap:9px;color:var(--cream);font-weight:700;font-size:1rem;margin-top:12px}
-#night-link:hover .night-open{text-decoration:underline}
-.night #night-link{display:none}
+:is(#night-link,#photo-link):hover .night-open{text-decoration:underline}
+.night :is(#night-link,#photo-link){display:none}
 .night main{padding-top:8px}
 #shelf-link,.night-reminder{display:inline-flex;align-items:center;font-size:.95rem;min-height:44px;font-weight:700;text-decoration:none}
 #shelf-link{margin-bottom:14px}
@@ -271,9 +271,9 @@ dialog.km-apple-offer::backdrop{background:#39223a88}
 #listen-dua{background:#39335c;box-shadow:0 3px 0 #262442;min-height:44px;padding:10px 20px;font-size:1rem}
 #practice{margin:4px 0 0;font-size:.96rem;border-radius:22px}
 @media(max-width:720px){
-  #night-link{padding:18px 14px;gap:14px;margin-bottom:25px}
-  #night-link img{width:31%;border-width:2px;border-radius:12px}
-  #night-link .series{font-size:.654rem;letter-spacing:.04em}
+  :is(#night-link,#photo-link){padding:18px 14px;gap:14px;margin-bottom:25px}
+  :is(#night-link,#photo-link) img{width:31%;border-width:2px;border-radius:12px}
+  :is(#night-link,#photo-link) .series{font-size:.654rem;letter-spacing:.04em}
   .night-invite{font-size:.89rem}
   .night-open{font-size:.92rem;margin-top:8px}
   .night .feature{grid-template-columns:31% 1fr;gap:11px 6%}
@@ -299,3 +299,5 @@ dialog.km-apple-offer::backdrop{background:#39223a88}
   .phonetic{font-size:.94rem}
   .night-reminder,.night .all-stories{font-size:.8rem}
 }
+
+#photo-link {--sky:linear-gradient(125deg,#563345,#80425d);}

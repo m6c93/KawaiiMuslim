@@ -9,7 +9,7 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Kawaii Muslim World">
   <meta property="og:title" content="Les histoires d’Aya et Mimi · Kawaii Muslim World">
-  <meta property="og:description" content="Des bruits sous la tente, des enveloppes roses… Deux aventures à lire ou à écouter en famille. Les trois premiers épisodes de chaque série sont gratuits.">
+  <meta property="og:description" content="Des photos mystérieuses, des bruits sous la tente, des enveloppes roses… Trois aventures à lire ou à écouter en famille. Les trois premiers épisodes de chaque série sont gratuits.">
   <meta property="og:image" content="https://www.kawaiimuslimworld.com/applications/kawaii-muslim-story/mystere.webp">
   <meta property="og:image:type" content="image/webp">
   <meta property="og:image:width" content="1254">
@@ -18,20 +18,20 @@
   <meta name="twitter:card" content="summary">
   <title>Les histoires d’Aya · Kawaii Muslim Story</title>
   <link rel="icon" href="/brand/assets/logo-kawaii-muslim.png">
-  <link rel="stylesheet" href="story.css?v=aya-nuit-1">
+  <link rel="stylesheet" href="story.css?v=photo-1">
   <script defer src="/km-activity-progress.js?v=aya-nuit-1"></script>
   <script defer src="/km-native-back.js"></script>
   <script defer src="/km-config.js"></script>
   <script defer src="/km-aya.js?v=aya-nuit-1"></script>
   <script defer src="player.js?v=aya-nuit-1"></script>
-  <script defer src="listening.js?v=aya-nuit-1"></script>
-  <script defer src="series.js?v=aya-nuit-longue-1"></script>
+  <script defer src="listening.js?v=photo-1"></script>
+  <script defer src="series.js?v=photo-1"></script>
 </head>
 <body>
   <script>
     (() => {
       const query = new URLSearchParams(location.search);
-      const night = query.get('serie') === 'nuit' && query.get('episode') !== 'ines';
+      const night = ['nuit','photo'].includes(query.get('serie')) && query.get('episode') !== 'ines';
       if (night) document.body.classList.add('night');
       if ((night ? /^[1-6]$/ : /^(?:[1-5]|ines)$/).test(query.get('episode') || '')) document.body.classList.add('reading');
     })();
@@ -44,10 +44,19 @@
   </header>
   <main>
     <div id="catalogue">
+      <a id="photo-link" href="?serie=photo">
+        <img src="photo/1.webp" width="920" height="920" alt="" loading="lazy">
+        <span>
+          <span class="series">Nouvelle série · 6 épisodes</span>
+          <strong>La photo qui changeait chaque matin</strong>
+          <span class="night-invite">Apprends l’invocation du réveil avec Aya.</span>
+          <span class="night-open">Découvrir la série <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
       <a id="night-link" href="?serie=nuit">
         <img src="nuit/1.webp" width="920" height="920" alt="" loading="lazy">
         <span>
-          <span class="series">Nouvelle série · 6 épisodes</span>
+          <span class="series">Série audio · 6 épisodes</span>
           <strong>Aya et les bruits de la nuit</strong>
           <span class="night-invite">Apprends l’invocation du coucher avec Aya.</span>
           <span class="night-open">Découvrir la série <span aria-hidden="true">→</span></span>

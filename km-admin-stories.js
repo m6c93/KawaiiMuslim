@@ -6,8 +6,15 @@
   const status = document.getElementById('storiesStatus');
   const figures = document.getElementById('storiesFigures');
   const rows = document.getElementById('storiesRows');
-  const series = { nuit: 'Aya et les bruits de la nuit', mystere: 'Le mystère des bonnes actions' };
+  const series = { photo: 'La photo qui changeait chaque matin', nuit: 'Aya et les bruits de la nuit', mystere: 'Le mystère des bonnes actions' };
   const catalog = [
+    ["photo-1", "Le trou dans le ciel"],
+    ["photo-2", "Le fil bleu"],
+    ["photo-3", "La seconde où elle lâche tout"],
+    ["photo-4", "Le secret du tiroir"],
+    ["photo-5", "Une bobine sur le comptoir"],
+    ["photo-6", "Cette fois, la photo est pour toi"],
+
     ['nuit-1', 'Chut, j’enregistre !'],
     ['nuit-2', 'Le géant à six pattes'],
     ['nuit-3', 'Qui a dit « encore » ?'],

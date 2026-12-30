@@ -19,8 +19,11 @@ const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
 const destinations = new Set([
   "/applications/kawaii-muslim-story/?episode=4", "/applications/kawaii-muslim-story/?episode=5",
   "/applications/kawaii-muslim-story/?serie=nuit&episode=4",
+  "/applications/kawaii-muslim-story/?serie=photo&episode=4",
   "/applications/kawaii-muslim-story/?serie=nuit&episode=5",
+  "/applications/kawaii-muslim-story/?serie=photo&episode=5",
   "/applications/kawaii-muslim-story/?serie=nuit&episode=6",
+  "/applications/kawaii-muslim-story/?serie=photo&episode=6",
   "/books/tawakkul.html?leaf=5", "/books/miracles-du-coran.html?leaf=6", "/books/hijabi-girls.html",
 ]);
 

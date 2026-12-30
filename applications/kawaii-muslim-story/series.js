@@ -2,10 +2,11 @@
   'use strict';
   const params = new URLSearchParams(location.search);
   const id = params.get('episode');
-  const night = params.get('serie') === 'nuit' && id !== 'ines';
-  const slug = night ? 'nuit' : 'mystere';
-  const seriesTitle = night ? 'Aya et les bruits de la nuit' : 'Le mystère des bonnes actions';
-  const episodes = night ? [
+  const photo = params.get('serie') === 'photo' && id !== 'ines';
+  const illustrated = (photo || params.get('serie') === 'nuit') && id !== 'ines';
+  const slug = photo ? 'photo' : illustrated ? 'nuit' : 'mystere';
+  const seriesTitle = photo ? 'La photo qui changeait chaque matin' : illustrated ? 'Aya et les bruits de la nuit' : 'Le mystère des bonnes actions';
+  const episodes = photo ? [["Le trou dans le ciel", "Sur la photo de Papa, le cerf-volant rouge a disparu. Mimi et Aya vont comparer deux images."], ["Le fil bleu", "Une main dépasse sur la photo. À qui appartient le fin fil bleu ?"], ["La seconde où elle lâche tout", "Deux chaussettes et un coup de vent aident Aya à comprendre le geste de la petite fille."], ["Le secret du tiroir", "Chez Papi, la boîte à photos est vide. Mimi aperçoit quelque chose sous le buffet."], ["Une bobine sur le comptoir", "Une vieille bobine en poche, Aya pousse la porte de la boulangerie."], ["Cette fois, la photo est pour toi", "À qui Aya offrira-t-elle la toute dernière photo ?"]] : illustrated ? [
     ["Chut, j’enregistre !", "Aya a deux projets pour sa nuit sous la tente. Enregistrer dix secondes de silence et dire toute seule l’invocation du coucher."],
     ["Le géant à six pattes", "Une ombre immense s’installe au-dessus de l’oreiller d’Aya. Elle a même des antennes."],
     ["Qui a dit « encore » ?", "Aya immobilise la balançoire. Pourtant, elle l’entend encore grincer. Et cette fois, quelqu’un lui répond."],
@@ -19,7 +20,7 @@
     ['Ce qu’Aya avait oublié', 'Un vieux dessin entraîne Aya et Mimi quelques semaines en arrière, sur un banc du quartier.'],
     ['La plus belle des récompenses', 'Gling, gling… Couic ! Aya reconnaît le bruit qu’elle a entendu derrière la porte. Cette fois, la réponse est tout près.']
   ];
-  const durations = night ? ['5 min 52', '5 min 17', '5 min 22', '5 min 35', '5 min 39', '5 min 45'] : ['3 min 29', '2 min 59', '2 min 58', '2 min 55', '3 min 53'];
+  const durations = photo ? ['5 min 08', '5 min 06', '5 min 06', '5 min 06', '5 min 06', '5 min 06'] : illustrated ? ['5 min 52', '5 min 17', '5 min 22', '5 min 35', '5 min 39', '5 min 45'] : ['3 min 29', '2 min 59', '2 min 58', '2 min 55', '3 min 53'];
   const questions = [
     'Sur un mot secret dans une enveloppe rose, que dessinerais-tu à la place de ton prénom ?',
     'Madame Nour a du mal à marcher. Quel petit service pourrais-tu lui rendre ?',
@@ -58,9 +59,9 @@
   }
   backLink.href = campaignLink(back.pathname+back.search+back.hash);
 
-  function href(value,nightSeries=night) {
+  function href(value,nightSeries=illustrated ? slug : null) {
     const query = new URLSearchParams(common);
-    if (nightSeries && value !== 'ines') query.set('serie','nuit');
+    if (nightSeries && value !== 'ines') query.set('serie',nightSeries);
     if (value) query.set('episode',value);
     const search = query.toString();
     return campaignLink(base + (search ? '?' + search : ''));
@@ -80,11 +81,11 @@
     shelfLink.href = href(null,false);
     shelfLink.hidden = false;
     const cover = catalogue.querySelector('.feature img');
-    cover.src = 'nuit/1.webp';
-    cover.alt = 'Sous la tente, Aya et Mimi font signe de ne pas faire de bruit.';
+    cover.src = slug+'/1.webp';
+    cover.alt = photo ? 'Aya et Mimi comparent deux photos du cerf-volant de Papa.' : 'Sous la tente, Aya et Mimi font signe de ne pas faire de bruit.';
     catalogue.querySelector('.intro .series').textContent = 'Une série en 6 épisodes';
     document.getElementById('series-title').textContent = seriesTitle;
-    catalogue.querySelector('.intro .summary').textContent = "Sous la tente, Aya veut dire l’invocation du coucher toute seule. Mais qui est la petite fille qui hésite sur les mêmes mots qu’elle ?";
+    catalogue.querySelector('.intro .summary').textContent = photo ? "Chaque matin, une nouvelle photo de Papa apparaît. Avec Mimi, retrouve le fil bleu et apprends l’invocation du réveil." : "Sous la tente, Aya veut dire l’invocation du coucher toute seule. Mais qui est la petite fille qui hésite sur les mêmes mots qu’elle ?";
     catalogue.querySelector('.special').hidden = true;
     document.getElementById('list-title').textContent = 'Les 6 épisodes';
     const card = document.getElementById('invocation');
@@ -93,6 +94,15 @@
     const label = listen.lastElementChild;
     const practice = document.getElementById('practice');
     const prompt = document.getElementById('practice-prompt');
+    if (photo) {
+      card.querySelector('#dua-title').textContent = 'Au réveil';
+      card.querySelector('.night-ar').textContent = 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ';
+      card.querySelector('.phonetic').textContent = 'Al-hamdou lillâhi alladhî ahyânâ ba‘da mâ amâtanâ wa ilayhi n-nouchour.';
+      card.querySelector('.meaning').textContent = '« Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et c’est vers Lui que se fera la résurrection. »';
+      card.querySelector('small').textContent = 'Sahih al-Bukhari 6312';
+      audio.src = 'photo/invocation.mp3';
+      practice.hidden = true;
+    }
     let hidden = false;
     const stop = () => {
       audio.pause();
@@ -138,7 +148,7 @@
     const last = saved('story.'+slug+'.last.v1');
     const resume = Number.isInteger(last) && last >= 1 && last <= episodes.length;
     start.href = href(resume ? last : 1);
-    start.firstElementChild.textContent = resume ? 'Reprendre l’épisode ' + last : night ? 'Commencer l’histoire' : 'Commencer le premier soir';
+    start.firstElementChild.textContent = resume ? 'Reprendre l’épisode ' + last : illustrated ? 'Commencer l’histoire' : 'Commencer le premier soir';
     list.replaceChildren();
     episodes.forEach(([title],index) => {
       const n = index + 1;
@@ -148,16 +158,16 @@
       label.append(tag('strong',title));
       const part = saved('story.reading.'+slug+'-'+n+'.v1');
       const seconds = saved('story.position.'+slug+'-'+n+'.v1');
-      const marks = night ? ['Épisode '+n,durations[index]] : n <= 3 ? ['Soir '+n,durations[index]] : [durations[index]];
+      const marks = illustrated ? ['Épisode '+n,durations[index]] : n <= 3 ? ['Soir '+n,durations[index]] : [durations[index]];
       if (part > 0) marks.push('Partie ' + (part+1));
       if (seconds > 0) marks.push('Écoute à '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
       label.append(tag('small',marks.join(' · ')));
       const access = n < 4 ? tag('span','Gratuit','free') : tag('span','Famille','family');
       const arrow = tag('span','›','arrow');
       arrow.setAttribute('aria-hidden','true');
-      if (night) {
+      if (illustrated) {
         const image = document.createElement('img');
-        image.src = 'nuit/'+n+'.webp';
+        image.src = slug+'/'+n+'.webp';
         image.alt = '';
         image.loading = 'lazy';
         image.width = image.height = 64;
@@ -169,9 +179,12 @@
     });
     document.getElementById('ines-link').href = href('ines');
   }
-  if (!(night ? /^[1-6]$/ : /^(?:[1-5]|ines)$/).test(id || '')) {
-    if (night) setupNight();
-    else document.getElementById('night-link').href = href(null,true);
+  if (!(illustrated ? /^[1-6]$/ : /^(?:[1-5]|ines)$/).test(id || '')) {
+    if (illustrated) setupNight();
+    else {
+      document.getElementById('night-link').href = href(null,'nuit');
+      document.getElementById('photo-link').href = href(null,'photo');
+    }
     renderShelf();
     window.addEventListener('pageshow', event => { if (event.persisted) renderShelf(); });
     return;
@@ -179,7 +192,7 @@
   catalogue.hidden = true;
   story.hidden = false;
   document.querySelector('.all-stories').href = href();
-  if (night) {
+  if (illustrated) {
     document.querySelector('.all-stories').textContent = '‹ Les 6 épisodes';
     const reminder = story.querySelector('.night-reminder');
     reminder.href = href()+'#invocation';
@@ -227,7 +240,7 @@
     const headers = {Authorization:'Bearer '+token};
     const child = window.KM_CONFIG.currentChildId?.();
     if (child) headers['X-KMW-Child-Profile'] = child;
-    const url = '/api/story?' + (night ? 'serie=nuit&' : '') + 'episode=' + number + (audio ? '&audio=1' : '');
+    const url = '/api/story?' + (illustrated ? 'serie='+slug+'&' : '') + 'episode=' + number + (audio ? '&audio=1' : '');
     const response = await fetch(url,{method:'POST',headers,cache:'no-store',signal});
     if (response.status === 401) throw new Error('signin');
     if (response.status === 403) throw new Error('subscribe');
@@ -237,13 +250,13 @@
 
   function showFamilyOffer(signedOut) {
     // Resume only this episode, never guest mode or other incoming parameters.
-    const next = encodeURIComponent(base+(night ? '?serie=nuit&episode=' : '?episode=')+number);
+    const next = encodeURIComponent(base+(illustrated ? '?serie='+slug+'&episode=' : '?episode=')+number);
     const apple = Boolean(window.KMApple || window.webkit?.messageHandlers?.kmShell);
     const offer = tag('section','','family-offer');
     offer.append(
       tag('h2','Pour les parents'),
-      tag('p',night
-        ? 'Avec l’abonnement Famille, écoutez ou lisez ensemble les épisodes 4, 5 et 6 d’Aya et les bruits de la nuit.'
+      tag('p',illustrated
+        ? 'Avec l’abonnement Famille, écoutez ou lisez ensemble les épisodes 4, 5 et 6 de « '+seriesTitle+' ».'
         : 'Avec l’abonnement Famille, écoutez les épisodes 4 et 5 avec votre enfant, puis explorez les histoires des prophètes.'),
       tag('p', apple
         ? '7 jours gratuits pour les nouveaux abonnés éligibles. Apple indique le prix avant confirmation. Renouvellement mensuel automatique, annulable dans les réglages Apple.'
@@ -316,15 +329,15 @@
       const address = article.querySelector('.copy-address');
       relay.hidden = false;
       copy.onclick = async () => {
-        const url = night
-          ? 'https://www.kawaiimuslimworld.com'+base+'?serie=nuit&utm_source=partage'
+        const url = illustrated
+          ? 'https://www.kawaiimuslimworld.com'+base+'?serie='+slug+'&utm_source=partage'
           : 'https://www.kawaiimuslimworld.com/aya?utm_source=partage';
         if (copy.disabled) return;
         copy.disabled = true;
         address.hidden = true;
         try {
           await window.navigator.clipboard.writeText(url);
-          feedback.textContent = night ? 'Lien copié. Il ouvre la série et son invocation.' : 'Lien copié. Il ouvre le premier épisode sans inscription.';
+          feedback.textContent = illustrated ? 'Lien copié. Il ouvre la série et son invocation.' : 'Lien copié. Il ouvre le premier épisode sans inscription.';
         } catch {
           feedback.textContent = 'Sélectionnez ce lien et choisissez « Copier ».';
           address.value = url;
@@ -337,7 +350,7 @@
         }
       };
     }
-    if (night) return;
+    if (illustrated) return;
     const path = article.querySelector('.evening-path');
     path.hidden = false;
     for (let n=1;n<=3;n++) {
@@ -408,8 +421,8 @@
     article.querySelector('h1').textContent = title;
     article.querySelector('.summary').textContent = episode[1];
     const cover = article.querySelector('img');
-    cover.src = night ? 'nuit/'+number+'.webp' : 'mystere.webp';
-    cover.alt = night ? (data.alt || title) : 'Aya, Mimi et l’enveloppe rose';
+    cover.src = illustrated ? slug+'/'+number+'.webp' : 'mystere.webp';
+    cover.alt = illustrated ? (data.alt || title) : 'Aya, Mimi et l’enveloppe rose';
     const pages = article.querySelector('.pages');
     pages.replaceChildren();
     if (!Array.isArray(scenes) || !scenes.length) throw new Error('empty');
@@ -426,7 +439,7 @@
     const next = article.querySelector('#follow-link');
     next.href = href(number < episodes.length ? number+1 : null);
     next.textContent = number === episodes.length ? 'Toutes les histoires' : 'Épisode '+(number+1)+(number >= 3 ? ' · Famille' : '')+' →';
-    if (night) prepareNight(article,next,data);
+    if (illustrated) prepareNight(article,next,data);
     else if (!premium) prepareEvening(article,next);
   }
 
@@ -461,7 +474,7 @@
       const article = document.getElementById('reader').content.querySelector('article').cloneNode(true);
       let hasAudio = special;
       if (!special) {
-        const response = premium ? await loadPremium() : await fetch((night ? 'nuit/' : 'episode-')+number+'.json',{signal});
+        const response = premium ? await loadPremium() : await fetch((illustrated ? slug+'/' : 'episode-')+number+'.json',{signal});
         if (!response.ok) throw new Error('unavailable');
         const data = await response.json();
         if (leaving) return;
@@ -474,7 +487,7 @@
       window.KMStoryPlayer.enableReading(storageId,hasAudio);
       if (hasAudio) {
         if (premium) preparePrivateAudio();
-        else window.KMStoryPlayer.enableAudio(storageId,special ? 'la-blague-d-ines.m4a' : (night ? 'nuit/' : 'episode-')+number+'.m4a');
+        else window.KMStoryPlayer.enableAudio(storageId,special ? 'la-blague-d-ines.m4a' : (illustrated ? slug+'/' : 'episode-')+number+'.m4a');
         listening?.attach(document.getElementById('audio'));
       }
       if (!special) {
