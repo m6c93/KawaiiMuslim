@@ -31,6 +31,21 @@ final class Routes {
                 && ALLOWED_ORIGINS.contains("https://"+u.getHost().toLowerCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) { return false; }
     }
+    // Stage-only resource allowlist. No live site, live DB, advertising or payment-domain requests.
+    static boolean stageResource(String url) {
+        try {
+            URI u=URI.create(url);
+            if ("data".equals(u.getScheme()) || "blob".equals(u.getScheme())) return true;
+            if (!"https".equals(u.getScheme()) || u.getUserInfo()!=null || (u.getPort()!=-1 && u.getPort()!=443) || u.getHost()==null) return false;
+            String h=u.getHost().toLowerCase(Locale.ROOT);
+            String p=u.getPath()==null?"":u.getPath().toLowerCase(Locale.ROOT);
+            if (h.equals("android-test.kawaiimuslimworld.com"))
+                return !purchase(p) && !p.startsWith("/api/newsletter") && !p.startsWith("/api/agents") && !p.startsWith("/api/quran-invitation");
+            if (h.equals("wdzjzxdrpqjstmaogbjb.supabase.co"))
+                return !p.startsWith("/functions/v1/create-checkout-session") && !p.startsWith("/functions/v1/create-portal-session") && !p.startsWith("/functions/v1/apple-");
+            return h.equals("cdn.jsdelivr.net") || h.equals("fonts.googleapis.com") || h.equals("fonts.gstatic.com");
+        } catch(IllegalArgumentException ex) {return false;}
+    }
     static boolean purchase(String path) {
         if (path==null) return false;
         String p = path.toLowerCase(Locale.ROOT);

@@ -39,6 +39,16 @@ android {
             buildConfigField 'boolean', 'PLAY_ENABLED', playBilling
             buildConfigField 'String', 'WEB_ORIGIN', "\"$webOrigin\""
         }
+        billingTest {
+            initWith release
+            matchingFallbacks = ['release']
+            debuggable true
+            signingConfig signingConfigs.debug
+            versionNameSuffix '-billing-test'
+            buildConfigField 'boolean', 'QA_LOOPBACK', 'false'
+            buildConfigField 'boolean', 'PLAY_ENABLED', 'true'
+            buildConfigField 'String', 'WEB_ORIGIN', '"https://android-test.kawaiimuslimworld.com"'
+        }
     }
 }
 dependencies {

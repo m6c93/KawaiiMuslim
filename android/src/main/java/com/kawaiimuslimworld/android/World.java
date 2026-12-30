@@ -102,7 +102,8 @@ public final class World extends androidx.activity.ComponentActivity {
                 if(BuildConfig.QA_LOOPBACK && !qaLibraryRuntime && !Routes.trusted(req.getUrl().toString())
                     && (host==null || !Arrays.asList("family.invalid","cdn.jsdelivr.net","fonts.googleapis.com","fonts.gstatic.com","cdn.islamic.network","server8.mp3quran.net","server13.mp3quran.net","server11.mp3quran.net").contains(host)))
                     return new WebResourceResponse("text/plain","UTF-8",403,"QA only",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
-                if((req.isForMainFrame() && !Routes.trusted(req.getUrl().toString()))
+                if(("https://android-test.kawaiimuslimworld.com".equals(Routes.ORIGIN) && !Routes.stageResource(req.getUrl().toString()))
+                    || (req.isForMainFrame() && !Routes.trusted(req.getUrl().toString()))
                     || Routes.purchase(req.getUrl().getPath())
                     || (host!=null && (host.equals("stripe.com")||host.endsWith(".stripe.com"))))
                     return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",

@@ -39,6 +39,41 @@ jobs:
         with:
           name: Kawaii-Muslim-World-Android
           path: Kawaii-Muslim-World-test.apk
+  stage-billing-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /android/
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Compile exact-package, debug-signed isolated billing APK
+        run: |
+          gradle -p android assembleBillingTest
+          config=android/build/generated/source/buildConfig/billingTest/com/kawaiimuslimworld/android/BuildConfig.java
+          grep -F 'PLAY_ENABLED = true;' "$config"
+          grep -F 'QA_LOOPBACK = false;' "$config"
+          grep -F 'WEB_ORIGIN = "https://android-test.kawaiimuslimworld.com";' "$config"
+          cp android/build/outputs/apk/billingTest/*.apk KMW-Android-billing-test.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose KMW-Android-billing-test.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging KMW-Android-billing-test.apk | grep -F "package: name='com.kawaiimuslimworld.android'"
+          sha256sum KMW-Android-billing-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KMW-Android-billing-test
+          path: KMW-Android-billing-test.apk
+          retention-days: 1
   logic:
     runs-on: ubuntu-latest
     timeout-minutes: 8
