@@ -25,7 +25,8 @@
   <script defer src="/km-aya.js?v=aya-nuit-1"></script>
   <script defer src="player.js?v=aya-nuit-1"></script>
   <script defer src="listening.js?v=photo-1"></script>
-  <script defer src="series.js?v=photo-1"></script>
+  <script defer src="series.js?v=spotlight-1"></script>
+<link rel="stylesheet" href="spotlight.css?v=1">
 </head>
 <body>
   <script>
@@ -44,15 +45,18 @@
   </header>
   <main>
     <div id="catalogue">
-      <a id="photo-link" href="?serie=photo">
-        <img src="photo/1.webp" width="920" height="920" alt="" loading="lazy">
-        <span>
-          <span class="series">Nouvelle série · 6 épisodes</span>
-          <strong>La photo qui changeait chaque matin</strong>
-          <span class="night-invite">Apprends l’invocation du réveil avec Aya.</span>
-          <span class="night-open">Découvrir la série <span aria-hidden="true">→</span></span>
-        </span>
-      </a>
+      <section class="aya-spotlight" aria-labelledby="aya-feature-title">
+        <img src="photo/1.webp" width="920" height="920" alt="Aya et Mimi regardent la photo de Papa." decoding="async">
+        <div class="aya-copy">
+          <p class="aya-label">Les histoires d’Aya et Mimi · 6 × 5 min</p>
+          <h2 class="aya-title" id="aya-feature-title">La photo qui changeait chaque matin</h2>
+          <p class="aya-hook">Hier, Papa tenait un cerf-volant rouge sur la photo. Ce matin, il a disparu. Aide Aya et Mimi à le retrouver !</p>
+          <div class="aya-actions">
+            <a id="photo-first" href="?serie=photo&amp;episode=1">Écouter l’épisode 1 · gratuit</a>
+            <a id="photo-link-details" href="?serie=photo#invocation">L’invocation du réveil</a>
+          </div>
+        </div>
+      </section>
       <a id="night-link" href="?serie=nuit">
         <img src="nuit/1.webp" width="920" height="920" alt="" loading="lazy">
         <span>

@@ -162,7 +162,7 @@
       if (part > 0) marks.push('Partie ' + (part+1));
       if (seconds > 0) marks.push('Écoute à '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
       label.append(tag('small',marks.join(' · ')));
-      const access = n < 4 ? tag('span','Gratuit','free') : tag('span','Famille','family');
+      const access = n < 4 ? tag('span','Gratuit','free') : tag('span','Abonné','family');
       const arrow = tag('span','›','arrow');
       arrow.setAttribute('aria-hidden','true');
       if (illustrated) {
@@ -183,7 +183,8 @@
     if (illustrated) setupNight();
     else {
       document.getElementById('night-link').href = href(null,'nuit');
-      document.getElementById('photo-link').href = href(null,'photo');
+      document.getElementById('photo-first').href = href(1,'photo');
+      document.getElementById('photo-link-details').href = href(null,'photo')+'#invocation';
     }
     renderShelf();
     window.addEventListener('pageshow', event => { if (event.persisted) renderShelf(); });

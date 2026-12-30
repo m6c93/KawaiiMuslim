@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="./km-world-light-theme.css?v=boy-palette-1">
 <link rel="stylesheet" href="app-illustrations.css?v=arabe-2">
   <link rel="stylesheet" href="/applications/arabe/coin.css?v=1">
+<link rel="stylesheet" href="/applications/kawaii-muslim-story/spotlight.css?v=1">
 </head>
 <body data-km-section="apps">
   <main class="shell">
@@ -41,9 +42,19 @@
       <h1>Mes applications</h1>
     </section>
     <nav class="activity-jumps" aria-label="Choisir un univers">
-      <a href="#jouer-creer">Je joue et je crée</a><a href="#mon-coin-arabe">L’arabe</a><a href="#mon-islam">Mon islam</a>
+      <a href="#histoires-audio">Les histoires</a><a href="#jouer-creer">Je joue et je crée</a><a href="#mon-coin-arabe">L’arabe</a><a href="#mon-islam">Mon islam</a>
     </nav>
     <a class="last-activity" id="lastActivity" hidden><span>Ma dernière activité<strong></strong></span><span aria-hidden="true">→</span></a>
+    <section class="activity-family" id="histoires-audio" aria-labelledby="audioHeading"><h2 id="audioHeading">Les histoires à écouter</h2><div class="apps">
+      <article class="app-card" id="app-kawaii-muslim-story">
+        <div class="visual"><img class="app-illustration" src="/applications/kawaii-muslim-story/photo/1.webp" width="920" height="920" loading="lazy" alt="Aya et Mimi mènent l’enquête"></div>
+        <div class="card-body">
+          <h3>Aya et Mimi</h3>
+          <p>Une photo qui change, des bruits sous une tente, une enveloppe mystérieuse… Choisis ton enquête. Les trois premiers épisodes de chaque série sont gratuits.</p>
+          <a class="launch" href="/applications/kawaii-muslim-story/?from=apps" target="_top">Découvrir les histoires <span aria-hidden="true">→</span></a>
+        </div>
+      </article></div>
+    </section>
     <section class="activity-family" id="jouer-creer" aria-labelledby="playHeading">
       <h2 id="playHeading">Je joue et je crée</h2>
       <div class="apps">
@@ -63,14 +74,7 @@
           <a class="launch" href="/applications/mimi/?from=apps" target="_top">Jouer <span aria-hidden="true">→</span></a>
         </div>
       </article>
-      <article class="app-card" id="app-kawaii-muslim-story">
-        <div class="visual"><img class="app-illustration" src="/applications/kawaii-muslim-story/mystere.webp" width="1200" height="800" loading="lazy" alt="Aya et Mimi mènent l’enquête"></div>
-        <div class="card-body">
-          <h3>Kawaii Muslim Story</h3>
-          <p>Résous le mystère des bonnes actions avec Aya et Mimi. Les trois premiers épisodes sont gratuits.</p>
-          <a class="launch" href="/applications/kawaii-muslim-story/?from=apps" target="_top">Découvrir les histoires <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
+
 
       <article class="app-card" id="app-coloriage">
         <div class="visual"><img class="app-illustration" src="brand/mobile/aya-mimi-atelier.webp" data-boy-src="brand/assets/adam-mimi-atelier.webp" width="256" height="256" alt="" decoding="async"></div>
@@ -168,7 +172,7 @@
       if (new URLSearchParams(location.search).get('guest') === '1') destination.searchParams.set('guest', '1');
       // A story can be resumed directly, while the main card always opens the full shelf.
       if (resume) showLastActivity(link, last, destination.href);
-      if (link.closest('#app-kawaii-muslim-story')) destination.searchParams.delete('episode');
+      if (link.closest('#app-kawaii-muslim-story')) { destination.searchParams.delete('episode'); destination.searchParams.delete('serie'); }
       link.href = destination.href;
     }
     const arabic = arabicLinks.find(({base}) => recent && base.pathname === recent.pathname);
