@@ -167,5 +167,8 @@
     "api/aya.js": {
       "includeFiles": "applications/aya-chansons/media/*.bin"
     }
+  },
+  "git": {
+    "deploymentEnabled": false
   }
 }

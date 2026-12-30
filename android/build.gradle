@@ -4,6 +4,9 @@ if (!(playBilling in ['true', 'false'])) {
     throw new GradleException('kmwPlayBilling must be true or false')
 }
 
+def qaLoopback = providers.gradleProperty('kmwQaLoopback').getOrElse('false')
+if (!(qaLoopback in ['true', 'false'])) throw new GradleException('kmwQaLoopback must be true or false')
+def qaOrigin = 'http://127.0.0.1:8765'
 def productionOrigin = 'https://www.kawaiimuslimworld.com'
 def testOrigin = 'https://android-test.kawaiimuslimworld.com'
 def webOrigin = providers.gradleProperty('kmwWebOrigin').getOrElse(productionOrigin)
@@ -27,9 +30,12 @@ android {
         debug {
             applicationIdSuffix '.test'
             buildConfigField 'boolean', 'PLAY_ENABLED', 'false'
-            buildConfigField 'String', 'WEB_ORIGIN', "\"$productionOrigin\""
+            buildConfigField 'boolean', 'QA_LOOPBACK', qaLoopback
+            if (qaLoopback == 'true') versionNameSuffix '-qa20261230'
+            buildConfigField 'String', 'WEB_ORIGIN', "\"${qaLoopback == 'true' ? qaOrigin : productionOrigin}\""
         }
         release {
+            buildConfigField 'boolean', 'QA_LOOPBACK', 'false'
             buildConfigField 'boolean', 'PLAY_ENABLED', playBilling
             buildConfigField 'String', 'WEB_ORIGIN', "\"$webOrigin\""
         }

@@ -23,6 +23,8 @@ final class Routes {
     static boolean trusted(String url) {
         try {
             URI u = URI.create(url);
+            if(BuildConfig.QA_LOOPBACK) return "http".equals(u.getScheme()) && u.getUserInfo()==null
+                && "127.0.0.1".equals(u.getHost()) && u.getPort()==8765;
             return "https".equals(u.getScheme()) && u.getUserInfo()==null
                 && (u.getPort()==-1 || u.getPort()==443)
                 && u.getHost()!=null

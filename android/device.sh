@@ -5,13 +5,17 @@ case "${1:-phone}" in
   phone) adb shell wm size 810x1800; adb shell wm density 320 ;;
   small) adb shell wm size 720x1440; adb shell wm density 320 ;;
 esac
-# Wait for DNS registration after the cold boot and the display change.
-adb shell svc wifi enable
-for i in $(seq 1 18); do
-  if adb shell ping -c1 -W1 www.kawaiimuslimworld.com 2>&1 | grep -q 'PING'; then break; fi
-  if [ "$i" = 9 ]; then adb shell svc wifi disable; sleep 2; adb shell svc wifi enable; fi
-  sleep 2
+# A local server at the pinned checkout, accessible only through this emulator.
+node android/qa-server.mjs qa-site > /tmp/kmw-qa-server.log 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+for i in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:8765/__qa_health >/dev/null; then break; fi
+  sleep 1
 done
+curl -fsS http://127.0.0.1:8765/__qa_health
+adb reverse tcp:8765 tcp:8765
+export KMW_QA_ORIGIN=http://127.0.0.1:8765
 sha256sum Kawaii-Muslim-World-test.apk
 adb install Kawaii-Muslim-World-test.apk
 app=com.kawaiimuslimworld.android.test

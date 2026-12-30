@@ -94,6 +94,10 @@ public final class World extends androidx.activity.ComponentActivity {
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req) {
                 String host=req.getUrl().getHost();
+                // The disposable QA APK cannot reach live app/auth/payment APIs.
+                if(BuildConfig.QA_LOOPBACK && !Routes.trusted(req.getUrl().toString())
+                    && (host==null || !Arrays.asList("family.invalid","cdn.jsdelivr.net","fonts.googleapis.com","fonts.gstatic.com","cdn.islamic.network","server8.mp3quran.net","server13.mp3quran.net","server11.mp3quran.net").contains(host)))
+                    return new WebResourceResponse("text/plain","UTF-8",403,"QA only",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
                 if((req.isForMainFrame() && !Routes.trusted(req.getUrl().toString()))
                     || Routes.purchase(req.getUrl().getPath())
                     || (host!=null && (host.equals("stripe.com")||host.endsWith(".stripe.com"))))

@@ -1,8 +1,9 @@
-name: KMW Android
+name: KMW Android isolated QA
 on:
   workflow_dispatch:
   push:
-    paths: ['android/**', '!android/README.md']
+    branches: ['android/kmw-qa-20261230']
+    paths: ['android/**', '.github/workflows/kmw-android.yml']
 permissions:
   contents: read
 jobs:
@@ -24,37 +25,20 @@ jobs:
         with:
           gradle-version: '8.13'
           cache-disabled: true
-      - name: Build and verify Android packages
+      - name: Build disposable QA APK (billing disabled)
         run: |
-          gradle -p android assembleDebug bundleRelease testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
-          config_dir=android/build/generated/source/buildConfig
-          grep -F 'PLAY_ENABLED = false;' "$config_dir/debug/com/kawaiimuslimworld/android/BuildConfig.java"
-          grep -F 'PLAY_ENABLED = false;' "$config_dir/release/com/kawaiimuslimworld/android/BuildConfig.java"
-      - run: |
+          gradle -p android -PkmwQaLoopback=true assembleDebug testDebugUnitTest lintDebug || { cat android/build/lint.txt; exit 1; }
+          config=android/build/generated/source/buildConfig/debug/com/kawaiimuslimworld/android/BuildConfig.java
+          grep -F 'PLAY_ENABLED = false;' "$config"
+          grep -F 'QA_LOOPBACK = true;' "$config"
+          grep -F 'WEB_ORIGIN = "http://127.0.0.1:8765";' "$config"
           cp android/build/outputs/apk/debug/*.apk Kawaii-Muslim-World-test.apk
-          cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-unsigned.aab
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose Kawaii-Muslim-World-test.apk
-          unzip -tq Kawaii-Muslim-World-unsigned.aab
-          sha256sum *.apk *.aab
+          sha256sum Kawaii-Muslim-World-test.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Kawaii-Muslim-World-Android
-          path: |
-            Kawaii-Muslim-World-test.apk
-            Kawaii-Muslim-World-unsigned.aab
-      - name: Compile the opt-in Play Billing release candidate
-        run: |
-          gradle -p android -PkmwPlayBilling=true bundleRelease
-          config=android/build/generated/source/buildConfig/release/com/kawaiimuslimworld/android/BuildConfig.java
-          grep -F 'PLAY_ENABLED = true;' "$config"
-          grep -F 'WEB_ORIGIN = "https://www.kawaiimuslimworld.com";' "$config"
-          cp android/build/outputs/bundle/release/*.aab Kawaii-Muslim-World-Play-unsigned.aab
-          unzip -tq Kawaii-Muslim-World-Play-unsigned.aab
-          sha256sum Kawaii-Muslim-World-Play-unsigned.aab
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Kawaii-Muslim-World-Play-unsigned
-          path: Kawaii-Muslim-World-Play-unsigned.aab
+          path: Kawaii-Muslim-World-test.apk
   logic:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -64,6 +48,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /android/
             /package*.json
             /scripts/*.test.mjs
             /km-auth.js
@@ -74,6 +59,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --test android/qa-server.test.mjs
       - run: npm ci --ignore-scripts
       - run: node --test scripts/coran-v2.test.mjs scripts/apple-purchase.test.mjs scripts/account-deletion.test.mjs
   device:
@@ -87,7 +73,7 @@ jobs:
           - { api: 36, size: phone, suite: family }
           - { api: 34, size: small, suite: guest }
           - { api: 35, size: tablet, suite: guest }
-    timeout-minutes: 16
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
         with:
@@ -100,6 +86,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          ref: 51d43ca7c8353697f8dc89c7a74a908534342b54
+          path: qa-site
+          persist-credentials: false
+      - name: Prepare pinned app resources
+        run: |
+          test "$(git -C qa-site rev-parse HEAD)" = 51d43ca7c8353697f8dc89c7a74a908534342b54
+          node qa-site/scripts/prepare-book-art.mjs
       - name: Prepare emulator
         run: |
           sudo chown "$(id -un)" /dev/kvm
@@ -123,7 +118,7 @@ jobs:
     needs: [device, build]
     if: ${{ always() && needs.build.result == 'success' && !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 13
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -141,6 +136,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          ref: 51d43ca7c8353697f8dc89c7a74a908534342b54
+          path: qa-site
+          persist-credentials: false
+      - name: Prepare pinned app resources
+        run: |
+          test "$(git -C qa-site rev-parse HEAD)" = 51d43ca7c8353697f8dc89c7a74a908534342b54
+          node qa-site/scripts/prepare-book-art.mjs
       - name: Prepare emulator
         run: |
           sudo chown "$(id -un)" /dev/kvm

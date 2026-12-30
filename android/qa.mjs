@@ -1,6 +1,10 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const origin=process.env.KMW_QA_ORIGIN;
+if(origin!=='http://127.0.0.1:8765')throw Error('QA loopback only');
 const adb=(...args)=>execFileSync('adb',args.map(String),{maxBuffer:12000000});
 const shell=(...args)=>adb('shell',...args).toString().trim();
 const screen=name=>writeFileSync('results/'+name+'.png',adb('exec-out','screencap','-p'));
@@ -37,7 +41,7 @@ async function wait(code,seconds=17){
   throw Error(code.slice(0,155)+(err?' '+err.message:''));
 }
 const click=async s=>{await wait('$('+q(s)+')!=null');await js('$('+q(s)+').click()')};
-const go=async path=>{await js('location.assign('+q(new URL(path,"https://www.kawaiimuslimworld.com").href)+')');await sleep(700)};
+const go=async path=>{await js('location.assign('+q(new URL(path,origin).href)+')');await sleep(700)};
 const ready=k=>'document.body.dataset.kmSection==='+q(k)+' && !!f && d.body.innerText.length>30';
 const section=async (k,guest=true)=>{await go('/Application.dc.html?section='+k+(guest?'&guest=1':''));await wait(ready(k),30)};
 const results=[];
@@ -81,10 +85,12 @@ await test('Ville Saint-Denis, cinq horaires et mémorisation',async()=>{
  await wait(times,25);await section('today');await wait(times);screen('horaires');
 });
 await test('Invocation, lecture trilingue et verrou audio',async()=>{
- await section('invocations');await click('[data-flip]');await click('[data-read]');
- await wait('$("#invocationReader").open && ["Arabic","Phonetic","Translation"].every(k=>$("#reader"+k).textContent.length>4)');
- await sleep(850);screen('invocation');await click('#listenDua');await wait('$("#premiumDialog").open');
- check(await js('!visible($("#premiumDialog .primary"))&&!visible($("#premiumDialog small"))'),'offre visible');
+ await section('invocations');await wait('all("[data-locked-dua]").length>0 && all("[data-read]").length===0');
+ await click('[data-locked-dua]');await wait('$("#km-discovery-unlock")?.open');
+ check(await js('!visible($(".km-unlock-price")) && $(".km-unlock-primary").href.includes("Connexion.dc")'),'offre visible');
+ await section('today');await click('#duaReference summary');
+ await wait('$("#duaReference").open && [".dua-arabic",".dua-phonetic",".dua-translation"].every(k=>$(k).textContent.trim().length>4)');
+ screen('invocation');await click('#duaReference [data-listen]');await wait('$("#weeklyDua audio")?.currentTime>0',30);
 });
 await test('Coloriage tactile, annuler, rétablir, reprise',async()=>{
  await section('workshop');await click('#drawingChoices a');
@@ -102,12 +108,12 @@ await test('Coloriage tactile, annuler, rétablir, reprise',async()=>{
  await wait('visible($("#drawCanvas")) && '+hash+'==='+saved);
 });
 await test('Coran, récitation réelle et arbre après dix écoutes',async()=>{
- await go('/applications/coran/?guest=1#read/112/1');
- await wait('all("[data-verse-id]").length===4');
+ await go('/applications/coran/?guest=1#read/1/1');
+ await wait('all("[data-verse-id]").length===7 && all("[data-verse-id]").some(el=>el.dataset.verseId==="1:1")');
  await js('window.ends=0,$("#recitation").addEventListener("ended",()=>window.ends++)');
  await click('[data-action=tree-repeat]');await wait('$("#recitation").currentTime>0',25);
  await wait('window.ends>=10',110);
- await wait('JSON.parse(localStorage.getItem("km-coran-discovery-v1")).treeEarned.includes("112:1")');
+ await wait('JSON.parse(localStorage.getItem("km-coran-discovery-v1")).treeEarned.includes("1:1")');
  await go('/applications/coran/?guest=1#garden');await sleep(1600);screen('jardin');
 });
 await test('Découverte limitée, accès famille sans offre de paiement',async()=>{
@@ -118,8 +124,8 @@ await test('Découverte limitée, accès famille sans offre de paiement',async()
 });
 for(const [label,path,selector] of [
  ['Salah','applications/salah/','#app button'],['Prophètes','prophetes/','#story-grid > *'],
- ['Mimi Fly','applications/mimi/','button'],['Chansons Aya','applications/aya-chansons/','#screen button'],
- ['Lettres','books/colorie-ecris-apprends.html','#chooseButton'],['Lis arabe','applications/lis-arabe/','#app button']
+ ['Mimi Fly','applications/mimi/','#play'],['Chansons Aya','applications/aya-chansons/','#screen button'],
+ ['Lettres','books/colorie-ecris-apprends.html','#letterGrid button'],['Lis arabe','applications/lis-arabe/','#app button']
 ])await test('Activité '+label,async()=>{
  await go('/'+path+'?guest=1');await wait('d.location.pathname.includes('+q(path)+') && all('+q(selector)+').some(visible) && d.body.innerText.length>28');
  
@@ -134,17 +140,18 @@ for(const [label,path,selector] of [
    await click('[data-song=colors]');await wait('$("video")?.currentTime>0 && $("video").videoWidth>0',30);
  }
  if(label==='Lettres'){
-   await click('#chooseButton');await wait('visible($("#letterGrid"))');await click('#letterGrid button');await wait('visible($("#lessonView"))');
+   await wait('visible($("#letterGrid"))');await click('#letterGrid button:not([disabled])');await wait('visible($("#lessonView")) && $("#lessonView").dataset.step!=null');
  }
  if(label==='Lis arabe'){
    const before=await js('$("#app").innerText');await click('[data-resume]');await wait('$("#app").innerText!=='+q(before)+' && !visible($("[data-resume]"))');
  }
  if(label==='Mimi Fly'){
-   await wait('visible($(".game-frame"))');await sleep(1200);
-   const b=await js('$(".game-frame").getBoundingClientRect().toJSON()');
+   await wait('visible($("#world")) && visible($("#play")) && !$("#play").disabled');
+   await click('#play');await wait('$("#game").dataset.view==="running" || (visible($("#score")) && $("#game").dataset.view!=="ready")');
+   const b=await js('$("#world").getBoundingClientRect().toJSON()');
    await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   await wait('!!$(".game-frame") && !$(".game-frame").classList.contains("status-ready")');
+   await wait('parseInt($("#score").textContent)>0',8);
  }
 
  screen(path.split('/').filter(Boolean).pop().replace('.html',''));
@@ -161,7 +168,7 @@ await test('Connexion, mot de passe visible et récupération',async()=>{
 await test('Coupure Internet, réessayer et reprise',async()=>{
  await section('today');
  try{
-  shell('cmd','connectivity','airplane-mode','enable');shell('svc','wifi','disable');shell('svc','data','disable');await sleep(2800);
+  adb('reverse','--remove','tcp:8765');await sleep(500);
   await go('/Application.dc.html?guest=1&networkTest='+Date.now());await sleep(2800);
   let xml='';
   for(let i=0;i<14;i++){
@@ -172,23 +179,28 @@ await test('Coupure Internet, réessayer et reprise',async()=>{
   screen('hors-ligne');
   const b=xml.match(/class="android.widget.Button"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/i);
   console.log("offline",xml.match(/text="[^"]+"/g)?.slice(-5));check(b && /Internet/i.test(xml),'bouton de reprise absent');
-  shell('cmd','connectivity','airplane-mode','disable');shell('svc','wifi','enable');shell('svc','data','enable');await sleep(7000);
+  adb('reverse','tcp:8765','tcp:8765');await sleep(1500);
   shell('input','tap',Math.round((+b[1]+ +b[3])/2),Math.round((+b[2]+ +b[4])/2));
   await wait(ready('today'),35);
- }finally{shell('cmd','connectivity','airplane-mode','disable');shell('svc','wifi','enable');shell('svc','data','enable')}
+ }finally{adb('reverse','tcp:8765','tcp:8765')}
 });
 await test('Tawakkul, pages, rotation et zoom',async()=>{
  await go('/books/tawakkul-decouverte.html?guest=1');
- await wait('all("#coverStage img").some(i=>i.naturalWidth>0)');
+ await wait('$("#progress") && all("#coverStage img").some(i=>i.naturalWidth>0)');
+ for(let i=0;i<5 && await js('$("#coverStage").hidden');i++){const pos=await js('$("#progress").value');await click('#prevBtn');await wait('$("#progress").value!=='+q(pos),20);}
+ await wait('!$("#coverStage").hidden && !$("#nextBtn").disabled');
  await click('#nextBtn');await wait('$("#coverStage").hidden && all("#spread img").some(i=>i.naturalWidth>0)');
- const first=await js('$("#pageLabel").textContent');
- await sleep(850);await click('#nextBtn');await wait('$("#pageLabel").textContent!=='+q(first));
- const second=await js('$("#pageLabel").textContent');
+ const anchor='$("#progress").dataset.readingIndex';
+ const first=await js(anchor);check(Number(first)>0,'index initial');
+ await sleep(900);await click('#nextBtn');await wait(anchor+'!=='+q(first),25);
+ await wait('all("#spread img").some(i=>i.complete&&i.naturalWidth>0)');
+ const second=await js(anchor);check(Number(second)>Number(first),'pas de progression');
  const portrait=await js('innerHeight>innerWidth');await rotate(1);
- await wait('(innerHeight>innerWidth)!=='+portrait);
- check(await js('$("#pageLabel").textContent==='+q(second)),'page perdue');screen('livre');
- await click('#zoomBtn');await wait('$("#book").classList.contains("zoomed")',5);await click('#zoomBtn');await sleep(500);
- await click('#prevBtn');await wait('$("#pageLabel").textContent==='+q(first));
+ await wait('(innerHeight>innerWidth)!=='+portrait,12);await sleep(1200);
+ await wait(anchor+'==='+q(second)+' && all("#spread img").some(i=>i.complete&&i.naturalWidth>0)',15);
+ screen('livre');await click('#zoomIn');await wait('$("#book").classList.contains("zoomed")',8);await click('#zoomOut');await wait('!$("#book").classList.contains("zoomed")',8);
+ await rotate(0);await wait('(innerHeight>innerWidth)==='+portrait,12);await sleep(800);
+ await wait(anchor+'==='+q(second),12);await click('#prevBtn');await wait(anchor+'==='+q(first),25);
 });
 await rotate(0);
 finish();
@@ -211,6 +223,17 @@ intercept=({requestId,request})=>{
   {name:'Access-Control-Allow-Headers',value:'authorization,apikey,content-type,accept,accept-profile,content-profile,x-client-info,x-supabase-api-version,prefer,range,range-unit'},
   {name:'Access-Control-Allow-Methods',value:'POST,GET,OPTIONS,PATCH,DELETE,PUT'}
  ],body:Buffer.from(kind==='application/json'?q(data):data).toString('base64')}).catch(()=>{});
+ if(p==='/api/mimi-family' && u.origin===origin){
+   calls.add(p);
+   if(!loginOK || !Object.values(request.headers).some(v=>String(v)==='Bearer '+token))return respond({access:'signin'},401);
+   if(status==='canceled')return respond({access:'subscribe'},403);
+   if(!['active','trialing'].includes(status))return respond({access:'unavailable'},503);
+   const collection=u.searchParams.get('collection'),chapter=u.searchParams.get('chapter');
+   if(collection==='invocations'||collection==='prophets')return respond({access:'allowed',entries:require('../qa-site/api/_family-collections.js')[collection]});
+   if(chapter && /^[1-9][0-9]{0,2}$/.test(chapter)&&Number(chapter)<=114)return respond({access:'allowed',chapter:JSON.parse(readFileSync('qa-site/applications/coran/data/'+chapter+'.json'))});
+   if(!collection&&!chapter)return respond({access:'allowed'});
+   return respond({access:'unavailable'},404);
+ }
  if(p==='/km-config.js')return respond('window.KM_CONFIG={supabaseUrl:"https://family.invalid",supabaseAnonKey:"fixture"}',200,'application/javascript');
  if(u.hostname!=='family.invalid')return send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'}).catch(()=>{});
  if(request.method==='OPTIONS')return respond({});
@@ -237,7 +260,7 @@ intercept=({requestId,request})=>{
  return respond(row?(single?row:[row]):(single?null:[]));
 };
 await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
-await send('Fetch.enable',{patterns:['*km-config.js*','https://family.invalid/*','https://*.supabase.co/*'].map(urlPattern=>({urlPattern}))});
+await send('Fetch.enable',{patterns:[origin+'/api/mimi-family*','*km-config.js*','https://family.invalid/*','https://*.supabase.co/*'].map(urlPattern=>({urlPattern}))});
 const submit=()=>js('($("#email").value="parent@example.invalid",$("#password").value="OnlyForFixture123!",$("#loginForm").requestSubmit())');
 if(!second)await test('Création gratuite, confirmation et absence de paiement',async()=>{
  await go('/Connexion.dc.html?creer=1');
@@ -276,7 +299,7 @@ await test(second?'Deuxième Android, profil et journal Salah récupérés':'Pre
  }
 });
 if(second){finish()}else{
-const openCard=async()=>{await section('invocations',false);await click('[data-flip]');await click('[data-read]');await wait('$("#invocationReader").open')};
+const openCard=async()=>{await section('invocations',false);await wait('all("[data-flip]").length>0 && all("[data-locked-dua]").length===0',30);await click('[data-flip]');await click('[data-read]');await wait('$("#invocationReader").open && ["Arabic","Phonetic","Translation"].every(k=>$("#reader"+k).textContent.length>4)')};
 await test('Abonnement actif simulé, audio Premium',async()=>{
  await openCard();await click('#listenDua');await wait('!$("#audioControls").hidden',22);screen('audio');await click('#stopAudio');
 });
@@ -291,12 +314,14 @@ await test('Export PNG par le sélecteur Android',async()=>{
  if(path && adb('exec-out','cat',path).subarray(-8,-4).toString()==='IEND')return;}throw Error('PNG incomplet ou absent');
 });
 await test('Import de dessin sur papier',async()=>{
- await section('workshop',false);await click('#openScan');await wait('visible($("#scanModal"))');
+ adb("push","qa-site/brand/assets/mascot-nour.png","/sdcard/Download/QA-drawing.png");
+ shell("am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file:///sdcard/Download/QA-drawing.png");
+ await section('workshop',false);await wait('$("#scanChild")?.value!=="" && $("#scanChild")?.value==='+q(child),30);await click('#openScan');await wait('visible($("#scanModal"))');
  await click('#scanFile');await sleep(1900);
  const foreground=shell('dumpsys','activity','activities').split('\n').find(x=>x.includes('mResumedActivity')||x.includes('topResumedActivity'));
  check(/picker|documentsui|resolver/i.test(foreground||''),'sélecteur absent '+foreground);screen('import');
  shell('uiautomator','dump','/sdcard/list.xml');
- const item=shell('cat','/sdcard/list.xml').match(/(?:text|content-desc)="[^"]*Invocation-Kawaii-Muslim[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i);
+ const item=shell('cat','/sdcard/list.xml').match(/(?:text|content-desc)="[^"]*QA-drawing[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i);
  if(!item){console.log(shell('cat','/sdcard/list.xml').match(/text="[^"]+"/g));shell('input','keyevent',4);throw Error("Photo de test non trouvée")}
  shell('input','tap',Math.round((+item[1]+ +item[3])/2),Math.round((+item[2]+ +item[4])/2));
  await wait('$("#scanFile").files?.[0]?.type==="image/png" && $("#scanFile").files[0].size>8000');
@@ -305,13 +330,13 @@ await test('Sourate hors découverte avec abonnement simulé',async()=>{
  await go('/applications/coran/#read/2/1');
  await wait('all("[data-verse-id]").some(el=>el.dataset.verseId==="2:1") && visible($("[data-verse-id]"))',32);
 });
-await test('Essai simulé, audio payant verrouillé',async()=>{
- status='trialing';await openCard();await click('#listenDua');await wait('$("#premiumDialog").open');
+await test('Essai Famille simulé, accès audio selon le contrat actuel',async()=>{
+ status='trialing';await openCard();await click('#listenDua');await wait('!$("#audioControls").hidden',22);await click('#stopAudio');
 });
 await test('Abonnement arrêté, accès refusé et offres masquées',async()=>{
- status='canceled';await go('/applications/coran/#read/2/1');
- await wait('location.pathname.includes("Compte.dc") && visible($(".kmw-access"))');
- check(await js('!visible($("#planOptions"))&&!visible($("#subscriptionAction"))'),'paiement visible');screen('abonnement');
+ status='canceled';await go('/applications/coran/#read/2/1');await wait('visible($("[data-action=discovery-unlock]")) && !all("[data-verse-id]").length');
+ await click('[data-action=discovery-unlock]');await wait('$("#km-discovery-unlock")?.open');
+ check(await js('!visible($(".km-unlock-price"))'),'paiement visible');screen('abonnement');
 });
 await test('Déconnexion et retour en découverte',async()=>{
  status='active';await go('/Profils.dc.html');await wait('visible($("[data-type=child]"))');await click('#logout');
