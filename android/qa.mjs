@@ -1,4 +1,4 @@
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawn} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {createRequire} from 'node:module';
@@ -71,7 +71,7 @@ await test('Accueil, navigation tactile et retour Android',async()=>{
   const pt={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pt]});
   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await wait(ready(k));await sleep(450);
+  try{await wait(ready(k),32)}catch(e){console.log('Navigation state',await js('[document.querySelector("#kmAppStatus")?.innerText,[...document.querySelectorAll("iframe.km-app-view")].map(x=>({path:x.getAttribute("src"),state:x.contentDocument?.readyState,react:!!x.contentWindow?.React,root:!!x.contentDocument?.querySelector("#dc-root")?.firstElementChild,boot:x.contentDocument?.querySelector("#kmLibraryBoot")?.className}))]'));throw e}await sleep(450);
   check(await js('d.documentElement.scrollWidth<=d.documentElement.clientWidth+3'),k+' largeur');
  }
  shell('input','keyevent',4);await wait(ready('invocations'));
@@ -167,22 +167,42 @@ await test('Connexion, mot de passe visible et récupération',async()=>{
 });
 await test('Coupure Internet, réessayer et reprise',async()=>{
  await section('today');
+ const health=async()=>{try{return (await fetch(origin+'/__qa_health',{signal:AbortSignal.timeout(600)})).ok}catch{return false}};
+ const pid=Number(process.env.KMW_QA_SERVER_PID);
+ check(Number.isSafeInteger(pid)&&pid>1 && await health(),'serveur de fixture absent');
+ let replacement;
+ async function restore(){
+   if(await health())return;
+   if(!replacement){
+     replacement=spawn(process.execPath,['android/qa-server.mjs','qa-site'],{stdio:'ignore'});
+     replacement.unref();process.on('exit',()=>{try{replacement.kill()}catch{}});
+   }
+   for(let i=0;i<20;i++){if(await health())return;await sleep(300)}
+   throw Error('serveur de fixture non redémarré');
+ }
  try{
-  adb('reverse','--remove','tcp:8765');await sleep(500);
-  await go('/Application.dc.html?guest=1&networkTest='+Date.now());await sleep(2800);
-  let xml='';
-  for(let i=0;i<14;i++){
+  // End the loopback server and its sockets, not merely the reverse listener.
+  process.kill(pid,'SIGTERM');
+  for(let i=0;i<12&&await health();i++)await sleep(300);
+  check(!await health(),'coupure non confirmée');
+  await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
+  // Navigate the installed WebView to a unique URL and wait for its native error UI.
+  const navigation=await send('Page.navigate',{url:origin+'/Application.dc.html?guest=1&networkTest='+Date.now()});
+  console.log('Offline navigation',navigation.errorText||'waiting for native error');await sleep(800);
+  let xml='',b;
+  for(let i=0;i<16;i++){
     try{shell('uiautomator','dump','/sdcard/offline.xml');xml=shell('cat','/sdcard/offline.xml')}catch{}
-    if(xml.includes('android.widget.Button') && /Internet/i.test(xml))break;
-    await sleep(1300);
+    const node=xml.match(/<node[^>]*text="Réessayer"[^>]*>/i)?.[0];
+    b=node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i);
+    if(b && /Internet/i.test(xml))break;
+    await sleep(900);
   }
   screen('hors-ligne');
-  const b=xml.match(/class="android.widget.Button"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/i);
-  console.log("offline",xml.match(/text="[^"]+"/g)?.slice(-5));check(b && /Internet/i.test(xml),'bouton de reprise absent');
-  adb('reverse','tcp:8765','tcp:8765');await sleep(1500);
+  console.log("offline",xml.match(/text="[^"]+"/g)?.slice(-5));check(b && /Internet/i.test(xml),'bouton natif de reprise absent');
+  await restore();
   shell('input','tap',Math.round((+b[1]+ +b[3])/2),Math.round((+b[2]+ +b[4])/2));
   await wait(ready('today'),35);
- }finally{adb('reverse','tcp:8765','tcp:8765')}
+ }finally{await restore()}
 });
 await test('Tawakkul, pages, rotation et zoom',async()=>{
  await go('/books/tawakkul-decouverte.html?guest=1');

@@ -16,6 +16,7 @@ done
 curl -fsS http://127.0.0.1:8765/__qa_health
 adb reverse tcp:8765 tcp:8765
 export KMW_QA_ORIGIN=http://127.0.0.1:8765
+export KMW_QA_SERVER_PID=$server
 sha256sum Kawaii-Muslim-World-test.apk
 adb install Kawaii-Muslim-World-test.apk
 app=com.kawaiimuslimworld.android.test
