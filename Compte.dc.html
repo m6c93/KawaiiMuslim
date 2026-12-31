@@ -85,6 +85,7 @@
 
       <section class="dash-card full quran-parent-card" data-member-only hidden>
         <div class="quran-parent-head"><div><span>🌙 MON CORAN</span><h2>Valider les sourates de mes enfants</h2><p>Seul le parent confirme une sourate. L’enfant verra ensuite la validation dans « Mon parcours ».</p></div><a class="small-button" href="applications/coran/#journey">Ouvrir Mon Coran</a></div>
+        <p id="quranDeviceNote" hidden>Sur Android, cette page affiche les progrès et les validations de cet appareil.</p>
         <div id="quranParentProgress"><p class="loading">Chargement du parcours Coran…</p></div>
         <p class="form-message" id="quranMessage" role="status"></p>
       </section>
@@ -196,7 +197,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
   <script src="./km-aya.js?v=aya1"></script>
-  <script src="./km-auth.js?v=aya-nuit1"></script>
+  <script src="./km-auth.js?v=coran-android-local-1"></script>
   <script src="./account-deletion.js?v=1" defer></script>
   <script>
     let context = null;
@@ -204,6 +205,7 @@
     const message = document.getElementById("message");
     const billingMessage = document.getElementById("billingMessage");
     const quranParentProgress = document.getElementById("quranParentProgress");
+    document.getElementById("quranDeviceNote").hidden = !window.KMAuth?.quranProgressOnDevice;
     const quranMessage = document.getElementById("quranMessage");
     const subscriptionCard = document.querySelector(".subscription-card");
     const subscriptionIntro = document.getElementById("subscriptionIntro");
