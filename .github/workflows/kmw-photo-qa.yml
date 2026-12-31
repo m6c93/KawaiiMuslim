@@ -29,13 +29,13 @@ jobs:
           node-version: 22
       - uses: actions/checkout@v4
         with:
-          ref: fcb7462ae54ec503e710a321adf4dae38d3db156
+          ref: 79679e388c642d4f58cd3ccd1c46100ee733b319
           path: qa-site
           persist-credentials: false
       - name: Verify the isolated APK and hosted source
         run: |
           echo '7ac2f2baa56aa5bbb69abc57806b509dcaeb6465a33600284a4aa3d38e4b0457  Kawaii-Muslim-World-test.apk' | sha256sum -c -
-          test "$(git -C qa-site rev-parse HEAD)" = fcb7462ae54ec503e710a321adf4dae38d3db156
+          test "$(git -C qa-site rev-parse HEAD)" = 79679e388c642d4f58cd3ccd1c46100ee733b319
           node --check android/qa-photo.mjs
           node --check android/qa.mjs
           sudo chown "$(id -un)" /dev/kvm

@@ -238,13 +238,13 @@ const second=process.argv[2]==='receive';
 let progress=second?JSON.parse(readFileSync('prior/progress.json')):null,signup;
 let status='active',loginOK=false,calls=new Set();
 const photo=process.argv[2]==='photo';
-let photoUploads=0,photoInserts=0;
+let photoUploads=0,photoInserts=0,photoAuthAttempts=0,photoLocalLogouts=0,photoPrayerWrites=0,photoUnrelatedWrites=0;
 if(photo)await send('Page.addScriptToEvaluateOnNewDocument',{source:photoProbe});
 intercept=({requestId,request})=>{
  const u=new URL(request.url),p=u.pathname;
  const respond=(data,code=200,kind='application/json')=>send('Fetch.fulfillRequest',{requestId,responseCode:code,responseHeaders:[
   {name:'Content-Type',value:kind},{name:'Access-Control-Allow-Origin',value:'*'},
-  {name:'Access-Control-Allow-Headers',value:'authorization,apikey,content-type,accept,accept-profile,content-profile,x-client-info,x-supabase-api-version,prefer,range,range-unit'},
+  {name:'Access-Control-Allow-Headers',value:'authorization,apikey,content-type,accept,accept-profile,content-profile,x-client-info,x-supabase-api-version,prefer,range,range-unit,x-upsert,x-metadata'},
   {name:'Access-Control-Allow-Methods',value:'POST,GET,OPTIONS,PATCH,DELETE,PUT'}
  ],body:Buffer.from(kind==='application/json'?q(data):data).toString('base64')}).catch(()=>{});
  if(p==='/api/mimi-family' && u.origin===origin){
@@ -277,11 +277,19 @@ intercept=({requestId,request})=>{
  if(p.endsWith('/child_activity_progress'))return respond(progress && u.searchParams.get('child_profile_id')==='eq.'+child?[progress]:[]);
  if(p.endsWith('/save_child_activity_progress')){
    const body=JSON.parse(request.postData);
+   if(photo && /^kmw-(?:salah-|dua-|weekly-dua-)/.test(body.p_key))photoPrayerWrites++;
+   if(photo && body.p_key==='kmw-aya-chansons-v1')photoUnrelatedWrites++;
    const row={progress_key:body.p_key,revision:body.p_revision+1,state:body.p_state,applied:true};
    if(body.p_child_id===child && body.p_key==='kmw-salah-journal-v1')progress=row;
    return respond(row);
  }
- if(p==='/auth/v1/token')return loginOK?respond({access_token:token,token_type:'bearer',expires_in:7200,refresh_token:'fixture',user}):respond({error:'invalid_grant',msg:'Invalid login credentials',code:'invalid_credentials'},400);
+ if(p==='/auth/v1/token'){
+   const allowed=loginOK && (!photo || JSON.parse(request.postData||'{}').password==='OnlyForFixture123!');
+   if(photo)photoAuthAttempts++;
+   return allowed?respond({access_token:token,token_type:'bearer',expires_in:7200,refresh_token:'fixture',user}):
+     respond({error:'invalid_grant',msg:'Invalid login credentials',code:'invalid_credentials'},400);
+ }
+ if(photo && p==='/auth/v1/logout' && u.searchParams.get('scope')==='local')photoLocalLogouts++;
  if(p==='/auth/v1/user')return respond(user);
  if(p.startsWith('/auth/v1/'))return respond({});
  const profile={id:parent,role:'parent',is_active:true,display_name:'Parent test',name:'Parent test'};
@@ -298,7 +306,10 @@ if(photo){
  await runPhotoQa({
   adb,shell,screen,js,wait,click,section,go,check,test,submit,child,
   enableLogin:()=>{loginOK=true},
-  fixtureCounts:()=>({uploads:photoUploads,inserts:photoInserts})
+  fixtureCounts:()=>({
+   uploads:photoUploads,inserts:photoInserts,authAttempts:photoAuthAttempts,
+   localLogouts:photoLocalLogouts,prayerWrites:photoPrayerWrites,unrelatedWrites:photoUnrelatedWrites
+  })
  });
  finish();
 }else{

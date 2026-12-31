@@ -86,9 +86,38 @@ export async function runPhotoQa({
     enableLogin();
     await submit();
     await wait('visible($("[data-type=child]"))', 30);
+
+  });
+
+  await test('Profil enfant sur Android, import inaccessible et journal de prière local', async () => {
     await click('[data-type=child]');
+    await wait('!!f && !location.search.includes("guest")', 28);
     await section('workshop', false);
     await wait('$("#scanChild")?.value===' + JSON.stringify(child), 30);
+    await wait('$("#openScan").hidden');
+    await click('#openScan');
+    check(await js('$("#scanModal").hidden'), 'Le profil enfant a pu ouvrir le formulaire');
+    await section('today', false);
+    await wait('d.defaultView.KMActivityProgress?.scope==="child:"+ ' + JSON.stringify(child), 25);
+    check(await js('d.defaultView.navigator.userAgent.includes("KMWAndroid")'), 'L’application Android n’est pas détectée');
+    const before = fixtureCounts();
+    await js('(()=>{const storage=d.defaultView.KMActivityProgress.storage;storage.setItem("kmw-salah-journal-v1",JSON.stringify({localOnly:7}));storage.setItem("kmw-dua-sleep-ritual-v1",JSON.stringify(["local-fixture"]));storage.setItem("kmw-aya-chansons-v1",JSON.stringify(["sync-fixture"]));return true;})()');
+    for(let i=0;i<30 && fixtureCounts().unrelatedWrites===before.unrelatedWrites;i++)await sleep(300);
+    check(fixtureCounts().unrelatedWrites>before.unrelatedWrites, 'Le contrôle positif de synchronisation n’a pas fonctionné');
+    await section('today', false);
+    await wait('JSON.parse(d.defaultView.KMActivityProgress.storage.getItem("kmw-salah-journal-v1")||"{}").localOnly===7 && JSON.parse(d.defaultView.KMActivityProgress.storage.getItem("kmw-dua-sleep-ritual-v1")||"[]").includes("local-fixture")', 22);
+    await sleep(1750);
+    check(fixtureCounts().prayerWrites===before.prayerWrites, 'Le journal de prière ou d’invocation Android a été transmis');
+    screen('profil-enfant-sans-import');
+  });
+
+  await test('Retour au compte parent et préparation de la photo de test', async () => {
+    await go('/Compte.dc.html');
+    await wait('visible($("[data-parent-gallery]"))', 30);
+    await click('[data-parent-gallery]');
+    await wait('visible($("#openScan")) && $("#scanChild")?.value===' + JSON.stringify(child), 30);
+    check(await js('d.defaultView.KMAuth.getActiveProfile().type==="parent"'), 'Le mode parent est absent');
+
     const base64 = await js('(()=>{const canvas=d.createElement("canvas");canvas.width=80;canvas.height=48;const ctx=canvas.getContext("2d");ctx.fillStyle="#ffc0cb";ctx.fillRect(0,0,80,48);ctx.fillStyle="#664488";ctx.fillRect(12,10,42,26);return canvas.toDataURL("image/jpeg",.92).split(",")[1];})()');
     const original = addGpsExif(Buffer.from(base64, 'base64'));
     check(original.indexOf(Buffer.from('Exif\0\0')) === 6 && original.readUInt16LE(22) === 0x8825,
@@ -123,34 +152,62 @@ export async function runPhotoQa({
     shell('input','tap',Math.round((+bounds[1] + +bounds[3])/2),Math.round((+bounds[2] + +bounds[4])/2));
   }
 
-  await test('Sélecteur Android, JPEG réencodé et téléversement sans EXIF GPS', async () => {
+  const password = value => js('$("#scanParentPassword").value=' + JSON.stringify(value));
+  await test('Mot de passe parent obligatoire, refus sans téléversement', async () => {
     await click('#openScan');
     await wait('visible($("#scanModal"))');
     await pick('KMW-photo-valide.jpg');
     await wait('$("#scanFile").files[0]?.name==="KMW-photo-valide.jpg" && !$("#saveScan").disabled && !!$("#scanZone img")', 20);
+    const before = fixtureCounts();
     await click('#saveScan');
-    await wait('$("#scanModal").hidden && d.defaultView.__kmwPhotoUploads?.length===1', 22);
+    await sleep(500);
+    check(fixtureCounts().authAttempts === before.authAttempts, 'Le champ de mot de passe vide a été accepté');
+    await password('MotDePasseFictifIncorrect');
+    await click('#saveScan');
+    await wait('$("#scanMessage").textContent.length>0 && !$("#saveScan").disabled', 20);
+    check(fixtureCounts().authAttempts === before.authAttempts+1
+          && fixtureCounts().uploads === before.uploads && fixtureCounts().inserts === before.inserts,
+          'Un mot de passe erroné a ouvert l’envoi');
+    check(await js('$("#scanParentPassword").value==="" && !$("#scanModal").hidden'), 'Le formulaire a mémorisé le mot de passe');
+  });
+
+  await test('Mot de passe valide, JPEG réencodé et téléversement sans EXIF GPS', async () => {
+    const before = fixtureCounts();
+    await password('OnlyForFixture123!');
+    await click('#saveScan');
+    try {
+      await wait('$("#scanModal").hidden && d.defaultView.__kmwPhotoUploads?.length===1', 22);
+    } catch (error) {
+      console.log('Photo upload diagnostics', fixtureCounts(), await js('({message:$("#scanMessage").textContent, modalClosed:$("#scanModal").hidden, uploads:d.defaultView.__kmwPhotoUploads})'));
+      throw error;
+    }
     const [upload] = await js('d.defaultView.__kmwPhotoUploads');
     check(upload.jpeg && upload.type === 'image/jpeg' && upload.size > 200 && !upload.app1,
           'Le JPEG envoyé contient encore un segment APP1');
-    const {uploads, inserts} = fixtureCounts();
-    check(uploads === 1 && inserts === 1, 'Une image et une entrée galerie étaient attendues');
-    writeFileSync('results/photo-upload.json', JSON.stringify({sourceExifGps:true, upload, uploads, inserts}, null, 2));
+    const {uploads, inserts, authAttempts, localLogouts} = fixtureCounts();
+    check(uploads === before.uploads+1 && inserts === before.inserts+1 &&
+          authAttempts === before.authAttempts+1 && localLogouts === before.localLogouts+1,
+          'Vérification parent, image et entrée galerie étaient attendues');
+    writeFileSync('results/photo-upload.json', JSON.stringify({sourceExifGps:true, upload, uploads, inserts, authAttempts, localLogouts}, null, 2));
     screen('photo-enregistree');
   });
 
   await test('Échec de préparation Android après un aperçu valide, aucun nouvel envoi', async () => {
+    const before = fixtureCounts();
+    const capturedBefore = await js('d.defaultView.__kmwPhotoUploads?.length||0');
     await click('#openScan');
     await pick('KMW-photo-valide.jpg');
     await wait('!$("#saveScan").disabled && !!$("#scanZone img")', 18);
     await js('(d.defaultView.createImageBitmap=async()=>{throw new Error("Échec synthétique du décodage");},true)');
     await pick('KMW-photo-echec.jpg');
     await wait('$("#saveScan").disabled && !$("#scanFile").files.length && !$("#scanZone img") && $("#scanMessage").textContent.includes("préparée")', 20);
-    // Exercise the submit guard as well as the disabled Android UI button.
+    // Exercise the guard even when a parent password is supplied after the failure.
+    await password('OnlyForFixture123!');
     await js('$("#scanForm").dispatchEvent(new d.defaultView.Event("submit",{bubbles:true,cancelable:true}))');
     await sleep(1000);
-    const {uploads, inserts} = fixtureCounts();
-    check(uploads === 1 && inserts === 1 && await js('d.defaultView.__kmwPhotoUploads?.length===1'),
+    const {uploads, inserts, authAttempts} = fixtureCounts();
+    check(uploads === before.uploads && inserts === before.inserts && authAttempts === before.authAttempts
+          && await js('d.defaultView.__kmwPhotoUploads?.length===' + capturedBefore),
           'Un ancien aperçu ou le fichier d’origine est parti après l’échec');
     screen('photo-refusee');
   });
