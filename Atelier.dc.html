@@ -297,7 +297,7 @@
           <div class="hero-actions">
             <button class="big-action" data-guest-lock id="openDrawing" type="button"><span class="icon" aria-hidden="true">✏️</span><strong>Dessin libre</strong></button>
             <a class="big-action" data-guest-lock href="Bibliotheque%20Kawaii%20Muslim.dc.html#coloriages"><span class="icon" aria-hidden="true">🖨️</span><strong>Imprimer un dessin</strong></a>
-            <button class="big-action" data-guest-lock id="openScan" type="button"><span class="icon" aria-hidden="true">📸</span><strong>Ajouter un dessin sur papier</strong></button>
+            <button class="big-action" data-guest-lock id="openScan" type="button" hidden><span class="icon" aria-hidden="true">📸</span><strong>Ajouter un dessin sur papier</strong></button>
           </div>
         </details>
       </section>
@@ -339,7 +339,7 @@
   <div class="modal" id="scanModal" hidden>
     <form class="modal-card" id="scanForm">
       <h2>Ajouter un coloriage papier 📸</h2>
-      <p>Pose la feuille bien à plat, avec assez de lumière, puis photographie-la.</p>
+      <p>Photographie le dessin seul, sans personne ni document personnel.</p>
       <label class="field-label" for="scanChild">Galerie de l’enfant</label>
       <select class="field" id="scanChild" required></select>
       <label class="field-label" for="scanTitle">Petit titre</label>
@@ -350,6 +350,8 @@
         <small>JPG, PNG ou WebP</small>
       </label>
       <input id="scanFile" type="file" accept="image/*" capture="environment" hidden required>
+      <label class="field-label" for="scanParentPassword">Mot de passe du compte parent</label>
+      <input class="field" id="scanParentPassword" type="password" autocomplete="off" required>
       <div class="modal-actions">
         <button class="button" id="closeScan" type="button">Annuler</button>
         <button class="button primary" id="saveScan" type="submit" disabled>Ajouter à la galerie</button>
@@ -360,7 +362,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./km-config.js"></script>
-  <script src="./km-auth.js?v=coloring-gallery-1"></script>
+  <script src="./km-auth.js?v=parent-paper-import-1"></script>
   <script src="./books/picture-reader.js?v=gallery-zoom-1"></script>
   <script type="module">
     import {bow, templates, drawingThemes, drawingPage} from "/coloring-templates.mjs?v=3";
@@ -384,10 +386,12 @@
     const gallery = document.getElementById("gallery");
     const childPicker = document.getElementById("childPicker");
     const pageMessage = document.getElementById("pageMessage");
+    const openScan = document.getElementById("openScan");
     const scanModal = document.getElementById("scanModal");
     const scanForm = document.getElementById("scanForm");
     const scanChild = document.getElementById("scanChild");
     const scanFile = document.getElementById("scanFile");
+    const scanParentPassword = document.getElementById("scanParentPassword");
     const scanZone = document.getElementById("scanZone");
     const scanMessage = document.getElementById("scanMessage");
     const saveScan = document.getElementById("saveScan");
@@ -551,6 +555,8 @@
         return id;
       } catch { return ""; }
     };
+    const canImportPhoto = () => Boolean(context && !localDesignPreview && KMAuth.getActiveProfile().type === "parent");
+
     const renderChildren = () => {
       const active = localDesignPreview
         ? {type:"child",id:"preview-child",name:"",avatar:"🐤"}
@@ -575,8 +581,8 @@
         `<option value="${escapeHtml(child.id)}">${escapeHtml(child.avatar)} ${escapeHtml(child.name)}</option>`
       ).join("");
       document.getElementById("scanChild").value = selectedChildId;
-      document.querySelector('label[for="scanChild"]').hidden = isChild;
-      document.getElementById("scanChild").hidden = isChild;
+      openScan.hidden = !canImportPhoto();
+      if (openScan.hidden && !scanModal.hidden) resetScan();
       renderChoices();
     };
 
@@ -850,7 +856,8 @@
       if (localDesignPreview && !guestMode) drawingUrl.searchParams.set("preview", "1");
       window.location.href = drawingUrl.pathname.split("/").pop() + drawingUrl.search;
     });
-    document.getElementById("openScan").addEventListener("click", () => {
+    openScan.addEventListener("click", () => {
+      if (!canImportPhoto()) return;
       if (!selectedChildId) return pageMessage.textContent = "Ajoute d’abord un profil enfant.";
       scanChild.value = selectedChildId;
       scanModal.hidden = false;
@@ -886,8 +893,10 @@
     });
     scanForm.addEventListener("submit", async event => {
       event.preventDefault();
-      if (!preparedPhoto || scanFile.disabled) return;
+      if (!canImportPhoto() || !preparedPhoto || scanFile.disabled || !scanParentPassword.value) return;
       const childId = scanChild.value;
+      const password = scanParentPassword.value;
+      scanParentPassword.value = "";
       scanFile.disabled = true;
       saveScan.disabled = true;
       saveScan.textContent = "Ajout…";
@@ -897,7 +906,8 @@
         await KMAuth.uploadPaperArtwork({
           childId,
           title: document.getElementById("scanTitle").value,
-          file: photo
+          file: photo,
+          password
         });
         selectedChildId = childId;
         resetScan();
@@ -917,6 +927,7 @@
       loadGallery().catch(error => { pageMessage.textContent = KMAuth.friendlyError(error); });
     };
     document.addEventListener("km-app-active",refreshWorkshop);
+    window.addEventListener("km-profile-selected",refreshWorkshop);
     window.addEventListener("pageshow",event => { if (event.persisted) refreshWorkshop(); });
     window.addEventListener("storage",event => {
       if (localDesignPreview && (event.key?.startsWith(draftPrefix) || event.key?.startsWith(finishedPrefix))) refreshWorkshop();
