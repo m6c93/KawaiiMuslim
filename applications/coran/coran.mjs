@@ -36,7 +36,13 @@ function updateExitLinks(){
 document.querySelector('.product-mark').setAttribute('role','link');document.querySelector('.product-mark').setAttribute('tabindex','0');document.querySelector('.product-mark').addEventListener('click',()=>go('home'));document.querySelector('.product-mark').addEventListener('keydown',e=>{if(e.key==='Enter')go('home')});
 document.querySelector('#audio-prev').innerHTML=icon('previous');document.querySelector('#audio-next').innerHTML=icon('next');
 function progressKey(){if(guest)return 'km-coran-discovery-v1';return activeChild?`${storageKey}:${activeChild.id}`:storageKey}
-function save(){try{localStorage.setItem(progressKey(),JSON.stringify(progress))}catch{memoryOnly=true}document.querySelector('#storage-note').textContent=memoryOnly?'Progression conservée pour cette visite uniquement.':activeChild?`Parcours de ${activeChild.name} enregistré.`:'Ton parcours reste sur cet appareil.'}
+function save(){
+ try{localStorage.setItem(progressKey(),JSON.stringify(progress))}catch{memoryOnly=true}
+ const note=document.querySelector('#storage-note');
+ if(memoryOnly) note.textContent='Progression conservée pour cette visite uniquement.';
+ else if(activeChild&&!window.KMAuth?.quranProgressOnDevice) note.textContent=`Parcours de ${activeChild.name} enregistré.`;
+ else note.textContent='Ton parcours reste sur cet appareil.';
+}
 async function loadFamilyQuran(){
  if(preview||guest)return;
  if(!window.KMAuth)return;
