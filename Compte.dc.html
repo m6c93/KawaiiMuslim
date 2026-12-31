@@ -272,7 +272,7 @@
           <div class="card-actions">
             <button class="small-button ${child.gender === "boy" ? "" : "is-selected"}" type="button" data-set-gender="girl" data-child="${child.id}">👧 Univers Aya</button>
             <button class="small-button ${child.gender === "boy" ? "is-selected" : ""}" type="button" data-set-gender="boy" data-child="${child.id}">👦 Univers Adam</button>
-            <a class="small-button" href="Atelier.dc.html?child=${child.id}">🎨 Sa galerie</a>
+            <a class="small-button" data-parent-gallery href="Atelier.dc.html?child=${child.id}">🎨 Sa galerie</a>
             <button class="small-button danger" type="button" data-remove="${child.id}">Retirer</button>
           </div>
         </article>
@@ -811,6 +811,10 @@
     });
 
     children.addEventListener("click", async event => {
+      if (event.target.closest("[data-parent-gallery]") && context) {
+        KMAuth.setActiveProfile({ type: "parent", name: context.profile.full_name, avatar: context.profile.avatar });
+        return;
+      }
       const genderButton = event.target.closest("[data-set-gender]");
       if (genderButton) {
         genderButton.disabled = true;
