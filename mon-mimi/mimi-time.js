@@ -219,19 +219,22 @@
       for(const [key,end] of [['Fajr','Sunrise'],['Dhuhr','Asr'],['Asr','Maghrib'],['Maghrib','Isha'],['Isha','Fajr']]) {
         const startEvent=d.events[key], endEvent=key==='Isha'?following?.events.Fajr:d.events[end];
         if(!endEvent || endEvent.at<=startEvent.at) continue;
-        windows.push({key,name:names[key],id:d.date+':'+key,date:d.date,startsAt:startEvent.at,endsAt:endEvent.at,startLabel:startEvent.label,endLabel:endEvent.label,source:d.source});
+        const endSource=key==='Isha'?following.source:d.source;
+        const source=d.source===endSource?d.source:'Début : '+d.source+' ; fin : '+endSource;
+        windows.push({key,name:names[key],id:d.date+':'+key,date:d.date,startsAt:startEvent.at,endsAt:endEvent.at,startLabel:startEvent.label,endLabel:endEvent.label,source});
       }
     }
     windows.sort((a,b)=>a.startsAt-b.startsAt);
     // Next prayer may be known even when its own final boundary is unavailable.
-    const starts=days.flatMap(d=>Object.keys(names).map(key=>({key,name:names[key],date:d.date,startsAt:d.events[key].at,startLabel:d.events[key].label}))).sort((a,b)=>a.startsAt-b.startsAt);
+    const starts=days.flatMap(d=>Object.keys(names).map(key=>({key,name:names[key],date:d.date,startsAt:d.events[key].at,startLabel:d.events[key].label,source:d.source}))).sort((a,b)=>a.startsAt-b.startsAt);
     return {date,zone:place.timezone,placeId:place.id,source:results[1].value.source,windows,starts};
   }
   function current(schedule,ms) {
     if(!Number.isFinite(ms) || !schedule) return {active:null,next:null,source:'',date:''};
     const date=localDate(schedule.zone,ms);
     const active=schedule.windows.find(w=>w.startsAt<=ms && ms<w.endsAt) || null;
-    return {active,next:schedule.starts.find(w=>w.startsAt>ms) || null,source:active?.source || schedule.source,date};
+    const next=schedule.starts.find(w=>w.startsAt>ms) || null;
+    return {active,next,source:active?.source || next?.source || schedule.source,date};
   }
   async function reminderTimes(place,now) {
     const today=localDate(place.timezone,now);

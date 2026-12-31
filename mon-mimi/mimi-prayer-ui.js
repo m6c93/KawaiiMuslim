@@ -237,7 +237,7 @@ function prayerPanel(panel,box) {
     }
     box.append(prayerWindow(next,'Bientôt',true));
     if(state.active)box.append(choose('Voir la prière en cours · '+state.active.name,()=>openSection('pray')));
-    prayerSettings(box,state.source);
+    prayerSettings(box,next.source || state.source);
     clearTimeout(meeting.startTimer);
     meeting.startTimer=setTimeout(updateMimiPrayerUI,Math.ceil(next.startsAt-now));
     return;
