@@ -4,11 +4,17 @@
   if (!progress?.scope?.startsWith('child:')) return;
   const childId = progress.scope.slice(6);
   const storage = progress.storage;
-  const arrayKeys = new Set(['kmw-aya-chansons-v1','kmw-aya-premium-stamps','kmw-dua-sleep-ritual-v1']);
+  // The Android host adds this token to every app WebView, including internal frames.
+  const isAndroid = /\bKMWAndroid\/[\d.]+\b/.test(navigator.userAgent);
+  // Only activities unrelated to prayer may sync for child profiles on Android.
+  const androidCloudKeys = new Set(['kmw-aya-chansons-v1', 'kmw-aya-premium-stamps']);
+  const arrayKeys = new Set([...androidCloudKeys, 'kmw-dua-sleep-ritual-v1']);
   const objectKeys = new Set(['kmw-salah-v1','kmw-salah-journal-v1','kmw-salah-session-v2','kmw-salah-surahs-v1',
     'kmw-salah-inline-position','kmw-salah-learn-position','kmw-weekly-dua-preview-v1']);
   const week = /^kmw-dua-sleep-week-\d{12,14}$/;
-  const supported = key => arrayKeys.has(key) || objectKeys.has(key) || week.test(key);
+  const supported = key => isAndroid
+    ? androidCloudKeys.has(key)
+    : arrayKeys.has(key) || objectKeys.has(key) || week.test(key);
   const equal = (first,second) => {
     if (first === second) return true;
     if (!first || !second || typeof first !== 'object' || typeof second !== 'object') return false;
@@ -102,7 +108,9 @@
     try {
       const db=await connection(); if (!db) {retry=60000;return;}
       if (needsRefresh) {
-        const {data,error}=await db.from('child_activity_progress').select('progress_key,state,revision').eq('child_profile_id',childId);
+        let query = db.from('child_activity_progress').select('progress_key,state,revision').eq('child_profile_id',childId);
+        if (isAndroid) query = query.in('progress_key', [...androidCloudKeys]);
+        const {data,error} = await query;
         if(error) throw error;
         if (!progress.isCurrent()) return;
         needsRefresh=false;
