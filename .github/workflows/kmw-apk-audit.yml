@@ -1,0 +1,28 @@
+name: KMW Android QA manifest audit
+on:
+  push:
+    branches: ['android/kmw-quran-qa-20261231']
+    paths: ['.github/workflows/kmw-apk-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Kawaii-Muslim-World-Android
+          github-token: ${{ github.token }}
+          run-id: 52775308313
+      - name: Inspect the exact APK installed in the emulator
+        run: |
+          echo '7ac2f2baa56aa5bbb69abc57806b509dcaeb6465a33600284a4aa3d38e4b0457  Kawaii-Muslim-World-test.apk' | sha256sum -c -
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          "$aapt" dump permissions Kawaii-Muslim-World-test.apk | tee permissions.txt
+          "$aapt" dump xmltree Kawaii-Muslim-World-test.apk AndroidManifest.xml > manifest.txt
+          grep -E 'allowBackup|dataExtractionRules|fullBackupContent|networkSecurityConfig' manifest.txt
+          grep -E 'android:allowBackup.*0x0$' manifest.txt
+          if grep -E 'android:dataExtractionRules|android:fullBackupContent' manifest.txt; then exit 1; fi
+          if grep -E 'ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|AD_ID' permissions.txt; then exit 1; fi
