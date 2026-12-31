@@ -562,19 +562,44 @@ window.KMAuth = (() => {
       if (!updated) throw new Error("Ce dessin a changé. Vérifie le titre, puis réessaie.");
     },
 
-    uploadPaperArtwork: async ({ childId, title, file }) => {
-      const { session } = await validateArtworkChild(childId);
-      if (!file || !String(file.type).startsWith("image/")) {
+    uploadPaperArtwork: async ({ childId, title, file, password }) => {
+      if (getActiveProfile().type !== "parent" || !password) {
+        throw new Error("L’ajout de photos est réservé au parent.");
+      }
+      if (file?.type !== "image/jpeg" || !file.size) {
         throw new Error("Choisis ou photographie une image du coloriage.");
       }
       if (file.size > 10 * 1024 * 1024) throw new Error("La photo doit peser moins de 10 Mo.");
-      const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+
+      const { session } = await validateArtworkChild(childId);
+      const config = window.KM_CONFIG;
+      // Use a temporary auth session so password verification leaves the active family session intact.
+      const verification = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+        auth: {
+          storageKey: "km-paper-parent-verification",
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        }
+      });
+      const confirmed = requireSuccess(await verification.auth.signInWithPassword({
+        email: session.user.email,
+        password
+      }));
+      await verification.auth.signOut({ scope: "local" }).catch(() => {});
+      const currentSession = await getSession();
+      if (confirmed.user?.id !== session.user.id
+        || currentSession?.user.id !== session.user.id
+        || getActiveProfile().type !== "parent") {
+        throw new Error("Reconnecte-toi au compte parent pour ajouter cette photo.");
+      }
+
       const artworkId = crypto.randomUUID();
-      const path = `${session.user.id}/${childId}/${artworkId}-${Date.now()}.${extension}`;
+      const path = `${session.user.id}/${childId}/${artworkId}-${Date.now()}.jpg`;
       requireSuccess(await client().storage.from("child-artworks").upload(path, file, {
         cacheControl: "3600",
         upsert: false,
-        contentType: file.type
+        contentType: "image/jpeg"
       }));
       return requireSuccess(await client().from("child_artworks").insert({
         id: artworkId,
