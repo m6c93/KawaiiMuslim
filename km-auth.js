@@ -19,6 +19,7 @@
 /* Kawaii Muslim — authentification Supabase sécurisée */
 window.KMAuth = (() => {
   const ACTIVE_PROFILE_KEY = "km-active-profile-v2";
+  const quranProgressOnDevice = /\bKMWAndroid\/[\d.]+\b/.test(navigator.userAgent);
   const APPLE_LOGOUT_PENDING = "km-apple-logout-pending";
   const hasPendingAppleLogout = () => {
     try { return Boolean(window.KMApple) && sessionStorage.getItem(APPLE_LOGOUT_PENDING) === "1"; }
@@ -140,6 +141,51 @@ window.KMAuth = (() => {
       .eq("parent_id", parentId)
       .order("created_at", { ascending: true });
     return requireSuccess(result) || [];
+  };
+
+  const coranProgressKey = childId => `km-coran-progress-v2:${childId}`;
+  const coranValidationsKey = (parentId, childId) => `km-coran-validations-v1:${parentId}:${childId}`;
+
+  const readLocalCoranData = key => {
+    try {
+      return JSON.parse(localStorage.getItem(key)) || {};
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      return {};
+    }
+  };
+
+  const readLocalQuranProgress = (_parentId, childId) => {
+    const { completed = {}, treeEarned = [], treeReview = {} } = readLocalCoranData(coranProgressKey(childId));
+    const references = new Set([...Object.keys(completed || {}), ...(Array.isArray(treeEarned) ? treeEarned : [])]);
+    const rows = [];
+    for (const reference of references) {
+      if (!/^\d{1,3}:[1-9]\d{0,2}$/.test(reference)) continue;
+      const [surah, verse] = reference.split(":").map(Number);
+      if (surah < 1 || surah > 114 || verse > 286) continue;
+      const practiced = new Date(completed?.[reference]?.last ?? treeReview?.[reference] ?? NaN);
+      rows.push({
+        child_profile_id: childId,
+        surah,
+        verse,
+        practiced_at: Number.isFinite(practiced.getTime()) ? practiced.toISOString() : null
+      });
+    }
+    return rows;
+  };
+
+  const readLocalQuranValidations = (parentId, childId) => {
+    const validations = readLocalCoranData(coranValidationsKey(parentId, childId));
+    return Object.entries(validations)
+      .filter(([surah, date]) => /^\d{1,3}$/.test(surah) && Number(surah) >= 1 && Number(surah) <= 114
+        && typeof date === "string")
+      .map(([surah, validated_at]) => ({ child_profile_id: childId, surah: Number(surah), validated_at }));
+  };
+
+  const listLocalQuranRows = async (parentId, childId, readRows) => {
+    const children = await getChildren(parentId);
+    return children.filter(child => !childId || child.id === childId)
+      .flatMap(child => readRows(parentId, child.id));
   };
 
   const getPlannerDays = async () => {
@@ -407,15 +453,19 @@ window.KMAuth = (() => {
       return requireSuccess(await query) || [];
     },
 
+    quranProgressOnDevice,
     listQuranProgress: async childId => {
       const session = await getSession();
       if (!session) throw new Error("Connexion requise.");
+      if (quranProgressOnDevice) return listLocalQuranRows(session.user.id, childId, readLocalQuranProgress);
       let query = client().from("quran_verse_progress").select("child_profile_id,surah,verse,practiced_at").eq("parent_id", session.user.id);
       if (childId) query = query.eq("child_profile_id", childId);
       return requireSuccess(await query) || [];
     },
 
     saveQuranVerseProgress: async ({ childId, surah, verse }) => {
+      // Mon Coran already records each completed verse in this child's on-device progress.
+      if (quranProgressOnDevice) return;
       const session = await getSession();
       if (!session || !childId) throw new Error("Profil enfant requis.");
       return requireSuccess(await client().from("quran_verse_progress").upsert({
@@ -430,6 +480,7 @@ window.KMAuth = (() => {
     listQuranValidations: async childId => {
       const session = await getSession();
       if (!session) throw new Error("Connexion requise.");
+      if (quranProgressOnDevice) return listLocalQuranRows(session.user.id, childId, readLocalQuranValidations);
       let query = client().from("quran_surah_validations").select("child_profile_id,surah,validated_at").eq("parent_id", session.user.id);
       if (childId) query = query.eq("child_profile_id", childId);
       return requireSuccess(await query) || [];
@@ -438,6 +489,23 @@ window.KMAuth = (() => {
     setQuranSurahValidation: async ({ childId, surah, validated }) => {
       const session = await getSession();
       if (!session || !childId) throw new Error("Profil enfant requis.");
+      if (quranProgressOnDevice) {
+        const chapter = Number(surah);
+        const children = await getChildren(session.user.id);
+        if (!children.some(child => child.id === childId)) throw new Error("Profil enfant introuvable.");
+        if (!Number.isInteger(chapter) || chapter < 1 || chapter > 114) throw new Error("Sourate introuvable.");
+        const key = coranValidationsKey(session.user.id, childId);
+        const validations = { ...readLocalCoranData(key) };
+        if (!validated) {
+          delete validations[chapter];
+          localStorage.setItem(key, JSON.stringify(validations));
+          return [];
+        }
+        const validatedAt = new Date().toISOString();
+        validations[chapter] = validatedAt;
+        localStorage.setItem(key, JSON.stringify(validations));
+        return { child_profile_id: childId, parent_id: session.user.id, surah: chapter, validated_at: validatedAt };
+      }
       const base = client().from("quran_surah_validations");
       if (!validated) return requireSuccess(await base.delete().eq("parent_id", session.user.id).eq("child_profile_id", childId).eq("surah", Number(surah)));
       return requireSuccess(await base.upsert({
