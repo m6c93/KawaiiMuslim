@@ -2,46 +2,43 @@
 import { writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export const photoProbe = '(' + function () {
-  if (location.origin !== 'http://127.0.0.1:8765') return;
-  const originalFetch = window.fetch;
-  window.__kmwPhotoUploads = [];
-  window.fetch = async function (input, init) {
-    const source = input instanceof Request ? input.url : String(input);
-    const url = new URL(source, location.href);
-    const method = init?.method || (input instanceof Request ? input.method : 'GET');
-    if (url.hostname === 'family.invalid' && method === 'POST'
-        && url.pathname.startsWith('/storage/v1/object/child-artworks/')) {
-      const request = new Request(input instanceof Request ? input.clone() : input, init);
-      const contentType = request.headers.get('Content-Type') || '';
-      const upload = contentType.startsWith('multipart/form-data')
-        ? [...(await request.formData()).values()].find(item => item instanceof Blob)
-        : await request.blob();
-      if (!upload) throw new Error('Missing fixture upload body');
-      const bytes = new Uint8Array(await upload.arrayBuffer());
-      const jpeg = bytes[0] === 255 && bytes[1] === 216;
-      let app1 = false;
-      if (jpeg) {
-        for (let offset = 2; offset + 3 < bytes.length;) {
-          if (bytes[offset] !== 255) break;
-          const marker = bytes[offset + 1];
-          if (marker === 218 || marker === 217) break;
-          if (marker === 225) app1 = true;
-          const length = bytes[offset + 2] * 256 + bytes[offset + 3];
-          if (length < 2) throw new Error('Invalid JPEG segment in fixture upload');
-          offset += length + 2;
-        }
+
+function observeStorageUploads(frame) {
+  if (frame.location.origin !== 'http://127.0.0.1:8765'
+      || frame.KM_CONFIG?.supabaseUrl !== 'https://family.invalid') {
+    throw new Error('Photo fixture is only allowed on the isolated Android WebView');
+  }
+  const bucket = frame.KMAuth.client().storage.from('child-artworks');
+  const prototype = Object.getPrototypeOf(bucket);
+  const originalUpload = prototype.upload;
+  if (typeof originalUpload !== 'function') throw new Error('Storage SDK upload method missing');
+  frame.__kmwPhotoUploads = [];
+  prototype.upload = async function (path, file, options) {
+    // Capture the exact File supplied to the real SDK, then let its HTTP request proceed.
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const jpeg = bytes[0] === 255 && bytes[1] === 216;
+    let app1 = false;
+    if (jpeg) {
+      for (let offset = 2; offset + 3 < bytes.length;) {
+        if (bytes[offset] !== 255) break;
+        const marker = bytes[offset + 1];
+        if (marker === 218 || marker === 217) break;
+        if (marker === 225) app1 = true;
+        const length = bytes[offset + 2] * 256 + bytes[offset + 3];
+        if (length < 2) throw new Error('Invalid JPEG segment in fixture upload');
+        offset += length + 2;
       }
-      window.__kmwPhotoUploads.push({
-        jpeg,
-        app1,
-        type: upload.type,
-        size: bytes.length
-      });
     }
-    return originalFetch.call(this, input, init);
+    frame.__kmwPhotoUploads.push({
+      jpeg,
+      app1,
+      type: file.type,
+      size: bytes.length
+    });
+    return originalUpload.call(this, path, file, options);
   };
-}.toString() + ')()';
+  return true;
+}
 
 function addGpsExif(jpeg) {
   // APP1 header with synthetically chosen GPS values in a TIFF GPS IFD.
@@ -117,6 +114,7 @@ export async function runPhotoQa({
     await click('[data-parent-gallery]');
     await wait('visible($("#openScan")) && $("#scanChild")?.value===' + JSON.stringify(child), 30);
     check(await js('d.defaultView.KMAuth.getActiveProfile().type==="parent"'), 'Le mode parent est absent');
+    check(await js('(' + observeStorageUploads.toString() + ')(d.defaultView)'), 'Le témoin SDK n’a pas été installé');
 
     const base64 = await js('(()=>{const canvas=d.createElement("canvas");canvas.width=80;canvas.height=48;const ctx=canvas.getContext("2d");ctx.fillStyle="#ffc0cb";ctx.fillRect(0,0,80,48);ctx.fillStyle="#664488";ctx.fillRect(12,10,42,26);return canvas.toDataURL("image/jpeg",.92).split(",")[1];})()');
     const original = addGpsExif(Buffer.from(base64, 'base64'));
@@ -207,7 +205,7 @@ export async function runPhotoQa({
     await sleep(1000);
     const {uploads, inserts, authAttempts} = fixtureCounts();
     check(uploads === before.uploads && inserts === before.inserts && authAttempts === before.authAttempts
-          && await js('d.defaultView.__kmwPhotoUploads?.length===' + capturedBefore),
+          && await js('(d.defaultView.__kmwPhotoUploads?.length||0)===' + capturedBefore),
           'Un ancien aperçu ou le fichier d’origine est parti après l’échec');
     screen('photo-refusee');
   });

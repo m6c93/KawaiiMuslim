@@ -2,7 +2,7 @@ import {execFileSync,spawn} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {createRequire} from 'node:module';
-import {photoProbe,runPhotoQa} from './qa-photo.mjs';
+import {runPhotoQa} from './qa-photo.mjs';
 const require=createRequire(import.meta.url);
 const origin=process.env.KMW_QA_ORIGIN;
 if(origin!=='http://127.0.0.1:8765')throw Error('QA loopback only');
@@ -239,7 +239,6 @@ let progress=second?JSON.parse(readFileSync('prior/progress.json')):null,signup;
 let status='active',loginOK=false,calls=new Set();
 const photo=process.argv[2]==='photo';
 let photoUploads=0,photoInserts=0,photoAuthAttempts=0,photoLocalLogouts=0,photoPrayerWrites=0,photoUnrelatedWrites=0;
-if(photo)await send('Page.addScriptToEvaluateOnNewDocument',{source:photoProbe});
 intercept=({requestId,request})=>{
  const u=new URL(request.url),p=u.pathname;
  const respond=(data,code=200,kind='application/json')=>send('Fetch.fulfillRequest',{requestId,responseCode:code,responseHeaders:[
