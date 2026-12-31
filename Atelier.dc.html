@@ -352,9 +352,9 @@
       <input id="scanFile" type="file" accept="image/*" capture="environment" hidden required>
       <div class="modal-actions">
         <button class="button" id="closeScan" type="button">Annuler</button>
-        <button class="button primary" id="saveScan" type="submit">Ajouter à la galerie</button>
+        <button class="button primary" id="saveScan" type="submit" disabled>Ajouter à la galerie</button>
       </div>
-      <p class="message" id="scanMessage"></p>
+      <p class="message" id="scanMessage" role="status"></p>
     </form>
   </div>
 
@@ -385,13 +385,20 @@
     const childPicker = document.getElementById("childPicker");
     const pageMessage = document.getElementById("pageMessage");
     const scanModal = document.getElementById("scanModal");
+    const scanForm = document.getElementById("scanForm");
+    const scanChild = document.getElementById("scanChild");
     const scanFile = document.getElementById("scanFile");
     const scanZone = document.getElementById("scanZone");
+    const scanMessage = document.getElementById("scanMessage");
+    const saveScan = document.getElementById("saveScan");
+    const scanPrompt = scanZone.innerHTML;
     let context = null;
     let selectedChildId = "";
     let activeFilter = "all";
     let artworks = [];
     let preparedPhoto = null;
+    let photoPreviewUrl = "";
+    let scanSelection = 0;
 
     const escapeHtml = value => String(value || "").replace(/[&<>"']/g, character => ({
       "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
@@ -699,14 +706,39 @@
 
     const prepareImage = async file => {
       const bitmap = await createImageBitmap(file);
-      const maxSide = 1800;
-      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
       const canvas = document.createElement("canvas");
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
-      canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
-      bitmap.close();
-      return new Promise(resolve => canvas.toBlob(resolve,"image/jpeg",.88));
+      try {
+        const maxSide = 1800;
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+      } finally {
+        bitmap.close();
+      }
+
+      // Encode only the decoded pixels. The selected file and its metadata stay on the device.
+      const photo = await new Promise(resolve => canvas.toBlob(resolve,"image/jpeg",.88));
+      if (!photo?.size || photo.type !== "image/jpeg") {
+        throw new Error("Impossible de convertir cette image.");
+      }
+      return photo;
+    };
+
+    const clearScanPreview = () => {
+      scanSelection += 1;
+      preparedPhoto = null;
+      saveScan.disabled = true;
+      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+      photoPreviewUrl = "";
+      scanZone.innerHTML = scanPrompt;
+    };
+
+    const resetScan = () => {
+      clearScanPreview();
+      scanForm.reset();
+      scanMessage.textContent = "";
+      scanModal.hidden = true;
     };
 
     childPicker.addEventListener("click", async event => {
@@ -820,47 +852,62 @@
     });
     document.getElementById("openScan").addEventListener("click", () => {
       if (!selectedChildId) return pageMessage.textContent = "Ajoute d’abord un profil enfant.";
+      scanChild.value = selectedChildId;
       scanModal.hidden = false;
     });
-    document.getElementById("closeScan").addEventListener("click", () => scanModal.hidden = true);
-    scanModal.addEventListener("click", event => { if (event.target === scanModal) scanModal.hidden = true; });
+    const closeScan = () => {
+      if (!scanFile.disabled) resetScan();
+    };
+    document.getElementById("closeScan").addEventListener("click",closeScan);
+    scanModal.addEventListener("click", event => { if (event.target === scanModal) closeScan(); });
     scanFile.addEventListener("change", async () => {
+      clearScanPreview();
+      scanMessage.textContent = "";
       const file = scanFile.files?.[0];
       if (!file) return;
+      const selection = scanSelection;
+      scanMessage.textContent = "Préparation de la photo…";
       try {
-        preparedPhoto = await prepareImage(file);
-        const previewUrl = URL.createObjectURL(preparedPhoto);
-        scanZone.innerHTML = `<img src="${previewUrl}" alt="Aperçu du coloriage papier">`;
+        const photo = await prepareImage(file);
+        if (selection !== scanSelection) return;
+        const preview = document.createElement("img");
+        photoPreviewUrl = URL.createObjectURL(photo);
+        preview.src = photoPreviewUrl;
+        preview.alt = "Aperçu du coloriage papier";
+        scanZone.replaceChildren(preview);
+        preparedPhoto = photo;
+        saveScan.disabled = false;
+        scanMessage.textContent = "";
       } catch {
-        preparedPhoto = file;
-        scanZone.textContent = file.name;
+        if (selection !== scanSelection) return;
+        scanFile.value = "";
+        scanMessage.textContent = "Cette image n’a pas pu être préparée. Choisis une autre photo.";
       }
     });
-    document.getElementById("scanForm").addEventListener("submit", async event => {
+    scanForm.addEventListener("submit", async event => {
       event.preventDefault();
-      const saveButton = document.getElementById("saveScan");
-      const scanMessage = document.getElementById("scanMessage");
-      if (!preparedPhoto) return scanMessage.textContent = "Prends une photo ou choisis une image.";
+      if (!preparedPhoto || scanFile.disabled) return;
+      const childId = scanChild.value;
+      scanFile.disabled = true;
+      saveScan.disabled = true;
+      saveScan.textContent = "Ajout…";
+      scanMessage.textContent = "";
       try {
-        saveButton.disabled = true;
-        saveButton.textContent = "Ajout…";
-        const photo = new File([preparedPhoto],"coloriage-papier.jpg",{type:preparedPhoto.type || "image/jpeg"});
+        const photo = new File([preparedPhoto],"coloriage-papier.jpg",{type:"image/jpeg"});
         await KMAuth.uploadPaperArtwork({
-          childId: document.getElementById("scanChild").value,
+          childId,
           title: document.getElementById("scanTitle").value,
           file: photo
         });
-        selectedChildId = document.getElementById("scanChild").value;
-        scanModal.hidden = true;
-        event.target.reset();
-        preparedPhoto = null;
-        scanZone.innerHTML = "<span>📷</span><strong>Prendre une photo ou choisir une image</strong><small>JPG, PNG ou WebP</small>";
+        selectedChildId = childId;
+        resetScan();
         await loadGallery();
       } catch (error) {
         scanMessage.textContent = KMAuth.friendlyError(error);
       } finally {
-        saveButton.disabled = false;
-        saveButton.textContent = "Ajouter à la galerie";
+        scanFile.disabled = false;
+        saveScan.disabled = !preparedPhoto;
+        saveScan.textContent = "Ajouter à la galerie";
       }
     });
 
