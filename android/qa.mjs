@@ -2,6 +2,7 @@ import {execFileSync,spawn} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {createRequire} from 'node:module';
+import {photoProbe,runPhotoQa} from './qa-photo.mjs';
 const require=createRequire(import.meta.url);
 const origin=process.env.KMW_QA_ORIGIN;
 if(origin!=='http://127.0.0.1:8765')throw Error('QA loopback only');
@@ -236,6 +237,9 @@ const token=encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:parent,exp:epoch+720
 const second=process.argv[2]==='receive';
 let progress=second?JSON.parse(readFileSync('prior/progress.json')):null,signup;
 let status='active',loginOK=false,calls=new Set();
+const photo=process.argv[2]==='photo';
+let photoUploads=0,photoInserts=0;
+if(photo)await send('Page.addScriptToEvaluateOnNewDocument',{source:photoProbe});
 intercept=({requestId,request})=>{
  const u=new URL(request.url),p=u.pathname;
  const respond=(data,code=200,kind='application/json')=>send('Fetch.fulfillRequest',{requestId,responseCode:code,responseHeaders:[
@@ -258,6 +262,14 @@ intercept=({requestId,request})=>{
  if(u.hostname!=='family.invalid')return send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'}).catch(()=>{});
  if(request.method==='OPTIONS')return respond({});
  calls.add(p);
+ if(photo && request.method==='POST' && p.startsWith('/storage/v1/object/child-artworks/')){
+   photoUploads++;
+   return respond({Key:p.slice('/storage/v1/object/'.length)});
+ }
+ if(photo && request.method==='POST' && p.endsWith('/child_artworks')){
+   photoInserts++;
+   return respond(JSON.parse(request.postData));
+ }
  if(p==='/auth/v1/signup'){
    signup=JSON.parse(request.postData);
    return respond({...user,identities:[{id:parent}]});
@@ -282,6 +294,14 @@ intercept=({requestId,request})=>{
 await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
 await send('Fetch.enable',{patterns:[origin+'/api/mimi-family*','*km-config.js*','https://family.invalid/*','https://*.supabase.co/*'].map(urlPattern=>({urlPattern}))});
 const submit=()=>js('($("#email").value="parent@example.invalid",$("#password").value="OnlyForFixture123!",$("#loginForm").requestSubmit())');
+if(photo){
+ await runPhotoQa({
+  adb,shell,screen,js,wait,click,section,go,check,test,submit,child,
+  enableLogin:()=>{loginOK=true},
+  fixtureCounts:()=>({uploads:photoUploads,inserts:photoInserts})
+ });
+ finish();
+}else{
 if(!second)await test('Création gratuite, confirmation et absence de paiement',async()=>{
  await go('/Connexion.dc.html?creer=1');
  await wait('window.KM_CONFIG?.supabaseUrl==="https://family.invalid" && visible($("#kmw-parent"))');
@@ -364,6 +384,8 @@ await test('Déconnexion et retour en découverte',async()=>{
  await wait(ready('today')+' && location.search.includes("guest=1")');
 });
 console.log('Mock routes', [...calls]);finish();
+
+}
 
 }
 

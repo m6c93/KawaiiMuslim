@@ -1,0 +1,56 @@
+name: KMW Android photo privacy QA
+on:
+  push:
+    branches: ['android/kmw-photo-qa-20261231']
+    paths:
+      - '.github/workflows/kmw-photo-qa.yml'
+      - 'android/qa.mjs'
+      - 'android/qa-photo.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  photo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /android/
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Kawaii-Muslim-World-Android
+          github-token: ${{ github.token }}
+          run-id: 52775308313
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          ref: fcb7462ae54ec503e710a321adf4dae38d3db156
+          path: qa-site
+          persist-credentials: false
+      - name: Verify the isolated APK and hosted source
+        run: |
+          echo '7ac2f2baa56aa5bbb69abc57806b509dcaeb6465a33600284a4aa3d38e4b0457  Kawaii-Muslim-World-test.apk' | sha256sum -c -
+          test "$(git -C qa-site rev-parse HEAD)" = fcb7462ae54ec503e710a321adf4dae38d3db156
+          node --check android/qa-photo.mjs
+          node --check android/qa.mjs
+          sudo chown "$(id -un)" /dev/kvm
+      - uses: ReactiveCircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 360
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -feature -Vulkan -noaudio -no-boot-anim -camera-back none -memory 3072
+          disk-size: 2048M
+          script: bash android/device.sh phone photo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: results/
+          name: android-photo-qa
