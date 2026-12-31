@@ -12,9 +12,9 @@ export async function runQuranQa({
   const worked = id => `Object.keys(JSON.parse(d.defaultView.localStorage.getItem("km-coran-progress-v2:${id}") || "{}").completed || {})`;
   const chapter = number => `.surah-progress-card[data-surah="${number}"]`;
   const parentCard = id => `${el(selector('data-quran-select', id))}?.closest(".quran-child-card")`;
-  async function pickProfile(type, id) {
+  async function pickChild(id) {
     await go('/Profils.dc.html');
-    const card = selector('data-type', type) + (id ? selector('data-id', id) : '');
+    const card = selector('data-type', 'child') + selector('data-id', id);
     await waitVisible(card);
     await click(card);
     await wait('location.pathname!=="/Profils.dc.html" && !!d.body', 30);
@@ -24,7 +24,9 @@ export async function runQuranQa({
     await wait('all(".surah-progress-card").length===114', 30);
   }
   async function parentPage() {
-    await go('/Compte.dc.html');
+    await go('/Profils.dc.html');
+    await waitVisible(selector('data-id', child));
+    await click('a[aria-label="Mon compte"]');
     await waitVisible(selector('data-quran-validate', child));
     await waitVisible(selector('data-quran-validate', sibling));
   }
@@ -37,7 +39,7 @@ export async function runQuranQa({
     await submit();
     await waitVisible(selector('data-id', child));
     await waitVisible(selector('data-id', sibling));
-    await pickProfile('child', child);
+    await pickChild(child);
     await go('/applications/coran/#read/112/1');
     await wait('all("[data-verse-id]").length===4 && !!$("[data-verse-id=\'112:1\']")', 30);
     check(await js('d.defaultView.navigator.userAgent.includes("KMWAndroid") && d.defaultView.KMAuth.quranProgressOnDevice && d.defaultView.KMAuth.getActiveProfile().id===' + JSON.stringify(child)), 'identité Android/enfant absente');
@@ -70,18 +72,17 @@ export async function runQuranQa({
 
   await test('Second profil enfant : aucun partage de la progression locale', async () => {
     check(firstVerse, 'leçon initiale non terminée');
-    await pickProfile('child', sibling);
+    await pickChild(sibling);
     await journey();
     await wait('d.defaultView.KMAuth.getActiveProfile().id===' + JSON.stringify(sibling));
     check(await js(`${worked(sibling)}.length===0 && ${el(chapter(firstChapter))}.innerText.includes("Pas commencée")`), 'progression du premier enfant visible chez le second');
-    await pickProfile('child', child);
+    await pickChild(child);
     await journey();
     await wait(`${el(chapter(firstChapter))}?.classList.contains("started")`);
   });
 
   await test('Parent : progression de chaque enfant et validation conservée sur cet Android', async () => {
     check(firstVerse, 'leçon initiale non terminée');
-    await pickProfile('parent');
     await parentPage();
     await wait(`d.defaultView.KMAuth.getActiveProfile().type==="parent" && ${parentCard(child)}?.innerText.includes("1 verset travaillé") && ${parentCard(sibling)}?.innerText.includes("0 verset travaillé")`);
     const select = selector('data-quran-select', child);
@@ -92,23 +93,22 @@ export async function runQuranQa({
     await js('d.location.reload()');
     await waitVisible(remove);
     screen('quran-parent-validation');
-    await pickProfile('child', child);
+    await pickChild(child);
     await journey();
     await wait(`${el(chapter(firstChapter))}?.classList.contains("validated")`);
-    await pickProfile('child', sibling);
+    await pickChild(sibling);
     await journey();
     check(await js(`!${el(chapter(firstChapter))}.classList.contains("validated")`), 'validation visible dans un autre profil');
   });
 
   await test('Parent : retrait de la validation, progression du verset conservée', async () => {
     check(firstVerse, 'leçon initiale non terminée');
-    await pickProfile('parent');
     await parentPage();
     const remove = selector('data-quran-remove', firstChapter) + selector('data-child', child);
     await waitVisible(remove);
     await click(remove);
     await wait(`!${el(remove)} && $("#quranMessage")?.textContent.includes("retirée")`);
-    await pickProfile('child', child);
+    await pickChild(child);
     await journey();
     await wait(`${el(chapter(firstChapter))}?.classList.contains("started") && !${el(chapter(firstChapter))}.classList.contains("validated")`);
     check(await js(`${worked(child)}.join(",")==="${firstVerse}"`), 'Le retrait de la validation a effacé le progrès');
