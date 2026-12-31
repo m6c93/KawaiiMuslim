@@ -1,0 +1,48 @@
+name: KMW private QA - Google Play virtual device
+on:
+  push:
+    branches: ['android/kmw-qa-20261230']
+    paths: ['.github/workflows/kmw-play-virtual-smoke.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  virtual-play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Fetch already compiled isolated debug candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: KMW-Android-billing-test
+          path: candidate
+          github-token: ${{ github.token }}
+          run-id: 52775308313
+      - name: Check APK and hardware acceleration
+        run: |
+          echo '4742249b1bc706c7b1a0e7012650ee5378b8a9e21cd95800b45b445b09548e71  candidate/KMW-Android-billing-test.apk' | sha256sum -c -
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Boot real Google Play image, install isolated app only
+        uses: ReactiveCircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis_playstore
+          profile: pixel_4
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          disable-animations: false
+          disable-linux-hw-accel: false
+          script: |
+            set -e
+            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+            adb shell getprop ro.build.version.release
+            adb shell pm path com.android.vending | grep 'package:'
+            adb install -r candidate/KMW-Android-billing-test.apk
+            adb shell pm path com.kawaiimuslimworld.android | grep 'package:'
+            adb shell am start -W -n com.kawaiimuslimworld.android/.World
+            adb shell pidof com.kawaiimuslimworld.android
+            echo 'Virtual Play Store device and app boot verified; no account or purchases attempted.'
