@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {createRequire} from 'node:module';
 import {runPhotoQa} from './qa-photo.mjs';
+import {runQuranQa} from './qa-quran.mjs';
 const require=createRequire(import.meta.url);
 const origin=process.env.KMW_QA_ORIGIN;
 if(origin!=='http://127.0.0.1:8765')throw Error('QA loopback only');
@@ -237,7 +238,9 @@ const token=encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:parent,exp:epoch+720
 const second=process.argv[2]==='receive';
 let progress=second?JSON.parse(readFileSync('prior/progress.json')):null,signup;
 let status='active',loginOK=false,calls=new Set();
-const photo=process.argv[2]==='photo';
+const photo=process.argv[2]==='photo', quran=process.argv[2]==='quran';
+const sibling='33333333-3333-4333-8333-333333333333';
+const quranCounts={auth:0,content:0,forbidden:[]};
 let photoUploads=0,photoInserts=0,photoAuthAttempts=0,photoLocalLogouts=0,photoPrayerWrites=0,photoUnrelatedWrites=0;
 intercept=({requestId,request})=>{
  const u=new URL(request.url),p=u.pathname;
@@ -253,11 +256,18 @@ intercept=({requestId,request})=>{
    if(!['active','trialing'].includes(status))return respond({access:'unavailable'},503);
    const collection=u.searchParams.get('collection'),chapter=u.searchParams.get('chapter');
    if(collection==='invocations'||collection==='prophets')return respond({access:'allowed',entries:require('../qa-site/api/_family-collections.js')[collection]});
-   if(chapter && /^[1-9][0-9]{0,2}$/.test(chapter)&&Number(chapter)<=114)return respond({access:'allowed',chapter:JSON.parse(readFileSync('qa-site/applications/coran/data/'+chapter+'.json'))});
+   if(chapter && /^[1-9][0-9]{0,2}$/.test(chapter)&&Number(chapter)<=114){
+     if(quran)quranCounts.content++;
+     return respond({access:'allowed',chapter:JSON.parse(readFileSync('qa-site/applications/coran/data/'+chapter+'.json'))});
+   }
    if(!collection&&!chapter)return respond({access:'allowed'});
    return respond({access:'unavailable'},404);
  }
  if(p==='/km-config.js')return respond('window.KM_CONFIG={supabaseUrl:"https://family.invalid",supabaseAnonKey:"fixture"}',200,'application/javascript');
+ if(quran && /\/(?:quran_verse_progress|quran_surah_validations)(?:\/|$)/.test(p)){
+   quranCounts.forbidden.push(request.method+' '+p);
+   return respond([],418);
+ }
  if(u.hostname!=='family.invalid')return send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'}).catch(()=>{});
  if(request.method==='OPTIONS')return respond({});
  calls.add(p);
@@ -276,6 +286,7 @@ intercept=({requestId,request})=>{
  if(p.endsWith('/child_activity_progress'))return respond(progress && u.searchParams.get('child_profile_id')==='eq.'+child?[progress]:[]);
  if(p.endsWith('/save_child_activity_progress')){
    const body=JSON.parse(request.postData);
+   if(quran && /coran|quran/i.test(body.p_key))quranCounts.forbidden.push(request.method+' '+p+' '+body.p_key);
    if(photo && /^kmw-(?:salah-|dua-|weekly-dua-)/.test(body.p_key))photoPrayerWrites++;
    if(photo && body.p_key==='kmw-aya-chansons-v1')photoUnrelatedWrites++;
    const row={progress_key:body.p_key,revision:body.p_revision+1,state:body.p_state,applied:true};
@@ -285,6 +296,7 @@ intercept=({requestId,request})=>{
  if(p==='/auth/v1/token'){
    const allowed=loginOK && (!photo || JSON.parse(request.postData||'{}').password==='OnlyForFixture123!');
    if(photo)photoAuthAttempts++;
+   if(quran && allowed)quranCounts.auth++;
    return allowed?respond({access_token:token,token_type:'bearer',expires_in:7200,refresh_token:'fixture',user}):
      respond({error:'invalid_grant',msg:'Invalid login credentials',code:'invalid_credentials'},400);
  }
@@ -293,7 +305,8 @@ intercept=({requestId,request})=>{
  if(p.startsWith('/auth/v1/'))return respond({});
  const profile={id:parent,role:'parent',is_active:true,display_name:'Parent test',name:'Parent test'};
  const kid={id:child,parent_id:parent,name:'Test',age:7,gender:'girl',avatar:'🌷',is_active:true};
- const sub={provider:'stripe',status,child_limit:1,plan_code:'family_1_child',current_period_end:new Date(Date.now()+86400000).toISOString()};
+ if(quran && p.endsWith('/child_profiles'))return respond([kid,{...kid,id:sibling,name:'Deuxième enfant',avatar:'🌙'}]);
+ const sub={provider:'stripe',status,child_limit:quran?3:1,plan_code:quran?'family_3_children':'family_1_child',current_period_end:new Date(Date.now()+86400000).toISOString()};
  const single=Object.values(request.headers).some(v=>String(v).includes('vnd.pgrst.object'));
  const row=p.endsWith('/profiles')?profile:p.endsWith('/child_profiles')?kid:p.endsWith('/get_family_subscription')?sub:null;
  return respond(row?(single?row:[row]):(single?null:[]));
@@ -309,6 +322,12 @@ if(photo){
    uploads:photoUploads,inserts:photoInserts,authAttempts:photoAuthAttempts,
    localLogouts:photoLocalLogouts,prayerWrites:photoPrayerWrites,unrelatedWrites:photoUnrelatedWrites
   })
+ });
+ finish();
+}else if(quran){
+ await runQuranQa({
+  js,wait,click,go,check,test,submit,screen,child,sibling,
+  enableLogin:()=>{loginOK=true}, fixtureCounts:()=>quranCounts
  });
  finish();
 }else{
