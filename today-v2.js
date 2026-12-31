@@ -518,6 +518,8 @@
     var elapsed = active ? clock.minutes - active.minutes : Infinity;
     var recent = elapsed >= 0 && elapsed <= 10;
     var hint, spoken;
+    var todayCalculated = Boolean(prayerLocation && prayerLocation.calculated);
+    var hintCalculated = todayCalculated;
     if (next) {
       var minutes = next.minutes - clock.minutes;
       prayerClips = ["next-" + next.key].concat(minutes <= 10 ? ["in-" + minutes, "prepare"] : clockClips(next.label));
@@ -527,7 +529,9 @@
         : "La prochaine prière, c’est " + next.name + ", à " + next.label.replace(":", " heures ") + ".";
       if (minutes <= 10) spoken += " On prépare le tapis ensemble ?";
     } else {
-      var fajr = prayerTomorrow && prayerTomorrow.time;
+      var tomorrow = prayerTomorrow && prayerTomorrow.place === prayerLocation ? prayerTomorrow : null;
+      var fajr = tomorrow && tomorrow.time;
+      if (fajr) hintCalculated = tomorrow.calculated;
       prayerClips = ["tomorrow"].concat(fajr ? clockClips(fajr) : []);
       hint = "Demain · Fajr" + (fajr ? " à " + fajr : "");
       spoken = "La prochaine prière, c’est Fajr, demain" + (fajr ? " à " + fajr.replace(":", " heures ") : "") + ".";
@@ -537,15 +541,18 @@
       prayerClips = ["now-" + active.key, "prepare"];
       hint = "C’est l’heure " + name + " !";
       spoken = hint + " On prépare le tapis ensemble ?";
+      hintCalculated = todayCalculated;
     } else if (recent && !(prayerDay.cue && prayerDay.cue.phase === "soon")) {
       prayerClips.unshift("now-" + active.key);
       hint = elapsed ? active.name + " a commencé il y a " + elapsed + " min" : "C’est l’heure de " + active.name;
       spoken = "C’est l’heure de " + active.name + ". " + spoken;
+      hintCalculated = todayCalculated;
     }
-    prayerHint.textContent = hint + (prayerLocation && prayerLocation.calculated ? " · Calcul MWL" : "");
+    var attributedHint = hint + (hintCalculated ? " · Calcul MWL" : "");
+    prayerHint.textContent = attributedHint;
     prayerMore.hidden = true;
     prayerMessage = spoken;
-    prayerMimi.setAttribute("aria-label", "Écouter Aya · " + hint);
+    prayerMimi.setAttribute("aria-label", "Écouter Aya · " + attributedHint);
     prayerMimi.title = "Écouter Aya";
   }
 
@@ -748,15 +755,31 @@
     if (prayerTomorrow && prayerTomorrow.date === date && prayerTomorrow.place === place &&
         (prayerTomorrow.controller || prayerTomorrow.time || Date.now() - prayerTomorrow.started < 900000)) return;
     var controller = new AbortController();
-    var lookup = { date: date, place: place, started: Date.now(), controller: controller, time: "" };
+    var lookup = { date: date, place: place, started: Date.now(), controller: controller, time: "", calculated: false };
     prayerTomorrow = lookup;
     var timeout = setTimeout(function () { controller.abort(); }, 18000);
     try {
       var data = await fetchPrayerDate(place, date, controller.signal);
       if (prayerTomorrow !== lookup || !prayerDay || prayerDay.date !== today || place !== prayerLocation) return;
       var time = cleanPrayerTime(data.timings && data.timings.Fajr);
-      if (time && data.meta && data.meta.timezone === place.timeZone && timeParts(place.timeZone).date === today) {
+      // Tomorrow can cross the mosque calendar's coverage even when today has
+      // five verified times. As on the day itself, ask for a separately
+      // attributed MWL time only when the official response is poster-only.
+      // Do not change today's method or override an explicit mosque-only choice.
+      if (!time && !place.officialOnly && !place.calculated &&
+          data.presentation === "official-calendar" && data.meta &&
+          data.meta.timezone === place.timeZone && data.meta.source &&
+          data.meta.source.id === "gmp-calendar" && timeParts(place.timeZone).date === today) {
+        data = await fetchPrayerDate(Object.assign({}, place, { calculated: true }), date, controller.signal);
+        if (!data.meta || !data.meta.source || data.meta.source.id !== "aladhan-mwl") return;
+        time = cleanPrayerTime(data.timings && data.timings.Fajr);
+      }
+      if (prayerTomorrow !== lookup || !prayerDay || prayerDay.date !== today || place !== prayerLocation) return;
+      var source = data.meta && data.meta.source;
+      if (time && data.meta && data.meta.timezone === place.timeZone && timeParts(place.timeZone).date === today &&
+          !(place.officialOnly && (!source || source.id !== "gmp-calendar"))) {
         lookup.time = time.label;
+        lookup.calculated = source ? source.id === "aladhan-mwl" : Boolean(place.calculated);
         renderPrayer(prayerDay.data, place);
       }
     } catch { /* The five times for today remain available. */ }

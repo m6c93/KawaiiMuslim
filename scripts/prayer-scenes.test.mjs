@@ -32,16 +32,16 @@ class Element extends EventTarget {
   close() { this.open = false; this.emit('close'); }
   emit(event) { this.dispatchEvent(new Event(event)); }
 }
-async function home(time, storage = new Map(), valid = true) {
+async function home(time, storage = new Map(), valid = true, options = {}) {
   const ui = Object.fromEntries([...read("Aujourd'hui.dc.html").matchAll(/id="(\w+)"/g)].map(([,id]) => [id, new Element()]));
   const doc = Object.assign(new Element(), {
     getElementById: id => ui[id], querySelectorAll: () => [], createElement: () => new Element()
   });
-  const calls = [];
+  const calls = [], requests = [];
   let now, refresh;
   // UTC device, Europe/Paris city (winter).
   function setTime(hour, date = '2026-12-16') { now = Date.parse(date + 'T' + hour + ':00+01:00'); }
-  setTime(time);
+  setTime(time, options.date);
   const win = Object.assign(new Element(), {
     KMPrayerVoice: { play: async parts => calls.push([...parts]), stop() {} }
   });
@@ -57,15 +57,17 @@ async function home(time, storage = new Map(), valid = true) {
     setTimeout(fn,delay) { if (delay === 60000) refresh = fn; return fn; },
     clearTimeout(id) { if (id === refresh) refresh = null; },
     fetch: async (_, {body}) => {
-      const date = JSON.parse(body).date.split('-').reverse().join('-');
-      const data = { timings: valid ? timings : {}, date: {gregorian:{date}}, meta:{timezone:'Europe/Paris'} };
+      const query = JSON.parse(body);
+      requests.push(query);
+      const date = query.date.split('-').reverse().join('-');
+      const data = options.response ? await options.response(query) : { timings: valid ? timings : {}, date: {gregorian:{date}}, meta:{timezone:'Europe/Paris'} };
       return {ok:true, json:async () => ({code:200, data})};
     }
   });
   vm.runInContext(read('mon-mimi/mimi-prayer-cue.js'), context);
   vm.runInContext(read('today-v2.js'), context);
   await tick();
-  return { ui, doc, win, calls, setTime, sky:ui.prayerCard.dataset,
+  return { ui, doc, win, calls, requests, setTime, sky:ui.prayerCard.dataset,
     async advance(time, day) { setTime(time, day); refresh(); await tick(); }
   };
 }
@@ -191,3 +193,60 @@ test('a prayer already marked on this profile stays quiet', async () => {
   assert.equal(calls.length,0);
   assert.equal(sky.sky,'Asr');
 });
+
+const gmp = {id:'gmp-calendar',label:'Grande Mosquée de Paris · décembre 2026'};
+const mwl = {id:'aladhan-mwl',label:'Horaires calculés · Ligue islamique mondiale'};
+const officialTimes = {Fajr:'07:04',Dhuhr:'12:54',Asr:'15:15',Maghrib:'17:06',Isha:'18:33'};
+function rolloverResponse({mode = 'success'} = {}) {
+  return ({date,method}) => {
+    const next = date === '2027-01-01';
+    const meta = {timezone:'Europe/Paris',source:gmp};
+    const payload = {date:{gregorian:{date:date.split('-').reverse().join('-')}},meta};
+    if (!next) return {...payload,timings:officialTimes};
+    if (method !== 'mwl') return {...payload,presentation:'official-calendar',calendar:null};
+    if (mode === 'offline') throw new Error('Horaires indisponibles');
+    return {...payload,meta:{timezone: mode === 'wrong-zone'?'UTC':'Europe/Paris',
+      source: mode === 'wrong-source'?gmp:mwl},timings:{...officialTimes,Fajr:'06:48'}};
+  };
+}
+
+test('official same-month tomorrow stays official and needs no fallback', async () => {
+  const {ui,requests} = await home('19:00',new Map(),true,{date:'2026-12-30',response:rolloverResponse()});
+  assert.equal(ui.prayerHint.textContent,'Demain · Fajr à 07:04');
+  assert.equal(requests.filter(q=>q.date==='2026-12-31').length,1);
+  assert.match(ui.prayerSource.children.at(-1).textContent,/Grande Mosquée de Paris/);
+});
+
+test('cross-month Fajr falls back to MWL without changing today or its official source', async () => {
+  const {ui,requests,advance} = await home('19:00',new Map(),true,{date:'2026-12-31',response:rolloverResponse()});
+  assert.equal(ui.prayerHint.textContent,'Demain · Fajr à 06:48 · Calcul MWL');
+  assert.match(ui.prayerMimi.getAttribute('aria-label'),/Calcul MWL/);
+  assert.match(ui.prayerTitle.textContent,/18:33/);
+  assert.match(ui.prayerSource.children.at(-1).textContent,/Grande Mosquée de Paris/);
+  assert.deepEqual(requests.filter(q=>q.date==='2027-01-01').map(q=>q.method),[undefined,'mwl']);
+  await advance('19:01','2026-12-31');
+  assert.equal(requests.filter(q=>q.date==='2027-01-01').length,2);
+  await advance('00:00','2027-01-01');
+  assert.match(ui.prayerTitle.textContent,/06:48/);
+  assert.match(ui.prayerSource.children.at(-1).textContent,/Ligue islamique mondiale/);
+});
+
+test('explicit mosque-only preference does not request the MWL fallback', async () => {
+  const storage=new Map([
+    ['km-prayer-location-mode:v1','manual'],
+    ['km-prayer-place:v1',JSON.stringify({version:1,kind:'manual',label:'Saint-Denis (93)',city:'Saint-Denis',cityId:'fr:93066',latitude:48.9378,longitude:2.3657,timeZone:'Europe/Paris',officialOnly:true})]
+  ]);
+  const {ui,requests}=await home('19:00',storage,true,{date:'2026-12-31',response:rolloverResponse()});
+  assert.equal(ui.prayerHint.textContent,'Demain · Fajr');
+  assert.equal(requests.filter(q=>q.date==='2027-01-01').length,1);
+  assert.match(ui.prayerTitle.textContent,/18:33/);
+});
+
+for (const mode of ['offline','wrong-zone','wrong-source']) {
+  test('unavailable or unverified tomorrow ('+mode+') preserves today without inventing a time', async () => {
+    const {ui,requests}=await home('19:00',new Map(),true,{date:'2026-12-31',response:rolloverResponse({mode})});
+    assert.equal(ui.prayerHint.textContent,'Demain · Fajr');
+    assert.match(ui.prayerTitle.textContent,/18:33/);
+    assert.deepEqual(requests.filter(q=>q.date==='2027-01-01').map(q=>q.method),[undefined,'mwl']);
+  });
+}
